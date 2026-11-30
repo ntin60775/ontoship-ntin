@@ -3,10 +3,10 @@ node_type: index
 title: Планы
 service: _platform
 status: active
-updated: 2026-11-25
+updated: 2026-11-30
 links:
   part_of: [../README.md]
-  relates_to: [core-kb.md, harness-agnostic.md, workflow-skills.md, install-dry-run.md, review-config.md, evidence-verification.md, ship-isolation.md, onto-doc.md, understanding-check.md, review-loose-ends.md, role-registry.md, entry-and-continuity.md, bundle-references.md, canon-section-in-bundles.md, plan-gate-ask.md, to-tickets-agent.md, dsh-adaptation.md, kb-scope.md, standards-autoship.md, core-team-boundaries.md, deliver.md, critic-consilium.md, review-slices.md, review-output.md, registry-source.md, ../decisions/ontoship-core.md, ../ops/continue.md]
+  relates_to: [core-kb.md, harness-agnostic.md, workflow-skills.md, install-dry-run.md, review-config.md, evidence-verification.md, ship-isolation.md, onto-doc.md, understanding-check.md, review-loose-ends.md, role-registry.md, entry-and-continuity.md, bundle-references.md, canon-section-in-bundles.md, plan-gate-ask.md, to-tickets-agent.md, dsh-adaptation.md, kb-scope.md, standards-autoship.md, core-team-boundaries.md, deliver.md, critic-consilium.md, review-slices.md, review-output.md, registry-source.md, formal-convergence.md, ../decisions/ontoship-core.md, ../ops/continue.md]
 ---
 
 # Планы
@@ -190,6 +190,12 @@ links:
   (3 различных модели), init — структура и выбор; смена проект-маршрута
   в одном файле (утверждена на план-гейте 2026-11-25; юнит закрыт
   2026-11-25: тикеты 01–02 приняты автоприёмкой).
+
+- [formal-convergence.md](formal-convergence.md) — логический гейт
+  (`logika`) по спеке и тикетам плюс машинный валидатор обязательств:
+  покрытие «Готово», разрешимость критериев, ацикличность рёбер,
+  закрытие юнита; утверждена на план-гейте 2026-11-30, гейт
+  проекций впереди.
 
 Будущий юнит `chain-viz-panel` отменён решением оператора 2026-11-16
 вместе с прототипами доски; визуализация цепочки — статические
