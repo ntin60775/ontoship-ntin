@@ -25,7 +25,8 @@ links:
 юнит»: формат критериев и контур гейтов, валидатор
 `validate_criteria.py`, догфуд и закрытие. Логический гейт по тикетам —
 6 находок, внесены. Контур: 906 passed, lint --strict чист; закрытие —
-`tickets/formal-convergence/00-closure.md`.
+`tickets/formal-convergence/00-closure.md`. Финишная приёмка —
+оператор, ask «принять» 2026-11-30.
 
 **Юнит `registry-source` закрыт 2026-11-25.** Спека
 [registry-source](../plans/registry-source.md) утверждена на план-гейте
