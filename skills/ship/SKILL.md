@@ -34,6 +34,12 @@ whenToUse: "Фаза 3: оператор принял тикет и вызвал
    `from`: занятое имя — отказ `WORKTREE_ALREADY_EXISTS`, а не тихий вход.
    Параллельные сессии не сталкиваются, откат — снос worktree; вся
    реализация идёт в worktree, целевая ветка не меняется до merge.
+   Пул — свежий чекаут: `.agents/skills/` в `.gitignore`, поэтому в
+   worktree его нет и каталог скиллов проекта пропадает. После входа
+   восстанови его линками от `repositoryRoot` из ответа —
+   `mkdir -p .agents/skills` и
+   `ln -sfn <repositoryRoot>/.agents/skills/* .agents/skills/`; каталог
+   игнорируется, диф не пачкается.
    До отделения worktree сверь записи гейтов нарезки в `tickets/<slug>/`:
    `00-logic-report.md` и `00-obligations.md` на месте, вердикт назван;
    нет записи — проход стоит и идёт вопрос оператору.

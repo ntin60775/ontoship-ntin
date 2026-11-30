@@ -201,7 +201,9 @@ ship. `workflow` для онто-дока не используется: его 
    `.zcode/workflows/onto-doc.dwf.ts` остаётся для ZCode.
 6. **Ship.** В DSH ship вызывает пользователь командой `/ship`; worktree —
    `enter_worktree`, отсутствие инструмента — пробел окружения и
-   остановка, не подмена `git worktree`;
+   остановка, не подмена `git worktree`; каталог скиллов проекта
+   (`.agents/skills/` гитигнорится) в свежем worktree восстанавливается
+   линками от чекаута-источника;
    определения ролей в `.zcode/agents/` не нужны; сверка маршрутов — по
    `list_subagent_models`.
 7. **Legacy-поправки.** `docs/plans/review-config.md` получает приписку:

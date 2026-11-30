@@ -281,6 +281,12 @@ DSH_SKILL_PHRASES = DSH_COMMON_PHRASES + (
     "`exit_worktree`",
     "`git worktree`",
     "подмены командой `git worktree` нет",
+    # a pool checkout is fresh: the gitignored skill root must be mirrored
+    # after entering, or the pass loses the project skill catalog.
+    "каталог скиллов проекта пропадает",
+    "`mkdir -p .agents/skills`",
+    "ln -sfn",
+    "диф не пачкается",
     "сгенерированные определения ролей не нужны",
 )
 DSH_PANEL_PHRASES = DSH_COMMON_PHRASES + (
@@ -1304,6 +1310,12 @@ def test_dsh_ship_contract_can_fail():
     assert fallback != text
     assert any("подмены командой" in error
                for error in _contract_errors(fallback))
+
+    no_mirror = text.replace("каталог скиллов проекта пропадает",
+                             "каталог скиллов проекта остаётся")
+    assert no_mirror != text
+    assert any("каталог скиллов проекта" in error
+               for error in _contract_errors(no_mirror))
 
     no_live = text.replace("`list_subagent_models`", "`models`", 1)
     assert no_live != text

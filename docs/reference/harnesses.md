@@ -46,6 +46,9 @@ links:
 - `<project>/.dsh/skills` имеет ранг 100, `<project>/.agents/skills` — ранг 200.
   Меньший ранг побеждает, поэтому старая запись `.dsh` затеняет универсальную.
 - `AGENTS.md` загружается из корня проекта.
+- `.agents/skills/` стоит в `.gitignore`, поэтому свежий worktree пула его не
+  наследует: в worktree каталог скиллов проекта пуст, пока его не слинкуют от
+  чекаута-источника. Линки кладутся внутрь игнорируемого каталога, диф чист.
 - Живой каталог DSH: сессия перечисляет
   `kb-search`, `kb-curate`, `init`, `grilling`, `to-tickets`, `testing`,
   `critic`, `onto-doc` из `.agents/skills`; `ship` — user-invocable
