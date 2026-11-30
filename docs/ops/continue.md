@@ -16,6 +16,20 @@ links:
 
 ## Где мы
 
+**Norm-fixes 12: шаблоны `init` без переносов, гейт DSH зелёный
+(2026-11-30).** Ишью #14: блок `AGENTS.md` и скелет
+`docs/ops/continue.md` из `init` краснили `verify-md-wrap` у потребителя —
+8 и 2 абзаца с переносами. Сняты только переносы: слова, ссылки и порядок
+совпадают символ в символ, frontmatter скелета цел; настоящий
+`verify-md-wrap.ts` на сим-проекте даёт 10 → 0. Guard в
+`tests/test_skill_init.py` держит форму и видит пункт, абзац, цитату и
+упорядоченный список; отступной код без фенса — названная слепая зона.
+Норма: машинно-управляемые шаблоны `init` — машинный слой, ширина 80 к
+ним не применяется (`docs/reference/text-style.md`, `AGENTS.md`).
+Панель 4 роли: 6 P2 и 4 P3, закрыты в проходе; набор 908 passed, lint
+чист. Evidence — `tickets/norm-fixes/12-evidence/`. Merge `eff5b5d`,
+push в origin.
+
 **Юнит `formal-convergence` закрыт 2026-11-30.** Спека
 [formal-convergence](../plans/formal-convergence.md) утверждена на
 план-гейте (решения 1–7: логический гейт через `logika`, машинный
