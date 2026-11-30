@@ -1,0 +1,12 @@
+verify-md-wrap: hard-wrapped prose paragraphs found (write one physical line per paragraph):
+  docs/ops/continue.md:11  Это канонический старт каждой сессии. Источник истины — этот файл и тикеты,
+  docs/ops/continue.md:32  Текст, с которого открывается сессия. Чек-лист фазовых переходов:
+  AGENTS.md:4  - Точка входа: [`docs/README.md`](docs/README.md) — главный индекс KB; у каждой …
+  AGENTS.md:6  - Ищи до ответа или записи: загрузи скилл `kb-search`. Движок лежит в
+  AGENTS.md:8  - Новые или обновлённые документы: загрузи скилл `kb-curate` — сначала поиск, ни…
+  AGENTS.md:18  - KB — это markdown + git: `.gitmark/`, `*-map.html` и `.scratch/` производные и…
+  AGENTS.md:23  - Изменения этого проекта идут через ship-флоу: скилл `ship` исполняет
+  AGENTS.md:27  - Запрос плана открывает draft-спеку через скилл `grilling`; режим плана
+  AGENTS.md:29  - Состояние и порядок работы — [docs/ops/continue.md](docs/ops/continue.md):
+  AGENTS.md:31  - Команды: «стартуй юнит» — открыть draft-спеку; `ship` — командой
+exit=1

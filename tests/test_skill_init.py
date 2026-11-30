@@ -430,10 +430,13 @@ def _continue_skeleton(text: str) -> str:
 
 
 def _continuation_lines(text: str) -> list[int]:
-    """Numbers of lines continuing a paragraph: DSH reads such a paragraph as
-    a hard-wrapped one and `verify-md-wrap` goes red. Frontmatter and fenced
-    code are machine layers, never continuations; a list item opens a
-    paragraph, so its indented tail continues that item."""
+    """Numbers of lines continuing a paragraph: DSH `verify-md-wrap` reads such
+    a paragraph as a hard-wrapped one and goes red. Machine layers are never
+    continuations: frontmatter, HTML comments, fenced code (``` or ~~~),
+    headings and table rows. A list item or a blockquote line opens a
+    paragraph, so a quoted or indented tail after it continues that paragraph.
+    Blind zone: an indented code block without a fence — templates fence code.
+    """
     lines = text.splitlines()
     start = 0
     if lines and lines[0].strip() == "---":
@@ -442,18 +445,31 @@ def _continuation_lines(text: str) -> list[int]:
                 start = index + 1
                 break
     out: list[int] = []
-    fence = prev_body = False
+    fence = comment = prev_body = False
     for number, line in enumerate(lines[start:], start + 1):
         stripped = line.strip()
-        if stripped.startswith("```"):
+        while stripped.startswith(">"):
+            stripped = stripped[1:].lstrip()
+        if comment:
+            comment = "-->" not in stripped
+            prev_body = False
+            continue
+        if stripped.startswith("<!--"):
+            comment = "-->" not in stripped
+            prev_body = False
+            continue
+        if stripped.startswith(("```", "~~~")):
             fence = not fence
             prev_body = False
             continue
         if fence or not stripped:
             prev_body = False
             continue
-        structural = stripped.startswith(("#", "- ", "<!--", "---", ">", "|"))
-        if not structural and prev_body:
+        if re.fullmatch(r"={2,}|-{3,}", stripped) or stripped.startswith(("#", "|")):
+            prev_body = False
+            continue
+        opens = re.match(r"(?:[-*+]|\d+[.)])\s", stripped) is not None
+        if not opens and prev_body:
             out.append(number)
         prev_body = True
     return out
@@ -670,11 +686,26 @@ def test_templates_keep_one_paragraph_per_line():
         assert wrapped == [], f"{name}: абзац перенесён на строки {wrapped}"
 
 
-def test_paragraph_guard_reddens_on_wrapped_sample():
-    """target: issue 14 — guard обязан видеть оба вида переноса: пункт списка
-    с отступом и абзац скелета без отступа, иначе он зелёный вхолостую."""
-    wrapped = "- пункт\n  продолжение\n\nабзац\nпродолжение\n"
-    assert _continuation_lines(wrapped) == [2, 5]
+def test_paragraph_guard_sees_every_continuation_kind():
+    """target: issue 14 — guard обязан видеть перенос в каждой форме шаблона:
+    пункт списка, абзац, цитата, упорядоченный список; и не краснеть на
+    машинных слоях и структурных строках, иначе он врёт в обе стороны."""
+    wrapped = {
+        "пункт списка": ("- пункт\n  хвост\n", [2]),
+        "абзац": ("строка\nхвост\n", [2]),
+        "цитата": ("> цитата\n> хвост\n", [2]),
+        "упорядоченный список": ("1. пункт\n   хвост\n", [2]),
+    }
+    for name, (sample, expected) in wrapped.items():
+        assert _continuation_lines(sample) == expected, name
+    structural = {
+        "заголовок": "## Раздел\nтекст\n",
+        "таблица": "| a | b |\n| c | d |\n",
+        "фенс": "```\nкод\n  код\n```\n",
+        "html-комментарий": "<!--\nтекст\n-->\nабзац\n",
+    }
+    for name, sample in structural.items():
+        assert _continuation_lines(sample) == [], name
 
 
 def test_entry_section_rules_are_pinned_and_mutation_reddens():
@@ -689,8 +720,9 @@ def test_entry_section_rules_are_pinned_and_mutation_reddens():
         assert rule in flat_block, f"entry rule missing: {rule!r}"
 
     for rule in ENTRY_RULES:
-        if rule not in BLOCK:
-            continue  # wrapped across a line break: pinned on the flat block above
+        # The unwrapped block keeps every clause on one line, so each rule is a
+        # literal substring; a re-wrap reddens here by name instead of skipping.
+        assert rule in BLOCK, f"entry rule wrapped in BLOCK: {rule!r}"
         mutated_block = BLOCK.replace(rule, "", 1)
         mutated = text.replace(BLOCK, mutated_block, 1)
         assert _contract_errors(mutated), f"removal of {rule!r} did not redden"

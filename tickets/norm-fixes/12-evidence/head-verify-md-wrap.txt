@@ -1,0 +1,2 @@
+verify-md-wrap: 3 file(s) checked, no hard-wrapped prose paragraphs.
+exit=0

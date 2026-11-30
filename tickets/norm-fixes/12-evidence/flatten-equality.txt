@@ -1,0 +1,2 @@
+блок: flatten равны=True | без пробелов равны=True | frontmatter цел=n/a | max строка 85 -> 210
+скелет: flatten равны=True | без пробелов равны=True | frontmatter цел=True | max строка 75 -> 285
