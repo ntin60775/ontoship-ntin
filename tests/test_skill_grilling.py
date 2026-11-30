@@ -747,3 +747,13 @@ def test_triviality_filter_contract():
     assert any("description lost the triviality filter clause" in error
                for error in _contract_errors(mutated_desc)), \
         _contract_errors(mutated_desc)
+
+
+def test_spec_items_carry_gotovo_ids() -> None:
+    """spec: docs/plans/formal-convergence.md#готово — Г2: пункт «Готово»
+    несёт ID «Г<n>», контрольная вычитка спеки идёт через `logika` с
+    отчётом `00-logic-spec.md`; скилла нет — стоп."""
+    body = _parse(SKILL.read_text("utf-8"))[1]
+    for needle in ("`Г<n>`", "00-logic-spec.md", "`logika`",
+                   "скилла нет — стоп"):
+        assert needle in body, f"missing {needle}"

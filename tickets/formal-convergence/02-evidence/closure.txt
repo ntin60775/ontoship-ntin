@@ -1,0 +1,9 @@
+$ validate_criteria.py --closure --spec /tmp/tmpsov43148/spec.md --tickets /tmp/tmpsov43148/tickets/unit --root /tmp/tmpsov43148
+нарушений нет
+запись: /tmp/tmpsov43148/tickets/unit/00-closure.md
+[exit 0]
+
+$ validate_criteria.py --closure --spec /tmp/tmpsov43148/spec.md --tickets /tmp/tmpsov43148/tickets/unit --root /tmp/tmpsov43148
+✗ закрытие | К1.1 | артефакт не существует или пуст: tickets/unit/01-evidence/a.txt
+нарушений: 1
+[exit 1]

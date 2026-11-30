@@ -727,3 +727,28 @@ b12e4d0, ишью #4 (дефект продюсера из репетиции or
 | 02 | [живая проба полной панели](review-output/02-probe.md) | 01 |
 
 Исполнение впереди — `/ship`, один тикет за запуск.
+
+## Юнит formal-convergence (2026-11-30)
+
+Спека [formal-convergence](../docs/plans/formal-convergence.md)
+утверждена на план-гейте 2026-11-30 (решения 1–7), гейт проекций
+пройден (консилиум 3/3, 28 → 21 находка, все внесены) —
+[00-projection-report.md](formal-convergence/00-projection-report.md).
+Нарезка — пилот нового флоу: логический гейт по спеке
+([00-logic-spec.md](formal-convergence/00-logic-spec.md)) и по тикетам
+([00-logic-report.md](formal-convergence/00-logic-report.md), 6 находок,
+внесены), машинная самопроверка
+([00-obligations.md](formal-convergence/00-obligations.md),
+[00-slicing-check.md](formal-convergence/00-slicing-check.md)).
+Исполнен одним проходом по команде оператора «шип весь юнит».
+
+| # | тикет | блокируется |
+|---|---|---|
+| 01 | [правила формата критериев и контур гейтов](formal-convergence/01-rules-and-contour.md) | — |
+| 02 | [валидатор критериев](formal-convergence/02-validator.md) | 01 |
+| 03 | [догфуд юнита и закрытие](formal-convergence/03-dogfood-and-closure.md) | 02, 01 |
+
+Закрытие — [00-closure.md](formal-convergence/00-closure.md), evidence —
+[01-evidence](formal-convergence/01-evidence/),
+[02-evidence](formal-convergence/02-evidence/),
+[03-evidence](formal-convergence/03-evidence/).

@@ -41,7 +41,7 @@ tests/test_ticket_criteria.py -q` зелёный; четыре мутацион�
 | ID | проверяет | артефакт | проверка | ожидание |
 |---|---|---|---|---|
 | К2.1 | Г4 | `tickets/formal-convergence/02-evidence/check-clean.txt` | `probe tickets/formal-convergence/02-evidence/check-clean.txt` | `--check` на чистой фикстуре печатает «нарушений нет», exit 0, пишет `00-obligations.md` |
-| К2.2 | Г4 | `tickets/formal-convergence/02-evidence/check-broken.txt` | `probe tickets/formal-convergence/02-evidence/check-broken.txt` | на фикстуре с дырой покрытия таблица называет категорию и тикет, exit 1 |
+| К2.2 | Г4 | `tickets/formal-convergence/02-evidence/check-broken.txt` | `probe tickets/formal-convergence/02-evidence/check-broken.txt` | на фикстуре с дырой покрытия таблица называет категорию и пункт спеки, exit 1 |
 | К2.3 | Г4 | `tickets/formal-convergence/02-evidence/closure.txt` | `probe tickets/formal-convergence/02-evidence/closure.txt` | `--closure` пишет `00-closure.md` с таблицей «пункт → критерий → артефакт»; незакрытый пункт даёт exit 1 |
 | К2.4 | Г5 | `tickets/formal-convergence/02-evidence/pytest-criteria.txt` | `pytest tests/test_ticket_criteria.py::test_violation_categories` | десять категорий ловятся, чистый кейс зелёный, отложенный тест-узел не краснит `--check` |
 | К2.5 | Г5 | `tickets/formal-convergence/02-evidence/mutation.txt` | `probe tickets/formal-convergence/02-evidence/mutation.txt` | каждая из четырёх мутаций отключает свой механизм и краснит его тесты; вывод записан |

@@ -84,9 +84,11 @@ GATE_PHRASES = (
 SELF_CHECK_PHRASES = (
     "самопроверка нарезки",
     "после приёмки последнего тикета нарезки",
-    "тикетные грани бывшего чек-листа критика",
-    "по носителям, названным в строках",
-    "новых спек",
+    "гейт идёт механически",
+    "каждый пункт закрыт критерием",
+    "`validate_criteria.py --check`",
+    "пишет `00-obligations.md`",
+    "`00-logic-report.md`",
     "блокирующие рёбра отражают реальные зависимости",
     "демо-путь",
     "падают на базовом коммите",
@@ -580,10 +582,10 @@ def test_gate_and_self_check_contract_can_fail():
         assert any(f"forbidden phrase {phrase!r}" in error
                    for error in errors), (phrase, errors)
 
-    no_carriers = text.replace("по носителям,\n   названным в строках",
+    no_carriers = text.replace("каждый пункт закрыт критерием",
                                "по тикетам", 1)
     assert no_carriers != text
-    assert any("по носителям, названным в строках" in error
+    assert any("каждый пункт закрыт критерием" in error
                for error in _contract_errors(no_carriers))
 
     early_check = text.replace(
@@ -874,3 +876,25 @@ def test_reference_guard_can_fail():
     assert any("проект переопределяет его документом "
                "`docs/reference/quality-rule.md`" in error
                for error in _contract_errors(renamed))
+
+
+def test_criteria_table_shape() -> None:
+    """spec: docs/plans/formal-convergence.md#готово — Г3: таблица
+    «Критерии приёмки» с пятью полями, самопроверка валидатором и
+    логическим гейтом, стоп без `logika`."""
+    body = _parse(SKILL.read_text("utf-8"))[1]
+    for needle in ("Критерии\n  приёмки", "`К<n>.<m>`", "`проверяет`",
+                   "`артефакт`", "`проверка`", "`ожидание`",
+                   "`validate_criteria.py --check`", "`00-obligations.md`",
+                   "`00-logic-report.md`", "`logika`"):
+        assert needle in body, f"missing {needle}"
+
+
+def test_runbook_checklist_lines() -> None:
+    """spec: docs/plans/formal-convergence.md#готово — Г6: чек-лист
+    фазовых переходов несёт обе точки логики и валидатор."""
+    runbook = (REPO / "docs/ops/continue.md").read_text("utf-8")
+    for needle in ("`00-logic-spec.md`", "`00-obligations.md`",
+                   "`00-logic-report.md`", "`00-closure.md`",
+                   "логическая вычитка `logika`"):
+        assert needle in runbook, f"missing {needle}"

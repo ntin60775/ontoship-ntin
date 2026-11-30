@@ -1,0 +1,25 @@
+# Мутационные пробы — тикет 02
+
+## отключено: проверка покрытия
+$ python3 -m pytest -q tests/test_ticket_criteria.py::test_violation_categories[\u043f\u043e\u043a\u0440\u044b\u0442\u0438\u0435]
+FAILED tests/test_ticket_criteria.py::test_violation_categories[\u043f\u043e\u043a\u0440\u044b\u0442\u0438\u0435]
+1 failed in 0.06s
+[exit 1]
+
+## отключено: статическая разрешимость тест-ида
+$ python3 -m pytest -q tests/test_ticket_criteria.py::test_violation_categories[\u0442\u0435\u0441\u0442-\u0438\u0434]
+FAILED tests/test_ticket_criteria.py::test_violation_categories[\u0442\u0435\u0441\u0442-\u0438\u0434]
+1 failed in 0.06s
+[exit 1]
+
+## отключено: детекция цикла рёбер
+$ python3 -m pytest -q tests/test_ticket_criteria.py::test_violation_categories[\u0440\u0435\u0431\u0440\u043e]
+FAILED tests/test_ticket_criteria.py::test_violation_categories[\u0440\u0435\u0431\u0440\u043e]
+1 failed in 0.06s
+[exit 1]
+
+## отключено: проверка evidence-артефакта
+$ python3 -m pytest -q tests/test_ticket_criteria.py::test_violation_categories[\u0437\u0430\u043a\u0440\u044b\u0442\u0438\u0435]
+FAILED tests/test_ticket_criteria.py::test_violation_categories[\u0437\u0430\u043a\u0440\u044b\u0442\u0438\u0435]
+1 failed in 0.10s
+[exit 1]

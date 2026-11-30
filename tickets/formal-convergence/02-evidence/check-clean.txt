@@ -1,0 +1,4 @@
+$ validate_criteria.py --check --spec /tmp/tmpbf1qn_zz/spec.md --tickets /tmp/tmpbf1qn_zz/tickets/unit --root /tmp/tmpbf1qn_zz
+нарушений нет
+запись: /tmp/tmpbf1qn_zz/tickets/unit/00-obligations.md
+[exit 0]
