@@ -204,12 +204,9 @@ BLOCK = """\
 <!-- BEGIN ontoship -->
 ## База знаний (OntoShip)
 
-- Точка входа: [`docs/README.md`](docs/README.md) — главный индекс KB; у каждой папки
-  есть индекс `README.md`.
-- Ищи до ответа или записи: загрузи скилл `kb-search`. Движок лежит в
-  `.agents/skills/kb-search/gitmark.py`; корень — `.agents/skills`.
-- Новые или обновлённые документы: загрузи скилл `kb-curate` — сначала поиск, никогда
-  не дублируй.
+- Точка входа: [`docs/README.md`](docs/README.md) — главный индекс KB; у каждой папки есть индекс `README.md`.
+- Ищи до ответа или записи: загрузи скилл `kb-search`. Движок лежит в `.agents/skills/kb-search/gitmark.py`; корень — `.agents/skills`.
+- Новые или обновлённые документы: загрузи скилл `kb-curate` — сначала поиск, никогда не дублируй.
 - Сопровождение после правки документов:
 
   ```sh
@@ -218,22 +215,14 @@ BLOCK = """\
   python3 .agents/skills/kb-search/gitmark.py map -o docs-map.html
   ```
 
-- KB — это markdown + git: `.gitmark/`, `*-map.html` и `.scratch/` производные или
-  эфемерные — никогда не коммитятся.
+- KB — это markdown + git: `.gitmark/`, `*-map.html` и `.scratch/` производные или эфемерные — никогда не коммитятся.
 
 ## Вход в работу (OntoShip)
 
-- Изменения этого проекта идут через ship-флоу: скилл `ship` исполняет
-  один тикет за запуск — вручную командой `/ship`; свободные правки
-  в обход тикета не делаются — прямые решения оператора выше этого
-  правила.
-- Запрос плана открывает draft-спеку через скилл `grilling`; режим плана
-  харнесса не используется.
-- Состояние и порядок работы — [docs/ops/continue.md](docs/ops/continue.md):
-  сессия продолжается оттуда и берёт следующий тикет оттуда же.
-- Команды: «стартуй юнит» — открыть draft-спеку; `ship` — командой
-  `/ship` или «исполняй тикет N»; «деплой и обновление [имя_проекта]» —
-  скилл `deliver`.
+- Изменения этого проекта идут через ship-флоу: скилл `ship` исполняет один тикет за запуск — вручную командой `/ship`; свободные правки в обход тикета не делаются — прямые решения оператора выше этого правила.
+- Запрос плана открывает draft-спеку через скилл `grilling`; режим плана харнесса не используется.
+- Состояние и порядок работы — [docs/ops/continue.md](docs/ops/continue.md): сессия продолжается оттуда и берёт следующий тикет оттуда же.
+- Команды: «стартуй юнит» — открыть draft-спеку; `ship` — командой `/ship` или «исполняй тикет N»; «деплой и обновление [имя_проекта]» — скилл `deliver`.
 <!-- END ontoship -->
 """
 
@@ -287,8 +276,7 @@ updated: <дата>
 
 # Продолжение работы над проектом
 
-Это канонический старт каждой сессии. Источник истины — этот файл и тикеты,
-не память сессии.
+Это канонический старт каждой сессии. Источник истины — этот файл и тикеты, не память сессии.
 
 ## Состояние
 
@@ -308,11 +296,7 @@ updated: <дата>
 
 ## Стартовый промпт
 
-Текст, с которого открывается сессия. Чек-лист фазовых переходов:
-вычитка спеки перед план-гейтом — скилл `grilling`; проекционная
-валидация после план-гейта, до нарезки — скилл `critic`; самопроверка
-после приёмки нарезки — скилл `to-tickets`; ревью-панель перед merge —
-скилл `ship`.
+Текст, с которого открывается сессия. Чек-лист фазовых переходов: вычитка спеки перед план-гейтом — скилл `grilling`; проекционная валидация после план-гейта, до нарезки — скилл `critic`; самопроверка после приёмки нарезки — скилл `to-tickets`; ревью-панель перед merge — скилл `ship`.
 """
 
 CONTINUE_FENCE = re.compile(r"^```markdown\n(.*?)^```$", re.MULTILINE | re.DOTALL)
@@ -443,6 +427,36 @@ def _continue_skeleton(text: str) -> str:
         raise ValueError(f"expected one ```markdown fence, found {len(matches)}: "
                          "a second skeleton block appeared in the skill")
     return matches[0]
+
+
+def _continuation_lines(text: str) -> list[int]:
+    """Numbers of lines continuing a paragraph: DSH reads such a paragraph as
+    a hard-wrapped one and `verify-md-wrap` goes red. Frontmatter and fenced
+    code are machine layers, never continuations; a list item opens a
+    paragraph, so its indented tail continues that item."""
+    lines = text.splitlines()
+    start = 0
+    if lines and lines[0].strip() == "---":
+        for index in range(1, len(lines)):
+            if lines[index].strip() == "---":
+                start = index + 1
+                break
+    out: list[int] = []
+    fence = prev_body = False
+    for number, line in enumerate(lines[start:], start + 1):
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            fence = not fence
+            prev_body = False
+            continue
+        if fence or not stripped:
+            prev_body = False
+            continue
+        structural = stripped.startswith(("#", "- ", "<!--", "---", ">", "|"))
+        if not structural and prev_body:
+            out.append(number)
+        prev_body = True
+    return out
 
 
 def _contract_errors(text: str) -> list[str]:
@@ -647,6 +661,22 @@ def test_block_is_verbatim_and_has_one_marker_pair():
     assert text.count(BEGIN) == text.count(END) == 3
 
 
+def test_templates_keep_one_paragraph_per_line():
+    """target: issue 14 — шаблон `init` краснил DSH `verify-md-wrap`: обёрнутый
+    пункт блока и обёрнутые абзацы скелета читаются как абзац из нескольких
+    строк. Шаблон обязан держать один абзац на одну физическую строку."""
+    for name, template in (("блок", BLOCK), ("скелет", CONTINUE_SKELETON)):
+        wrapped = _continuation_lines(template)
+        assert wrapped == [], f"{name}: абзац перенесён на строки {wrapped}"
+
+
+def test_paragraph_guard_reddens_on_wrapped_sample():
+    """target: issue 14 — guard обязан видеть оба вида переноса: пункт списка
+    с отступом и абзац скелета без отступа, иначе он зелёный вхолостую."""
+    wrapped = "- пункт\n  продолжение\n\nабзац\nпродолжение\n"
+    assert _continuation_lines(wrapped) == [2, 5]
+
+
 def test_entry_section_rules_are_pinned_and_mutation_reddens():
     """spec: docs/plans/entry-and-continuity.md#готово (1, 3) — секция
     «Вход в работу»: ship-правило с `/ship`, запрет план-режима без
@@ -671,11 +701,11 @@ def test_entry_section_rules_are_pinned_and_mutation_reddens():
     assert _contract_errors(flipped), "negation flip did not redden"
 
     # Step order: the state rule and the command bullet swap.
-    state = ("- Состояние и порядок работы — [docs/ops/continue.md](docs/ops/continue.md):\n"
-             "  сессия продолжается оттуда и берёт следующий тикет оттуда же.\n")
-    commands = ("- Команды: «стартуй юнит» — открыть draft-спеку; `ship` — командой\n"
-                "  `/ship` или «исполняй тикет N»; «деплой и обновление [имя_проекта]» —\n"
-                "  скилл `deliver`.\n")
+    state = ("- Состояние и порядок работы — [docs/ops/continue.md](docs/ops/continue.md): "
+             "сессия продолжается оттуда и берёт следующий тикет оттуда же.\n")
+    commands = ("- Команды: «стартуй юнит» — открыть draft-спеку; `ship` — командой "
+                "`/ship` или «исполняй тикет N»; «деплой и обновление [имя_проекта]» — "
+                "скилл `deliver`.\n")
     assert state in text and commands in text
     swapped = text.replace(state + commands, commands + state)
     assert swapped != text
@@ -720,8 +750,7 @@ def test_block_carries_no_chain_vocabulary():
                for error in errors), errors
 
     reverted = text.replace(
-        "скилл `ship` исполняет\n"
-        "  один тикет за запуск — вручную командой `/ship`;",
+        "скилл `ship` исполняет один тикет за запуск — вручную командой `/ship`;",
         "скилл `ship` вызывается\n"
         "  командой `/ship`, один тикет за запуск;", 1)
     assert reverted != text
@@ -772,7 +801,7 @@ def test_continue_skeleton_contract_can_fail():
                for error in _contract_errors(renamed_section))
 
     lost_item = text.replace(
-        "самопроверка\nпосле приёмки нарезки — скилл `to-tickets`;", "", 1)
+        "самопроверка после приёмки нарезки — скилл `to-tickets`;", "", 1)
     assert lost_item != text
     assert any("checklist item" in error
                for error in _contract_errors(lost_item))
