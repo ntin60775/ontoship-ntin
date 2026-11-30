@@ -1307,3 +1307,13 @@ def test_dsh_ship_contract_can_fail():
     assert no_fork != text
     assert any("spawn, не `subagent_fork`" in error
                for error in _contract_errors(no_fork))
+
+
+def test_gate_records_before_worktree() -> None:
+    """spec: docs/plans/formal-convergence.md#готово — Г3: до worktree
+    сверяются записи логического гейта и валидатора, вердикт назван."""
+    text = SKILL.read_text("utf-8")
+    start = text.index("**Worktree.**")
+    step = text[start:text.index("**Реализация.**", start)]
+    for needle in ("00-logic-report.md", "00-obligations.md", "вердикт"):
+        assert needle in step, f"missing {needle}"

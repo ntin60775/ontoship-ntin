@@ -1,0 +1,4 @@
+$ validate_criteria.py --check --spec /tmp/tmp4hum689e/spec.md --tickets /tmp/tmp4hum689e/tickets --root /tmp/tmp4hum689e
+✗ покрытие | Г3 | пункт не покрыт ни одним критерием
+нарушений: 1
+[exit 1]

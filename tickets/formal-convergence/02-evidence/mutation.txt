@@ -1,0 +1,25 @@
+# Мутационные пробы — тикет 02
+
+## механизм: покрытие
+$ python3 -m pytest -q tests/test_ticket_criteria.py::test_violation_categories[\u043f\u043e\u043a\u0440\u044b\u0442\u0438\u0435]
+FAILED tests/test_ticket_criteria.py::test_violation_categories[\u043f\u043e\u043a\u0440\u044b\u0442\u0438\u0435]
+1 failed in 0.05s
+[exit 1]
+
+## механизм: тест-ид
+$ python3 -m pytest -q tests/test_ticket_criteria.py::test_violation_categories[\u0442\u0435\u0441\u0442-\u0438\u0434]
+FAILED tests/test_ticket_criteria.py::test_violation_categories[\u0442\u0435\u0441\u0442-\u0438\u0434]
+1 failed in 0.06s
+[exit 1]
+
+## механизм: ребро
+$ python3 -m pytest -q tests/test_ticket_criteria.py::test_violation_categories[\u0440\u0435\u0431\u0440\u043e]
+FAILED tests/test_ticket_criteria.py::test_violation_categories[\u0440\u0435\u0431\u0440\u043e]
+1 failed in 0.06s
+[exit 1]
+
+## механизм: закрытие
+$ python3 -m pytest -q tests/test_ticket_criteria.py::test_violation_categories[\u0437\u0430\u043a\u0440\u044b\u0442\u0438\u0435]
+FAILED tests/test_ticket_criteria.py::test_violation_categories[\u0437\u0430\u043a\u0440\u044b\u0442\u0438\u0435]
+1 failed in 0.06s
+[exit 1]

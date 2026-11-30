@@ -1,0 +1,9 @@
+$ python3 skills/to-tickets/validate_criteria.py --closure --spec docs/plans/formal-convergence.md --tickets tickets/formal-convergence --root .
+✗ закрытие | К3.3 | артефакт не существует или пуст: tickets/formal-convergence/03-evidence/closure.md
+нарушений: 1
+[exit 1]
+
+$ python3 skills/to-tickets/validate_criteria.py --closure --spec docs/plans/formal-convergence.md --tickets tickets/formal-convergence --root .
+нарушений нет
+запись: tickets/formal-convergence/00-closure.md
+[exit 0]

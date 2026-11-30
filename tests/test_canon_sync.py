@@ -206,9 +206,15 @@ METHOD_ANCHORS = (
     "председатель сводит, независимость держится входом",
     "механические гейты пака",
     "канон > стандарты проекта > пак команды > пак стека > базовый документ",
-    "каждый пункт «Готово» спеки закрыт тикетом",
+    "каждый пункт «Готово» спеки закрыт критерием",
     "P3 — не долг, а триаж",
     "пустой реестр зацепок называет «открытых зацепок нет»",
+    # formal-convergence Г1: нарезка замыкается логическим гейтом и
+    # валидатором критериев; записи гейтов живут в каталоге юнита.
+    "`validate_criteria.py --check`",
+    "`00-logic-report.md`",
+    "`00-obligations.md`",
+    "логическая вычитка `logika`",
     *TRIVIALITY_ANCHORS,
 )
 
@@ -267,6 +273,7 @@ BOUNDARIES_ANCHORS = (
     "Самодостаточность = DSH без team/stack-бандлов",
     "примитивы DSH и живой каталог моделей — хост-требование",
     "пак команды (стандарты, проект) ≠ OntoShip Team (ведение, профиль)",
+    "пререквизит профиля, не бандл ядра",
     "объявление team→core",
     "method-contract.json",
     "Без team читателя контракта нет",
@@ -740,3 +747,13 @@ def test_parity_mutations_can_fail(tmp_path: Path) -> None:
     page = seed("page2.md", "skills/testing/references/quality-rule.md.")
     assert not _page_names_carrier(
         page, "skills/testing/references/quality-rule.md")
+
+
+def test_gate_anchors_in_canon_and_mirror() -> None:
+    """spec: docs/plans/formal-convergence.md#готово — Г1: канон и зеркало
+    несут логический гейт, валидатор критериев и пререквизит `logika`."""
+    for anchor in ("`validate_criteria.py --check`", "`00-logic-report.md`",
+                   "`00-obligations.md`", "логическая вычитка `logika`"):
+        assert _missing_carriers(anchor, METHOD_CARRIERS) == [], anchor
+    assert _missing_carriers("пререквизит профиля, не бандл ядра",
+                             BOUNDARIES_CARRIERS) == []
