@@ -64,7 +64,7 @@ zcode-адаптер; `docs/ops/continue.md` хранит `MISSING_CREDENTIAL`. 
 
 DSH даёт нативные инструменты, которых хватает методу: `ask_user_question`
 для фронтира и план-гейта; `subagent` с `provider`, `model` и
-`reasoning_effort` для ролей и кураторов; `create_worktree` для изоляции
+`reasoning_effort` для ролей и кураторов; `enter_worktree` для изоляции
 ship. `workflow` для онто-дока не используется: его `agent()` принимает
 только `provider` и `model`, а `effort` объявлен deferred
 (`packages/workflow/workflow-ptc/src/runtime.ts`), тогда как уровень
@@ -200,7 +200,8 @@ ship. `workflow` для онто-дока не используется: его 
    родителя; прогон пишет только внутри root. ZCode-файл
    `.zcode/workflows/onto-doc.dwf.ts` остаётся для ZCode.
 6. **Ship.** В DSH ship вызывает пользователь командой `/ship`; worktree —
-   `create_worktree`, когда инструмент есть, иначе `git worktree`;
+   `enter_worktree`, отсутствие инструмента — пробел окружения и
+   остановка, не подмена `git worktree`;
    определения ролей в `.zcode/agents/` не нужны; сверка маршрутов — по
    `list_subagent_models`.
 7. **Legacy-поправки.** `docs/plans/review-config.md` получает приписку:
@@ -237,8 +238,8 @@ ship. `workflow` для онто-дока не используется: его 
    стережёт её; старая запись «DSH и Qoder — вне плана» снята для DSH,
    Qoder остаётся пробелом. Живой прогон: четыре роли на маршрутах из
    конфига, один отчёт, пометка фолбэка, если он был. Ship называет
-   инструмент worktree: `create_worktree`, когда он есть, иначе
-   `git worktree`. Первый ship юнита идёт командой `/ship` в DSH-сессии.
+   инструмент worktree: `enter_worktree`, без подмены `git worktree`.
+   Первый ship юнита идёт командой `/ship` в DSH-сессии.
    Доказательство: карточка/лог прогона, отчёт, тест.
 4. **Критик DSH.** `skills/critic/SKILL.md` несёт проверку модели через
    `list_subagent_models` и модель сессии из runtime-контекста с

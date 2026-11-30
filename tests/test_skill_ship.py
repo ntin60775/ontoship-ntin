@@ -264,7 +264,8 @@ PROJECTION_GATE_PHRASES = (
 # The DSH branch (dsh-adaptation ticket 01): spawn with an explicit route and
 # effort in one message; routes are checked against the live host listing,
 # generated role definitions are a ZCode-only step; the operator command is
-# `/ship`; the worktree tool falls back to plain git.
+# `/ship`; the worktree is `enter_worktree` — no `git worktree` fallback, an
+# absent tool is a named environment gap.
 DSH_COMMON_PHRASES = (
     "`subagent`",
     "spawn, не `subagent_fork`",
@@ -276,8 +277,10 @@ DSH_COMMON_PHRASES = (
 )
 DSH_SKILL_PHRASES = DSH_COMMON_PHRASES + (
     "`/ship`",
-    "`create_worktree`",
+    "`enter_worktree`",
+    "`exit_worktree`",
     "`git worktree`",
+    "подмены командой `git worktree` нет",
     "сгенерированные определения ролей не нужны",
 )
 DSH_PANEL_PHRASES = DSH_COMMON_PHRASES + (
@@ -1209,8 +1212,8 @@ def test_dsh_panel_procedure_is_named():
 def test_dsh_ship_branch_is_named():
     """spec: docs/plans/dsh-adaptation.md#готово — «Готово» 3: сверка в ship
     идёт по `list_subagent_models`, сгенерированные определения ролей не
-    нужны, ship вызывается как `/ship`, worktree — `create_worktree` или
-    `git worktree`."""
+    нужны, ship вызывается как `/ship`, worktree — `enter_worktree` без
+    подмены командой `git worktree`."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)
     for phrase in DSH_SKILL_PHRASES:
@@ -1278,8 +1281,9 @@ def test_dsh_panel_contract_can_fail():
 
 def test_dsh_ship_contract_can_fail():
     """invariant: docs/decisions/ontoship-core.md#одно правило качества —
-    the ship contract rejects a lost `/ship`, a lost create_worktree, a lost
-    live route check, a restored generator requirement and a lost spawn."""
+    the ship contract rejects a lost `/ship`, a lost enter_worktree and
+    exit_worktree, a restored `git worktree` fallback, a lost live route
+    check, a restored generator requirement and a lost spawn."""
     text = SKILL.read_text("utf-8")
     assert _contract_errors(text) == []
 
@@ -1287,9 +1291,19 @@ def test_dsh_ship_contract_can_fail():
     assert no_command != text
     assert any("`/ship`" in error for error in _contract_errors(no_command))
 
-    no_create = text.replace("`create_worktree`", "`git worktree`")
-    assert no_create != text
-    assert any("`create_worktree`" in error for error in _contract_errors(no_create))
+    no_enter = text.replace("`enter_worktree`", "`worktree`")
+    assert no_enter != text
+    assert any("`enter_worktree`" in error for error in _contract_errors(no_enter))
+
+    no_exit = text.replace("`exit_worktree`", "`git worktree remove`")
+    assert no_exit != text
+    assert any("`exit_worktree`" in error for error in _contract_errors(no_exit))
+
+    fallback = text.replace("Подмены командой `git worktree` нет",
+                            "иначе `git worktree`")
+    assert fallback != text
+    assert any("подмены командой" in error
+               for error in _contract_errors(fallback))
 
     no_live = text.replace("`list_subagent_models`", "`models`", 1)
     assert no_live != text
