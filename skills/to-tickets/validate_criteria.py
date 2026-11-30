@@ -28,7 +28,7 @@ from pathlib import Path
 CRITERION_ID_RE = re.compile(r"К\d+\.\d+")
 PYTEST_RE = re.compile(r"pytest\s+(\S+)::(\w+)")
 PROBE_RE = re.compile(r"probe\s+(\S+)")
-EVIDENCE_RE = re.compile(r"^tickets/[^/]+/(\d{2})-evidence/.+")
+EVIDENCE_RE = re.compile(r"^(.+)/(\d{2})-evidence/.+")
 
 
 def force_utf8_output() -> None:
@@ -55,10 +55,11 @@ def _section(text: str, title: str) -> str | None:
     return "\n".join(body) if found else None
 
 
-def _spec_ids(text: str) -> tuple[list[str], list[str]]:
-    """ID пунктов «Готово» (первый `Г<n>` строки списка) и дубли."""
+def _spec_ids(text: str) -> tuple[list[str], list[str], list[str]]:
+    """ID пунктов «Готово», дубли и пункты без ID."""
     ids: list[str] = []
     dups: list[str] = []
+    missing: list[str] = []
     for line in (_section(text, "## Готово") or "").splitlines():
         if re.match(r"\s*[-*]\s", line):
             match = re.search(r"Г(\d+)", line)
@@ -68,7 +69,9 @@ def _spec_ids(text: str) -> tuple[list[str], list[str]]:
                     dups.append(gid)
                 else:
                     ids.append(gid)
-    return ids, dups
+            else:
+                missing.append(line.strip()[:60])
+    return ids, dups, missing
 
 
 def _node_exists(path: Path, test: str) -> bool:
@@ -109,12 +112,19 @@ def validate(spec_text: str, tickets_dir: Path, root: Path,
     """Нарушения, отложенные тест-иды, ID спеки, покрытие и артефакты."""
     violations: list[tuple[str, str, str]] = []
     deferred: list[tuple[str, str]] = []
-    spec_ids, dups = _spec_ids(spec_text)
+    spec_ids, dups, missing = _spec_ids(spec_text)
     if not spec_ids:
         violations.append(("форма", "спека", "нет пунктов «Готово» с ID Г<n>"))
     for gid in dups:
         violations.append(("форма", "спека", f"дубль ID пункта {gid}"))
+    for item in missing:
+        violations.append(("форма", "спека",
+                           f"пункт «Готово» без ID Г<n>: {item}"))
     spec_set = set(spec_ids)
+    try:
+        prefix = tickets_dir.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        prefix = tickets_dir.name
     coverage: dict[str, list[str]] = {gid: [] for gid in spec_ids}
     artifacts: dict[str, str] = {}
 
@@ -165,6 +175,14 @@ def validate(spec_text: str, tickets_dir: Path, root: Path,
             rows = _criteria_rows(table)
             if not rows:
                 violations.append(("форма", place, "таблица критериев пуста"))
+            for line in table.splitlines():
+                cells = [cell.strip().replace("`", "")
+                         for cell in line.strip().strip("|").split("|")]
+                if cells and cells[0].startswith("К") \
+                        and not CRITERION_ID_RE.fullmatch(cells[0]):
+                    violations.append(
+                        ("форма", place,
+                         f"строка критерия с кривым ID: {cells[0][:20]}"))
         for cells in rows:
             cid = cells[0]
             if cid in seen_ids:
@@ -190,10 +208,12 @@ def validate(spec_text: str, tickets_dir: Path, root: Path,
                 violations.append(("артефакт", cid, "поле «артефакт» пусто"))
             elif _is_path(artifact):
                 evidence = EVIDENCE_RE.match(artifact)
-                if not evidence or int(evidence.group(1)) != number:
+                if (not evidence or evidence.group(1) != prefix
+                        or int(evidence.group(2)) != number):
                     violations.append(
                         ("артефакт", cid,
-                         f"артефакт-путь вне <NN>-evidence тикета: {artifact}"))
+                         f"артефакт-путь не в {prefix}/<NN>-evidence/: "
+                         f"{artifact}"))
             artifacts[cid] = artifact
             if not expect:
                 violations.append(("ожидание", cid, "поле «ожидание» пусто"))
@@ -210,11 +230,18 @@ def validate(spec_text: str, tickets_dir: Path, root: Path,
                                            f"тест-узел не разрешается: {check}"))
                     else:
                         deferred.append((cid, check))
-            if closure and artifact and _is_path(artifact):
-                artifact_path = root / artifact
-                if not artifact_path.is_file() or artifact_path.stat().st_size == 0:
-                    violations.append(("закрытие", cid,
-                                       f"артефакт не существует или пуст: {artifact}"))
+            if closure and artifact:
+                if not _is_path(artifact):
+                    violations.append(
+                        ("закрытие", cid,
+                         f"артефакт не путь, evidence не проверить: {artifact}"))
+                else:
+                    artifact_path = root / artifact
+                    if not artifact_path.is_file() \
+                            or artifact_path.stat().st_size == 0:
+                        violations.append(
+                            ("закрытие", cid,
+                             f"артефакт не существует или пуст: {artifact}"))
 
     for gid in spec_ids:
         if not coverage[gid]:
@@ -319,12 +346,18 @@ def main(argv: list[str] | None = None) -> int:
     violations, deferred, spec_ids, coverage, artifacts = validate(
         spec_text, tickets_dir, Path(args.root), args.closure)
     out = Path(args.out) if args.out else tickets_dir
-    out.mkdir(parents=True, exist_ok=True)
-    if args.check:
-        report = write_obligations(out, spec_path, tickets_dir, violations,
-                                   deferred, spec_ids, coverage)
-    else:
-        report = write_closure(out, spec_ids, coverage, artifacts, violations)
+    try:
+        out.mkdir(parents=True, exist_ok=True)
+        if args.check:
+            report = write_obligations(out, spec_path, tickets_dir, violations,
+                                       deferred, spec_ids, coverage)
+        else:
+            report = write_closure(out, spec_ids, coverage, artifacts,
+                                   violations)
+    except OSError as e:
+        print(f"validate_criteria: запись гейта не удалась: {e}",
+              file=sys.stderr)
+        return 2
     if violations:
         for cat, place, statement in violations:
             print(f"✗ {cat} | {place} | {statement}")

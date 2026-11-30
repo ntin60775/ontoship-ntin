@@ -7,5 +7,5 @@ $ sed -n '/formal-convergence/,/registry-source/p' docs/ops/continue.md
 тикеты 01–03 исполнены одним проходом по команде оператора «шип весь
 юнит»: формат критериев и контур гейтов, валидатор
 `validate_criteria.py`, догфуд и закрытие. Логический гейт по тикетам —
-6 находок, внесены. Контур: 902 passed, lint --strict чист; закрытие —
+6 находок, внесены. Контур: 906 passed, lint --strict чист; закрытие —
 `tickets/formal-convergence/00-closure.md`.

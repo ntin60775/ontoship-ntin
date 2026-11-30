@@ -734,9 +734,12 @@ b12e4d0, ишью #4 (дефект продюсера из репетиции or
 утверждена на план-гейте 2026-11-30 (решения 1–7), гейт проекций
 пройден (консилиум 3/3, 28 → 21 находка, все внесены) —
 [00-projection-report.md](formal-convergence/00-projection-report.md).
-Нарезка — пилот нового флоу: логический гейт по тикетам
+Нарезка — пилот нового флоу: логический гейт по спеке
+([00-logic-spec.md](formal-convergence/00-logic-spec.md)) и по тикетам
 ([00-logic-report.md](formal-convergence/00-logic-report.md), 6 находок,
-внесены) и [00-slicing-check.md](formal-convergence/00-slicing-check.md).
+внесены), машинная самопроверка
+([00-obligations.md](formal-convergence/00-obligations.md),
+[00-slicing-check.md](formal-convergence/00-slicing-check.md)).
 Исполнен одним проходом по команде оператора «шип весь юнит».
 
 | # | тикет | блокируется |

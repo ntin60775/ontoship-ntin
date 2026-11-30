@@ -90,8 +90,7 @@ def _run(args: list[str], env: dict | None = None) -> subprocess.CompletedProces
 
 @pytest.fixture()
 def validator():
-    """The validator module imported by path, the bundle dir on sys.path."""
-    sys.path.insert(0, str(BUNDLE))
+    """The validator module imported by path."""
     try:
         spec = importlib.util.spec_from_file_location("validate_criteria", VALIDATOR)
         module = importlib.util.module_from_spec(spec)
@@ -99,7 +98,6 @@ def validator():
         spec.loader.exec_module(module)
         yield module
     finally:
-        sys.path.remove(str(BUNDLE))
         sys.modules.pop("validate_criteria", None)
 
 
@@ -107,8 +105,8 @@ def _unit(tmp_path: Path) -> dict:
     """Чистый юнит: спека с Г1/Г2, два тикета, критерии покрывают оба."""
     spec = tmp_path / "spec.md"
     spec.write_text(SPEC, "utf-8")
-    tickets = tmp_path / "tickets"
-    tickets.mkdir()
+    tickets = tmp_path / "tickets" / "unit"
+    tickets.mkdir(parents=True)
     (tickets / "01-alpha.md").write_text(TICKET_01, "utf-8")
     (tickets / "02-beta.md").write_text(TICKET_02, "utf-8")
     return {"spec": spec, "tickets": tickets, "root": tmp_path}
@@ -344,3 +342,47 @@ def test_output_is_utf8_in_the_c_locale(tmp_path: Path):
                        "PYTHONIOENCODING": "ascii"})
     assert result.returncode == 0, result.stderr
     assert "нарушений нет" in result.stdout
+
+
+def test_spec_item_without_id_reddens_form(tmp_path: Path):
+    """spec: docs/plans/formal-convergence.md#готово — Г4: пункт «Готово» без
+    ID не выпадает молча, а даёт нарушение формы."""
+    unit = _unit(tmp_path)
+    _edit(unit["spec"], "## Рамки", "- **пункт без ID.** Текст.\n\n## Рамки")
+    result = _run(_args(unit, "--check"))
+    assert result.returncode == 1
+    assert "| форма |" in _report(unit, "--check")
+
+
+def test_foreign_slug_artifact_reddens_artifact(tmp_path: Path):
+    """spec: docs/plans/formal-convergence.md#готово — Г4: evidence чужого
+    юнита не закрывает критерий."""
+    unit = _unit(tmp_path)
+    _edit(unit["tickets"] / "01-alpha.md",
+          "`tickets/unit/01-evidence/a.txt`",
+          "`tickets/other/01-evidence/a.txt`")
+    result = _run(_args(unit, "--check"))
+    assert result.returncode == 1
+    assert "| артефакт |" in _report(unit, "--check")
+
+
+def test_named_output_fails_closure_evidence(tmp_path: Path):
+    """spec: docs/plans/formal-convergence.md#готово — Г9: машинное закрытие
+    требует evidence-файл, названный вывод её не заменяет."""
+    unit = _unit(tmp_path)
+    _close(unit)
+    _edit(unit["tickets"] / "01-alpha.md",
+          "`tickets/unit/01-evidence/a.txt`", "`вывод pytest`")
+    result = _run(_args(unit, "--closure"))
+    assert result.returncode == 1
+    assert "| закрытие |" in _report(unit, "--closure")
+
+
+def test_malformed_criterion_id_reddens_form(tmp_path: Path):
+    """spec: docs/plans/formal-convergence.md#готово — Г4: строка таблицы с
+    кривым ID критерия — нарушение формы, а не молчаливый пропуск."""
+    unit = _unit(tmp_path)
+    _edit(unit["tickets"] / "01-alpha.md", "| К1.1 | Г1 |", "| К1 | Г1 |")
+    result = _run(_args(unit, "--check"))
+    assert result.returncode == 1
+    assert "| форма |" in _report(unit, "--check")

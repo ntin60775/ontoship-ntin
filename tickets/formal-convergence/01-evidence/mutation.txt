@@ -1,36 +1,35 @@
 # Мутационные пробы — тикет 01
 
-## убрали ID `Г<n>` из grilling
+База: игл нового формата на базовом коммите нет, поэтому краснота
+доказывается мутацией возврата старого текста — тест падает ровно
+на своей игле.
+
+## убрали требование ID `Г<n>` из grilling
 $ python3 -m pytest -q tests/test_skill_grilling.py::test_spec_items_carry_gotovo_ids
-=========================== short test summary info ============================
 FAILED tests/test_skill_grilling.py::test_spec_items_carry_gotovo_ids - Asser...
 1 failed in 0.03s
 [exit 1]
 
 ## убрали имя валидатора из to-tickets
 $ python3 -m pytest -q tests/test_skill_to_tickets.py::test_criteria_table_shape
-=========================== short test summary info ============================
 FAILED tests/test_skill_to_tickets.py::test_criteria_table_shape - AssertionE...
-1 failed in 0.03s
+1 failed in 0.04s
 [exit 1]
 
 ## убрали запись логического гейта из ship
 $ python3 -m pytest -q tests/test_skill_ship.py::test_gate_records_before_worktree
-=========================== short test summary info ============================
 FAILED tests/test_skill_ship.py::test_gate_records_before_worktree - Assertio...
-1 failed in 0.04s
+1 failed in 0.03s
 [exit 1]
 
 ## убрали `00-obligations.md` из зеркала
 $ python3 -m pytest -q tests/test_canon_sync.py::test_gate_anchors_in_canon_and_mirror
-=========================== short test summary info ============================
 FAILED tests/test_canon_sync.py::test_gate_anchors_in_canon_and_mirror - Asse...
 1 failed in 0.03s
 [exit 1]
 
 ## убрали строку `00-closure.md` из runbook
 $ python3 -m pytest -q tests/test_skill_to_tickets.py::test_runbook_checklist_lines
-=========================== short test summary info ============================
 FAILED tests/test_skill_to_tickets.py::test_runbook_checklist_lines - Asserti...
 1 failed in 0.03s
 [exit 1]
