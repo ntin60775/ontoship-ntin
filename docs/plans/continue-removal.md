@@ -3,7 +3,7 @@ node_type: plan
 title: continue-removal — файл состояния уходит из метода
 service: _platform
 status: active
-unit: open
+unit: done
 updated: 2026-12-01
 tags: [plan, method, state, tracker, init, deliver]
 links:

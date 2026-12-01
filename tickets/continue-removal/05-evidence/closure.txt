@@ -9,3 +9,8 @@ $ python3 skills/to-tickets/validate_criteria.py --closure --spec docs/plans/con
 нарушений нет
 запись: tickets/continue-removal/00-closure.md
 exit=0
+
+$ validate_criteria.py --closure ... (финишная приёмка: unit: done)
+нарушений нет
+запись: tickets/continue-removal/00-closure.md
+exit=0
