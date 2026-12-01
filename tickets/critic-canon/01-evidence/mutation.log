@@ -1,0 +1,40 @@
+# Мутационная проба нового дерева (чувствительность якорей)
+
+## A. Клауза канона §«Три фазы»: «Нарушение инварианта — P1 по определению» → «P2 по умолчанию»
+мутация применена
+F                                                                        [100%]
+=================================== FAILURES ===================================
+E   AssertionError: the canon §«Три фазы» lost 'нарушение инварианта — P1 по определению'
+    assert 'нарушение инварианта — p1 по определению' in ' 1. grilling — интервью. факты — работа агента; решения — работа оператора. тривиальные обратимые решения при полных ...механические гейты пака — конфиги-данные, которые исполняет ядро в окружении проекта; права на гейты остаются у ядра. '
+     +  where 'нарушение инварианта — p1 по определению' = _flat('нарушение инварианта — P1 по определению')
+/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/critic-canon-ship/tests/test_canon_sync.py:784: AssertionError: the canon §«Три фазы» lost 'нарушение инварианта — P1 по определению'
+=========================== short test summary info ============================
+FAILED tests/test_canon_sync.py::test_critic_invariant_priority_clause - Asse...
+1 failed in 0.02s
+
+## B. Зеркало skills/ship/references/method-phases.md: «снятие — решением оператора …» → «снятие — решением агента»
+мутация применена
+F                                                                        [100%]
+=================================== FAILURES ===================================
+E   AssertionError: the mirror lost 'снятие — решением оператора об изменении инварианта либо правкой спеки'
+    assert ['skills/ship...od-phases.md'] == []
+      
+      Left contains one more item: 'skills/ship/references/method-phases.md'
+      Use -v to get more diff
+/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/critic-canon-ship/tests/test_canon_sync.py:786: AssertionError: the mirror lost 'снятие — решением оператора об изменении инварианта либо правкой спеки'
+=========================== short test summary info ============================
+FAILED tests/test_canon_sync.py::test_critic_invariant_priority_clause - Asse...
+1 failed in 0.02s
+
+## C. critic/SKILL.md: «хардкод-списка содержимого корпуса в скилле нет» → «хранит список инвариантов в скилле»
+мутация применена
+F                                                                        [100%]
+=================================== FAILURES ===================================
+E   assert ["first-pass:... скилле нет'"] == []
+      
+      Left contains one more item: "first-pass: section «первый проход» lost 'хардкод-списка содержимого корпуса в скилле нет'"
+      Use -v to get more diff
+/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/critic-canon-ship/tests/test_skill_critic.py:500: assert ["first-pass:... скилле нет'"] == []
+=========================== short test summary info ============================
+FAILED tests/test_skill_critic.py::test_first_pass_norm - assert ["first-pass...
+1 failed in 0.02s

@@ -27,8 +27,54 @@ import test_role_registry  # reuse: the config pool reader, not duplicated
 REPO = Path(__file__).resolve().parent.parent
 SKILL = REPO / "skills" / "critic" / "SKILL.md"
 CONFIG = REPO / ".agents" / "config.toml"
+ONTOLOGY = REPO / "docs" / "ontology.md"
 NAME_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 DESCRIPTION_MAX = 500
+
+FIRST_PASS_PHRASES = (
+    "первый проход гейта проекций защищает уже работающие и стабильные",
+    "внутреннее качество спеки — второй проход",
+    "отдельный `subagent` на `[agents.critic]` последовательно",
+    "до членов, члены стартуют после его отчёта",
+    "`tickets/<slug>/00-consilium/first-pass.md`",
+    "Консилиум до первого прохода не запускается",
+    "Корпус — четыре источника",
+    "содержимое читается живьём и растёт без правки скилла",
+    "хардкод-списка содержимого корпуса в скилле нет",
+    "канон-арбитр целиком",
+    "I1–I6 и I8–I10",
+    "I7 вне ядра",
+    "`invariant:`-маркеры тестов",
+    "`unit: done` без пометки вытеснения",
+    "Открытые спеки (`unit: open`) вне корпуса",
+    "Стабильность — принадлежность источнику, не давность",
+    "`docs/reference/critic-corpus.md`",
+    "написал свой, бери его",
+    "названный пробел",
+    "каждый пункт «Готово»",
+    "«Решений», «Рамок» и «Ограничений»",
+    "сверяется с корпусом",
+    "Нарушение инварианта — P1 по определению",
+    "общий путь «принять риск» к нему не применяется",
+    "решением оператора об изменении инварианта либо правкой спеки",
+    "Расхождение корпуса",
+    "канон — арбитр приоритета",
+    "не P1 спеки",
+    "блок-цитата «Заменено»",
+    "датированная приписка",
+    "снятая припиской, контрактом не является",
+    "Предполётная сверка `[agents.critic]`",
+    "`list_subagent_models`",
+    "одна повторная проба",
+    "статус «первый проход выпал»",
+    "вердикт не пишется",
+    "«инварианты сохранены»",
+    "«инварианты задеты»",
+    "Вердикт вносит в отчёт гейта основная сессия",
+    "отвергнутая триажем находка вердикт «задеты» не несёт",
+    "по требованию оператора после правки спеки",
+    "новый вердикт заменяет прежний",
+)
 
 FOCUS_PHRASES = (
     "три брифа",
@@ -101,6 +147,10 @@ TRIAGE_PHRASES = (
 REPORT_PHRASES = (
     "`tickets/<slug>/00-projection-report.md`",
     "прогон: дата, спека",
+    # critic-canon Г2: the gate report carries the first-pass section and the
+    # verdict line; the raw report stays a raw report, not a gate record.
+    "первый проход: маршрут, уровень, статус, находки и ссылка на сырой",
+    "строку вердикта «инварианты сохранены» или «инварианты задеты»",
     "состав: члены (маршрут, уровень, фокус, статус, идентификатор)",
     "председатель (маршрут, уровень, статус, идентификатор)",
     "ссылки на сырые отчёты и сводку",
@@ -108,7 +158,7 @@ REPORT_PHRASES = (
     "триаж находок — подтверждена или отвергнута, причина",
     "расхождения и пробелы покрытия, включая кворумный",
     "решения оператора и запись гейта",
-    "`to-tickets` проверяет файл",
+    "`to-tickets` проверяет файл и строку вердикта",
 )
 PROBE_PHRASES = (
     "Ручная проба — исключение",
@@ -116,9 +166,20 @@ PROBE_PHRASES = (
     "`tickets/<slug>/00-probe-report.md`",
     "матрицу «засев × член»",
     "Поведенческие ветки кворума и стопа пробой не проверяются — названный пробел",
+    # critic-canon Г2, Г4: the first pass is probed separately — the seeded
+    # spec is caught, the clean one passes, the consilium stays out.
+    "Первый проход пробуется отдельно",
+    "сеяная спека с нарушением инварианта корпуса",
+    "вердиктом «задеты»",
+    "вердиктом «сохранены»",
+    "консилиум не запускается",
+    "матрицу «сеяние × исход»",
+    "Проба проверяет источник 1 (канон)",
+    "источники 2–4 пробой не проверяются",
 )
 
 SECTIONS = (
+    ("первый проход", FIRST_PASS_PHRASES, "first-pass"),
     ("семя и фокусы", FOCUS_PHRASES, "focus"),
     ("члены", MEMBER_PHRASES, "members"),
     ("пул и маршруты", POOL_PHRASES, "pool"),
@@ -180,6 +241,27 @@ def _pool_errors(models: tuple[str, ...]) -> list[str]:
 def _hardcoded_pool_errors(text: str, models: tuple[str, ...]) -> list[str]:
     """Pool routes a skill must not carry: the config owns the values."""
     return [f"the skill hardcodes {route!r}" for route in models if route in text]
+
+
+def _corpus_invariant_statements() -> tuple[str, ...]:
+    """The invariant statements of the ontology table: the corpus owns the
+    content, the skill names the source, never the statements."""
+    statements = []
+    for line in ONTOLOGY.read_text("utf-8").splitlines():
+        if not re.match(r"\|\s*I\d+\s*\|", line):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) > 1 and cells[1]:
+            statements.append(cells[1])
+    return tuple(statements)
+
+
+def _hardcoded_corpus_errors(text: str,
+                             statements: tuple[str, ...]) -> list[str]:
+    """Corpus content a skill must not carry: a dead hardcoded list."""
+    lowered = _normalized_lower(text)
+    return [f"the skill hardcodes corpus content {statement!r}"
+            for statement in statements if statement.lower() in lowered]
 
 
 def _parse(text: str) -> tuple[dict[str, str], str]:
@@ -389,6 +471,40 @@ def test_skill_hardcodes_no_pool_route():
     assert _hardcoded_pool_errors(text, models) == []
     planted = text + f"\nМаршрут члена: `{models[0]}`.\n"
     assert _hardcoded_pool_errors(planted, models)
+
+
+def test_skill_hardcodes_no_corpus_content():
+    """spec: docs/plans/critic-canon.md#готово — Г2: корпус читается живьём
+    из четырёх источников и растёт без правки скилла; хардкод-списка
+    содержимого корпуса в скилле нет. Проба сажает утверждение инварианта из
+    онтологии — проверка краснит."""
+    text = SKILL.read_text("utf-8")
+    statements = _corpus_invariant_statements()
+    assert len(statements) >= 8, "the ontology invariant table is not readable"
+    assert _hardcoded_corpus_errors(text, statements) == []
+    planted = text + f"\nКорпус: {statements[0]}.\n"
+    assert _hardcoded_corpus_errors(planted, statements)
+
+
+def test_first_pass_norm():
+    """spec: docs/plans/critic-canon.md#готово — Г2: первый проход — отдельный
+    ребёнок `[agents.critic]` последовательно до членов; корпус из четырёх
+    живых источников с локатором через документ-переопределение; diff
+    утверждений (единица — пункты «Готово», «Решений», «Рамок»,
+    «Ограничений»); нарушение инварианта — P1 по определению и «принять риск»
+    не применяется; форма снятия; единый литерал вердикта; правило отказа
+    (одна повторная проба → стоп, статус «первый проход выпал»); повторный
+    проход по требованию оператора; приписки закрытых спек. Якоря красны на
+    базовом коммите по отсутствию первого прохода."""
+    text = SKILL.read_text("utf-8")
+    assert _contract_errors(text) == []
+    body = _parse(text)[1]
+    section = _normalized_lower(_section(body, "первый проход"))
+    assert section, "section «Первый проход» is missing"
+    for phrase in FIRST_PASS_PHRASES:
+        assert phrase.lower() in section, (
+            f"the first-pass contract lost {phrase!r}")
+
 
 
 def test_pool_routes_come_from_config_and_are_distinct():

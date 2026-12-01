@@ -49,6 +49,9 @@ DSH_FLOW_NEEDLES = (
     "три члена",
     "различных маршрутах",
     "председатель",
+    # critic-canon Г2: the DSH way opens with the first pass on
+    # `[agents.critic]` before the consilium.
+    "первый проход",
 )
 # core-team-boundaries 01 («Готово» 1, триаж G3/G17; panel P2): the former
 # presence needles of the DSH chain mechanics inverted into an absence guard —
@@ -214,6 +217,24 @@ def test_skills_index_describes_projection_validation():
     16: индекс бандлов описывает critic как проекционную валидацию спеки до
     нарезки; снятая критика плана до первого ship не возвращается."""
     assert _skills_index_errors(SKILLS_INDEX.read_text("utf-8")) == []
+
+
+def test_dsh_first_pass_block():
+    """spec: docs/plans/critic-canon.md#готово — Г2: DSH-блок harnesses.md
+    называет первый проход на `[agents.critic]` последовательно до членов
+    консилиума. Якорь красный на базовом коммите по отсутствию первого
+    прохода."""
+    section = _section(HARNESSES.read_text("utf-8"), FLOW_HEADING)
+    assert section is not None, "harnesses.md has no flow section"
+    blocks = _h3_blocks(section)
+    dsh = next((block for heading, block in blocks.items() if "dsh" in heading),
+               "")
+    assert dsh, "the DSH chain/projection way has no subsection"
+    assert "первый проход" in dsh, "the DSH way lost the first pass"
+    assert "[agents.critic]" in dsh, "the first pass route is not named"
+    assert "до членов" in dsh, "the first pass must run before the members"
+    assert dsh.index("первый проход") < dsh.index("три члена"), (
+        "the first pass must be named before the consilium")
 
 
 def test_kb_flow_checks_can_fail():

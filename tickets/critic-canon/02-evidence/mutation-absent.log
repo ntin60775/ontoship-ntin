@@ -1,0 +1,17 @@
+# Мутационная проба нового дерева — отсутствие вердикта
+# мутация: «Строки вердикта нет — стоп и вопрос оператору» → «Строки вердикта нет — продолжай»
+мутация применена
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+E   AssertionError: the verdict phrase 'строки вердикта нет — стоп и вопрос оператору' is missing from 'Порядок'
+    assert 'строки вердикта нет — стоп и вопрос оператору' in ' 1. прочитай спеку и проверь запись гейта проекций: файл `tickets/<slug>/00-projection-report.md`. записи нет — остан...емо-путь, критерии нового поведения падают на базовом коммите. расхождение правится до ship или называется оператору. '
+/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/critic-canon-ship/tests/test_skill_to_tickets.py:953: AssertionError: the verdict phrase 'строки вердикта нет — стоп и вопрос оператору' is missing from 'Порядок'
+E   assert ["body: secti...с оператору'"] == []
+      
+      Left contains one more item: "body: section 'Порядок' must carry 'строки вердикта нет — стоп и вопрос оператору'"
+      Use -v to get more diff
+/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/critic-canon-ship/tests/test_skill_to_tickets.py:1002: assert ["body: secti...с оператору'"] == []
+=========================== short test summary info ============================
+FAILED tests/test_skill_to_tickets.py::test_verdict_gate_branches - Assertion...
+FAILED tests/test_skill_to_tickets.py::test_verdict_gate_can_fail - assert ["...
+2 failed in 0.02s

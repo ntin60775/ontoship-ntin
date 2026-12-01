@@ -1,0 +1,35 @@
+# Закрытие юнита critic-canon — подготовлено (2026-12-01)
+
+Статус: черновик закрытия. `unit: done` НЕ ставится исполнителем:
+финишную приёмку делает оператор через lead (тикет 03, «Ограничения»).
+В спеке `docs/plans/critic-canon.md` поле `unit:` остаётся `open` до
+финишной приёмки и команды закрытия.
+
+## Пункты и доказательства
+
+| пункт | критерии | артефакты |
+|---|---|---|
+| Г1 | К1.1, К1.3, К1.5 | 01-evidence/pytest-canon.txt, 01-evidence/mutation.log, 01-evidence/red-base.txt |
+| Г2 | К1.2, К1.3, К1.4, К1.5 | 01-evidence/pytest-critic.txt, 01-evidence/pytest-kbflow.txt, 01-evidence/mutation.log, 01-evidence/red-base.txt |
+| Г3 | К2.1–К2.5 | 02-evidence/pytest-tt.txt, 02-evidence/parity.txt, 02-evidence/mutation-resolution.log, 02-evidence/mutation-absent.log, 02-evidence/red-base.txt |
+| Г4 | К3.1–К3.3, К3.5 | 03-evidence/seed-pass.md, 03-evidence/clean-pass.md, 03-evidence/probe-matrix.txt, 00-probe-report.md |
+| Г5 | К3.4, К3.5 | 03-evidence/contour.log, этот файл |
+
+## Контур
+
+- pytest: 991 passed, exit 0.
+- gitmark lint --strict: чисто (65 файлов), exit 0.
+- gitmark index: 65 файлов, 530 чанков, 160 ссылок, exit 0.
+- механические гейты пака: «паков нет: гейтов 0», exit 0.
+
+## Проба
+
+- Сеяная спека: поймана, 1 находка P1 (обязательный реестр планов),
+  вердикт «инварианты задеты».
+- Чистая спека: проходит, находок нет, вердикт «инварианты сохранены».
+- Пробел назван: источники 2–4 пробой не проверяются.
+
+## Остаток
+
+Финишная приёмка оператора и запись `unit: done` — за оркестратором;
+исполнитель ревью-панель, merge и приёмку не делает.

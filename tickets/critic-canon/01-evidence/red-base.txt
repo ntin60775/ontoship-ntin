@@ -1,0 +1,26 @@
+# Красная проба базы (14fd5b0): якоря первого прохода и клаузы канона
+# тесты скопированы с нового дерева, реализация — базовая; якоря красны по отсутствию
+
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+E   AssertionError: the canon §«Три фазы» lost 'первый проход гейта проекций защищает инварианты проекта'
+    assert 'первый проход гейта проекций защищает инварианты проекта' in ' 1. grilling — интервью. факты — работа агента; решения — работа оператора. тривиальные обратимые решения при полных ...механические гейты пака — конфиги-данные, которые исполняет ядро в окружении проекта; права на гейты остаются у ядра. '
+     +  where 'первый проход гейта проекций защищает инварианты проекта' = _flat('первый проход гейта проекций защищает инварианты проекта')
+/tmp/critic-canon-base/tests/test_canon_sync.py:784: AssertionError: the canon §«Три фазы» lost 'первый проход гейта проекций защищает инварианты проекта'
+E   AssertionError: the mutation must change the text: 'первый проход гейта проекций защищает инварианты проекта'
+    assert '---\nnode_type: decision\ntitle: OntoShip core — канон\nservice: _platform\nstatus: active\nupdated: 2026-11-30\ntags...in`, пушит неотправленные коммиты целевой ветки и называет\nдогон в отчёте. Если нужен автор — возврат не состоялся.\n' != '---\nnode_type: decision\ntitle: OntoShip core — канон\nservice: _platform\nstatus: active\nupdated: 2026-11-30\ntags...in`, пушит неотправленные коммиты целевой ветки и называет\nдогон в отчёте. Если нужен автор — возврат не состоялся.\n'
+/tmp/critic-canon-base/tests/test_canon_sync.py:451: AssertionError: the mutation must change the text: 'первый проход гейта проекций защищает инварианты проекта'
+E   assert ['first-pass:...орпуса'", ...] == []
+      
+      Left contains 12 more items, first extra item: 'first-pass: missing section «первый проход»'
+      Use -v to get more diff
+/tmp/critic-canon-base/tests/test_skill_critic.py:500: assert ['first-pass:...орпуса'", ...] == []
+E   AssertionError: the DSH way lost the first pass
+    assert 'первый проход' in 'dsh — цепочка и проекции цепочка — носитель team: пресеты, плагины и скилл `chain` живут в team-бандле (`ontoship-tea...ubagent` на `[agents.critic]`, он сводит сырые отчёты членов. сверь маршруты и уровни с живым `list_subagent_models`. '
+/tmp/critic-canon-base/tests/test_kb_flow.py:233: AssertionError: the DSH way lost the first pass
+=========================== short test summary info ============================
+FAILED tests/test_canon_sync.py::test_critic_invariant_priority_clause - Asse...
+FAILED tests/test_canon_sync.py::test_critic_invariant_priority_clause_can_fail
+FAILED tests/test_skill_critic.py::test_first_pass_norm - assert ['first-pass...
+FAILED tests/test_kb_flow.py::test_dsh_first_pass_block - AssertionError: the...
+4 failed in 0.03s

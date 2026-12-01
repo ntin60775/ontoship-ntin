@@ -343,6 +343,17 @@ GUARD_ANCHORS = (
     "проект переопределяет его документом",
 )
 
+# critic-canon Г1: the projection gate gets a first pass that protects the
+# project invariants. The clause lives in the canon §«Три фазы» and in the
+# bundle mirror with the same wording; the mechanism (corpus, diff, verdict,
+# refusal) lives in the critic skill contract (test_skill_critic).
+INVARIANT_PRIORITY_ANCHORS = (
+    "первый проход гейта проекций защищает инварианты проекта",
+    "нарушение инварианта — P1 по определению",
+    "общий путь «принять риск» не применяется",
+    "снятие — решением оператора об изменении инварианта либо правкой спеки",
+)
+
 SETS = (
     ("quality", QUALITY_CARRIERS, QUALITY_ANCHORS),
     ("panel-rules", PANEL_CARRIERS, PANEL_ANCHORS),
@@ -757,3 +768,44 @@ def test_gate_anchors_in_canon_and_mirror() -> None:
         assert _missing_carriers(anchor, METHOD_CARRIERS) == [], anchor
     assert _missing_carriers("пререквизит профиля, не бандл ядра",
                              BOUNDARIES_CARRIERS) == []
+
+
+def test_critic_invariant_priority_clause() -> None:
+    """spec: docs/plans/critic-canon.md#готово — Г1: канон §«Три фазы» несёт
+    клаузу приоритета первого прохода (инварианты проекта защищаются,
+    нарушение — P1 по определению, «принять риск» не применяется, снятие —
+    решением оператора об изменении инварианта либо правкой спеки), зеркало
+    бандла ship — ту же формулировку (паритет носителей). Якоря красны на
+    базовом коммите по отсутствию клаузы."""
+    canon = METHOD_CARRIERS[0].read_text(encoding="utf-8")
+    assert "## Три фазы" in canon, "the canon lost the phases section"
+    section = _flat(canon.split("## Три фазы", 1)[1].split("\n## ", 1)[0])
+    for anchor in INVARIANT_PRIORITY_ANCHORS:
+        assert _flat(anchor) in section, (
+            f"the canon §«Три фазы» lost {anchor!r}")
+        assert _missing_carriers(anchor, METHOD_CARRIERS) == [], (
+            f"the mirror lost {anchor!r}")
+
+
+def test_critic_invariant_priority_clause_can_fail() -> None:
+    """invariant: docs/decisions/ontoship-core.md#три фазы — the clause check
+    reddens when the clause is reworded in the canon: the first pass stops
+    protecting invariants, the violation stops being P1, the risk path comes
+    back or the removal form is lost; probes mutate the canon text in
+    memory."""
+    canon = METHOD_CARRIERS[0].read_text(encoding="utf-8")
+    for old, new in (
+        ("первый проход гейта проекций защищает инварианты проекта",
+         "первый проход гейта проекций проверяет качество спеки"),
+        ("нарушение инварианта — P1 по определению",
+         "нарушение инварианта — P2 по умолчанию"),
+        ("общий путь «принять риск» не применяется",
+         "общий путь «принять риск» применяется"),
+        ("снятие — решением оператора об изменении инварианта либо "
+         "правкой спеки",
+         "снятие — решением агента"),
+    ):
+        mutated = _mutate(canon, old, new)
+        lost = [anchor for anchor in INVARIANT_PRIORITY_ANCHORS
+                if _flat(anchor) not in _flat(mutated)]
+        assert lost, (old, new)

@@ -35,6 +35,13 @@ spec: docs/plans/core-team-boundaries.md#готово — «Готово» 3, р
 стартового промпта несёт chain team-бандла, актор — сессия планирования;
 снятый словарь передачи под запретом в теле, description и «Когда
 использовать», самопроверка замыкает «Порядок»
+spec: docs/plans/critic-canon.md#готово — Г3: шаг 1 проверяет не только
+файл `00-projection-report.md`, но строку вердикта первого прохода:
+«инварианты сохранены» — нарезка идёт; «инварианты задеты» без записанного
+решения оператора названной формы — стоп вопросом; строки вердикта нет —
+стоп вопросом; «принять риск» при «задеты» снятием не является; литерал
+вердикта — в кросс-паритете с critic/SKILL.md; поведение нарезки
+контрактным тестам не приписывается
 invariant: docs/plans/harness-agnostic.md#готово — skill texts name no harness root
 """
 from __future__ import annotations
@@ -81,6 +88,19 @@ GATE_PHRASES = (
     "тихий пропуск гейта не делается",
     "скилл `critic`",
 )
+# critic-canon Г3: the projection gate check grows a verdict line. The literal
+# lives in both carriers — the critic writes it, to-tickets reads it.
+VERDICT_GATE_PHRASES = (
+    "проверь строку вердикта",
+    "«инварианты сохранены» — нарезка идёт",
+    "«инварианты задеты» — нужна запись решения оператора названной формы",
+    "«изменение инварианта»",
+    "«правка спеки»",
+    "«принять риск» при «задеты» снятием не является",
+    "строки вердикта нет — стоп и вопрос оператору",
+)
+VERDICT_LITERALS = ("инварианты сохранены", "инварианты задеты")
+CRITIC_SKILL = REPO / "skills" / "critic" / "SKILL.md"
 SELF_CHECK_PHRASES = (
     "самопроверка нарезки",
     "после приёмки последнего тикета нарезки",
@@ -261,6 +281,9 @@ def _contract_errors(text: str) -> list[str]:
         for phrase in GATE_PHRASES:
             if phrase not in sequence:
                 errors.append(f"body: section 'Порядок' must carry {phrase!r}")
+        for phrase in VERDICT_GATE_PHRASES:
+            if phrase not in sequence:
+                errors.append(f"body: section 'Порядок' must carry {phrase!r}")
         for phrase in GATE_CONTRADICTIONS:
             if phrase in sequence:
                 errors.append(f"body: section 'Порядок' carries "
@@ -275,6 +298,10 @@ def _contract_errors(text: str) -> list[str]:
         offer_at = sequence.find("предложи срезы")
         if gate_at >= 0 and offer_at >= 0 and gate_at > offer_at:
             errors.append("body: the projection gate check must precede "
+                          "the slicing offer")
+        verdict_at = sequence.find("проверь строку вердикта")
+        if verdict_at >= 0 and offer_at >= 0 and verdict_at > offer_at:
+            errors.append("body: the verdict check must precede "
                           "the slicing offer")
         publish_at = sequence.find("опубликуй принятые тикеты")
         check_at = sequence.find("самопроверка нарезки")
@@ -604,6 +631,14 @@ def _drop_phrase(text: str, phrase: str) -> str:
     return re.sub(pattern, "", text, flags=re.IGNORECASE)
 
 
+def _rephrase(text: str, old: str, new: str, count: int = 0) -> str:
+    """Replace a phrase tolerating the 80-column wrap; the text must change."""
+    pattern = re.escape(old).replace("\\ ", r"\s+")
+    mutated = re.sub(pattern, new, text, count=count, flags=re.IGNORECASE)
+    assert mutated != text, f"the mutation must change the text: {old!r}"
+    return mutated
+
+
 @pytest.mark.parametrize("phrase", GATE_PHRASES + SELF_CHECK_PHRASES)
 def test_every_gate_and_self_check_phrase_has_a_failing_probe(phrase: str) -> None:
     """invariant: docs/decisions/ontoship-core.md#одно правило качества —
@@ -901,3 +936,107 @@ def test_runbook_checklist_lines() -> None:
                    "логическая вычитка `logika`",
                    "перед закрытием юнита — `validate_criteria.py --closure`"):
         assert needle in text, f"missing {needle}"
+
+
+def test_verdict_gate_branches() -> None:
+    """spec: docs/plans/critic-canon.md#готово — Г3: шаг 1 проверяет строку
+    вердикта первого прохода: «инварианты сохранены» — нарезка идёт;
+    «инварианты задеты» без записанного решения оператора названной формы
+    («изменение инварианта» или «правка спеки») — стоп вопросом; строки
+    вердикта нет — стоп вопросом; «принять риск» при «задеты» снятием не
+    является. Проверка вердикта стоит до предложения срезов. Пины красны на
+    базовом коммите по отсутствию веток."""
+    body = _parse(SKILL.read_text("utf-8"))[1]
+    section = re.sub(r"\s+", " ", _sections(body).get("Порядок", "").lower())
+    assert section, "section 'Порядок' is missing from the skill body"
+    for phrase in VERDICT_GATE_PHRASES:
+        assert phrase in section, (
+            f"the verdict phrase {phrase!r} is missing from 'Порядок'")
+    verdict_at = section.find("проверь строку вердикта")
+    offer_at = section.find("предложи срезы")
+    assert -1 < verdict_at < offer_at, (
+        "the verdict check must stand before the slicing offer")
+
+
+def _verdict_parity_errors(carriers: tuple[tuple[str, str], ...]) -> list[str]:
+    """Literal parity of the verdict: every carrier carries both literals."""
+    return [f"{name} lost the verdict literal {literal!r}"
+            for name, text in carriers for literal in VERDICT_LITERALS
+            if literal not in re.sub(r"\s+", " ", text.lower())]
+
+
+def test_verdict_literal_parity() -> None:
+    """spec: docs/plans/critic-canon.md#готово — Г3: литерал вердикта один на
+    оба носителя — critic/SKILL.md пишет, to-tickets/SKILL.md читает;
+    кросс-паритет по обоим литералам."""
+    carriers = (("critic", CRITIC_SKILL.read_text("utf-8")),
+                ("to-tickets", SKILL.read_text("utf-8")))
+    assert _verdict_parity_errors(carriers) == []
+
+
+def test_verdict_literal_parity_can_fail() -> None:
+    """invariant: docs/decisions/ontoship-core.md#одно правило качества —
+    the parity check reddens when either carrier renames the literal;
+    probes mutate the carrier texts in memory."""
+    carriers = (("critic", CRITIC_SKILL.read_text("utf-8")),
+                ("to-tickets", SKILL.read_text("utf-8")))
+    assert _verdict_parity_errors(carriers) == []
+
+    critic = _rephrase(CRITIC_SKILL.read_text("utf-8"),
+                       "инварианты сохранены", "инварианты целы")
+    errors = _verdict_parity_errors((("critic", critic), carriers[1]))
+    assert any("critic lost" in error for error in errors), errors
+
+    tickets = _rephrase(SKILL.read_text("utf-8"),
+                        "инварианты задеты", "инварианты затронуты")
+    errors = _verdict_parity_errors((carriers[0], ("to-tickets", tickets)))
+    assert any("to-tickets lost" in error for error in errors), errors
+
+
+def test_verdict_gate_can_fail() -> None:
+    """invariant: docs/decisions/ontoship-core.md#одно правило качества —
+    the verdict gate check can fail: «задеты» без решения, «принять риск»
+    как снятие, отсутствие вердикта и потеря ветки «сохранены» краснят
+    контракт to-tickets (мутационные пробы, решение Г3)."""
+    text = SKILL.read_text("utf-8")
+    assert _contract_errors(text) == []
+
+    no_resolution = _rephrase(
+        text, "нужна запись решения оператора названной формы",
+        "нужна любая пометка в отчёте")
+    errors = _contract_errors(no_resolution)
+    assert any("«инварианты задеты» — нужна запись решения оператора "
+               "названной формы" in error for error in errors), errors
+
+    risk_as_resolution = _rephrase(
+        text, "«принять риск» при «задеты» снятием не является",
+        "«принять риск» при «задеты» снимает вердикт")
+    errors = _contract_errors(risk_as_resolution)
+    assert any("«принять риск» при «задеты» снятием не является" in error
+               for error in errors), errors
+
+    no_absent_branch = _rephrase(
+        text, "Строки вердикта нет — стоп и вопрос оператору",
+        "Строки вердикта нет — продолжай")
+    errors = _contract_errors(no_absent_branch)
+    assert any("строки вердикта нет — стоп и вопрос оператору" in error
+               for error in errors), errors
+
+    no_saved_branch = _rephrase(
+        text, "«инварианты сохранены» — нарезка идёт",
+        "«инварианты сохранены»")
+    errors = _contract_errors(no_saved_branch)
+    assert any("«инварианты сохранены» — нарезка идёт" in error
+               for error in errors), errors
+
+
+@pytest.mark.parametrize("phrase", VERDICT_GATE_PHRASES)
+def test_every_verdict_phrase_has_a_failing_probe(phrase: str) -> None:
+    """invariant: docs/decisions/ontoship-core.md#одно правило качества —
+    removing any verdict phrase reddens the «Порядок» contract; the literal
+    «инварианты сохранены» is pinned branch by branch."""
+    text = SKILL.read_text("utf-8")
+    mutated = _drop_phrase(text, phrase)
+    assert mutated != text, f"the mutation must remove {phrase!r}"
+    errors = _contract_errors(mutated)
+    assert any(f"must carry {phrase!r}" in error for error in errors), errors
