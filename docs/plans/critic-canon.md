@@ -3,7 +3,7 @@ node_type: plan
 title: critic-canon — инварианты первым проходом гейта
 service: _platform
 status: active
-unit: open
+unit: done
 updated: 2026-12-01
 tags: [plan, critic, gate, invariants, canon, projection]
 links:
