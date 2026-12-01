@@ -3,7 +3,7 @@ node_type: reference
 title: Ведение сессий DSH через API и изолированный хост пробы
 service: _platform
 status: active
-updated: 2026-11-18
+updated: 2026-12-01
 tags: [dsh, api, session, probe, isolated-host, ask, websocket, credential]
 links:
   part_of: [README.md]

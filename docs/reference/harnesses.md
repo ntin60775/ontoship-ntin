@@ -3,7 +3,7 @@ node_type: reference
 title: Совместимость харнессов — project-local скиллы и AGENTS.md
 service: _platform
 status: active
-updated: 2026-11-25
+updated: 2026-12-01
 tags: [harness, skills, review, agents-md, zcode, dsh, qoder, chain, projections, packs, boundaries]
 links:
   part_of: [README.md]
@@ -263,8 +263,8 @@ team-бандла. Проекции — консилиум: три члена н
 - Чекаут потребителя `1C-DSH` — `/home/prog7/home/dev/personal/1C-DSH`.
 - Лимит активных детей хоста — 8 (живой профиль
   `~/.dsh/profiles/web/cordis.patch.yml`: `maxActiveSubagents: 8`,
-  `maxDepth: 3`); отказ по ёмкости `ACTIVATION_LIMIT_REACHED` — ожидание
-  слота, не отказ роли.
+  `maxDepth: 3`); правило рассрочки панели — раздел «Ревью-панель по
+  харнессам», здесь только значение лимита.
 
 ## Связанные документы
 
