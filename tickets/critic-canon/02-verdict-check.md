@@ -34,3 +34,5 @@
 | К2.3 | Г3 | `tickets/critic-canon/02-evidence/mutation-absent.log` | `probe tickets/critic-canon/02-evidence/mutation-absent.log` | мутация удаления ветки «вердикт отсутствует» краснит |
 | К2.4 | Г3 | `tickets/critic-canon/02-evidence/parity.txt` | `pytest tests/test_skill_to_tickets.py::test_verdict_literal_parity` | литерал вердикта совпадает с critic/SKILL.md (кросс-паритет) |
 | К2.5 | Г3 | `tickets/critic-canon/02-evidence/red-base.txt` | `probe tickets/critic-canon/02-evidence/red-base.txt` | на базовом коммите пины вердикта красны |
+| К2.6 | Г3 | `tickets/critic-canon/02-evidence/mutation-no-resolution.log` | `probe tickets/critic-canon/02-evidence/mutation-no-resolution.log` | мутация «задеты без решения» (снято требование записи решения оператора) краснит |
+| К2.7 | Г3 | `tickets/critic-canon/02-evidence/mutation-saved.log` | `probe tickets/critic-canon/02-evidence/mutation-saved.log` | мутация потери ветки «сохранены» краснит |

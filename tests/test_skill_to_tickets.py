@@ -631,14 +631,6 @@ def _drop_phrase(text: str, phrase: str) -> str:
     return re.sub(pattern, "", text, flags=re.IGNORECASE)
 
 
-def _rephrase(text: str, old: str, new: str, count: int = 0) -> str:
-    """Replace a phrase tolerating the 80-column wrap; the text must change."""
-    pattern = re.escape(old).replace("\\ ", r"\s+")
-    mutated = re.sub(pattern, new, text, count=count, flags=re.IGNORECASE)
-    assert mutated != text, f"the mutation must change the text: {old!r}"
-    return mutated
-
-
 @pytest.mark.parametrize("phrase", GATE_PHRASES + SELF_CHECK_PHRASES)
 def test_every_gate_and_self_check_phrase_has_a_failing_probe(phrase: str) -> None:
     """invariant: docs/decisions/ontoship-core.md#одно правило качества —
@@ -982,13 +974,12 @@ def test_verdict_literal_parity_can_fail() -> None:
                 ("to-tickets", SKILL.read_text("utf-8")))
     assert _verdict_parity_errors(carriers) == []
 
-    critic = _rephrase(CRITIC_SKILL.read_text("utf-8"),
-                       "инварианты сохранены", "инварианты целы")
+    critic = _drop_phrase(CRITIC_SKILL.read_text("utf-8"),
+                          "инварианты сохранены")
     errors = _verdict_parity_errors((("critic", critic), carriers[1]))
     assert any("critic lost" in error for error in errors), errors
 
-    tickets = _rephrase(SKILL.read_text("utf-8"),
-                        "инварианты задеты", "инварианты затронуты")
+    tickets = _drop_phrase(SKILL.read_text("utf-8"), "инварианты задеты")
     errors = _verdict_parity_errors((carriers[0], ("to-tickets", tickets)))
     assert any("to-tickets lost" in error for error in errors), errors
 
@@ -1001,30 +992,26 @@ def test_verdict_gate_can_fail() -> None:
     text = SKILL.read_text("utf-8")
     assert _contract_errors(text) == []
 
-    no_resolution = _rephrase(
-        text, "нужна запись решения оператора названной формы",
-        "нужна любая пометка в отчёте")
+    no_resolution = _drop_phrase(
+        text, "нужна запись решения оператора названной формы")
     errors = _contract_errors(no_resolution)
     assert any("«инварианты задеты» — нужна запись решения оператора "
                "названной формы" in error for error in errors), errors
 
-    risk_as_resolution = _rephrase(
-        text, "«принять риск» при «задеты» снятием не является",
-        "«принять риск» при «задеты» снимает вердикт")
+    risk_as_resolution = _drop_phrase(
+        text, "«принять риск» при «задеты» снятием не является")
     errors = _contract_errors(risk_as_resolution)
     assert any("«принять риск» при «задеты» снятием не является" in error
                for error in errors), errors
 
-    no_absent_branch = _rephrase(
-        text, "Строки вердикта нет — стоп и вопрос оператору",
-        "Строки вердикта нет — продолжай")
+    no_absent_branch = _drop_phrase(
+        text, "Строки вердикта нет — стоп и вопрос оператору")
     errors = _contract_errors(no_absent_branch)
     assert any("строки вердикта нет — стоп и вопрос оператору" in error
                for error in errors), errors
 
-    no_saved_branch = _rephrase(
-        text, "«инварианты сохранены» — нарезка идёт",
-        "«инварианты сохранены»")
+    no_saved_branch = _drop_phrase(
+        text, "«инварианты сохранены» — нарезка идёт")
     errors = _contract_errors(no_saved_branch)
     assert any("«инварианты сохранены» — нарезка идёт" in error
                for error in errors), errors

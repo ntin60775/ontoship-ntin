@@ -1,29 +1,29 @@
-# Красная проба базы (14fd5b0): пины вердикта в to-tickets
+# Красная проба базы (14fd5b0): пины и мутации вердикта в to-tickets
 # тесты скопированы с нового дерева, реализация — базовая
 
 FFFF                                                                     [100%]
 =================================== FAILURES ===================================
 E   AssertionError: the verdict phrase 'проверь строку вердикта' is missing from 'Порядок'
     assert 'проверь строку вердикта' in ' 1. прочитай спеку и проверь запись гейта проекций: файл `tickets/<slug>/00-projection-report.md`. записи нет — остан...емо-путь, критерии нового поведения падают на базовом коммите. расхождение правится до ship или называется оператору. '
-/tmp/critic-canon-base/tests/test_skill_to_tickets.py:953: AssertionError: the verdict phrase 'проверь строку вердикта' is missing from 'Порядок'
+/tmp/critic-canon-base/tests/test_skill_to_tickets.py:945: AssertionError: the verdict phrase 'проверь строку вердикта' is missing from 'Порядок'
 E   assert ["critic lost...анты задеты'"] == []
-      
+
       Left contains 4 more items, first extra item: "critic lost the verdict literal 'инварианты сохранены'"
       Use -v to get more diff
-/tmp/critic-canon-base/tests/test_skill_to_tickets.py:974: assert ["critic lost...анты задеты'"] == []
+/tmp/critic-canon-base/tests/test_skill_to_tickets.py:966: assert ["critic lost...анты задеты'"] == []
 E   assert ["body: secti...ляется'", ...] == []
-      
+
       Left contains 7 more items, first extra item: "body: section 'Порядок' must carry 'проверь строку вердикта'"
       Use -v to get more diff
-/tmp/critic-canon-base/tests/test_skill_to_tickets.py:1002: assert ["body: secti...ляется'", ...] == []
+/tmp/critic-canon-base/tests/test_skill_to_tickets.py:993: assert ["body: secti...ляется'", ...] == []
 E   assert ["critic lost...анты задеты'"] == []
-      
+
       Left contains 4 more items, first extra item: "critic lost the verdict literal 'инварианты сохранены'"
       Use -v to get more diff
-/tmp/critic-canon-base/tests/test_skill_to_tickets.py:983: assert ["critic lost...анты задеты'"] == []
+/tmp/critic-canon-base/tests/test_skill_to_tickets.py:975: assert ["critic lost...анты задеты'"] == []
 =========================== short test summary info ============================
 FAILED tests/test_skill_to_tickets.py::test_verdict_gate_branches - Assertion...
 FAILED tests/test_skill_to_tickets.py::test_verdict_literal_parity - assert [...
 FAILED tests/test_skill_to_tickets.py::test_verdict_gate_can_fail - assert ["...
 FAILED tests/test_skill_to_tickets.py::test_verdict_literal_parity_can_fail
-4 failed in 0.08s
+4 failed in 0.07s

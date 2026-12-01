@@ -32,11 +32,13 @@ NAME_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 DESCRIPTION_MAX = 500
 
 FIRST_PASS_PHRASES = (
-    "первый проход гейта проекций защищает уже работающие и стабильные",
+    "первый проход гейта проекций защищает инварианты проекта",
     "внутреннее качество спеки — второй проход",
-    "отдельный `subagent` на `[agents.critic]` последовательно",
-    "до членов, члены стартуют после его отчёта",
+    "исполнитель первого прохода — отдельный `subagent` на",
+    "`[agents.critic]`, последовательно до членов",
+    "члены стартуют после его отчёта",
     "`tickets/<slug>/00-consilium/first-pass.md`",
+    "каталог `00-consilium/` создаёт первый проход",
     "Консилиум до первого прохода не запускается",
     "Корпус — четыре источника",
     "содержимое читается живьём и растёт без правки скилла",
@@ -45,24 +47,37 @@ FIRST_PASS_PHRASES = (
     "I1–I6 и I8–I10",
     "I7 вне ядра",
     "`invariant:`-маркеры тестов",
-    "`unit: done` без пометки вытеснения",
+    "действующие контракты закрытых спек (`unit: done`)",
     "Открытые спеки (`unit: open`) вне корпуса",
     "Стабильность — принадлежность источнику, не давность",
+    "Пометка вытеснения — знак, что контракт спеки больше не действует",
+    "`status: deprecated` или `archived`",
+    "«Заменено.» или `Superseded:`",
+    "снимающая весь контракт",
+    "`supersedes` в frontmatter спеки-замены",
+    "Вытесненная спека в корпус не входит",
+    "Живая ревизия закрытой спеки — две формы",
+    "датированная приписка",
+    "строка, снятая ревизией, контрактом не является",
     "`docs/reference/critic-corpus.md`",
+    "в ядре его нет, это опция потребителя",
     "написал свой, бери его",
+    "читаются живьём по путям проекта",
     "названный пробел",
     "каждый пункт «Готово»",
     "«Решений», «Рамок» и «Ограничений»",
     "сверяется с корпусом",
     "Нарушение инварианта — P1 по определению",
-    "общий путь «принять риск» к нему не применяется",
+    "общий путь «принять риск» не применяется",
     "решением оператора об изменении инварианта либо правкой спеки",
+    "форма решения называется",
+    "жёсткие ERR",
+    "I8 — ERR в репозитории метода, WARN у",
+    "WARN-гигиена",
+    "находкой-гигиеной и P1 не несёт",
     "Расхождение корпуса",
     "канон — арбитр приоритета",
     "не P1 спеки",
-    "блок-цитата «Заменено»",
-    "датированная приписка",
-    "снятая припиской, контрактом не является",
     "Предполётная сверка `[agents.critic]`",
     "`list_subagent_models`",
     "одна повторная проба",
@@ -262,6 +277,28 @@ def _hardcoded_corpus_errors(text: str,
     lowered = _normalized_lower(text)
     return [f"the skill hardcodes corpus content {statement!r}"
             for statement in statements if statement.lower() in lowered]
+
+
+def _ontology_invariant_ids() -> tuple[str, ...]:
+    """The invariant IDs the ontology table declares, in order."""
+    return tuple(m.group(1) for m in re.finditer(
+        r"^\|\s*(I\d+)\s*\|", ONTOLOGY.read_text("utf-8"),
+        flags=re.MULTILINE))
+
+
+def _declared_invariant_ids(text: str) -> set[str]:
+    """Invariant IDs the skill names, ranges expanded (I1–I6 and I8–I10)."""
+    ids = set(re.findall(r"\bI\d+\b", text))
+    for start, end in re.findall(r"I(\d+)–I(\d+)", text):
+        ids.update(f"I{number}" for number in range(int(start), int(end) + 1))
+    return ids
+
+
+def _undeclared_invariant_ids(ids: tuple[str, ...], text: str) -> list[str]:
+    """Ontology invariants the skill does not name; I7 is outside the core."""
+    declared = _declared_invariant_ids(text)
+    return [invariant for invariant in ids
+            if invariant != "I7" and invariant not in declared]
 
 
 def _parse(text: str) -> tuple[dict[str, str], str]:
@@ -477,13 +514,34 @@ def test_skill_hardcodes_no_corpus_content():
     """spec: docs/plans/critic-canon.md#готово — Г2: корпус читается живьём
     из четырёх источников и растёт без правки скилла; хардкод-списка
     содержимого корпуса в скилле нет. Проба сажает утверждение инварианта из
-    онтологии — проверка краснит."""
+    онтологии — проверка краснит. Ревью-панель P3-7: объявленный диапазон
+    инвариантов — якорь: новый I11 в онтологии без правки скилла краснит, а
+    сужение диапазона в скилле теряет I10."""
     text = SKILL.read_text("utf-8")
     statements = _corpus_invariant_statements()
     assert len(statements) >= 8, "the ontology invariant table is not readable"
     assert _hardcoded_corpus_errors(text, statements) == []
     planted = text + f"\nКорпус: {statements[0]}.\n"
     assert _hardcoded_corpus_errors(planted, statements)
+
+    ids = _ontology_invariant_ids()
+    assert len(ids) >= 9, "the ontology invariant table is not readable"
+    assert _undeclared_invariant_ids(ids, text) == []
+    assert _undeclared_invariant_ids(ids + ("I11",), text) == ["I11"]
+    narrowed = _drop_phrase(text, "I10")
+    assert narrowed != text
+    assert _undeclared_invariant_ids(ids, narrowed) == ["I10"]
+
+
+def test_catalog_names_the_first_pass():
+    """spec: docs/plans/critic-canon.md#готово — Г2: обязательный первый
+    проход — носитель гейта, поэтому description, whenToUse и индекс бандлов
+    зовут его, а не только консилиум (ревью-панель P3-9)."""
+    fields, _ = _parse(SKILL.read_text("utf-8"))
+    assert "первый проход" in _unquote(fields["description"]).lower()
+    assert "первый проход" in fields["whenToUse"].lower()
+    index = (REPO / "skills" / "README.md").read_text("utf-8").lower()
+    assert "первый проход" in index
 
 
 def test_first_pass_norm():
@@ -504,7 +562,6 @@ def test_first_pass_norm():
     for phrase in FIRST_PASS_PHRASES:
         assert phrase.lower() in section, (
             f"the first-pass contract lost {phrase!r}")
-
 
 
 def test_pool_routes_come_from_config_and_are_distinct():

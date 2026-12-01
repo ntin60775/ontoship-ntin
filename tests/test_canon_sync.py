@@ -344,15 +344,19 @@ GUARD_ANCHORS = (
 )
 
 # critic-canon Г1: the projection gate gets a first pass that protects the
-# project invariants. The clause lives in the canon §«Три фазы» and in the
-# bundle mirror with the same wording; the mechanism (corpus, diff, verdict,
-# refusal) lives in the critic skill contract (test_skill_critic).
+# project invariants. The clause lives in the canon §«Три фазы», in the
+# bundle mirror and, verbatim, in the critic skill; the mechanism (corpus,
+# diff, verdict, refusal) lives in the critic skill contract
+# (test_skill_critic). Panel P2-4: the skill was a paraphrase — the anchors
+# now carry it as a third carrier, so a canon rewording reddens the parity.
+CRITIC_SKILL = REPO / "skills/critic/SKILL.md"
 INVARIANT_PRIORITY_ANCHORS = (
     "первый проход гейта проекций защищает инварианты проекта",
     "нарушение инварианта — P1 по определению",
     "общий путь «принять риск» не применяется",
     "снятие — решением оператора об изменении инварианта либо правкой спеки",
 )
+INVARIANT_PRIORITY_CARRIERS = (*METHOD_CARRIERS, CRITIC_SKILL)
 
 SETS = (
     ("quality", QUALITY_CARRIERS, QUALITY_ANCHORS),
@@ -775,16 +779,17 @@ def test_critic_invariant_priority_clause() -> None:
     клаузу приоритета первого прохода (инварианты проекта защищаются,
     нарушение — P1 по определению, «принять риск» не применяется, снятие —
     решением оператора об изменении инварианта либо правкой спеки), зеркало
-    бандла ship — ту же формулировку (паритет носителей). Якоря красны на
-    базовом коммите по отсутствию клаузы."""
+    бандла ship и скилл critic — ту же формулировку дословно (паритет
+    носителей, ревью-панель P2-4). Якоря красны на базовом коммите по
+    отсутствию клаузы."""
     canon = METHOD_CARRIERS[0].read_text(encoding="utf-8")
     assert "## Три фазы" in canon, "the canon lost the phases section"
     section = _flat(canon.split("## Три фазы", 1)[1].split("\n## ", 1)[0])
     for anchor in INVARIANT_PRIORITY_ANCHORS:
         assert _flat(anchor) in section, (
             f"the canon §«Три фазы» lost {anchor!r}")
-        assert _missing_carriers(anchor, METHOD_CARRIERS) == [], (
-            f"the mirror lost {anchor!r}")
+        assert _missing_carriers(anchor, INVARIANT_PRIORITY_CARRIERS) == [], (
+            f"a carrier lost {anchor!r}")
 
 
 def test_critic_invariant_priority_clause_can_fail() -> None:
@@ -809,3 +814,12 @@ def test_critic_invariant_priority_clause_can_fail() -> None:
         lost = [anchor for anchor in INVARIANT_PRIORITY_ANCHORS
                 if _flat(anchor) not in _flat(mutated)]
         assert lost, (old, new)
+
+    # Panel P2-4: the skill is a carrier of the same clause — a paraphrase
+    # there reddens the parity instead of drifting silently.
+    critic = CRITIC_SKILL.read_text(encoding="utf-8")
+    for anchor in INVARIANT_PRIORITY_ANCHORS:
+        assert _flat(anchor) in _flat(critic), anchor
+    drifted = _mutate(critic, "нарушение инварианта — P1 по определению",
+                      "нарушение инварианта — P2 по умолчанию")
+    assert _flat("нарушение инварианта — P1 по определению") not in _flat(drifted)

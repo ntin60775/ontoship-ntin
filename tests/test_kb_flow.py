@@ -230,11 +230,14 @@ def test_dsh_first_pass_block():
     dsh = next((block for heading, block in blocks.items() if "dsh" in heading),
                "")
     assert dsh, "the DSH chain/projection way has no subsection"
-    assert "первый проход" in dsh, "the DSH way lost the first pass"
-    assert "[agents.critic]" in dsh, "the first pass route is not named"
-    assert "до членов" in dsh, "the first pass must run before the members"
-    assert dsh.index("первый проход") < dsh.index("три члена"), (
-        "the first pass must be named before the consilium")
+    # Panel P3-6: pin the launch detail itself, not the first mention of
+    # «первый проход» (the section's opening phrase). Moving the detail
+    # after the consilium or dropping it reddens both checks.
+    detail = ("первый проход — отдельный `subagent` на `[agents.critic]` "
+              "последовательно до членов")
+    assert detail in dsh, "the DSH way lost the first-pass launch detail"
+    assert dsh.index(detail) < dsh.index("три члена"), (
+        "the first-pass launch detail must stand before the consilium")
 
 
 def test_kb_flow_checks_can_fail():
