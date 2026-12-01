@@ -2,6 +2,7 @@
 
 Юнит: critic-canon. Спека: [docs/plans/critic-canon.md](../../docs/plans/critic-canon.md).
 Блокеры: нет (базовый коммит `14fd5b0`).
+Статус: влит 2026-12-01
 
 ## Демо-путь
 

@@ -2,6 +2,7 @@
 
 Юнит: critic-canon. Спека: [docs/plans/critic-canon.md](../../docs/plans/critic-canon.md).
 Блокеры: 01 (литерал вердикта определён в critic/SKILL.md).
+Статус: влит 2026-12-01
 
 ## Демо-путь
 
