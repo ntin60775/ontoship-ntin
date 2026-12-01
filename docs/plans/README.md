@@ -15,6 +15,7 @@ links:
 - [continue-removal.md](continue-removal.md)
 - [core-kb.md](core-kb.md)
 - [core-team-boundaries.md](core-team-boundaries.md)
+- [critic-canon.md](critic-canon.md)
 - [critic-consilium.md](critic-consilium.md)
 - [deliver.md](deliver.md)
 - [dsh-adaptation.md](dsh-adaptation.md)
