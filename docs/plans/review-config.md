@@ -3,10 +3,11 @@ node_type: plan
 title: review-config — проектный конфиг субагентов и штатное независимое ревью
 service: _platform
 status: active
+unit: done
 updated: 2026-11-25
 tags: [plan, review, config, adapters, subagents, critic, ship]
 links:
-  relates_to: [../decisions/ontoship-core.md, ../reference/harnesses.md, ../ops/continue.md, install-dry-run.md, onto-doc.md]
+  relates_to: [../decisions/ontoship-core.md, ../reference/harnesses.md, install-dry-run.md, onto-doc.md]
 ---
 
 # review-config — проектный конфиг субагентов и штатное независимое ревью
@@ -233,4 +234,4 @@ legacy-путём. Qoder остаётся названным пробелом.
   `tickets/install-dry-run/02-dry-run-copy.md`, раздел «Ревью».
 - Способы организации ревью по харнессам и их состояние —
   [harnesses.md](../reference/harnesses.md); состояние юнита —
-  [continue.md](../ops/continue.md).
+  continue.md.

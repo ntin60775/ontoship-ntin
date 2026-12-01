@@ -3,12 +3,12 @@ node_type: plan
 title: to-tickets вызывает агент
 service: _platform
 status: active
+unit: done
 updated: 2026-11-05
 tags: [canon, to-tickets, skills, contract-tests]
 links:
   relates_to:
     - ../decisions/ontoship-core.md
-    - ../ops/continue.md
 ---
 
 # to-tickets вызывает агент

@@ -1,0 +1,28 @@
+--- board before
+  README.md
+  docs/ops/continue.md
+  docs/plans/alpha.md
+  docs/plans/beta.md
+  docs/reference/notes.md
+  tickets/alpha/01-x.md
+  tickets/alpha/02-y.md
+read: open unit = alpha; merged tickets = [('01', '2026-11-20')]
+plan alpha: unit: open
+plan beta: unit: done
+ticket tickets/alpha/01-x.md: Статус: влит 2026-11-20
+archived: /home/prog7/.dsh/state/ontoship/legacy-archive/continue/probe-deliver-gryvuzdv-2026-12-01/docs/ops/continue.md sha256=e707a547483313b3ae1346c9e3e2cc76e1eb20b0b5d73d262718b0e0ecd122c4
+removed: docs/ops/continue.md
+links stripped: README.md
+links stripped: docs/reference/notes.md
+tickets/README.md: created
+--- board after
+  README.md
+  docs/plans/alpha.md
+  docs/plans/beta.md
+  docs/reference/notes.md
+  tickets/README.md
+  tickets/alpha/01-x.md
+  tickets/alpha/02-y.md
+report: removed=docs/ops/continue.md archive=/home/prog7/.dsh/state/ontoship/legacy-archive/continue/probe-deliver-gryvuzdv-2026-12-01 units=alpha=open others=done tickets=['01'] residual_mentions=['README.md']
+OK: archived, deleted, states transferred, links stripped, tracker created
+probe archive kept at /home/prog7/.dsh/state/ontoship/legacy-archive/continue/probe-deliver-gryvuzdv-2026-12-01 (checked in, then removed by the probe cleanup)

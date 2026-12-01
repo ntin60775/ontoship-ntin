@@ -3,10 +3,11 @@ node_type: plan
 title: kb-scope — настраиваемый корпус KB в движке GitMark
 service: _platform
 status: active
+unit: done
 updated: 2026-11-11
 tags: [engine, gitmark, lint, corpus, scope, i4, i5]
 links:
-  relates_to: [core-kb.md, ../decisions/ontoship-core.md, ../ops/continue.md]
+  relates_to: [core-kb.md, ../decisions/ontoship-core.md]
 ---
 
 # kb-scope — настраиваемый корпус KB в движке GitMark
@@ -190,4 +191,4 @@ $ python3 .agents/skills/kb-search/gitmark.py lint docs/README.md | tail -1
 этого репозитория чист (exit 0, 107 файлов на перездмере 2026-11-11).
 
 Практика релиза — bump с тегом и rollout в consumer-registry
-([continue.md:515](../ops/continue.md)); в этом юните — вне объёма (решение 15).
+(continue.md:515); в этом юните — вне объёма (решение 15).

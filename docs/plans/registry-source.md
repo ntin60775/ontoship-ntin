@@ -3,11 +3,12 @@ node_type: plan
 title: registry-source — config единственный источник маршрутов, тесты-потребители
 service: _platform
 status: active
+unit: done
 updated: 2026-11-25
 tags: [plan, registry, config, single-source, tests, validation]
 links:
   part_of: [README.md]
-  relates_to: [../decisions/ontoship-core.md, critic-consilium.md, review-config.md, review-output.md, ../reference/harnesses.md, ../ops/continue.md]
+  relates_to: [../decisions/ontoship-core.md, critic-consilium.md, review-config.md, review-output.md, ../reference/harnesses.md]
 ---
 
 # registry-source — config единственный источник маршрутов, тесты-потребители

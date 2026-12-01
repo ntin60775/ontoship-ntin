@@ -3,11 +3,12 @@ node_type: plan
 title: standards-autoship — паки стандартов, проекционная валидация, автономная цепочка
 service: _platform
 status: active
+unit: done
 updated: 2026-11-25
 tags: [plan, packs, standards, projections, chain, autoship, roles, canon]
 links:
   part_of: [README.md]
-  relates_to: [../decisions/ontoship-core.md, ../reference/review-roles.md, review-config.md, dsh-adaptation.md, role-registry.md, ../reference/harnesses.md, ../ops/continue.md]
+  relates_to: [../decisions/ontoship-core.md, ../reference/review-roles.md, review-config.md, dsh-adaptation.md, role-registry.md, ../reference/harnesses.md]
 ---
 
 # standards-autoship — паки стандартов, проекционная валидация, автономная цепочка
@@ -256,7 +257,7 @@ flash-маршрута; кворум — два живых члена из тр�
   шести граней, находки оператору — [skills/critic/SKILL.md](../../skills/critic/SKILL.md).
 - Прецедент ортогональных проекций: валидация плана 2026-11-09 восемью
   проекциями (покрытие, порядок, доказательства, власть, время,
-  окружение, термины, риск) — [continue.md](../ops/continue.md),
+  окружение, термины, риск) — continue.md,
   «Валидация плана 2026-11-09».
 - Роли сегодня: шесть ролей ядра, машинный источник
   [roles.py](../../skills/init/roles.py), реестр
@@ -294,7 +295,7 @@ flash-маршрута; кворум — два живых члена из тр�
 - Параллельное исполнение веток цепочки отложено решением оператора
   2026-11-11 (ask): решение 13 сохранено (один продолжаемый исполнитель,
   последовательно); вариант «ограниченный параллелизм: 2 ветки + очередь
-  merge» отмечен в KB на будущее — [continue.md](../ops/continue.md),
+  merge» отмечен в KB на будущее — continue.md,
   «Что осталось (по проекту)», с условием возврата.
 
 ## Ревизия 2026-11-23 — реестр без секции останавливает бутстрап

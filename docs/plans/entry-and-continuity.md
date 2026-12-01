@@ -3,13 +3,20 @@ node_type: plan
 title: entry-and-continuity — вход в метод после установки в чужой проект
 service: _platform
 status: active
+unit: done
 updated: 2026-11-02
 tags: [plan, entry, routing, init, managed-block, continue, hook, polygon]
 links:
-  relates_to: [workflow-skills.md, harness-agnostic.md, ../decisions/ontoship-core.md, ../ops/continue.md, ../reference/harnesses.md]
+  relates_to: [workflow-skills.md, harness-agnostic.md, ../decisions/ontoship-core.md, ../reference/harnesses.md]
 ---
 
 # entry-and-continuity — вход в метод после установки в чужой проект
+
+> **Заменено.** Контракт входа исполнен и заменён: скелет
+> `docs/ops/continue.md` выведен из `init` и из метода
+> ([continue-removal.md](continue-removal.md), «Готово» Г5 и Г7); вход —
+> управляемый блок `AGENTS.md`, состояние — карта из `unit:` и тикетов.
+> Текст спеки остаётся историей и не переписывается.
 
 Спека юнита. Повод — инцидент 2026-11-02: сессия `sess_74567fb5` в проекте
 `sot-zcode-marketplace` на запрос «план по #10» вошла в штатный план-мод
@@ -142,5 +149,5 @@ KB-движок) несёт гейты внутри флоу, но не несё
 - Связанные решения и механизмы: [workflow-skills.md](workflow-skills.md)
   (граница «блок про KB»), [harness-agnostic.md](harness-agnostic.md)
   (каналы и приписка), [ontoship-core.md](../decisions/ontoship-core.md)
-  (три фазы), [continue.md](../ops/continue.md) (стартовый промпт и
+  (три фазы), continue.md (стартовый промпт и
   чек-лист), [harnesses.md](../reference/harnesses.md) (границы плана).

@@ -439,7 +439,7 @@ def _init_pool_errors(text: str) -> list[str]:
     """The init bootstrap names the pool invariant — three distinct models by
     model part, the ask from the live catalog, the record after the answer —
     not project routes."""
-    layout = test_skill_init._branch(text, "## 5. Бутстрап ролей", "## 6. Проверь")
+    layout = test_skill_init._branch(text, "## 4. Бутстрап ролей", "## 5. Проверь")
     if not layout:
         return ["init pool: the bootstrap section is missing"]
     flat = re.sub(r"\s+", " ", layout)

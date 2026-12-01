@@ -1,0 +1,9 @@
+project root: /tmp/probe-init-tg16vzet
+AGENTS.md: created
+gitignore: created (5 lines)
+config.toml: created (6 core roles, validation pool of 3)
+files created: ['.agents/config.toml', '.gitignore', 'AGENTS.md']
+unit line: - Состояние и порядок работы — поле `unit:` в спеке `docs/plans/<slug>.md` и тикеты `tickets/<slug>/`: следующий тикет выводится из папки юнита.
+second run: no changes (idempotent)
+OK: three files, no docs/, the block names the unit paths and no state file
+probe dir: /tmp/probe-init-tg16vzet

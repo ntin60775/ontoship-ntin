@@ -3,10 +3,11 @@ node_type: plan
 title: review-loose-ends — закрытие зацепок ревью 03–04 юнита onto-doc
 service: _platform
 status: active
+unit: done
 updated: 2026-11-01
 tags: [plan, loose-ends, parity, roles, config]
 links:
-  relates_to: [onto-doc.md, review-config.md, ../reference/harnesses.md, ../ops/continue.md]
+  relates_to: [onto-doc.md, review-config.md, ../reference/harnesses.md]
 ---
 
 # review-loose-ends — зацепки ревью 03–04 onto-doc

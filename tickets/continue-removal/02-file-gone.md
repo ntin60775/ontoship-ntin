@@ -43,3 +43,5 @@ tests/test_no_session_state.py -q` зелёный; `gitmark.py lint --strict`
 | К2.8 | Г12 | `tickets/continue-removal/02-evidence/plugin-gone.txt` | `pytest tests/test_no_session_state.py::test_plugin_removed` | `git ls-files .dsh-created-plugins/` пуст, `git grep bd6e3948 -- ':!tickets'` пуст |
 | К2.9 | Г8 | `tickets/continue-removal/02-evidence/pytest-traceability.txt` | `pytest tests/test_traceability.py::test_every_test_marker_resolves_to_a_durable_source` | анкер инварианта перенацелен, все маркеры разрешаются в живой дом |
 | К2.10 | Г7 | `tickets/continue-removal/02-evidence/lint.txt` | `probe tickets/continue-removal/02-evidence/lint.txt` | `gitmark.py lint --strict` чист: ссылок на файл не осталось |
+
+Статус: влит 2026-12-01

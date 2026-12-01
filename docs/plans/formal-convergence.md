@@ -3,14 +3,20 @@ node_type: plan
 title: formal-convergence — логический гейт и машинная сходимость нарезки
 service: _platform
 status: active
+unit: done
 updated: 2026-11-30
 tags: [plan, method, gates, logic, convergence, traceability]
 links:
   part_of: [README.md]
-  relates_to: [../decisions/ontoship-core.md, workflow-skills.md, evidence-verification.md, critic-consilium.md, ../ops/continue.md]
+  relates_to: [../decisions/ontoship-core.md, workflow-skills.md, evidence-verification.md, critic-consilium.md]
 ---
 
 # formal-convergence — логический гейт и машинная сходимость нарезки
+
+> **Заменено.** Носитель чек-листа фазовых переходов вынесен из файла
+> состояния в бандл ship — `skills/ship/references/method-phases.md`
+> ([continue-removal.md](continue-removal.md), «Готово» Г9). Текст спеки
+> остаётся историей и не переписывается.
 
 Спека юнита. Повод — требование оператора 2026-11-30: на этапе нарезки
 нужна явная проверка логики спеки и тикетов (скилл `logika`) и формальная

@@ -7,7 +7,6 @@ updated: 2026-11-17
 tags: [index, skills, bundles]
 links:
   part_of: [../README.md]
-  relates_to: [../docs/ops/continue.md]
 ---
 
 # Скиллы

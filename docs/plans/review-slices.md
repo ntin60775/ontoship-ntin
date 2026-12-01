@@ -3,11 +3,12 @@ node_type: plan
 title: review-slices — срезы ревью-панели вместо полного диффа в каждой роли
 service: _platform
 status: archived
+unit: done
 updated: 2026-11-25
 tags: [plan, review, panel, slices, ship, qwen]
 links:
   part_of: [README.md]
-  relates_to: [../decisions/ontoship-core.md, review-config.md, standards-autoship.md, ../reference/review-roles.md, ../reference/harnesses.md, ../ops/continue.md]
+  relates_to: [../decisions/ontoship-core.md, review-config.md, standards-autoship.md, ../reference/review-roles.md, ../reference/harnesses.md]
 ---
 
 # review-slices — срезы ревью-панели вместо полного диффа в каждой роли

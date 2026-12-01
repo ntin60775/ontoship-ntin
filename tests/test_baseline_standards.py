@@ -4,7 +4,7 @@ The pack skill carries a separate pass after init: the agent assembles
 ``docs/reference/baseline-standards.md`` from model knowledge (general
 engineering practices plus the project stack practices), the operator approves
 it once via the host ask tool, the approval is fixed in the document (date,
-operator decision); the init four-file contract stays untouched. The document
+operator decision); the init three-file contract stays untouched. The document
 exists in this repository (dogfood), is linked from the folder index, carries
 the approval mark in its own section and the verbatim norm priority with the
 conflict-to-operator rule. The panel input names the standards sources in
@@ -20,7 +20,7 @@ spec: docs/plans/standards-autoship.md#готово — «Готово» 4: ск
       отдельным шагом после init собирает baseline-standards.md из знаний
       модели, оператор утверждает ask-ом один раз, утверждение фиксируется
       в документе; источник стандартов называется во входе панели; init
-      сохраняет контракт четырёх файлов
+      сохраняет контракт трёх файлов
 spec: docs/plans/standards-autoship.md#решения план-гейта — решения 8, 9:
       приоритет норм канон > проект > команда > стек > базовый документ,
       неразрешимый конфликт — вопрос оператору; базовые стандарты без пака
@@ -42,7 +42,7 @@ STEP_HEADING = "базовые стандарты"
 STEP_PHRASES = (
     "отдельный проход после init",
     "не часть init",
-    "контракт четырёх файлов",
+    "контракт трёх файлов",
     "docs/reference/baseline-standards.md",
     "из знаний модели",
     "оператор утверждает документ ask-инструментом хоста один раз",
@@ -244,13 +244,13 @@ def test_document_is_linked_from_the_folder_index() -> None:
         "the folder index must link the baseline-standards document"
 
 
-def test_init_four_file_contract_is_untouched() -> None:
-    """spec: docs/plans/standards-autoship.md#решения план-гейта — решение 9:
-    контракт init (четыре файла) не меняется; базовые стандарты — шаг pack,
-    не пятый файл init. Полный текст контракта живёт в скилле init; pack
-    names it without retelling the file list."""
+def test_init_three_file_contract_is_untouched() -> None:
+    """spec: docs/plans/continue-removal.md#готово — «Готово» Г5: init владеет
+    тремя файлами; базовые стандарты — шаг pack, не четвёртый файл init.
+    Полный текст контракта живёт в скилле init; pack называет его, не
+    пересказывая список файлов."""
     text = INIT.read_text(encoding="utf-8")
     lowered = _normalized(text)
-    assert "пишет эти четыре файла и ничего больше" in lowered
+    assert "пишет эти три файла и ничего больше" in lowered
     assert "baseline-standards" not in lowered, \
         "init must not own the baseline-standards document"

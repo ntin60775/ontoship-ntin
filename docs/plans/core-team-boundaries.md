@@ -3,11 +3,12 @@ node_type: plan
 title: core-team-boundaries — разделение метода и ведения
 service: _platform
 status: active
+unit: done
 updated: 2026-11-17
 tags: [plan, boundaries, core, team, chain, contract, canon, migration]
 links:
   part_of: [README.md]
-  relates_to: [../decisions/ontoship-core.md, standards-autoship.md, ../reference/harnesses.md, ../ops/continue.md]
+  relates_to: [../decisions/ontoship-core.md, standards-autoship.md, ../reference/harnesses.md]
 ---
 
 # core-team-boundaries — разделение метода и ведения
@@ -317,7 +318,7 @@ team-бандл на спеке границ («Готово» 3, решение
   ([ontoship-core.md](../decisions/ontoship-core.md)); chain зависит
   от team-плагинов (`skills/chain/SKILL.md`); `SKILLS` — 11 бандлов
   (`scripts/install.sh:22`); версия ядра — git-тег v0.6.0,
-  `.zcode-plugin` снят 2026-11-10 ([continue.md](../ops/continue.md));
+  `.zcode-plugin` снят 2026-11-10 (continue.md);
   механизм поставки скиллов бандлом — `skill-office`
   (`deepseek-harness/packages/skill/skill-office/src/index.ts`);
   ранги: `BUNDLED_SKILL_RANK` 600, project-local 200

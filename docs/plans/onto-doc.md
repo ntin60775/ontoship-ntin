@@ -3,10 +3,11 @@ node_type: plan
 title: onto-doc — тяжёлая док-часть из оригинала, fan-out кураторов на модели из конфига
 service: _platform
 status: active
+unit: done
 updated: 2026-10-30
 tags: [plan, onto-doc, curators, config, workflow, kb]
 links:
-  relates_to: [../decisions/ontoship-core.md, review-config.md, evidence-verification.md, ../reference/harnesses.md, ../reference/sources.md, ../ops/continue.md]
+  relates_to: [../decisions/ontoship-core.md, review-config.md, evidence-verification.md, ../reference/harnesses.md, ../reference/sources.md]
 ---
 
 # onto-doc — тяжёлая док-часть из оригинала

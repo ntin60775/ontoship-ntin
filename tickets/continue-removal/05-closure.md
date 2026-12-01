@@ -27,3 +27,5 @@
 | К5.2 | Г10 | `tickets/continue-removal/05-evidence/lint.txt` | `probe tickets/continue-removal/05-evidence/lint.txt` | `lint --strict` чист, `index` пересобран |
 | К5.3 | Г10 | `tickets/continue-removal/05-evidence/issue.txt` | `probe tickets/continue-removal/05-evidence/issue.txt` | issue #15 закрыт с формулировкой «решено удалением» либо назван sync-пробел |
 | К5.4 | Г10 | `tickets/continue-removal/05-evidence/closure.txt` | `probe tickets/continue-removal/05-evidence/closure.txt` | `--closure` чист, `00-closure.md` записан, все артефакты критериев непусты |
+
+Статус: влит 2026-12-01

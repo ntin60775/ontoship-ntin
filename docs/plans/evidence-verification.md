@@ -3,13 +3,19 @@ node_type: plan
 title: evidence-verification — артефакт доказательства вместо красно-зелёного семафора
 service: _platform
 status: active
+unit: done
 updated: 2026-10-30
 tags: [plan, testing, evidence, artifacts, do-178c, acceptance]
 links:
-  relates_to: [../decisions/ontoship-core.md, ../reference/testing.md, review-config.md, ../reference/review-roles.md, ../ops/continue.md]
+  relates_to: [../decisions/ontoship-core.md, ../reference/testing.md, review-config.md, ../reference/review-roles.md]
 ---
 
 # evidence-verification — артефакт доказательства вместо красно-зелёного семафора
+
+> **Заменено.** Дом чек-листа фазовых переходов — бандл ship
+> (`skills/ship/references/method-phases.md`,
+> [continue-removal.md](continue-removal.md), «Готово» Г9); файла состояния
+> в методе нет. Текст спеки остаётся историей и не переписывается.
 
 Спека шестого юнита. **Утверждена оператором на план-гейте 2026-10-29**;
 решения 1–6 — ask-раунд оператора того же дня.

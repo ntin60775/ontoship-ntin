@@ -7,7 +7,7 @@ updated: 2026-11-25
 tags: [harness, skills, review, agents-md, zcode, dsh, qoder, chain, projections, packs, boundaries]
 links:
   part_of: [README.md]
-  relates_to: [../plans/harness-agnostic.md, ../plans/review-config.md, ../plans/onto-doc.md, ../plans/entry-and-continuity.md, ../plans/standards-autoship.md, ../plans/core-team-boundaries.md, review-roles.md, pack-contract.md, ../ops/continue.md]
+  relates_to: [../plans/harness-agnostic.md, ../plans/review-config.md, ../plans/onto-doc.md, ../plans/entry-and-continuity.md, ../plans/standards-autoship.md, ../plans/core-team-boundaries.md, review-roles.md, pack-contract.md]
 ---
 
 # Совместимость харнессов
@@ -197,8 +197,9 @@ team-бандла. Проекции — консилиум: три члена н
 
 Спека — [entry-and-continuity.md](../plans/entry-and-continuity.md): вход в
 метод после установки в чужой проект несёт секция «Вход в работу» в
-управляемом блоке `AGENTS.md` — её пишет `init`; состояние между сессиями —
-`docs/ops/continue.md`. Правило входа нейтрально к харнессу, формулировка
+управляемом блоке `AGENTS.md` — её пишет `init`; состояние между сессиями
+живёт в карте состояний: поле `unit:` в спеке и тикеты папки юнита. Правило
+входа нейтрально к харнессу, формулировка
 запрета план-режима — решение 5 спеки; полный текст правила живёт в блоке
 `AGENTS.md`, здесь он не пересказывается. Блок читают все три харнесса
 (матрица выше), поэтому носитель правила один. Механику прохода без
@@ -242,8 +243,28 @@ team-бандла. Проекции — консилиум: три члена н
 - **Проверка.** Файловая раскладка доказывает только наличие бандлов. Каталог
   скиллов в свежей сессии — единственное доказательство загрузки; если сессию
   поднять нельзя, пробел фиксируется явно, а не подменяется выводом `ls`.
-  Сессии zcode, Qoder и DSH подняты; живой каталог DSH записан в
-  [continue.md](../ops/continue.md).
+  Сессии zcode, Qoder и DSH подняты; факты окружения — раздел
+  «Окружение этого репозитория» ниже.
+
+## Окружение этого репозитория
+
+Факты окружения с путями и версиями; даты прогона не пишутся — справочник
+фиксирует факт, а не сессию.
+
+- DSH запускается из чекаута
+  `/home/prog7/home/dev/contrib/forks/deepseek-harness`; версия
+  `0.2.2-rc.5` (поле `version` в `package.json` чекаута); Web GUI —
+  `http://127.0.0.1:3080`.
+- Node и менеджеры пакетов вне `PATH`: `/home/prog7/.local/share/node-lts/bin`
+  — node `v24.22.3`, npm, npx; лаунчер `~/.local/bin/pnpm` идёт через этот
+  node. `gh` — `~/.local/bin/gh`, авторизация keyring (аккаунт ntin60775,
+  git-протокол ssh); GitHub-ишью — через `gh`/API, ssh — только для
+  git-операций. Движок KB — Python 3.13, только stdlib; `pytest` доступен.
+- Чекаут потребителя `1C-DSH` — `/home/prog7/home/dev/personal/1C-DSH`.
+- Лимит активных детей хоста — 8 (живой профиль
+  `~/.dsh/profiles/web/cordis.patch.yml`: `maxActiveSubagents: 8`,
+  `maxDepth: 3`); отказ по ёмкости `ACTIVATION_LIMIT_REACHED` — ожидание
+  слота, не отказ роли.
 
 ## Связанные документы
 
@@ -251,5 +272,5 @@ team-бандла. Проекции — консилиум: три члена н
 - Роли: [review-roles.md](review-roles.md) — контракты панели и регламент паков.
 - Паки: [pack-contract.md](pack-contract.md) — контракт паков стандартов.
 - Установка: [scripts/install.sh](../../scripts/install.sh) — канал и `--check`.
-- Состояние: [continue.md](../ops/continue.md) — что проверено в этом
-  репозитории.
+- Окружение: раздел «Окружение этого репозитория» этого файла — пути,
+  версии и лимит детей хоста.

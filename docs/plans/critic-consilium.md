@@ -3,11 +3,12 @@ node_type: plan
 title: critic-consilium — консилиум моделей вместо динамических срезов
 service: _platform
 status: active
+unit: done
 updated: 2026-11-25
 tags: [plan, critic, projections, consilium, models, gate]
 links:
   part_of: [README.md]
-  relates_to: [../decisions/ontoship-core.md, standards-autoship.md, review-config.md, dsh-adaptation.md, ../reference/harnesses.md, ../ops/continue.md]
+  relates_to: [../decisions/ontoship-core.md, standards-autoship.md, review-config.md, dsh-adaptation.md, ../reference/harnesses.md]
 ---
 
 # critic-consilium — консилиум моделей вместо динамических срезов

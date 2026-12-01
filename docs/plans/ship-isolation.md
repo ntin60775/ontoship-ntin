@@ -3,10 +3,11 @@ node_type: plan
 title: ship-isolation — безусловный изолированный worktree для шипа
 service: _platform
 status: active
+unit: done
 updated: 2026-10-30
 tags: [plan, ship, worktree, isolation]
 links:
-  relates_to: [../decisions/ontoship-core.md, workflow-skills.md, evidence-verification.md, ../ops/continue.md]
+  relates_to: [../decisions/ontoship-core.md, workflow-skills.md, evidence-verification.md]
 ---
 
 # ship-isolation — безусловный изолированный worktree для шипа

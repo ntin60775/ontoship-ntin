@@ -35,3 +35,5 @@
 | К1.3 | Г5 | `tickets/continue-removal/01-evidence/pytest-install.txt` | `pytest tests/test_install.py::test_bundle_count_is_derived_from_skills` | `COUNT_CARRIERS` без файла состояния, число бандлов выводится из `SKILLS` — зелёный |
 | К1.4 | Г5 | `tickets/continue-removal/01-evidence/pytest-block.txt` | `pytest tests/test_skill_init.py::test_block_is_verbatim_and_has_one_marker_pair` | шаблон блока и боевой `AGENTS.md` совпадают, пара маркеров одна |
 | К1.5 | Г5 | `tickets/continue-removal/01-evidence/pytest-skeleton.txt` | `pytest tests/test_skill_init.py::test_init_has_no_skeleton` | в скилле нет скелета и упоминания файла состояния; мутация возврата краснит |
+
+Статус: влит 2026-12-01

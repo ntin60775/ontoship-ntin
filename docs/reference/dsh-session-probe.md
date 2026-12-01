@@ -7,7 +7,7 @@ updated: 2026-11-18
 tags: [dsh, api, session, probe, isolated-host, ask, websocket, credential]
 links:
   part_of: [README.md]
-  relates_to: [harnesses.md, ../ops/continue.md, ../plans/deliver.md]
+  relates_to: [harnesses.md, ../plans/deliver.md]
   implemented_by:
     - ../../tickets/deliver/03-evidence/drv.py
     - ../../tickets/deliver/03-evidence/run.py
@@ -46,7 +46,8 @@ links:
 4. Старт из чекаута DSH:
    `node --import tsx/esm apps/cli/src/bin.ts web --no-open --port <порт>`
    с `DSH_HOME=<копия>`; node вне PATH — добавь каталог бинарников
-   (факт окружения — continue.md, «Факты окружения»). Launch-токен
+   (факт окружения — [harnesses.md](harnesses.md), «Окружение этого
+   репозитория»). Launch-токен
    печатается в stdout/лог строкой `dsh web: http://host:port/?token=…`.
 
 ## Авторизация драйвера

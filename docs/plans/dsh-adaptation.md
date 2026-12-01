@@ -3,6 +3,7 @@ node_type: plan
 title: DSH-адаптация — метод на нативных инструментах DSH
 service: _platform
 status: active
+unit: done
 updated: 2026-11-12
 tags: [plan, dsh, harness, review-panel, critic, onto-doc, init, config, live-proof]
 links:
@@ -10,7 +11,6 @@ links:
     - ../decisions/ontoship-core.md
     - ../reference/harnesses.md
     - ../reference/review-roles.md
-    - ../ops/continue.md
     - review-config.md
     - onto-doc.md
     - harness-agnostic.md

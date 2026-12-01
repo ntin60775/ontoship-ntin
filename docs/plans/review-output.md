@@ -3,12 +3,13 @@ node_type: plan
 title: review-output — сухие находки без эха: контракт вывода ревью-панели
 service: _platform
 status: active
+unit: done
 updated: 2026-11-26
 tags: [plan, review, panel, output, ship, qwen]
 links:
   part_of: [README.md]
   supersedes: [review-slices.md]
-  relates_to: [../decisions/ontoship-core.md, review-config.md, standards-autoship.md, ../reference/review-roles.md, ../reference/harnesses.md, ../ops/continue.md]
+  relates_to: [../decisions/ontoship-core.md, review-config.md, standards-autoship.md, ../reference/review-roles.md, ../reference/harnesses.md]
 ---
 
 # review-output — сухие находки без эха: контракт вывода ревью-панели

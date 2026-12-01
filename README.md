@@ -23,10 +23,9 @@ tracer-bullet тикеты и гейтированный ship-поток по о
 Канон — одна страница: [docs/decisions/ontoship-core.md](docs/decisions/ontoship-core.md).
 Источники и что из каждого взято: [docs/reference/sources.md](docs/reference/sources.md).
 
-**Начни здесь:** [docs/ops/continue.md](docs/ops/continue.md) — состояние, порядок
-тикетов, открытая работа и стартовый промпт. Юниты и даты приёмки — в
-[индексе планов](docs/plans/README.md), записи тикетов и доказательства — в
-[tickets/](tickets/README.md).
+**Начни здесь:** [индекс планов](docs/plans/README.md) — открытый юнит называет
+поле `unit:`; записи тикетов и доказательства — в [tickets/](tickets/README.md).
+Файла состояния в методе нет: где стоим, выводится из файлов.
 
 ## Состояние
 
@@ -41,9 +40,7 @@ dogfood: движок GitMark, `kb-search`, `kb-curate`, `init` и
 Сквозной dogfood-прогон прошёл 2026-10-22: интервью → тикеты → `ship` до
 локального merge. Метод живёт на DSH-рельсах: скиллы, `init`, ревью-панель,
 критик и онто-док работают на его нативных инструментах; ZCode-рельсы и канал
-маркета выведены из проекта. Открытая
-работа записана в
-[docs/ops/continue.md](docs/ops/continue.md#что-осталось-по-проекту).
+маркета выведены из проекта. Открытая работа — это план с `unit: open`.
 Предыдущая линия ([ontoship-zcode](https://github.com/ntin60775/ontoship-zcode))
 хранится как **строгий профиль** и история — не умолчание.
 

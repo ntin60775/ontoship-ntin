@@ -3,12 +3,12 @@ node_type: plan
 title: План-гейт ask-проходом и ограда молчания
 service: _platform
 status: active
+unit: done
 updated: 2026-11-05
 tags: [skills, grilling, plan-gate, ask-tool, contract-tests]
 links:
   relates_to:
     - ../decisions/ontoship-core.md
-    - ../ops/continue.md
 ---
 
 # План-гейт ask-проходом и ограда молчания

@@ -329,7 +329,6 @@ COUNT_CARRIERS = (
     "docs/reference/harnesses.md",
     "tests/test_pack_channel.py",
     "tests/test_install.py",
-    "docs/ops/continue.md",
 )
 # Split literal: this file is itself a scanned carrier, the contiguous word
 # would self-match.

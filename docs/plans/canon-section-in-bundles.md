@@ -3,13 +3,13 @@ node_type: plan
 title: Секция канона «Три фазы» в бандлах
 service: _platform
 status: active
+unit: done
 updated: 2026-11-04
 tags: [skills, canon, references, delivery, consumer-sufficiency]
 links:
   relates_to:
     - ../decisions/ontoship-core.md
     - bundle-references.md
-    - ../ops/continue.md
 ---
 
 # Секция канона «Три фазы» в бандлах

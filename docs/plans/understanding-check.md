@@ -3,10 +3,11 @@ node_type: plan
 title: understanding-check — сверка понимания вместо квиза в нарезке
 service: _platform
 status: active
+unit: done
 updated: 2026-10-30
 tags: [plan, to-tickets, slicing, check]
 links:
-  relates_to: [../decisions/ontoship-core.md, workflow-skills.md, evidence-verification.md, onto-doc.md, ../ops/continue.md]
+  relates_to: [../decisions/ontoship-core.md, workflow-skills.md, evidence-verification.md, onto-doc.md]
 ---
 
 # understanding-check — сверка понимания вместо квиза в нарезке

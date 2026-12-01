@@ -3,11 +3,12 @@ node_type: plan
 title: deliver — поставка и обновление ядра в проекте, реестр потребителей
 service: _platform
 status: active
+unit: done
 updated: 2026-11-25
 tags: [plan, deliver, install, update, routing, consumer-registry, rollout]
 links:
   part_of: [README.md]
-  relates_to: [../decisions/ontoship-core.md, install-dry-run.md, entry-and-continuity.md, core-team-boundaries.md, ../ops/continue.md]
+  relates_to: [../decisions/ontoship-core.md, install-dry-run.md, entry-and-continuity.md, core-team-boundaries.md]
 ---
 
 # deliver — поставка и обновление ядра в проекте, реестр потребителей
@@ -17,13 +18,13 @@ links:
 OntoShip в проекте X» нет носителя (ни скилла, ни строки блока входа, ни
 runbook). Это выстреливший названный пробел юнита entry-and-continuity:
 «маршрутизация естественных запросов не доказана» — носитель фразы
-[continue.md](../ops/continue.md) (хроника юнита); пробел остаётся
+continue.md (хроника юнита); пробел остаётся
 названным, словом оператора 2026-11-02 снята живая проба, не пробел.
 Оператор формулирует интент произвольно близко по семантике; агент
 должен понимать сразу, без гадания. Второй факт оператора: минимум 10
 проектов под раскатку — учёт парка потребителей нужен с первого дня;
 старый реестр мёртв (файл `.zcode/registry.local.json` снесён вместе с
-ZCode-рельсами 2026-11-10, [continue.md](../ops/continue.md)).
+ZCode-рельсами 2026-11-10, continue.md).
 
 Спека утверждена на план-гейте 2026-11-17 ask-проходом (вариант
 «утвердить»). **Ревизия 2026-11-17** — по триажу гейта проекций
@@ -175,7 +176,7 @@ followup «свежая сессия». deployed.json не заводится;
    (G-22). Доказательство: логи и транскрипты пробы пункта 4.
 4. **Семантическая маршрутизация доказана.** Изолированный хост —
    копия профиля web без team/stack-строк (паттерн ctb04), свой порт;
-   env-факты старта — [continue.md](../ops/continue.md) («Факты
+   env-факты старта — continue.md («Факты
    окружения», node вне PATH); механика создания и ведения сессий —
    прецеденты tp11/ctb04 (ссылкой, не пересказом). Участники: чекаут
    ядра — worktree среза на зафиксированном sha (источник канала);
@@ -350,7 +351,7 @@ followup «свежая сессия». deployed.json не заводится;
   планирования (решение 6), не из-за снимка каталога. Прецедент
   «команда в блоке + протокол в скилле» — `ship`.
 - Реестр мёртв: `registry.local.json` жил в `.zcode/`, снесён вместе с
-  ZCode-рельсами 2026-11-10 ([continue.md](../ops/continue.md), запись
+  ZCode-рельсами 2026-11-10 (continue.md, запись
   «снятие ZCode-рельсов»); файла на машине нет. Репо
   `/home/prog7/home/dev/personal/consumer-registry` — публичный SSH
   remote `git@github.com:ntin60775/consumer-registry.git`, v0.2.0, MIT;
@@ -364,18 +365,18 @@ followup «свежая сессия». deployed.json не заводится;
   required — `at/actor/action/result`, `consumer` необязателен;
   валидатор зелёный на голом каркасе — факт проверяется чтением акта,
   не валидатором.
-- Версия ядра — git-тег `v0.7.0` ([continue.md](../ops/continue.md),
+- Версия ядра — git-тег `v0.7.0` (continue.md,
   тикет 06 core-team-boundaries); bump methodContract не нужен —
   канон «Границы», [ontoship-core.md](../decisions/ontoship-core.md)
   (bump-правило).
 - Пробел маршрутизации назван юнитом entry-and-continuity; носитель
-  фразы — [continue.md](../ops/continue.md) («маршрутизация
+  фразы — continue.md («маршрутизация
   естественных запросов остаётся названным пробелом юнита»); словом
   оператора 2026-11-02 снята живая проба, пробел открыт. Этот юнит
   закрывает его для интента поставки.
 - Паттерн изолированной пробы — ctb04/tp07: копия профиля web без
   team/stack-строк на отдельном порту, живой GUI не перезапускается,
-  уборка после ([continue.md](../ops/continue.md), тикеты 04 и 07;
+  уборка после (continue.md, тикеты 04 и 07;
   evidence `tickets/core-team-boundaries/04-evidence/`,
   `tickets/team-profiles/11-evidence/`). Temp-проекты пробы —
   собственные git-репозитории под `/tmp`: DSH определяет project-local

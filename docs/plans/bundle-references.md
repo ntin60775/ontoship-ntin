@@ -3,6 +3,7 @@ node_type: plan
 title: Справочники метода в бандлах
 service: _platform
 status: active
+unit: done
 updated: 2026-11-03
 tags: [skills, references, delivery, consumer-sufficiency]
 links:

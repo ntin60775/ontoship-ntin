@@ -1,25 +1,19 @@
 """Contract for the init skill and the managed block it writes.
 
 The skill is prose: its "code" is the text an agent follows. These checks pin
-the shipped artifact — the DSH frontmatter, the four files init owns
-(AGENTS.md, .gitignore, the role registry .agents/config.toml and the
-docs/ops/continue.md skeleton), the marker cases, the verbatim DSH block, the
-continue skeleton and the bootstrap contract — and prove the check can fail
-(mutation probe). ZCode rails and the marketplace channel left the project by
+the shipped artifact — the DSH frontmatter, the three files init owns
+(AGENTS.md, .gitignore and the role registry .agents/config.toml), the marker
+cases, the verbatim DSH block and the bootstrap contract — and prove the check
+can fail (mutation probe). ZCode rails and the marketplace channel left the project by
 a direct operator decision; the skill names no ZCode root and no generator.
 
 spec: docs/plans/harness-agnostic.md#готово — skills/init/SKILL.md, the managed
       block, .gitignore (five lines), the project-local skill root
-spec: docs/plans/entry-and-continuity.md#готово — init создаёт скелет
-      docs/ops/continue.md при отсутствии: пять разделов дословно;
-      существующий файл не перезаписывается, отчёт называет created или
-      unchanged; контракт владения — четыре файла
-spec: docs/plans/core-team-boundaries.md#готово — «Готово» 3: чек-лист
-      скелета несёт четыре перехода текущего потока (проекционная
-      валидация до нарезки — standards-autoship решение 17, самопроверка
-      после приёмки нарезки вместо передачи в цепочку — решение 3);
-      трёхпереходный список entry-and-continuity вытеснен, якорь чек-листа
-      перетыкнут сюда
+spec: docs/plans/continue-removal.md#готово — «Готово» Г5: init владеет
+      тремя файлами, шаг скелета файла состояния удалён, описание и отчёт
+      слов про файл не несут; блок называет пути юнита
+spec: docs/plans/continue-removal.md#готово — «Готово» Г7: init не
+      предписывает создавать файл состояния
 spec: docs/plans/review-config.md#готово — реестр ролей .agents/config.toml,
       названный пробел без источника моделей
 spec: docs/plans/dsh-adaptation.md#готово — стандартная раскладка шести ролей,
@@ -30,9 +24,8 @@ spec: docs/plans/standards-autoship.md#готово — «Готово» 9 (ти
       конфиге — названный пропуск
 spec: docs/plans/core-team-boundaries.md#готово — «Готово» 3, решение 3:
       блок init несёт команды ядра, словарь ведения (цепочка, орк-промт)
-      снят и под запретом; скелет continue.md несёт чек-лист текущего
-      потока без передачи в цепочку; паритет блока сохранён (шаблон
-      скилла, этот литерал, AGENTS.md)
+      снят и под запретом; паритет блока сохранён (шаблон скилла, этот
+      литерал, AGENTS.md)
 spec: docs/plans/deliver.md#готово — «Готово» 2: строка «Команды» блока
       несёт команду поставки/обновления со ссылкой на скилл deliver;
       пины блока и ENTRY_RULES обновлены тем же срезом
@@ -55,13 +48,11 @@ GITIGNORE = (".gitmark/", "*-map.html", ".scratch/", ".agents/skills/",
              ".agents/packs/")
 CORE_ROLES = ("reviewer-spec", "reviewer-tests", "reviewer-code", "reviewer-kb", "critic",
               "curator")
-# The ownership contract (entry-and-continuity «Готово» 2): the four files,
-# the count phrase and the docs/ prohibition narrowed to the skeleton
-# exclusion. Single source: the needles, the list check and the mutations
-# all read these constants (panel dwfrun-dee2378e).
-OWNED_FILES = ("AGENTS.md", ".gitignore", ".agents/config.toml",
-               "docs/ops/continue.md")
-OWNERSHIP_COUNT = "Четыре файла, ничего больше"
+# The ownership contract (continue-removal «Готово» Г5): the three files and
+# the count phrase. Single source: the needles, the list check and the
+# mutations all read these constants (panel dwfrun-dee2378e).
+OWNED_FILES = ("AGENTS.md", ".gitignore", ".agents/config.toml")
+OWNERSHIP_COUNT = "Три файла, ничего больше"
 # norm-fixes/01 (проба deliver/03, инцидент 6): новые файлы кончаются
 # переводом строки по шаблону; правило сохранения байтов — только для
 # существующих. Клауза запинена и мутации краснят.
@@ -75,8 +66,6 @@ NEW_FILE_NEWLINE_RULE = (
 SEPARATOR_CLAUSE = "при вставке — одна пустая строка-разделитель перед блоком"
 SEPARATOR_EXCEPTION = ("одна пустая строка-разделитель перед блоком "
                        "при его вставке")
-DOCS_EXCLUSION = ("не пишет ничего в `docs/`, кроме скелета "
-                  "`docs/ops/continue.md` при отсутствии файла")
 BOOTSTRAP_NEEDLES = (
     OWNERSHIP_COUNT,
     ".agents/config.toml",
@@ -221,7 +210,7 @@ BLOCK = """\
 
 - Изменения этого проекта идут через ship-флоу: скилл `ship` исполняет один тикет за запуск — вручную командой `/ship`; свободные правки в обход тикета не делаются — прямые решения оператора выше этого правила.
 - Запрос плана открывает draft-спеку через скилл `grilling`; режим плана харнесса не используется.
-- Состояние и порядок работы — [docs/ops/continue.md](docs/ops/continue.md): сессия продолжается оттуда и берёт следующий тикет оттуда же.
+- Состояние и порядок работы — поле `unit:` в спеке `docs/plans/<slug>.md` и тикеты `tickets/<slug>/`: следующий тикет выводится из папки юнита.
 - Команды: «стартуй юнит» — открыть draft-спеку; `ship` — командой `/ship` или «исполняй тикет N»; «деплой и обновление [имя_проекта]» — скилл `deliver`.
 <!-- END ontoship -->
 """
@@ -237,7 +226,8 @@ ENTRY_RULES = (
     "свободные правки в обход тикета не",
     "Запрос плана открывает draft-спеку через скилл `grilling`",
     "харнесса не используется",
-    "Состояние и порядок работы — [docs/ops/continue.md](docs/ops/continue.md):",
+    "Состояние и порядок работы — поле `unit:` в спеке",
+    "`docs/plans/<slug>.md` и тикеты `tickets/<slug>/`",
     "скилл `ship` исполняет",
     "один тикет за запуск — вручную",
     "командой `/ship`",
@@ -256,83 +246,6 @@ BLOCK_RETIRED = (
     "скилл `chain`",
     "«орк-промт»",
     "инициирующий промпт",
-)
-
-# The continue.md skeleton shipped by init: the five section headings and the
-# create-if-absent contract come from entry-and-continuity «Готово» 2; the
-# four-transition checklist of the current flow comes from core-team-boundaries
-# «Готово» 3 (the old three-transition list is superseded). The frontmatter,
-# the intro line and the section bodies are the template's own prose, pinned
-# verbatim here independently of the skill text — the expected value is this
-# literal, not a re-extraction.
-CONTINUE_SKELETON = """\
----
-node_type: runbook
-title: Продолжение работы над проектом
-service: _platform
-status: active
-updated: <дата>
----
-
-# Продолжение работы над проектом
-
-Это канонический старт каждой сессии. Источник истины — этот файл и тикеты, не память сессии.
-
-## Состояние
-
-Где проект: закрытые юниты и тикеты, открытый юнит, последний merge.
-
-## Открытая работа
-
-Что исполняется: юнит, тикет, на чём остановились, что дальше.
-
-## Порядок тикетов
-
-Юниты и тикеты в порядке исполнения; блокировки отмечены.
-
-## Что осталось
-
-Отложенная работа: пункт с условием возврата.
-
-## Стартовый промпт
-
-Текст, с которого открывается сессия. Чек-лист фазовых переходов: вычитка спеки перед план-гейтом — скилл `grilling`; проекционная валидация после план-гейта, до нарезки — скилл `critic`; самопроверка после приёмки нарезки — скилл `to-tickets`; ревью-панель перед merge — скилл `ship`.
-"""
-
-CONTINUE_FENCE = re.compile(r"^```markdown\n(.*?)^```$", re.MULTILINE | re.DOTALL)
-# Blind spots of the fence (panel dwfrun-dee2378e): the tag must be
-# ```markdown at column zero and the fence must be the only one in the file.
-# A ```md tag, an indent or a trailing space after the tag reads as "no
-# fence"; a second ```markdown block anywhere in the skill (for example a
-# skeleton example in the prose) reads as "two fences". _continue_skeleton
-# names each case; the regex itself cannot tell them apart.
-
-CONTINUE_SECTIONS = ("Состояние", "Открытая работа", "Порядок тикетов",
-                     "Что осталось", "Стартовый промпт")
-
-# Rule clauses of the continue step (entry-and-continuity «Готово» 2): the
-# create-if-absent condition and action, the single substitution, both report
-# words, the non-overwrite negation and the idempotency sentence. Checked on
-# whitespace-flattened text, so an 80-column wrap cannot hide a clause.
-CONTINUE_RULES = (
-    "Файла нет — создай каталог `docs/ops` и запиши в него файл `continue.md`",
-    "сегодняшняя дата в формате YYYY-MM-DD вместо `<дата>` в поле `updated`",
-    "отчёт называет `created`",
-    "Файл существует — не правь его ни байта",
-    "отчёт называет `unchanged`",
-    "последующие запуски init его не читают и не меняют",
-)
-
-# The phase-transition checklist carried by the skeleton's «Стартовый промпт»
-# section: one anchor per transition. core-team-boundaries 03 («Готово» 3):
-# the checklist names the current core flow — the projection gate stands
-# before slicing, the self-check closes it; the retired «критик после
-# нарезки» wording and the chain handoff stay out.
-TRANSITION_CHECKLIST = (
-    "вычитка спеки перед план-гейтом — скилл `grilling`",
-    "проекционная валидация после план-гейта, до нарезки — скилл `critic`",
-    "самопроверка после приёмки нарезки — скилл `to-tickets`",
-    "ревью-панель перед merge — скилл `ship`",
 )
 
 BLOCK_FENCE = re.compile(
@@ -415,18 +328,6 @@ def _declared_core_roles(text: str) -> tuple[list[str], bool]:
     tokens = re.findall(r"`([^`]+)`", match.group(1))
     roles = [token for token in tokens if re.fullmatch(r"[a-z0-9][a-z0-9-]*", token)]
     return roles, len(roles) == len(tokens)
-
-
-def _continue_skeleton(text: str) -> str:
-    """The fenced ```markdown skeleton of docs/ops/continue.md, or a failure."""
-    matches = CONTINUE_FENCE.findall(text)
-    if not matches:
-        raise ValueError("no ```markdown fence at column zero: the skeleton "
-                         "fence tag or its indentation changed")
-    if len(matches) > 1:
-        raise ValueError(f"expected one ```markdown fence, found {len(matches)}: "
-                         "a second skeleton block appeared in the skill")
-    return matches[0]
 
 
 def _continuation_lines(text: str) -> list[int]:
@@ -524,7 +425,7 @@ def _contract_errors(text: str) -> list[str]:
         if needle not in flat_body:
             errors.append(f"bootstrap: missing {needle!r}")
 
-    layout = _branch(body, "## 5. Бутстрап ролей", "## 6. Проверь")
+    layout = _branch(body, "## 4. Бутстрап ролей", "## 5. Проверь")
     if not layout:
         errors.append("layout: the bootstrap section is missing")
     else:
@@ -609,43 +510,25 @@ def _contract_errors(text: str) -> list[str]:
     if ".agents/skills/kb-search/gitmark.py" not in text:
         errors.append("body: the literal skill root is missing")
 
-    # The continue skeleton: exactly one ```markdown fence carrying the
-    # verbatim template with the five sections (entry-and-continuity).
-    try:
-        skeleton = _continue_skeleton(text)
-    except ValueError as exc:
-        errors.append(str(exc))
-    else:
-        if skeleton != CONTINUE_SKELETON:
-            errors.append("continue: the fenced skeleton is not the verbatim template")
-        for section in CONTINUE_SECTIONS:
-            if f"## {section}" not in skeleton:
-                errors.append(f"continue: the skeleton misses the {section} section")
-        flat_skeleton = re.sub(r"\s+", " ", skeleton)
-        for item in TRANSITION_CHECKLIST:
-            if item not in flat_skeleton:
-                errors.append(f"continue: the skeleton misses checklist item {item!r}")
+    # continue-removal Г5/Г7: init knows no state file — a returned skeleton
+    # step or any docs/ops mention reddens.
+    for retired in ("docs/ops/", "continue.md"):
+        if retired in text:
+            errors.append(f"continue: the state file is back ({retired!r})")
 
-    # The continue rules and the ownership contract, whitespace-flattened
-    # (case kept — the clause anchors name sentence openings): the prose wraps
-    # at 80 columns.
+    # The ownership contract, whitespace-flattened (case kept — the clause
+    # anchors name sentence openings): the prose wraps at 80 columns.
     flat_text = re.sub(r"\s+", " ", text)
-    for rule in CONTINUE_RULES:
-        if rule not in flat_text:
-            errors.append(f"continue: missing rule {rule!r}")
     if OWNERSHIP_COUNT not in flat_text:
-        errors.append("ownership: missing the four-file count")
-    if DOCS_EXCLUSION not in flat_text:
-        errors.append("ownership: the docs/ prohibition is not narrowed to "
-                      "the continue skeleton exclusion")
+        errors.append("ownership: missing the three-file count")
     if SEPARATOR_EXCEPTION not in flat_text:
         errors.append("ownership: the insertion-separator exception is missing")
 
-    # The ownership list itself: all four files as bullets between the section
+    # The ownership list itself: all three files as bullets between the section
     # anchor and the prohibition paragraph (panel dwfrun-dee2378e: dropping
-    # the skeleton bullet must redden, not just the count phrase).
+    # a bullet must redden, not just the count phrase).
     own_start = body.find("**Чем владеет init.**")
-    own_end = body.find("Init пишет эти четыре файла")
+    own_end = body.find("Init пишет эти три файла")
     if own_start == -1 or own_end == -1 or own_start >= own_end:
         errors.append("ownership: the ownership section anchors are missing")
     else:
@@ -679,11 +562,10 @@ def test_block_is_verbatim_and_has_one_marker_pair():
 
 def test_templates_keep_one_paragraph_per_line():
     """target: issue 14 — шаблон `init` краснил DSH `verify-md-wrap`: обёрнутый
-    пункт блока и обёрнутые абзацы скелета читаются как абзац из нескольких
-    строк. Шаблон обязан держать один абзац на одну физическую строку."""
-    for name, template in (("блок", BLOCK), ("скелет", CONTINUE_SKELETON)):
-        wrapped = _continuation_lines(template)
-        assert wrapped == [], f"{name}: абзац перенесён на строки {wrapped}"
+    пункт блока читается как абзац из нескольких строк. Шаблон обязан
+    держать один абзац на одну физическую строку."""
+    wrapped = _continuation_lines(BLOCK)
+    assert wrapped == [], f"блок: абзац перенесён на строки {wrapped}"
 
 
 def test_paragraph_guard_sees_every_continuation_kind():
@@ -733,8 +615,9 @@ def test_entry_section_rules_are_pinned_and_mutation_reddens():
     assert _contract_errors(flipped), "negation flip did not redden"
 
     # Step order: the state rule and the command bullet swap.
-    state = ("- Состояние и порядок работы — [docs/ops/continue.md](docs/ops/continue.md): "
-             "сессия продолжается оттуда и берёт следующий тикет оттуда же.\n")
+    state = ("- Состояние и порядок работы — поле `unit:` в спеке "
+             "`docs/plans/<slug>.md` и тикеты `tickets/<slug>/`: следующий тикет "
+             "выводится из папки юнита.\n")
     commands = ("- Команды: «стартуй юнит» — открыть draft-спеку; `ship` — командой "
                 "`/ship` или «исполняй тикет N»; «деплой и обновление [имя_проекта]» — "
                 "скилл `deliver`.\n")
@@ -791,112 +674,6 @@ def test_block_carries_no_chain_vocabulary():
     assert any("один тикет за запуск — вручную" in error for error in errors)
 
 
-def test_continue_skeleton_clauses_are_pinned():
-    """spec: docs/plans/entry-and-continuity.md#готово (2) — три случая
-    контракта (создание при отсутствии, не-перезапись, идемпотентность)
-    запинены как клаузы прозы скилла, вместе с пятью разделами;
-    spec: docs/plans/core-team-boundaries.md#готово — «Готово» 3: чек-лист
-    четырёх переходов текущего потока; поведение доказывает живой прогон —
-    демонстрация тикета и полигон юнита, не этот тест (панель
-    dwfrun-dee2378e об имени)."""
-    text = SKILL.read_text("utf-8")
-    assert _contract_errors(text) == [], "the unmutated carrier must be clean"
-    assert _continue_skeleton(text) == CONTINUE_SKELETON
-    flat = re.sub(r"\s+", " ", text)
-    for rule in CONTINUE_RULES:
-        assert rule in flat, f"continue rule missing: {rule!r}"
-    for item in TRANSITION_CHECKLIST:
-        assert item in flat, f"checklist item missing: {item!r}"
-    description = _unquote(_parse_skill(text)[0]["description"])
-    for owned in OWNED_FILES:
-        assert owned in description, f"description misses {owned}"
-
-
-def test_continue_skeleton_contract_can_fail():
-    """invariant: docs/decisions/ontoship-core.md#одно правило качества — the
-    continue contract rejects a lost or edited skeleton, a lost section, a
-    lost checklist item, a flipped create condition, a flipped non-overwrite
-    negation, lost report words, the lost date format, the lost idempotency
-    clause, a description missing an owned file, a dropped ownership-list
-    bullet and a re-widened docs/ prohibition."""
-    text = SKILL.read_text("utf-8")
-    assert _contract_errors(text) == []
-
-    dropped = text.replace(CONTINUE_SKELETON, "", 1)
-    assert dropped != text
-    assert any("verbatim template" in error
-               for error in _contract_errors(dropped))
-
-    renamed_section = text.replace("## Что осталось", "## Остатки", 1)
-    assert renamed_section != text
-    assert any("Что осталось" in error
-               for error in _contract_errors(renamed_section))
-
-    lost_item = text.replace(
-        "самопроверка после приёмки нарезки — скилл `to-tickets`;", "", 1)
-    assert lost_item != text
-    assert any("checklist item" in error
-               for error in _contract_errors(lost_item))
-
-    flipped_condition = text.replace("Файла нет — создай каталог",
-                                     "Файл есть — создай каталог", 1)
-    assert flipped_condition != text
-    assert any("missing rule" in error
-               for error in _contract_errors(flipped_condition))
-
-    flipped_negation = text.replace("Файл существует — не правь его ни байта",
-                                    "Файл существует — правь его по шаблону", 1)
-    assert flipped_negation != text
-    assert any("не правь его ни байта" in error
-               for error in _contract_errors(flipped_negation))
-
-    lost_created = text.replace("отчёт называет\n`created`", "файл создан", 1)
-    assert lost_created != text
-    assert any("отчёт называет `created`" in error
-               for error in _contract_errors(lost_created))
-
-    rewidened = text.replace("кроме скелета\n`docs/ops/continue.md` при отсутствии файла",
-                             "", 1)
-    assert rewidened != text
-    assert any("docs/ prohibition" in error
-               for error in _contract_errors(rewidened))
-
-    three_files = text.replace(OWNERSHIP_COUNT, "Три файла, ничего больше", 1)
-    assert three_files != text
-    assert any("four-file count" in error
-               for error in _contract_errors(three_files))
-
-    lost_date_format = text.replace("в формате YYYY-MM-DD", "", 1)
-    assert lost_date_format != text
-    assert any("сегодняшняя дата в формате YYYY-MM-DD" in error
-               for error in _contract_errors(lost_date_format))
-
-    lost_idempotency = text.replace("не читают и не меняют", "", 1)
-    assert lost_idempotency != text
-    assert any("последующие запуски init его не читают и не меняют" in error
-               for error in _contract_errors(lost_idempotency))
-
-    lost_unchanged = text.replace("отчёт называет `unchanged`", "", 1)
-    assert lost_unchanged != text
-    assert any("отчёт называет `unchanged`" in error
-               for error in _contract_errors(lost_unchanged))
-
-    lost_description = text.replace(
-        " и скелет docs/ops/continue.md, когда файла нет", "", 1)
-    lost_description = lost_description.replace(
-        " и docs/ops/continue.md, а в AGENTS.md", ", а в AGENTS.md", 1)
-    assert lost_description != text
-    assert any("description misses 'docs/ops/continue.md'" in error
-               for error in _contract_errors(lost_description))
-
-    lost_bullet = text.replace(
-        "- `docs/ops/continue.md` — скелет состояния работы: init создаёт его, только\n"
-        "  когда файла нет; существующий файл init не открывает и не правит.\n", "", 1)
-    assert lost_bullet != text
-    assert any("the list misses the docs/ops/continue.md file bullet" in error
-               for error in _contract_errors(lost_bullet))
-
-
 def test_gitignore_set_is_five_lines():
     """spec: docs/plans/harness-agnostic.md#готово (с припиской 2026-11-02),
     docs/plans/dsh-adaptation.md#решения (следствие 2), операторское решение
@@ -935,7 +712,7 @@ def test_bootstrap_carries_the_standard_layout():
     шести ролей: таблица с маршрутами и уровнями, запись без ask, когда
     маршруты живы, и названное отклонение в остальных случаях."""
     text = SKILL.read_text("utf-8")
-    layout = _branch(text, "## 5. Бутстрап ролей", "## 6. Проверь")
+    layout = _branch(text, "## 4. Бутстрап ролей", "## 5. Проверь")
     assert layout, "the bootstrap section is missing"
     for needle in LAYOUT_NEEDLES:
         assert needle in layout, f"bootstrap section lost {needle!r}"
@@ -999,7 +776,7 @@ def test_bootstrap_writes_the_validation_pool():
     пула (три различных модели по model-части), ask из живого каталога и
     запись после ответа; пар пула в скилле нет."""
     text = SKILL.read_text("utf-8")
-    layout = _branch(text, "## 5. Бутстрап ролей", "## 6. Проверь")
+    layout = _branch(text, "## 4. Бутстрап ролей", "## 5. Проверь")
     assert layout, "the bootstrap section is missing"
     flat_layout = re.sub(r"\s+", " ", layout)
     for needle in POOL_NEEDLES:
@@ -1044,17 +821,37 @@ def test_pool_contract_can_fail():
             (old, _contract_errors(mutated))
 
 
-def test_init_owns_exactly_four_files():
-    """spec: docs/plans/review-config.md#готово, docs/plans/entry-and-continuity.md#готово —
-    контракт «два файла» расширен до трёх (AGENTS.md, .gitignore,
-    .agents/config.toml), затем до четырёх: скелет docs/ops/continue.md;
-    запрет docs/ сужен до исключения скелета при отсутствии файла."""
+def test_init_owns_exactly_three_files():
+    """spec: docs/plans/continue-removal.md#готово — «Готово» Г5: владение
+    сжато до трёх файлов (AGENTS.md, .gitignore, .agents/config.toml) и
+    счётной фразы «Три файла, ничего больше»; скелет файла состояния снят
+    и не возвращается."""
+    assert len(OWNED_FILES) == 3
     text = SKILL.read_text("utf-8")
+    assert _contract_errors(text) == []
     assert OWNERSHIP_COUNT in text
-    assert ".agents/config.toml" in text
-    assert "docs/ops/continue.md" in text
-    flat = re.sub(r"\s+", " ", text)
-    assert DOCS_EXCLUSION in flat
+    for owned in OWNED_FILES:
+        assert f"- `{owned}`" in text, f"the ownership list misses {owned}"
+    four = text.replace(OWNERSHIP_COUNT, "Четыре файла, ничего больше", 1)
+    assert four != text
+    assert any("three-file count" in error for error in _contract_errors(four))
+
+
+def test_init_has_no_skeleton():
+    """spec: docs/plans/continue-removal.md#готово — «Готово» Г5: шаг скелета
+    `docs/ops/continue.md` удалён из навыка; возврат шага, скелета или
+    упоминания пути краснит контракт."""
+    text = SKILL.read_text("utf-8")
+    assert _contract_errors(text) == []
+    for retired in ("docs/ops", "continue.md"):
+        assert retired not in text, f"init still carries {retired!r}"
+    assert re.search(r"^```markdown$", text, re.MULTILINE) is None, \
+        "the skeleton fence is back"
+    planted = text + (
+        "\n## 4. Создай скелет continue.md\n\n"
+        "`docs/ops/continue.md` — состояние работы проекта.\n")
+    assert any("state file is back" in error
+               for error in _contract_errors(planted))
 
 
 def test_insertion_separator_is_named_not_contradicted():
@@ -1146,7 +943,7 @@ def test_bootstrap_contract_can_fail():
 
 
 def test_zcode_purge_contract_can_fail():
-    """invariant: docs/ops/continue.md#снятие-zcode-рельсов — the contract rejects a
+    """invariant: docs/reference/harnesses.md#dsh — the contract rejects a
     returned ZCode root, host tool, generator, plan-mode parenthetical or a
     placeholder channel root, each named once, in any case."""
     text = SKILL.read_text("utf-8")
@@ -1172,8 +969,8 @@ def test_registry_wording_contract_can_fail():
     assert any("реестр ролей ревью" in error
                for error in _contract_errors(reverted_body))
 
-    reverted_heading = text.replace("## 5. Бутстрап ролей\n",
-                                    "## 5. Бутстрап ролей ревью\n")
+    reverted_heading = text.replace("## 4. Бутстрап ролей\n",
+                                    "## 4. Бутстрап ролей ревью\n")
     assert reverted_heading != text
     assert any("бутстрап ролей ревью" in error
                for error in _contract_errors(reverted_heading))
@@ -1297,7 +1094,7 @@ PACK_DISCOVERY_NEEDLES = (
 
 
 def _pack_discovery_missing(text: str) -> list[str]:
-    layout = _branch(text, "## 5. Бутстрап ролей", "## 6. Проверь")
+    layout = _branch(text, "## 4. Бутстрап ролей", "## 5. Проверь")
     if not layout:
         return ["bootstrap section missing"]
     marker = "**Паки стандартов.**"
@@ -1373,7 +1170,7 @@ ROUTE_TOKENS = ("qwen", "deepseek", "xhigh", "/max", "/high")
 
 def _team_paragraph(text: str) -> str:
     """Блок «Роли команды» в §5: до блока конфига или до конца шага."""
-    layout = _branch(text, "## 5. Бутстрап ролей", "## 6. Проверь")
+    layout = _branch(text, "## 4. Бутстрап ролей", "## 5. Проверь")
     marker = "**Роли команды.**"
     if marker not in layout:
         return ""

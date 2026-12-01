@@ -3,11 +3,12 @@ node_type: plan
 title: install --dry-run — план установки без записи
 service: _platform
 status: active
+unit: done
 updated: 2026-11-25
 tags: [dogfood, install, dry-run]
 links:
   part_of: [README.md]
-  relates_to: [workflow-skills.md, ../reference/harnesses.md, ../ops/continue.md]
+  relates_to: [workflow-skills.md, ../reference/harnesses.md]
 ---
 
 # install --dry-run — план установки без записи

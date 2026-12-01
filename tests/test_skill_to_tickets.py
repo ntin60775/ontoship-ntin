@@ -891,10 +891,13 @@ def test_criteria_table_shape() -> None:
 
 
 def test_runbook_checklist_lines() -> None:
-    """spec: docs/plans/formal-convergence.md#готово — Г6: чек-лист
-    фазовых переходов несёт обе точки логики и валидатор."""
-    runbook = (REPO / "docs/ops/continue.md").read_text("utf-8")
+    """spec: docs/plans/continue-removal.md#готово — «Готово» Г9: чек-лист
+    фазовых переходов живёт в бандле ship — четыре записи гейтов и триггер
+    `--closure`; файл состояния его больше не несёт."""
+    phases = (REPO / "skills" / "ship" / "references" / "method-phases.md")
+    text = phases.read_text("utf-8")
     for needle in ("`00-logic-spec.md`", "`00-obligations.md`",
                    "`00-logic-report.md`", "`00-closure.md`",
-                   "логическая вычитка `logika`"):
-        assert needle in runbook, f"missing {needle}"
+                   "логическая вычитка `logika`",
+                   "перед закрытием юнита — `validate_criteria.py --closure`"):
+        assert needle in text, f"missing {needle}"

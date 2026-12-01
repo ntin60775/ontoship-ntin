@@ -587,6 +587,75 @@ def test_remote_appearing_later_is_caught_up():
     assert "sync: догнал" in section
 
 
+STATUS_TICKET_CLAUSE = "запиши слияние в файл тикета строкой `статус: влит <дата>`"
+HASH_RULE = "hash не пишется — он в `git log`"
+
+
+def _status_line_errors(text: str) -> list[str]:
+    """Merge-step errors: the ticket status line and the no-hash rule."""
+    flat = _normalized_lower(_parse(text)[1])
+    errors: list[str] = []
+    if STATUS_TICKET_CLAUSE not in flat:
+        errors.append("merge: no `Статус: влит <дата>` line is written to the ticket")
+    if HASH_RULE not in flat:
+        errors.append("merge: the no-hash rule is missing")
+    return errors
+
+
+def _sync_ticket_errors(text: str) -> list[str]:
+    """Sync-section errors: gaps and catch-up land in the ticket file."""
+    section = _section(_normalized_lower(_parse(text)[1]), "синхронизация")
+    if not section:
+        return ["sync: the «Синхронизация» section is missing"]
+    errors: list[str] = []
+    if "в файл тикета" not in section:
+        errors.append("sync: the gap is not written to the ticket file")
+    if "runbook" in section:
+        errors.append("sync: the retired runbook carrier is back")
+    return errors
+
+
+CONTINUATION_NORMS = (
+    "исследуй до того, как писать",
+    "чужие правки не трогай",
+    "приёмка пачкой приёмкой не считается",
+)
+
+
+def test_ticket_status_line_written():
+    """spec: docs/plans/continue-removal.md#готово — Г4, критерий К3.4: шаг
+    merge пишет `Статус: влит <дата>` в файл тикета, hash не пишется — он
+    в `git log`; потеря клаузы краснит."""
+    text = SKILL.read_text("utf-8")
+    assert _status_line_errors(text) == []
+    dropped = text.replace("запиши слияние в файл тикета строкой", "запиши в файл")
+    assert any("no `Статус: влит" in error
+               for error in _status_line_errors(dropped))
+
+
+def test_sync_gap_goes_to_ticket():
+    """spec: docs/plans/continue-removal.md#готово — Г4, критерий К3.5:
+    догон и sync-пробел пишутся в файл тикета, слова «runbook» в разделе
+    нет; возврат runbook краснит."""
+    text = SKILL.read_text("utf-8")
+    assert _sync_ticket_errors(text) == []
+    reverted = text.replace(
+        "и пишет `sync: догнал N коммитов` в отчёт",
+        "и пишет `sync: догнал N коммитов` в runbook", 1)
+    assert reverted != text
+    assert any("retired runbook carrier" in error
+               for error in _sync_ticket_errors(reverted))
+
+
+def test_continuation_norms_have_homes():
+    """spec: docs/plans/continue-removal.md#готово — Г11, критерий К3.8:
+    три нормы продолжения названы в `ship`: исследование до правки, чужие
+    правки, приёмка пачкой не считается."""
+    body = _normalized_lower(_parse(SKILL.read_text("utf-8"))[1])
+    for norm in CONTINUATION_NORMS:
+        assert norm in body, f"continuation norm missing: {norm!r}"
+
+
 def test_auto_acceptance_on_the_green_contour():
     """spec: docs/plans/standards-autoship.md#решения план-гейта — решение 10:
     автоприёмка тикета на полном зелёном контуре без ask; P3 — триаж в

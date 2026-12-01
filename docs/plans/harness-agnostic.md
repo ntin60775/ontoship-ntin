@@ -3,9 +3,10 @@ node_type: plan
 title: harness-agnostic — один project-local корень установки
 service: _platform
 status: active
+unit: done
 updated: 2026-11-25
 links:
-  relates_to: [core-kb.md, ../decisions/ontoship-core.md, ../ops/continue.md]
+  relates_to: [core-kb.md, ../decisions/ontoship-core.md]
 ---
 
 # harness-agnostic — один project-local корень установки
