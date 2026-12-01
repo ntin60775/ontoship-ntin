@@ -31,3 +31,5 @@
 | К4.1 | Г6 | `tickets/continue-removal/04-evidence/pytest-step.txt` | `pytest tests/test_skill_deliver.py::test_cleanup_step_contract` | шаг назван: чтение, перенос `unit:` и `Статус:`, архив, удаление, снятие ссылок, `tickets/README`, отчёт |
 | К4.2 | Г6 | `tickets/continue-removal/04-evidence/pytest-absent.txt` | `pytest tests/test_skill_deliver.py::test_cleanup_absent_file_branch` | файла нет — названный пробел, сеять нечего, шаг не падает |
 | К4.3 | Г6 | `tickets/continue-removal/04-evidence/toy-project.log` | `probe tickets/continue-removal/04-evidence/toy-project.log` | проба: файл архивирован и удалён, `unit:` и `Статус:` перенесены, ссылки сняты, `tickets/README.md` создан, отчёт полон |
+
+Статус: влит 2026-12-01

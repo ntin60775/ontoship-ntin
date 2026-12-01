@@ -1,0 +1,44 @@
+producer: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/continue-removal-ship
+consumer: /tmp/prod-consumer-BAEZ
+
+$ bash scripts/install.sh /tmp/prod-consumer-BAEZ
+linked kb-search -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/continue-removal-ship/skills/kb-search
+linked kb-curate -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/continue-removal-ship/skills/kb-curate
+linked init -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/continue-removal-ship/skills/init
+linked grilling -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/continue-removal-ship/skills/grilling
+linked to-tickets -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/continue-removal-ship/skills/to-tickets
+linked ship -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/continue-removal-ship/skills/ship
+linked testing -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/continue-removal-ship/skills/testing
+linked critic -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/continue-removal-ship/skills/critic
+linked onto-doc -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/continue-removal-ship/skills/onto-doc
+linked pack -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/continue-removal-ship/skills/pack
+linked deliver -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/continue-removal-ship/skills/deliver
+exit=0
+
+$ bash scripts/install.sh --check /tmp/prod-consumer-BAEZ
+ok kb-search (link)
+ok kb-curate (link)
+ok init (link)
+ok grilling (link)
+ok to-tickets (link)
+ok ship (link)
+ok testing (link)
+ok critic (link)
+ok onto-doc (link)
+ok pack (link)
+ok deliver (link)
+check: ok
+exit=0
+
+$ ls /tmp/prod-consumer-BAEZ/.agents/skills
+critic
+deliver
+grilling
+init
+kb-curate
+kb-search
+onto-doc
+pack
+ship
+testing
+to-tickets

@@ -51,7 +51,6 @@ LIVE_FILES = (
     "tickets/README.md",
     "docs/ontology.md",
     "docs/ops/README.md",
-    ".agents/redpolitika.md",
     "skills/README.md",
 )
 LIVE_DIRS = ("skills", "docs/reference", "docs/decisions", "scripts")
@@ -62,6 +61,9 @@ MENTION = "continue.md"
 
 def _live_files(root: Path) -> list[Path]:
     files = [root / name for name in LIVE_FILES]
+    agents = root / ".agents"
+    if agents.is_dir():
+        files.extend(agents.glob("*.md"))
     for folder in LIVE_DIRS:
         base = root / folder
         if not base.is_dir():
@@ -106,7 +108,14 @@ def _facts_errors(root: Path) -> list[str]:
     path = root / FACTS
     if not path.is_file():
         return [f"facts inventory missing: {FACTS}"]
-    rows = _facts_rows(path.read_text("utf-8"))
+    text = path.read_text("utf-8")
+    for number, line in enumerate(text.splitlines(), 1):
+        if not line.startswith("|") or set(line) <= {"|", "-", ":", " "}:
+            continue
+        cells = [cell for cell in line.strip().strip("|").split("|")]
+        if len(cells) != 4:
+            errors.append(f"inventory row {number} is not a four-column row")
+    rows = _facts_rows(text)
     sections = [section for section, _home, _needle in rows]
     for section in SECTIONS:
         if section not in sections:
@@ -214,9 +223,11 @@ def _unit_state_errors(root: Path) -> list[str]:
                           "the dictionary")
     unit_spec = root / "docs/plans/continue-removal.md"
     if unit_spec.is_file():
+        # `open` while the unit runs, `done` after closure: both are legal
+        # dictionary values, so the guard pins membership, not a moment.
         text = unit_spec.read_text("utf-8")
-        if not re.search(r"^unit:\s*open\s*$", text, re.MULTILINE):
-            errors.append("the open unit's spec is not `unit: open`")
+        if not re.search(r"^unit:\s*(open|done)\s*$", text, re.MULTILINE):
+            errors.append("the unit's spec carries no legal unit: value")
     return errors
 
 
@@ -251,26 +262,58 @@ def test_live_carriers_clean() -> None:
     assert _carrier_errors(REPO) == []
 
 
+DELIVER_STEP_PREFIX = "Файл состояния (`docs/ops/"
+
+
+def _deliver_errors(text: str) -> list[str]:
+    """The single file mention must sit in the state-map step."""
+    count = text.count(MENTION)
+    if count != 1:
+        return [f"deliver: expected one mention, found {count}"]
+    at = text.index(MENTION)
+    start = text.rfind(DELIVER_STEP_PREFIX, 0, at)
+    if start == -1 or "\n" in text[start:at]:
+        return ["deliver: the single mention is not the state-map step"]
+    return []
+
+
 def test_deliver_mentions_file_once() -> None:
     """spec: docs/plans/continue-removal.md#готово — Г7, критерий К2.5: в
-    шаге чистки `deliver` ровно одно упоминание файла."""
+    шаге чистки `deliver` ровно одно упоминание файла; на базовом коммите
+    упоминание было вне шага, поэтому проба различает состояния."""
     text = (REPO / DELIVER).read_text("utf-8")
-    assert text.count(MENTION) == 1
+    assert _deliver_errors(text) == []
+    base_like = "Установка.\n   Факт rollout пишется только в реестр; continue.md\n" \
+                "   целевого проекта deliver не пишет.\n"
+    assert _deliver_errors(base_like) != []
 
 
-def test_plugin_removed() -> None:
+def _plugin_errors(root: Path) -> list[str]:
+    """The dependent plugin is gone and no live carrier names its id."""
+    errors: list[str] = []
+    if (root / PLUGIN).exists():
+        errors.append("the dependent plugin is back")
+    leaked = [path.relative_to(root).as_posix() for path in _live_files(root)
+              if "bd6e3948" in path.read_text("utf-8", errors="replace")]
+    if leaked:
+        errors.append(f"the plugin id is still in live files: {leaked}")
+    return errors
+
+
+def test_plugin_removed(tmp_path: Path) -> None:
     """spec: docs/plans/continue-removal.md#готово — Г12, критерий К2.8:
     каталога плагина нет, в индексе git его нет, идентификатора нет в живых
     файлах (evidence закрытых юнитов остаётся историей)."""
-    assert not (REPO / PLUGIN).exists(), "the dependent plugin is back"
+    assert _plugin_errors(REPO) == []
     tracked = subprocess.run(["git", "ls-files", PLUGIN], cwd=REPO,
                              capture_output=True, text=True, check=True)
     assert tracked.stdout.strip() == "", "the plugin is still tracked"
     # The open spec names the plugin as its subject (decision 6); the
     # invariant covers live carriers, so the scan skips plans and tickets.
-    leaked = [path for path in _live_files(REPO)
-              if "bd6e3948" in path.read_text("utf-8", errors="replace")]
-    assert leaked == [], f"the plugin id is still in live files: {leaked}"
+    seeded = tmp_path / "AGENTS.md"
+    seeded.write_text("Плагин .dsh-created-plugins/bd6e3948-x удалён.\n", "utf-8")
+    assert any("plugin id is still in live files" in error
+               for error in _plugin_errors(tmp_path))
 
 
 def test_tickets_readme_budget() -> None:
@@ -336,6 +379,23 @@ def test_guard_can_fail(tmp_path: Path) -> None:
     errors = _facts_errors(tmp_path)
     assert any("home 'harnesses.md' is not a file" in error for error in errors)
     assert any("inventory misses" in error for error in errors)
+
+    # A lost needle reddens its own row.
+    carrier = tmp_path / "AGENTS.md"
+    carrier.write_text("# OntoShip\n", "utf-8")
+    (tmp_path / "0000.md").unlink()
+    facts.write_text("# facts\n| раздел | факт | дом | игла |\n|---|---|---|---|\n"
+                     "| Где мы | история | `git log` | — |\n"
+                     "| Факты окружения | путь | `AGENTS.md` | `## Раскладка` |\n",
+                     "utf-8")
+    assert any("needle '## Раскладка' is not in AGENTS.md" in error
+               for error in _facts_errors(tmp_path))
+
+    # A malformed row is a finding, not a silent skip.
+    facts.write_text("# facts\n| раздел | факт | дом | игла |\n|---|---|---|---|\n"
+                     "| Где мы | история | `git log` |\n", "utf-8")
+    assert any("not a four-column row" in error
+               for error in _facts_errors(tmp_path))
 
     # Index: prose and a state word redden.
     index = "# Планы\n\n- [a.md](a.md)\n- [завершён](b.md)\nпроза\n"

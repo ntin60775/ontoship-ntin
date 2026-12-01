@@ -1,0 +1,11 @@
+$ python3 skills/to-tickets/validate_criteria.py --closure --spec docs/plans/continue-removal.md --tickets tickets/continue-removal --root .
+(прогон 1: артефакта closure.txt ещё нет)
+✗ закрытие | К5.4 | артефакт не существует или пуст: tickets/continue-removal/05-evidence/closure.txt
+нарушений: 1
+exit=1
+
+$ python3 skills/to-tickets/validate_criteria.py --closure --spec docs/plans/continue-removal.md --tickets tickets/continue-removal --root .
+(прогон 2: артефакт closure.txt на месте)
+нарушений нет
+запись: tickets/continue-removal/00-closure.md
+exit=0

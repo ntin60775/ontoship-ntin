@@ -37,3 +37,5 @@ tests/test_skill_ship.py -q` зелёный; следующий тикет эт�
 | К3.6 | Г3 | `tickets/continue-removal/03-evidence/pytest-unit.txt` | `pytest tests/test_no_session_state.py::test_unit_state_field` | `unit:` есть у каждого плана, значение из словаря `open`/`done`/`cancelled`; у текущего — `open` до закрытия |
 | К3.7 | Г11 | `tickets/continue-removal/03-evidence/norms.md` | `probe tickets/continue-removal/03-evidence/norms.md` | каждая норма файла имеет дом или снятие; предобъявленного числа пробелов нет |
 | К3.8 | Г11 | `tickets/continue-removal/03-evidence/pytest-norms.txt` | `pytest tests/test_skill_ship.py::test_continuation_norms_have_homes` | три нормы названы в `ship`: «исследуй до того, как писать», чужие правки, приёмка пачкой |
+
+Статус: влит 2026-12-01

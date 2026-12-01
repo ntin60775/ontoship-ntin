@@ -1,0 +1,8 @@
+$ gh issue comment 15 --repo ntin60775/ontoship-ntin --body '...'
+https://github.com/ntin60775/ontoship-ntin/issues/15#issuecomment-7311144151
+
+$ gh issue close 15 --repo ntin60775/ontoship-ntin --reason completed
+✓ Closed issue ntin60775/ontoship-ntin#15 (continue.md разрастается в хронику: скелет init предписывает закрытые юниты, у файла нет владельца)
+
+$ gh issue view 15 --json number,state
+{"number":15,"state":"CLOSED"}
