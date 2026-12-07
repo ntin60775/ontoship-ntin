@@ -109,11 +109,11 @@ RETIRED_MODEL_RULE = (
 LAYOUT_NEEDLES = (
     "**Стандартная раскладка.**",
     "`qwen-token-plan-max/qwen4-max`",
-    "`qwen-token-plan-glm/glm-5.3`",
+    "`qwen-token-plan-glm/glm-5.4`",
     "`deepseek-account/deepseek-flash`",
     "`qwen-token-plan/qwen3.8-flash`",
     "| `reviewer-spec` | `qwen-token-plan-max/qwen4-max` | `medium` |",
-    "| `reviewer-tests` | `qwen-token-plan-glm/glm-5.3` | `high` |",
+    "| `reviewer-tests` | `qwen-token-plan-glm/glm-5.4` | `high` |",
     "| `reviewer-code` | `deepseek-account/deepseek-flash` | `max` |",
     "| `reviewer-kb` | `qwen-token-plan/qwen3.8-flash` | `xhigh` |",
     "| `critic` | `qwen-token-plan-max/qwen4-max` | `xhigh` |",
