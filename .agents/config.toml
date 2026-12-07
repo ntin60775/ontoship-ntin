@@ -9,7 +9,7 @@ level = "medium"
 
 [agents.reviewer-tests]
 model = "qwen-token-plan-glm/glm-5.4"
-level = "high"
+level = "max"
 
 [agents.reviewer-code]
 model = "deepseek-account/deepseek-flash"
@@ -20,8 +20,8 @@ model = "qwen-token-plan/qwen3.8-flash"
 level = "xhigh"
 
 [agents.critic]
-model = "qwen-token-plan-max/qwen4-max"
-level = "xhigh"
+model = "qwen-token-plan-glm/glm-5.4"
+level = "max"
 
 [agents.curator]
 model = "deepseek-account/deepseek-flash"

@@ -582,8 +582,8 @@ def test_layout_parity_can_fail(tmp_path: Path) -> None:
 
     table = (root / INIT).read_text("utf-8")
     mutated_table = table.replace(
-        "| `critic` | `qwen-token-plan-max/qwen4-max` | `xhigh` |",
-        "| `critic` | `qwen-token-plan-max/qwen4-max` | `medium` |", 1)
+        "| `critic` | `qwen-token-plan-glm/glm-5.4` | `max` |",
+        "| `critic` | `qwen-token-plan-glm/glm-5.4` | `high` |", 1)
     assert mutated_table != table
     (root / INIT).write_text(mutated_table, "utf-8")
     assert "the init table ships critic as" in " ".join(_layout_parity_errors(root))

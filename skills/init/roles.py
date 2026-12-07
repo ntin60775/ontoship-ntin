@@ -21,10 +21,10 @@ PANEL_ROLES = ("reviewer-spec", "reviewer-tests", "reviewer-code", "reviewer-kb"
 # POOL_ROUTES. Rows are (role, route, level); routes are `<provider>/<model>`.
 ROLE_ROUTES = (
     ("reviewer-spec", "qwen-token-plan-max/qwen4-max", "medium"),
-    ("reviewer-tests", "qwen-token-plan-glm/glm-5.4", "high"),
+    ("reviewer-tests", "qwen-token-plan-glm/glm-5.4", "max"),
     ("reviewer-code", "deepseek-account/deepseek-flash", "max"),
     ("reviewer-kb", "qwen-token-plan/qwen3.8-flash", "xhigh"),
-    ("critic", "qwen-token-plan-max/qwen4-max", "xhigh"),
+    ("critic", "qwen-token-plan-glm/glm-5.4", "max"),
     ("curator", "deepseek-account/deepseek-flash", "low"),
 )
 

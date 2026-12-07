@@ -113,10 +113,10 @@ LAYOUT_NEEDLES = (
     "`deepseek-account/deepseek-flash`",
     "`qwen-token-plan/qwen3.8-flash`",
     "| `reviewer-spec` | `qwen-token-plan-max/qwen4-max` | `medium` |",
-    "| `reviewer-tests` | `qwen-token-plan-glm/glm-5.4` | `high` |",
+    "| `reviewer-tests` | `qwen-token-plan-glm/glm-5.4` | `max` |",
     "| `reviewer-code` | `deepseek-account/deepseek-flash` | `max` |",
     "| `reviewer-kb` | `qwen-token-plan/qwen3.8-flash` | `xhigh` |",
-    "| `critic` | `qwen-token-plan-max/qwen4-max` | `xhigh` |",
+    "| `critic` | `qwen-token-plan-glm/glm-5.4` | `max` |",
     "| `curator` | `deepseek-account/deepseek-flash` | `low` |",
     "запиши её без ask",
     "назови отклонение от стандарта",
@@ -778,8 +778,8 @@ def test_standard_layout_contract_can_fail():
                for error in _contract_errors(drifted))
 
     drifted_level = text.replace(
-        "| `critic` | `qwen-token-plan-max/qwen4-max` | `xhigh` |",
-        "| `critic` | `qwen-token-plan-max/qwen4-max` | `medium` |", 1)
+        "| `critic` | `qwen-token-plan-glm/glm-5.4` | `max` |",
+        "| `critic` | `qwen-token-plan-glm/glm-5.4` | `high` |", 1)
     assert drifted_level != text
     assert any("| `critic` |" in error
                for error in _contract_errors(drifted_level))
