@@ -142,6 +142,24 @@ POOL_NEEDLES = (
 RETIRED_POOL_PHRASES = ("модель под срез", "причина по срезу",
                         "срезов валидации", "пиши без ask")
 
+# Issue #16, the adjacent gap: the bootstrap branch verified the layout
+# against the live catalog, the existing-config branch (every consumer
+# update, deliver step 6) only ran sync_config.py — a dead matrix route
+# surfaced by a failed role call. The branch now verifies the matrix
+# itself, before sync: a sync would write the dead pair into the
+# consumer's registry and wipe an operator's deviation.
+LIVE_MATRIX_NEEDLES = (
+    "**Живой каталог.**",
+    "Сверь матрицу с живым каталогом до sync",
+    "`ROLE_ROUTES` и `POOL_ROUTES`",
+    "`list_subagent_models`",
+    "Мёртвая пара — не синхронизируй",
+    "останови шаг и спроси оператора",
+    "ближайшая к матрице первой",
+    "снёс бы отклонение",
+)
+SYNC_LEAD = "Прогони `python3 skills/init/sync_config.py"
+
 FORBIDDEN = ("registry", "provenance", "reel", "acceptance chord", "inventory",
              "serve", ".dsh", ".qoder", "commands.md",
              # the ZCode purge (operator decision): the skill names no ZCode
@@ -303,6 +321,13 @@ def _branch(text: str, heading: str, next_heading: str) -> str:
     return match.group(1) if match else ""
 
 
+def _existing_config_branch(text: str) -> str:
+    """From the existing-config lead to the bootstrap lead; empty when absent."""
+    match = re.search(r"\*\*Конфиг существует\.\*\*(.*?)\*\*Конфига нет — бутстрап\.\*\*",
+                      text, re.DOTALL)
+    return match.group(0) if match else ""
+
+
 def _mentions(text: str, term: str) -> bool:
     """Word-boundary match for words; plain substring for paths such as `.zcode`.
     Both sides are case-folded, so a CamelCase tool name fires like `ListModels`."""
@@ -440,6 +465,20 @@ def _contract_errors(text: str) -> list[str]:
         for phrase in RETIRED_POOL_PHRASES:
             if phrase in flat_layout.lower():
                 errors.append(f"pool: retired phrase {phrase!r} is back")
+
+    existing = _existing_config_branch(body)
+    if not existing:
+        errors.append("live catalog: the existing-config branch is missing")
+    else:
+        flat_existing = re.sub(r"\s+", " ", existing)
+        for needle in LIVE_MATRIX_NEEDLES:
+            if needle not in flat_existing:
+                errors.append(f"live catalog: missing {needle!r}")
+        # The check guards the registry only when it precedes the sync.
+        if ("**Живой каталог.**" in flat_existing and SYNC_LEAD in flat_existing
+                and flat_existing.index("**Живой каталог.**")
+                > flat_existing.index(SYNC_LEAD)):
+            errors.append("live catalog: the check runs after the sync")
 
     for phrase in RETIRED_MODEL_RULE:
         if phrase in re.sub(r"\s+", " ", text.lower()):
@@ -769,6 +808,51 @@ def test_standard_layout_contract_can_fail():
     assert no_level_default != text
     assert any("штатный дефолт модели" in error
                for error in _contract_errors(no_level_default))
+
+
+def test_existing_config_verifies_the_matrix_against_the_live_catalog():
+    """target: issue #16, the adjacent gap — the existing-config branch
+    verifies every matrix pair against the live catalog and stops on a
+    dead one."""
+    text = SKILL.read_text("utf-8")
+    existing = _existing_config_branch(text)
+    assert existing, "the existing-config branch is missing"
+    flat_existing = re.sub(r"\s+", " ", existing)
+    for needle in LIVE_MATRIX_NEEDLES:
+        assert needle in flat_existing, f"existing-config branch lost {needle!r}"
+
+
+def test_live_catalog_contract_can_fail():
+    """target: issue #16, the adjacent gap — the contract rejects a dropped
+    live-catalog clause, a clause moved into the bootstrap branch, a
+    clause moved after the sync and a lost stop-and-ask rule."""
+    text = SKILL.read_text("utf-8")
+    assert _contract_errors(text) == []
+
+    clause = re.search(r"\*\*Живой каталог\.\*\*.*?(?=" + re.escape(SYNC_LEAD) + ")",
+                       text, re.DOTALL).group(0)
+    dropped = text.replace(clause, "", 1)
+    assert dropped != text
+    assert any("live catalog: missing '**Живой каталог.**'" in error
+               for error in _contract_errors(dropped))
+
+    moved = dropped.replace("**Конфига нет — бутстрап.**",
+                            "**Конфига нет — бутстрап.**\n" + clause, 1)
+    assert moved != text
+    assert any("live catalog: missing" in error
+               for error in _contract_errors(moved))
+
+    no_stop = re.sub(r"Мёртвая пара —\s+не синхронизируй",
+                     "Мёртвая пара — назови в отчёте", text, count=1)
+    assert no_stop != text
+    assert any("'Мёртвая пара — не синхронизируй'" in error
+               for error in _contract_errors(no_stop))
+
+    after = dropped.replace("**Конфига нет — бутстрап.**",
+                            clause + "\n**Конфига нет — бутстрап.**", 1)
+    assert after != text
+    assert any("the check runs after the sync" in error
+               for error in _contract_errors(after))
 
 
 def test_bootstrap_writes_the_validation_pool():
