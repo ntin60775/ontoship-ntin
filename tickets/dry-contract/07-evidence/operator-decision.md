@@ -28,9 +28,9 @@
 | `formal-convergence` | «Заменено.», назван новый дом носителя | частичный | в корпусе |
 
 Классификация вычистки 05/06 совпадает с вариантом A:
-[06-evidence/archived-preserved.md](../../06-evidence/archived-preserved.md)
+[06-evidence/archived-preserved.md](../06-evidence/archived-preserved.md)
 держит вытесненными две спеки,
-[05-evidence/basis-exclusions.md](../../05-evidence/basis-exclusions.md)
+[05-evidence/basis-exclusions.md](../05-evidence/basis-exclusions.md)
 («Механика вычистки», п. 10) сохраняет правило исключения вытесненного по
 пометке и чистит остальные как живые. «Ограничения» спеки dry-contract
 ссылаются на «Решение 1 formal-convergence в силе» — эта спека остаётся

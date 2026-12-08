@@ -54,7 +54,8 @@ FIRST_PASS_PHRASES = (
     "действующие контракты закрытых спек (`unit: done`)",
     "Открытые спеки (`unit: open`) вне корпуса",
     "Стабильность — принадлежность источнику, не давность",
-    "Пометка вытеснения — знак, что контракт спеки больше не действует",
+    "Пометка вытеснения снимает контракт спеки целиком или её названный",
+    "фрагмент",
     "`status: deprecated` или `archived`",
     "`Superseded:`",
     "«Заменено.», объявляющая",
@@ -69,7 +70,7 @@ FIRST_PASS_PHRASES = (
     "читается по действующему тексту",
     "Объявление текста спеки историей делает пометку полной",
     "Ревизия закрытой спеки — перезапись",
-    "решением оператора",
+    "действующего текста решением оператора",
     "приписки не создаются",
     "снятое удалено",
     "история — в git",
@@ -338,7 +339,7 @@ def _parse(text: str) -> tuple[dict[str, str], str]:
     """Parse the simple single-line YAML frontmatter this skill uses."""
     lines = text.splitlines()
     if not lines or lines[0] != "---":
-        raise ValueError("SKILL.md must start with YAML frontmatter")
+        raise ValueError("document must start with YAML frontmatter")
     try:
         close = lines.index("---", 1)
     except ValueError:
@@ -588,8 +589,9 @@ def test_first_pass_norm():
     «Ограничений»); нарушение инварианта — P1 по определению и «принять риск»
     не применяется; форма снятия; единый литерал вердикта; правило отказа
     (одна повторная проба → стоп, статус «первый проход выпал»); повторный
-    проход по требованию оператора; приписки закрытых спек. Якоря красны на
-    базовом коммите по отсутствию первого прохода."""
+    проход по требованию оператора; чтение текущей правды и различение
+    полного/частичного съёма. Якоря красны на базовом коммите по отсутствию
+    первого прохода."""
     text = SKILL.read_text("utf-8")
     assert _contract_errors(text) == []
     body = _parse(text)[1]
@@ -752,27 +754,16 @@ def test_critic_reads_current_truth_no_addenda():
     """spec: docs/plans/dry-contract.md#Г2 — ревизия закрытой спеки —
     перезапись действующего текста решением оператора; приписки не
     создаются, снятое удалено, история — git; критик читает текущую
-    правду. К7.1: на базе красный."""
+    правду. К7.1: на базе красный: контракт краснит по отсутствию
+    формулировок текущей правды, а возврат старой приписки — находка."""
     text = SKILL.read_text("utf-8")
     assert _contract_errors(text) == [], _contract_errors(text)
-
-    first = _normalized_lower(_section(_parse(text)[1], "первый проход"))
-    for phrase in CURRENT_TRUTH_PHRASES:
-        assert phrase.lower() in first, \
-            f"first pass lost current-truth phrase {phrase!r}"
 
     for phrase in RETIRED_ADDENDA_PHRASES:
         planted = text + f"\n{phrase.capitalize()}.\n"
         assert any(f"addenda mechanism phrase {phrase!r}" in error
                    for error in _contract_errors(planted)), \
             f"returning {phrase!r} must redden the revision contract"
-
-    for phrase in CURRENT_TRUTH_PHRASES:
-        dropped = _drop_phrase(text, phrase)
-        assert dropped != text, f"the mutation must remove {phrase!r}"
-        assert any(f"lost {phrase!r}" in error
-                   for error in _contract_errors(dropped)), \
-            f"dropping {phrase!r} must redden the revision contract"
 
 
 def _mark(path: Path) -> tuple[str, str]:
@@ -787,46 +778,37 @@ def test_supersession_marks_preserved_and_distinguished():
     сохраняются; полный съём (status archived/deprecated, Superseded:,
     supersedes in frontmatter, «Заменено.», объявляющая текст историей)
     снимает весь контракт и выводит спеку из корпуса, частичный
-    («Заменено.», называющая фрагмент) оставляет спеку в корпусе.
-    Решение оператора Р5-A. К7.2: на базе красный."""
+    («Заменено.», называющая фрагмент и его новый дом) оставляет спеку в
+    корпусе. Решение оператора Р5-A. К7.2: на базе красный."""
     text = SKILL.read_text("utf-8")
-    first = _normalized_lower(_section(_parse(text)[1], "первый проход"))
-    for phrase in ("`superseded:`", "«заменено.», объявляющая",
-                   "вытесненной саму спеку — её текст историей",
-                   "объявление текста спеки историей делает пометку полной",
-                   "полный съём снимает весь контракт",
-                   "«заменено.», называющая заменённый фрагмент",
-                   "частичный съём",
-                   "фрагмент контрактом не является",
-                   "спека остаётся в корпусе",
-                   "читается по действующему тексту"):
-        assert phrase in first, f"distinction lost {phrase!r}"
+    assert _contract_errors(text) == [], _contract_errors(text)
 
     plans = REPO / "docs" / "plans"
-    full = {}
-    for name in ("review-slices", "entry-and-continuity"):
-        status, body = _mark(plans / f"{name}.md")
-        full[name] = (status, body)
+    full = {name: _mark(plans / f"{name}.md")
+            for name in ("review-slices", "entry-and-continuity")}
     assert full["review-slices"][0] == "archived"
     assert "> superseded:" in _normalized_lower(full["review-slices"][1])
     assert "остаётся историей" in _normalized_lower(
         full["entry-and-continuity"][1])
 
-    partial = {}
-    for name in ("evidence-verification", "formal-convergence"):
-        partial[name] = _mark(plans / f"{name}.md")
-        assert partial[name][0] == "active"
-        assert "> **заменено.**" in _normalized_lower(partial[name][1])
+    partial = {name: _mark(plans / f"{name}.md")
+               for name in ("evidence-verification", "formal-convergence")}
+    for name, (status, body) in partial.items():
+        lowered = _normalized_lower(body)
+        assert status == "active", name
+        assert "> **заменено.**" in lowered, name
+        assert "бандл ship" in lowered, name
 
     for phrase in ("Объявление текста спеки историей делает пометку полной",
                    "частичный съём"):
         weakened = _drop_phrase(text, phrase)
         assert weakened != text, f"the mutation must remove {phrase!r}"
-        assert _contract_errors(weakened), \
+        assert any(f"lost {phrase!r}" in error
+                   for error in _contract_errors(weakened)), \
             f"dropping {phrase!r} must redden the distinction"
 
-    no_superseded, hits = re.subn(re.escape("`Superseded:`"), "", text, count=1)
-    assert hits == 1
-    assert any("Superseded" in error
+    no_superseded = text.replace("`Superseded:`", "", 1)
+    assert no_superseded != text
+    assert any("lost '`Superseded:`'" in error
                for error in _contract_errors(no_superseded)), \
         _contract_errors(no_superseded)

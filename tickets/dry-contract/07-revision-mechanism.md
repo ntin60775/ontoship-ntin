@@ -34,3 +34,20 @@
 | К7.2 | Г2 | вывод pytest | pytest tests/test_skill_critic.py::test_supersession_marks_preserved_and_distinguished | пометки вытеснения сохранены, полный/частичный съём различён (Р5) |
 | К7.3 | Г2 | tickets/dry-contract/07-evidence/critic-probe.md | probe tickets/dry-contract/07-evidence/critic-probe.md | критик ловит сеяное нарушение (исход — поймано) |
 | К7.4 | Г2 | tickets/dry-contract/07-evidence/order.md | probe tickets/dry-contract/07-evidence/order.md | Г2 влит после 05 и 06 (строго после вычистки) |
+## Разбор расхождений
+
+- Ожидание/факт по К7.3: первый прогон пробы поймал посев, но прочитал
+  `entry-and-continuity` как частичный съём — норма уточнена («объявление
+  текста спеки историей делает пометку полной»), повторная проба прочитала
+  полный/частичный съём верно; разбор — в
+  [00-probe-report.md](00-probe-report.md).
+- Адреса отчёта пробы расходятся: спека Г2 называет
+  `tickets/dry-contract/00-probe-report.md`, критерий К7.3 —
+  `tickets/dry-contract/07-evidence/critic-probe.md`. Полный текст — в
+  первом, второй несёт ссылку и краткую запись; расхождение названо в
+  обоих файлах.
+- Доказательства-логи прогонов: `07-evidence/pytest-base-red.log`
+  (якоря на базовом дереве 8227c29), `pytest-critic.log`,
+  `pytest-full.log`, `index.log`, `lint.log`; воспроизведение
+  базы-красноты — [07-evidence/pytest-base-red.md](07-evidence/pytest-base-red.md).
+- Других расхождений ожидание/факт не было.
