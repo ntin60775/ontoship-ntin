@@ -12,9 +12,10 @@
   (`tests/test_traceability.py`). Маркер называет раздел канона, чьи
   утверждения он охраняет.
 - Сверка: пословный diff разделов (перенос строки изменением не считается),
-  классификация каждого изменённого блока и построчная сверка имён
-  разделов. Компаратор якорей — `_missing_carriers` из
-  `tests/test_canon_sync.py`, тот же, что в прогоне набора.
+  классификация каждого изменённого блока — включая преамбулу до первого
+  заголовка и frontmatter — и построчная сверка имён разделов. Компаратор
+  якорей — `_missing_carriers` из `tests/test_canon_sync.py`, тот же, что в
+  прогоне набора.
 
 ## Инвентарь маркеров (базис)
 
@@ -52,7 +53,9 @@
 basis: a7713fd:docs/decisions/ontoship-core.md; new: worktree docs/decisions/ontoship-core.md
 sections: base 9, new 9
 section names lost: none
-  CHANGED (2 blocks)  Что такое OntoShip
+  CHANGED (4 blocks)  Что такое OntoShip
+    replace: OLD[работу] NEW[тикет]
+    replace: OLD[PR] NEW[целевой ветки]
     replace: OLD[субстрат (markdown] NEW[субстрат: markdown]
     replace: OLD[перегенерируются);] NEW[перегенерируются;]
   CHANGED (2 blocks)  Три источника
@@ -84,11 +87,14 @@ all marker sections resolve: True
 | раздел | изменение | класс | утверждение |
 |---|---|---|---|
 | Три источника | снято «11-шаговый dev-flow; от 40 минут до 2 часов; 191 баг поймало независимое ревью; доказательство существованием на живой KB» | хроника; цифры живут в `sources.md:33` | не утверждение контракта: метрики истории. Норма «у каждого источника свой вклад» сохранена и названа явно |
-| Три источника | dev-flow описан циклом «спека → worktree → реализация → тесты → независимое ревью → dev → prod → ship» | переформулировка без потери | сохранено |
+| Три источника | dev-flow описан циклом «спека → worktree → реализация → тесты → независимое ревью → dev → prod → ship»; метрика передачи — «первый влитый тикет без автора» | переформулировка без потери, метрика приведена к готовности (Р6) | сохранено |
 | Три артефакта | «`Цель / Готово / Рамки / Ограничения / Контекст`, один файл» → жанр: контрактная зона (те же пять имён) + зона записей «Решения» | расширение (Г1) | имена разделов спеки сохранены, добавлены зона записей, запрет хроники, даты — git |
 | Три артефакта | добавлены ID `Г<n>`, «история правок — git», «инцидент — ссылка на ишью» | расширение (Г1) | новые утверждения жанра |
 | Три фазы | удалён дубль слова «нарезки» («после приёмки тикетов нарезки самопроверка нарезки») | редактура | ни одно утверждение не затронуто |
-| Что такое OntoShip | два знака пунктуации | редактура | не затронуто |
+| Что такое OntoShip | «доводит работу до PR» → «доводит тикет до целевой ветки»; два знака пунктуации | правка по Р6 записи гейта проекций (готовность не зависит от remote) | утверждение передачи сохранено; признак готовности приведён к §«Определение готовности» (целевая ветка, не PR) |
+| преамбула (до первого заголовка) | «Вернуться к исходной идее и держать её как арбитра» → «Арбитр метода»; «ошибается сама эта страница» → «сама страница»; «и правка» → «а правка» | переформулировка без потери | три исхода противоречащего правила сохранены: строгий профиль, история, ошибка страницы; правка — решением оператора |
+| frontmatter | `updated` 2026-12-01 → 2026-12-08; tags: +`spec`, +`genre`, −`chain`; снят `links.relates_to: ../plans/core-team-boundaries.md` | метаданные модели KB | не утверждения контракта; `chain` остаётся в §«Границы», спека `core-team-boundaries` жива и связана из `docs/plans/README.md` |
+| Три артефакта | снято «один файл» | переформулировка без потери | «контракт одного юнита в `docs/plans/<slug>.md`» — один путь на юнит |
 
 Разделы «Одно правило качества» (79 маркеров), «Границы» (4), «Вне
 умолчания» (1) пословно идентичны базису: каждое утверждение под маркером
@@ -98,7 +104,10 @@ all marker sections resolve: True
 
 ## Якоря разделов
 
-Компаратор якорей по канону — 62 якоря в шести наборах, потерь нет:
+Компаратор якорей по канону — 62 якоря в шести наборах `test_canon_sync`:
+потерь нет. Сверх наборов канон несёт четыре клаузы приоритета первого
+прохода гейта проекций — их проверяет `test_critic_invariant_priority_clause`
+(зелёный в полном прогоне).
 
 ```
 spec-genre: 1 anchors, missing 0
@@ -134,15 +143,22 @@ pos-reflow: probe changed text, carrier named by comparator: []
 `tests/test_canon_sync.py` изменения).
 
 ```
-$ git archive a7713fd | tar -x -C /tmp/dc02/base
-$ cp tests/test_canon_sync.py /tmp/dc02/base/tests/
-$ cd /tmp/dc02/base && python3 -m pytest \
-    tests/test_canon_sync.py::test_canon_genre_and_mirror_parity -q
+$ git archive a7713fd | tar -x -C /tmp/dc02/base2
+$ cp tests/test_canon_sync.py /tmp/dc02/base2/tests/
+$ cd /tmp/dc02/base2 && python3 -m pytest \
+    tests/test_canon_sync.py::test_canon_genre_and_mirror_parity \
+    tests/test_canon_sync.py::test_canon_genre_and_mirror_parity_can_fail -q
 E       AssertionError: the canon and the method mirror must carry the spec genre wording
 E         Left contains 2 more items, first extra item: 'docs/decisions/ontoship-core.md'
+E       AssertionError: the mutation must change the text: 'хроника не пишется'
 FAILED tests/test_canon_sync.py::test_canon_genre_and_mirror_parity
-1 failed in 0.05s
+FAILED tests/test_canon_sync.py::test_canon_genre_and_mirror_parity_can_fail
+2 failed in 0.11s
 ```
+
+Оба узла красны на базе: охранник не находит формулировку, проба не
+находит фразу для посева. Это критерии нового поведения (на базе зелёны
+быть не могут), поэтому оба помечены `spec:`, не `invariant:`.
 
 Зелёный после правки:
 
@@ -155,6 +171,24 @@ tests/test_canon_sync.py::test_canon_genre_and_mirror_parity_can_fail PASSED [10
 2 passed in 0.02s
 ```
 
+## Независимая сверка (иной маршрут)
+
+Diff исполнен не автором правки: отдельный агент `diff-audit`
+(qwen-token-plan-glm/glm-5.4, high) собрал свой замер из коммита базиса и
+нового текста, артефакт исполнителя как источник чисел не использовал.
+
+| что сверено | замер аудитора | артефакт |
+|---|---|---|
+| маркеры канона | 102 = 85 `invariant:` + 17 `spec:` + 0 `target:` | 102 (85/17) |
+| разделы | 4 якоря резолвятся; 9 имён разделов и H1 сохранены, порядок тот же | 4; 9 |
+| потери утверждений | 0 | 0 |
+| неклассифицированные блоки | 5 вне маркерных разделов: интро (2), frontmatter (2), «один файл» | закрыты тремя строками таблицы выше |
+
+Вердикт аудитора: «сохранено»; замечание к полноте таблицы классификации
+закрыто. Правка Р6 («до PR» → «до целевой ветки» и метрика передачи) внесена
+после сверки и классифицирована той же таблицей: она в маркерном разделе не
+лежит и утверждений под маркерами не касается.
+
 ## Вердикт
 
 Сверено 102 маркера (85 `invariant:` + 17 `spec:`) на 4 раздела канона;
@@ -162,9 +196,14 @@ tests/test_canon_sync.py::test_canon_genre_and_mirror_parity_can_fail PASSED [10
 маркерных разделов — описанный жанр и снятая хроника, классифицированы
 выше.
 
-## Приложение: маркеры базиса
+## Приложение А: маркеры базиса
 
-| # | вид | место | раздел | вердикт |
+Номера строк — базиса `a7713fd`. Личность маркера — вид, файл и
+утверждение; в HEAD строки `tests/` сдвинуты правкой набора, поэтому
+семь номеров базиса в HEAD не резолвятся — это ожидаемо для инвентаря
+базиса, не потеря.
+
+| # | вид | место (базис a7713fd) | раздел | вердикт |
 |---:|---|---|---|---|
 | 1 | `invariant:` | `tests/test_baseline_standards.py:170` | одно правило качества | сохранено |
 | 2 | `invariant:` | `tests/test_baseline_standards.py:181` | одно правило качества | сохранено |
@@ -268,3 +307,111 @@ tests/test_canon_sync.py::test_canon_genre_and_mirror_parity_can_fail PASSED [10
 | 100 | `invariant:` | `tests/test_traceability.py:21` | одно правило качества | сохранено |
 | 101 | `spec:` | `tests/test_traceability.py:118` | одно правило качества | сохранено |
 | 102 | `invariant:` | `tests/test_traceability.py:128` | одно правило качества | сохранено |
+
+## Приложение Б: компаратор
+
+Скрипт прогонялся из корня рабочего дерева; воспроизводится копией в
+файл и запуском `python3 <файл>`.
+
+```python
+"""Assertion diff of the canon: base commit vs the new text.
+
+Basis is fixed by commit a7713fd. Units: the canon's contract assertions,
+grouped by section; markers under invariant:/spec: name the section whose
+assertions they guard. The comparator is a word-level diff that ignores
+wrapping: an unchanged assertion set is word-identical, a change is printed
+as blocks for classification.
+"""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+BASE = "a7713fd"
+CANON = "docs/decisions/ontoship-core.md"
+MARKER_RE = re.compile(
+    r'^\s*(?:"""|\'\'\')?(spec|invariant|target):\s*(.+?)(?:"""|\'\'\')?\s*$')
+
+
+def sections(text):
+    out = {}
+    for part in re.split(r"^## ", text, flags=re.M)[1:]:
+        name = part.split("\n", 1)[0].strip()
+        out[name] = re.sub(r"\s+", " ", part.split("\n", 1)[1]).strip()
+    return out
+
+
+def base_texts():
+    listing = subprocess.check_output(
+        ["git", "ls-tree", "-r", "--name-only", BASE, "tests/"], text=True)
+    texts = {}
+    for name in listing.split():
+        if name.endswith(".py"):
+            texts[name] = subprocess.check_output(
+                ["git", "show", f"{BASE}:{name}"], text=True)
+    return texts
+
+
+def markers(texts):
+    found = []
+    for name, text in sorted(texts.items()):
+        for lineno, line in enumerate(text.splitlines(), 1):
+            match = MARKER_RE.match(line)
+            if not match or "ontoship-core.md#" not in match.group(2):
+                continue
+            value = match.group(2)
+            section = re.search(
+                r"ontoship-core\.md#([^—]+?)\s*(?:—|$)", value).group(1).strip()
+            found.append((match.group(1), name, lineno, section))
+    return found
+
+
+def resolve(section, headings):
+    low = section.lower()
+    return [h for h in headings if h.lower().startswith(low)]
+
+
+def main():
+    old = subprocess.check_output(
+        ["git", "show", f"{BASE}:{CANON}"], text=True)
+    new = Path(CANON).read_text("utf-8")
+    old_secs, new_secs = sections(old), sections(new)
+    print(f"basis: {BASE}:{CANON}; new: worktree {CANON}")
+    print(f"sections: base {len(old_secs)}, new {len(new_secs)}")
+    lost_sections = [name for name in old_secs if name not in new_secs]
+    print("section names lost:", lost_sections or "none")
+    for name in old_secs:
+        if name not in new_secs:
+            continue
+        if old_secs[name] == new_secs[name]:
+            print(f"  WORD-IDENTICAL  {name}")
+            continue
+        a, b = old_secs[name].split(" "), new_secs[name].split(" ")
+        import difflib
+        blocks = [(tag, " ".join(a[i1:i2]), " ".join(b[j1:j2]))
+                  for tag, i1, i2, j1, j2
+                  in difflib.SequenceMatcher(None, a, b, autojunk=False)
+                  .get_opcodes() if tag != "equal"]
+        print(f"  CHANGED ({len(blocks)} blocks)  {name}")
+        for tag, x, y in blocks:
+            print(f"    {tag}: OLD[{x[:160]}] NEW[{y[:160]}]")
+    found = markers(base_texts())
+    print(f"\nmarkers at base: {len(found)} "
+          f"(invariant {sum(1 for f in found if f[0]=='invariant')}, "
+          f"spec {sum(1 for f in found if f[0]=='spec')})")
+    by_sec = {}
+    for kind, name, lineno, section in found:
+        by_sec.setdefault(section, []).append((kind, name, lineno))
+    ok = True
+    for section, items in sorted(by_sec.items()):
+        matches = resolve(section, list(new_secs))
+        print(f"  [{section}] {len(items)} markers -> headings {matches}")
+        if not matches:
+            ok = False
+    print("all marker sections resolve:", ok)
+    return 0 if ok and not lost_sections else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```

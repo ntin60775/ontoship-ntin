@@ -4,8 +4,8 @@ Named carrier sets share the anchor mechanics:
 
 - ``spec-genre`` — the spec genre (the contract zone plus the records zone
   «Решения», no chronicle, decision dates in git): the canon, the method
-  mirror, the producing skill and the two ontology copies; dry-contract
-  ticket 02 added the canon and the mirror;
+  mirror, the producing skill, the two ontology copies and the text-style
+  page; dry-contract ticket 02 added the canon and the mirror;
 - ``quality`` — the quality rule in full: the canon, the testing skill, the
   KB page (docs/reference/testing.md) and the bundle carrier
   (skills/testing/references/quality-rule.md);
@@ -523,9 +523,11 @@ def test_canon_genre_and_mirror_parity() -> None:
 
 
 def test_canon_genre_and_mirror_parity_can_fail(tmp_path: Path) -> None:
-    """invariant: docs/decisions/ontoship-core.md#три артефакта — паритет
-    жанра краснеет на потере формулировки в каноне и отдельно в зеркале;
-    пробы подменяют один носитель посевом, второй остаётся живым."""
+    """spec: docs/plans/dry-contract.md#готово — Г1, критерий К2.1: проба
+    паритета жанра — потеря формулировки в каноне или отдельно в зеркале
+    краснит компаратор; на базе формулировки нет, поэтому проба красна и
+    там (посев не находит фразу), — это критерий нового поведения, не
+    инвариант."""
     for carrier in CANON_AND_MIRROR:
         mutated = _mutate(carrier.read_text(encoding="utf-8"),
                           "хроника не пишется", "хроника пишется")
