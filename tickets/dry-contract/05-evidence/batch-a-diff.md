@@ -7,14 +7,16 @@
 Инструмент: [assertion_diff.py](../../../skills/to-tickets/assertion_diff.py);
 единица — поведенческое утверждение (предложение пункта/абзаца, строка
 таблицы решений), придатки «Носитель:/Доказательство:/даты» исключены;
-порог покрытия 0.7. Выведение из базиса — [basis-exclusions.txt](basis-exclusions.txt),
-классификация — [basis-exclusions.md](basis-exclusions.md).
+порог покрытия 0.7. Выведение из базиса —
+[basis-exclusions.txt](basis-exclusions.txt), классификация —
+[basis-exclusions.md](basis-exclusions.md).
 
 Команда:
 
 ```sh
 python3 skills/to-tickets/assertion_diff.py --before 55ee502 --subtract \
   tickets/dry-contract/05-evidence/basis-exclusions.txt --details \
+  --report /tmp/batch-a-diff.md \
   docs/plans/{review-output,deliver,harness-agnostic,review-config,standards-autoship,dsh-adaptation,formal-convergence,evidence-verification,critic-canon,continue-removal,review-loose-ends}.md
 ```
 
@@ -37,8 +39,9 @@ python3 skills/to-tickets/assertion_diff.py --before 55ee502 --subtract \
 
 ## Решение оператора по остатку
 
-Сняты оба пункта, ждавшие решения (см. [basis-exclusions.md](basis-exclusions.md),
-«Что требует решения»):
+Сняты оба пункта, ждавшие решения (см.
+[basis-exclusions.md](basis-exclusions.md), «Решение оператора по
+остатку»):
 
 - `harness-agnostic` — приписка 2026-11-02 выведена из базиса и снята из
   текста (канал `.zcode/skills`, шесть строк `.gitignore`, плейсхолдер
@@ -67,8 +70,8 @@ python3 skills/to-tickets/assertion_diff.py --before 55ee502 --subtract \
   сверка»).
 - «Выведено» — утверждения, снятые правилами выведения: не действующий
   контракт (клауза решения 8, вытесненная промежуточная приписка,
-  рамка-«ревизия», процессная строка) или придаток-носитель. Правил 47,
-  утверждений 52: правило может снять несколько предложений; где
+  рамка-«ревизия», процессная строка) или придаток-носитель. Правил 53,
+  утверждений 57: правило может снять несколько предложений; где
   снятая строка несла норму, норма стоит в действующем тексте.
 - Даты в «было» вырезаны до сравнения (придаток, а не утверждение),
   поэтому в цитатах видны следы вида «ревизия )».

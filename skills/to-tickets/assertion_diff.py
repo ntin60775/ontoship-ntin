@@ -81,10 +81,11 @@ SUFFIXES = (
 
 @dataclass
 class Unit:
-    """Одно утверждение контракта: секция, текст единицы, слова."""
+    """Одно утверждение контракта: секция, текст единицы, основы и слова."""
     section: str
     text: str
     tokens: frozenset[str]
+    words: tuple[str, ...]
 
 
 @dataclass
@@ -142,7 +143,7 @@ def _blocks(body: str) -> list[str]:
                 blocks.append("\n".join(current))
                 current = []
             continue
-        starts_item = bool(re.match(r"^(?:[-*]|\d+\.)\s+", stripped))
+        starts_item = bool(BULLET_RE.match(stripped))
         is_table = stripped.startswith("|")
         if (starts_item or is_table) and current:
             blocks.append("\n".join(current))
@@ -187,23 +188,27 @@ def stem(word: str) -> str:
     return word
 
 
-def content_tokens(text: str) -> frozenset[str]:
-    """Содержательные слова: без стоп-слов, основы, уникальные."""
+def content_words(text: str) -> tuple[str, ...]:
+    """Содержательные слова в порядке текста: без стоп-слов, уникальные."""
     lowered = text.lower().replace("ё", "е")
-    words = WORD_RE.findall(lowered)
-    return frozenset(stem(word) for word in words
-                     if len(word) > 1 and word not in STOPWORDS)
+    return tuple(dict.fromkeys(
+        word for word in WORD_RE.findall(lowered)
+        if len(word) > 1 and word not in STOPWORDS))
 
 
-def extract_units(text: str, addenda: bool = True) -> list[Unit]:
+def content_tokens(text: str) -> frozenset[str]:
+    """Содержательные слова как основы: единица сравнения."""
+    return frozenset(stem(word) for word in content_words(text))
+
+
+def extract_units(text: str) -> list[Unit]:
     """Утверждения контрактной зоны и применённых приписок.
 
     Шапка таблицы и её разделитель утверждениями не являются; строки
     данных — являются (решение — вторая ячейка)."""
     units: list[Unit] = []
     for title, body in split_sections(text):
-        if not (is_contract_section(title)
-                or (addenda and is_addendum_section(title))):
+        if not (is_contract_section(title) or is_addendum_section(title)):
             continue
         previous_was_table = False
         for block in _blocks(body):
@@ -223,11 +228,13 @@ def extract_units(text: str, addenda: bool = True) -> list[Unit]:
                 if not assertion or len(assertion) < 8:
                     continue
                 units.append(Unit(section=title, text=assertion,
-                                  tokens=content_tokens(assertion)))
+                                  tokens=content_tokens(assertion),
+                                  words=content_words(assertion)))
     return [unit for unit in units if unit.tokens]
 
 
 def _section_title_matches(title: str, needle: str) -> bool:
+    """Секция совпадает по префиксу заголовка, а не целиком."""
     return title.lower().startswith(needle.strip().lower())
 
 
@@ -266,7 +273,10 @@ def apply_subtract(units: list[Unit], rules: list[tuple[str, str, str]],
             if matched:
                 hits.append(index)
         if not hits:
-            unused.append(f"{kind}: {value}")
+            # Правило «*» проверяется на неприменимость один раз на весь
+            # прогон: в этой спеке ему просто нечего снимать.
+            if rule_spec != "*":
+                unused.append(f"{kind}: {value}")
             continue
         dropped.update(hits)
         applied.append((rule_spec, kind, value))
@@ -287,7 +297,10 @@ def compare(base: list[Unit], live: list[Unit], threshold: float) -> list[Match]
             overlap = len(unit.tokens & other.tokens)
             if overlap > best_hit:
                 best, best_hit = other.text, overlap
-        missing = sorted(unit.tokens - union, key=len, reverse=True)
+        missing_stems = unit.tokens - union
+        missing = sorted((word for word in unit.words
+                          if stem(word) in missing_stems),
+                         key=lambda word: (-len(word), word))
         results.append(Match(unit=unit, coverage=coverage, best=best,
                              best_coverage=max(best_hit, 0) / len(unit.tokens),
                              missing=missing))
@@ -300,13 +313,11 @@ def _excerpt(text: str, width: int = 78) -> str:
     return flat if len(flat) <= width else flat[:width - 1] + "…"
 
 
-def _spec_paragraph(spec: str, results: list[Match], threshold: float,
-                    applied: list[tuple[str, str, str]],
-                    unused: list[str], details: bool,
+def _spec_paragraph(spec: str, results: list[Match], lost: list[Match],
+                    applied: list[tuple[str, str, str]], details: bool,
                     live_texts: set[str], dropped_units: int) -> list[str]:
-    lost = [match for match in results if match.coverage < threshold]
     changed = [match for match in results
-               if match.coverage >= threshold and match.unit.text not in live_texts]
+               if match not in lost and match.unit.text not in live_texts]
     lines = [f"### {spec}", "",
              f"утверждений в базисе: {len(results)}; сохранено: "
              f"{len(results) - len(lost)}; потерь: {len(lost)}; "
@@ -316,10 +327,6 @@ def _spec_paragraph(spec: str, results: list[Match], threshold: float,
     if applied:
         lines += ["Выведено из базиса:", ""]
         lines += [f"- {kind}: {value}" for _, kind, value in applied]
-        lines.append("")
-    if unused:
-        lines += ["Неприменимые правила:", ""]
-        lines += [f"- {rule}" for rule in unused]
         lines.append("")
     if lost:
         lines += ["| потерянное утверждение | покрытие | потерянные слова |",
@@ -361,7 +368,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--subtract",
                         help="файл выведения клауз из базиса")
     parser.add_argument("--threshold", type=float, default=0.7,
-                        help="порог покрытия утверждения (по умолчанию 0.7)")
+                        help="порог покрытия утверждения, 0 < порог ≤ 1 "
+                             "(по умолчанию 0.7)")
     parser.add_argument("--details", action="store_true",
                         help="таблица изменённых утверждений «было/стало»")
     parser.add_argument("--report",
@@ -369,6 +377,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("specs", nargs="+", help="пути спек в рабочем дереве")
     args = parser.parse_args(argv)
 
+    if not 0.0 < args.threshold <= 1.0:
+        print(f"assertion_diff: порог покрытия вне (0, 1]: "
+              f"{args.threshold}", file=sys.stderr)
+        return 2
     rules: list[tuple[str, str, str]] = []
     if args.subtract:
         try:
@@ -378,10 +390,17 @@ def main(argv: list[str] | None = None) -> int:
                   file=sys.stderr)
             return 2
 
+    known_specs = set(args.specs)
+    for rule_spec, _kind, _value in rules:
+        if rule_spec != "*" and rule_spec not in known_specs:
+            print(f"assertion_diff: правило выведения адресовано спеке, "
+                  f"которой нет в аргументах: {rule_spec}", file=sys.stderr)
+            return 2
     report: list[str] = ["# assertion-diff — сохранность контракта", "",
                          f"базис: `{args.before}`; порог покрытия: "
                          f"{args.threshold}", ""]
     failed = False
+    star_applied = False
     for spec in args.specs:
         try:
             before_text = _git_show(args.before, spec)
@@ -399,12 +418,18 @@ def main(argv: list[str] | None = None) -> int:
         results = compare(base, live, args.threshold)
         lost = [match for match in results if match.coverage < args.threshold]
         failed = failed or bool(lost)
-        report += _spec_paragraph(spec, results, args.threshold, applied,
-                                  unused, args.details,
+        star_applied = star_applied or any(
+            rule_spec == "*" for rule_spec, _kind, _value in applied)
+        report += _spec_paragraph(spec, results, lost, applied, args.details,
                                   {unit.text for unit in live}, dropped_units)
         for match in lost:
             print(f"✗ {spec} :: {match.coverage:.2f} :: "
                   f"{_excerpt(match.unit.text, 100)}")
+    if any(rule_spec == "*" for rule_spec, _kind, _value in rules) \
+            and not star_applied:
+        print("assertion_diff: правило «*» не совпало ни с одной единицей "
+              "ни в одной спеке", file=sys.stderr)
+        return 2
     if args.report:
         try:
             Path(args.report).write_text("\n".join(report) + "\n", "utf-8")

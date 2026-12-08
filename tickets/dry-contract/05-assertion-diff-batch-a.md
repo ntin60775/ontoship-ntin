@@ -46,3 +46,20 @@
 | К5.3 | Г7 | tickets/dry-contract/05-evidence/batch-a-diff.md | probe tickets/dry-contract/05-evidence/batch-a-diff.md | контракт партии A сохранён, хроника удалена, клаузы решения 8 выведены из базиса |
 | К5.4 | Г7 | вывод pytest | pytest tests/test_review_roles.py::test_fallback_cleanup_is_recorded_and_live_plans_are_clean | тест формы приписки переписан на слитый текст, зелёный |
 | К5.5 | Г7 | tickets/dry-contract/05-evidence/batch-a-no-chronicle.md | probe tickets/dry-contract/05-evidence/batch-a-no-chronicle.md | нет датированных приписок/нарративов/процессных состояний |
+
+## Разбор расхождений
+
+Ожидание/факт, разобранные в проходе (без неразобранных):
+
+- независимая сверка на другом маршруте нашла 4 потери норм и слабость
+  метрики покрытия — нормы возвращены в текст, метрика дополнена
+  колонкой «связность», разбор — `05-evidence/basis-exclusions.md`,
+  «Независимая сверка»;
+- ревью-панель нашла 2 P1 (колонка «кто» в таблицах решений `deliver` и
+  `formal-convergence`; «пометка фолбэка» в `dsh-adaptation` против
+  снятой подмены маршрута) и P2 (указатели на снятые приписки,
+  «чтение спек с приписками», нормы пишут в удалённый `continue.md`,
+  контроль пробы выведения, базовая краснота) — исправлено в проходе,
+  реестр — `05-evidence/review-panel.md`;
+- краснота на базовом коммите — `05-evidence/pytest-base-red.log`
+  (6 failed, 1 error: файла инструмента и новых тестов на базе нет).

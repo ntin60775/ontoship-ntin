@@ -21,15 +21,22 @@ import pytest
 
 REPO = Path(__file__).resolve().parent.parent
 TOOL = REPO / "skills" / "to-tickets" / "assertion_diff.py"
+VALIDATOR = REPO / "skills" / "to-tickets" / "validate_criteria.py"
 ISO_DATE_RE = re.compile(r"\b20\d{2}-\d{2}-\d{2}\b")
-PROCESS_STATE_RE = re.compile(
-    r"\bпринят[аоы]?\b"
-    r"|исполнение (?:впереди|в работе)"
-    r"|включается после"
-    r"|следующий шаг"
-    r"|нарезка (?:пройдена|впереди|позади)"
-    r"|гейт пройден",
-    re.IGNORECASE)
+
+
+def _validator():
+    """Валидатор Г5 по пути: регекс процессного состояния — один носитель."""
+    spec = importlib.util.spec_from_file_location("validate_criteria", VALIDATOR)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["validate_criteria"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+_G5 = _validator()
+PROCESS_STATE_RE = _G5.PROCESS_STATE_RE
+QUOTED_RE = _G5.QUOTED_RE
 
 # Партия A вычистки dry-contract (Г7): спеки с приписками.
 BATCH_A = (
@@ -77,7 +84,7 @@ title: проба
 
 ## Ограничения
 
-- Потеря утверждения — стоп без обхода.
+- Конвейер слияния блокируется меткой «красный-стоп», обхода нет.
 
 ## Ревизия 2026-11-02 — приписка
 
@@ -126,8 +133,13 @@ title: проба
 ## Ограничения
 
 - Подмена маршрута запрещена, стоп и вопрос оператору.
-- Стоп без обхода: потеря утверждения.
+- Конвейер слияния блокируется меткой «красный-стоп»: обхода нет.
 """
+
+# Та же переформулировка без уникальной клаузы: контроль для выведения —
+# без строки выведения это потеря, со строкой — сохранность.
+AFTER_SUBTRACTED = AFTER_REFORMULATED.replace(
+    "- Конвейер слияния блокируется меткой «красный-стоп»: обхода нет.\n", "")
 
 
 def _git(args: list[str], cwd: Path) -> subprocess.CompletedProcess:
@@ -147,8 +159,10 @@ def _repo_with_base(tmp_path: Path, text: str) -> Path:
     return tmp_path
 
 
-def _run(repo: Path, *args: str) -> subprocess.CompletedProcess:
+def _run(repo: Path, *args: str, seed: str = "") -> subprocess.CompletedProcess:
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    if seed:
+        env["PYTHONHASHSEED"] = seed
     return subprocess.run(
         [sys.executable, str(TOOL), "--before", "HEAD", *args],
         cwd=repo, capture_output=True, text=True, encoding="utf-8", env=env)
@@ -175,7 +189,7 @@ def test_extract_and_compare_contract(tool, tmp_path):
     texts = [unit.text for unit in units]
     assert any("Проводник одноразовый" in text for text in texts), texts
     assert any(text.startswith("Г1") or "первый пункт" in text for text in texts)
-    assert any("Потеря утверждения" in text for text in texts)
+    assert any("красный-стоп" in text for text in texts)
     # Приписка — применённая клауза: в базисе; «Цель» и «Тикеты» — нет.
     assert any("подмена маршрута запрещена" in text for text in texts)
     assert not any("Цель в базис" in text for text in texts)
@@ -215,12 +229,12 @@ def test_subtract_drops_a_clause_and_unused_rule_is_a_contract_error(tmp_path):
     единицей, — отказ контракта (молчаливое выведение ослабляло бы базис)."""
     repo = _repo_with_base(tmp_path, BEFORE)
     spec = repo / "docs" / "plans" / "probe.md"
-    dropped = BEFORE.replace(
-        "- Потеря утверждения — стоп без обхода.\n", "")
-    spec.write_text(dropped, "utf-8")
+    spec.write_text(AFTER_SUBTRACTED, "utf-8")
+    control = _run(repo, "docs/plans/probe.md")
+    assert control.returncode == 1, "без выведения клауза должна краснеть"
     rules = repo / "subtract.txt"
     rules.write_text("docs/plans/probe.md :: text :: "
-                     "Потеря утверждения — стоп без обхода\n", "utf-8")
+                     "меткой «красный-стоп»\n", "utf-8")
     green = _run(repo, "--subtract", "subtract.txt", "docs/plans/probe.md")
     assert green.returncode == 0, green.stdout + green.stderr
 
@@ -229,6 +243,38 @@ def test_subtract_drops_a_clause_and_unused_rule_is_a_contract_error(tmp_path):
     refused = _run(repo, "--subtract", "subtract.txt", "docs/plans/probe.md")
     assert refused.returncode == 2, refused.stdout + refused.stderr
     assert "не совпало" in refused.stderr
+
+    # Правило, адресованное спеке вне аргументов, — тоже отказ: опечатка
+    # пути иначе молча ослабляла бы базис.
+    rules.write_text("docs/plans/other.md :: text :: Потеря утверждения\n",
+                     "utf-8")
+    typo = _run(repo, "--subtract", "subtract.txt", "docs/plans/probe.md")
+    assert typo.returncode == 2, typo.stdout + typo.stderr
+    assert "нет в аргументах" in typo.stderr
+
+
+def test_threshold_out_of_range_is_refused(tmp_path):
+    """spec: docs/plans/dry-contract.md#Г7 — порог покрытия вне (0, 1] —
+    отказ контракта: ноль гасил бы проверку молча."""
+    repo = _repo_with_base(tmp_path, BEFORE)
+    refused = _run(repo, "--threshold", "0", "docs/plans/probe.md")
+    assert refused.returncode == 2, refused.stdout + refused.stderr
+    assert "порог покрытия вне" in refused.stderr
+
+
+def test_loss_report_is_deterministic(tmp_path):
+    """spec: docs/plans/dry-contract.md#Г7 — отчёт потери не зависит от
+    PYTHONHASHSEED: порядок «потерянных слов» задан, а не взят из set."""
+    repo = _repo_with_base(tmp_path, BEFORE)
+    spec = repo / "docs" / "plans" / "probe.md"
+    spec.write_text(AFTER_LOSS, "utf-8")
+    first = repo / "first.md"
+    second = repo / "second.md"
+    assert _run(repo, "--report", "first.md",
+                "docs/plans/probe.md", seed="1").returncode == 1
+    assert _run(repo, "--report", "second.md",
+                "docs/plans/probe.md", seed="2").returncode == 1
+    assert first.read_text("utf-8") == second.read_text("utf-8")
 
 
 def _body(text: str) -> str:
@@ -257,6 +303,6 @@ def test_batch_a_has_no_chronicle():
             f"{slug}: даты в прозе: {ISO_DATE_RE.findall(body)}"
         # Скобки-«ёлочки» — упоминание правила («принять риск»), а не
         # строка доказательства: тем же приёмом живёт валидатор Г5.
-        prose = re.sub(r"«[^»]*»", "", _gotovo(body))
+        prose = QUOTED_RE.sub("", _gotovo(body))
         states = PROCESS_STATE_RE.findall(prose)
         assert states == [], f"{slug}: процессное состояние в «Готово»: {states}"

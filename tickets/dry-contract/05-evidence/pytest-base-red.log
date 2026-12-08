@@ -1,0 +1,149 @@
+$ git worktree: дерево базового коммита 55ee502 + тесты HEAD (e61bcaf)
+$ pytest tests/test_assertion_diff.py tests/test_review_roles.py::test_fallback_cleanup_is_recorded_and_live_plans_are_clean tests/test_install.py tests/test_skill_init.py -q
+EFFFFFF................................................................. [ 86%]
+...........                                                              [100%]
+==================================== ERRORS ====================================
+_____________ ERROR at setup of test_extract_and_compare_contract ______________
+
+    @pytest.fixture()
+    def tool():
+        """Инструмент, импортированный по пути (как движок и валидатор)."""
+        spec = importlib.util.spec_from_file_location("assertion_diff", TOOL)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules["assertion_diff"] = module
+        try:
+>           spec.loader.exec_module(module)
+
+tests/test_assertion_diff.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:1022: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1159: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7fd63bdc8e30>
+path = '/tmp/base-red/skills/to-tickets/assertion_diff.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/base-red/skills/to-tickets/assertion_diff.py'
+
+<frozen importlib._bootstrap_external>:1217: FileNotFoundError
+=================================== FAILURES ===================================
+______________ test_seeded_loss_reddens_and_reformulation_passes _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-158/test_seeded_loss_reddens_and_r0')
+
+    def test_seeded_loss_reddens_and_reformulation_passes(tmp_path):
+        """spec: docs/plans/dry-contract.md#Г7 (К5.2) — сеяная негативная проба:
+        потеря утверждения краснеет; позитивная: переформулировка без потери
+        проходит."""
+        repo = _repo_with_base(tmp_path, BEFORE)
+        spec = repo / "docs" / "plans" / "probe.md"
+    
+        spec.write_text(AFTER_LOSS, "utf-8")
+        red = _run(repo, "docs/plans/probe.md")
+>       assert red.returncode == 1, red.stdout + red.stderr
+E       AssertionError: /usr/bin/python3: can't open file '/tmp/base-red/skills/to-tickets/assertion_diff.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/usr/bin/python3', '/tmp/base-red/skills/to-tickets/assertion_diff.py', '--before', 'HEAD', 'd...n/python3: can't open file '/tmp/base-red/skills/to-tickets/assertion_diff.py': [Errno 2] No such file or directory\n").returncode
+
+tests/test_assertion_diff.py:210: AssertionError
+_______ test_subtract_drops_a_clause_and_unused_rule_is_a_contract_error _______
+
+tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-158/test_subtract_drops_a_clause_a0')
+
+    def test_subtract_drops_a_clause_and_unused_rule_is_a_contract_error(tmp_path):
+        """spec: docs/plans/dry-contract.md#Г7 — суперсесированная клауза
+        выводится из базиса строкой выведения; строка, не совпавшая ни с одной
+        единицей, — отказ контракта (молчаливое выведение ослабляло бы базис)."""
+        repo = _repo_with_base(tmp_path, BEFORE)
+        spec = repo / "docs" / "plans" / "probe.md"
+        spec.write_text(AFTER_SUBTRACTED, "utf-8")
+        control = _run(repo, "docs/plans/probe.md")
+>       assert control.returncode == 1, "без выведения клауза должна краснеть"
+E       AssertionError: без выведения клауза должна краснеть
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/usr/bin/python3', '/tmp/base-red/skills/to-tickets/assertion_diff.py', '--before', 'HEAD', 'd...n/python3: can't open file '/tmp/base-red/skills/to-tickets/assertion_diff.py': [Errno 2] No such file or directory\n").returncode
+
+tests/test_assertion_diff.py:227: AssertionError
+____________________ test_threshold_out_of_range_is_refused ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-158/test_threshold_out_of_range_is0')
+
+    def test_threshold_out_of_range_is_refused(tmp_path):
+        """spec: docs/plans/dry-contract.md#Г7 — порог покрытия вне (0, 1] —
+        отказ контракта: ноль гасил бы проверку молча."""
+        repo = _repo_with_base(tmp_path, BEFORE)
+        refused = _run(repo, "--threshold", "0", "docs/plans/probe.md")
+        assert refused.returncode == 2, refused.stdout + refused.stderr
+>       assert "порог покрытия вне" in refused.stderr
+E       assert 'порог покрытия вне' in "/usr/bin/python3: can't open file '/tmp/base-red/skills/to-tickets/assertion_diff.py': [Errno 2] No such file or directory\n"
+E        +  where "/usr/bin/python3: can't open file '/tmp/base-red/skills/to-tickets/assertion_diff.py': [Errno 2] No such file or directory\n" = CompletedProcess(args=['/usr/bin/python3', '/tmp/base-red/skills/to-tickets/assertion_diff.py', '--before', 'HEAD', '-...n/python3: can't open file '/tmp/base-red/skills/to-tickets/assertion_diff.py': [Errno 2] No such file or directory\n").stderr
+
+tests/test_assertion_diff.py:255: AssertionError
+______________________ test_loss_report_is_deterministic _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-158/test_loss_report_is_determinis0')
+
+    def test_loss_report_is_deterministic(tmp_path):
+        """spec: docs/plans/dry-contract.md#Г7 — отчёт потери не зависит от
+        PYTHONHASHSEED: порядок «потерянных слов» задан, а не взят из set."""
+        repo = _repo_with_base(tmp_path, BEFORE)
+        spec = repo / "docs" / "plans" / "probe.md"
+        spec.write_text(AFTER_LOSS, "utf-8")
+        first = repo / "first.md"
+        second = repo / "second.md"
+>       assert _run(repo, "--report", "first.md",
+                    "docs/plans/probe.md", seed="1").returncode == 1
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/usr/bin/python3', '/tmp/base-red/skills/to-tickets/assertion_diff.py', '--before', 'HEAD', '-...n/python3: can't open file '/tmp/base-red/skills/to-tickets/assertion_diff.py': [Errno 2] No such file or directory\n").returncode
+E        +    where CompletedProcess(args=['/usr/bin/python3', '/tmp/base-red/skills/to-tickets/assertion_diff.py', '--before', 'HEAD', '-...n/python3: can't open file '/tmp/base-red/skills/to-tickets/assertion_diff.py': [Errno 2] No such file or directory\n") = _run(PosixPath('/tmp/pytest-of-prog7/pytest-158/test_loss_report_is_determinis0'), '--report', 'first.md', 'docs/plans/probe.md', seed='1')
+
+tests/test_assertion_diff.py:266: AssertionError
+________________________ test_batch_a_has_no_chronicle _________________________
+
+    def test_batch_a_has_no_chronicle():
+        """spec: docs/plans/dry-contract.md#Г7 (К5.5) — нулевой скан хроники по
+        вычищаемым спекам: ни дат в прозе, ни разделов «Ревизия»/«Тикеты», ни
+        процессных состояний в «Готово»."""
+        for slug in BATCH_A:
+            body = _body((REPO / "docs" / "plans" / f"{slug}.md").read_text("utf-8"))
+            assert not re.search(r"^##\s+Ревизия", body, re.MULTILINE), \
+                f"{slug}: раздел «Ревизия» вернулся"
+            assert not re.search(r"^##\s+Тикеты", body, re.MULTILINE), \
+                f"{slug}: раздел «Тикеты» вернулся"
+>           assert ISO_DATE_RE.findall(body) == [], \
+                f"{slug}: даты в прозе: {ISO_DATE_RE.findall(body)}"
+E           AssertionError: review-output: даты в прозе: ['2026-11-24', '2026-11-25', '2026-11-26', '2026-11-25', '2026-11-25', '2026-11-25', '2026-11-25', '2026-11-25', '2026-11-25', '2026-11-25', '2026-11-25', '2026-11-26', '2026-11-26', '2026-11-26', '2026-11-26', '2026-11-25', '2026-11-26', '2026-11-25', '2026-11-26', '2026-11-26', '2026-11-26', '2026-11-25', '2026-11-26']
+E           assert ['2026-11-24'...6-11-25', ...] == []
+E             
+E             Left contains 23 more items, first extra item: '2026-11-24'
+E             Use -v to get more diff
+
+tests/test_assertion_diff.py:295: AssertionError
+__________ test_fallback_cleanup_is_recorded_and_live_plans_are_clean __________
+
+    def test_fallback_cleanup_is_recorded_and_live_plans_are_clean():
+        """spec: docs/plans/review-output.md#Г5 — чистка фолбэка слита в живой
+        текст: норму «подмены маршрута нет, стоп и вопрос оператору» несут Цель,
+        Готово и Ограничения обоих планов, фолбэк-фраз нет, датированной
+        приписки у таблицы решений нет (dry-contract, Г7)."""
+        for path in PLAN_CARRIERS:
+>           assert _plan_live_errors(path.read_text("utf-8"), path.name) == []
+E           AssertionError: assert ['review-conf...ndum is back'] == []
+E             
+E             Left contains one more item: 'review-config.md: the dated addendum is back'
+E             Use -v to get more diff
+
+tests/test_review_roles.py:534: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_assertion_diff.py::test_seeded_loss_reddens_and_reformulation_passes
+FAILED tests/test_assertion_diff.py::test_subtract_drops_a_clause_and_unused_rule_is_a_contract_error
+FAILED tests/test_assertion_diff.py::test_threshold_out_of_range_is_refused
+FAILED tests/test_assertion_diff.py::test_loss_report_is_deterministic - asse...
+FAILED tests/test_assertion_diff.py::test_batch_a_has_no_chronicle - Assertio...
+FAILED tests/test_review_roles.py::test_fallback_cleanup_is_recorded_and_live_plans_are_clean
+ERROR tests/test_assertion_diff.py::test_extract_and_compare_contract - FileN...
+6 failed, 76 passed, 1 error in 3.59s
