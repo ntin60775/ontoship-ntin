@@ -1,0 +1,41 @@
+{
+  "schema": "consumer-registry/1",
+  "machine": {
+    "hostname": "prog7",
+    "operator": "worker-08"
+  },
+  "project": {
+    "name": "ontoship",
+    "path": "/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/dry-contract-08"
+  },
+  "updated_at": "2026-12-08T21:25:50Z",
+  "consumers": [
+    {
+      "name": "dry-contract-probe",
+      "kind": "project",
+      "machine": "prog7",
+      "path": "/tmp/dc08-probe",
+      "version": "v0.8.0-194-g88e8e58",
+      "state": "active",
+      "note": "изолированная /tmp-копия для живой пробы миграции dry-contract"
+    }
+  ],
+  "deploy_log": [
+    {
+      "at": "2026-12-08T21:25:50Z",
+      "actor": "worker-08/migration-probe-2",
+      "action": "migration dry-contract",
+      "consumer": "dry-contract-probe",
+      "to": "v0.8.0-194-g88e8e58",
+      "result": "ok",
+      "followups": [
+        {
+          "kind": "consumer-fresh-session",
+          "owner": "consumer:dry-contract-probe",
+          "done": false,
+          "note": "свежая сессия потребителя: KB после миграции"
+        }
+      ]
+    }
+  ]
+}

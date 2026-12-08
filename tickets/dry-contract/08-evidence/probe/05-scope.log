@@ -1,0 +1,5 @@
+# шов трекера — 2026-12-08T19:44:20Z
+jq .exclude_prefixes: ["tickets/","issues/"]
+stat --json .scope: {"excluded_files":322,"prefix_count":2}
+index: ✓ index: 66 файлов · 540 чанков · 162 ссылок · trigram=on → .gitmark/index.db
+lint --strict (exit 0): scope: 322 файлов исключено по 2 префиксам 0 ERR · 1 WARN  (66 файлов · I8×1) 

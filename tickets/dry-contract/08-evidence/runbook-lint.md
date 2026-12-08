@@ -31,7 +31,7 @@ links:
 Строка индекса — `docs/ops/README.md:22`:
 
 ```
-- [migration-dry-contract.md](migration-dry-contract.md) — миграция KB
+- `docs/ops/migration-dry-contract.md` — миграция KB
   потребителя на жанр dry-contract: ...
 ```
 
@@ -42,7 +42,7 @@ $ python3 skills/kb-search/gitmark.py index
 ✓ index: 68 файлов · 571 чанков · 158 ссылок · trigram=on → .gitmark/index.db
 
 $ python3 skills/kb-search/gitmark.py lint --strict
-scope: 375 файлов исключено по 2 префиксам
+scope: 437 файлов исключено по 2 префиксам
 ✓ чисто  (68 файлов · —)          exit 0
 ```
 

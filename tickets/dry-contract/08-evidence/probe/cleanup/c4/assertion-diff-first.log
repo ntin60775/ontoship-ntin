@@ -1,0 +1,16 @@
+✗ docs/plans/dsh-adaptation.md :: 0.67 :: Приписка (решение оператора).
+✗ docs/plans/dsh-adaptation.md :: 0.40 :: Приписка (решение оператора; отменяет предыдущую приписку).
+✗ docs/plans/dsh-adaptation.md :: 0.69 :: Строка «Недоступный маршрут роли — фолбэк на маршрут сессии с пометкой» контрактом не является; чис…
+✗ docs/plans/dsh-adaptation.md :: 0.00 :: История не переписывается.
+✗ docs/plans/review-output.md :: 0.22 :: Приняты после триажа консилиума (20 находок подтверждены, оператор принял правку всех).
+✗ docs/plans/review-output.md :: 0.50 :: Решения 1–5 план-гейта не переспрашивались.
+✗ docs/plans/review-output.md :: 0.40 :: Ревизия , контроль (вычитка логикой, решение оператора). Решения 7 и 8 читаются с уточнениями ниже.
+✗ docs/plans/review-output.md :: 0.50 :: Чистка фолбэка — припиской отдельным абзацем после таблицы решений; датированные строки не переписы…
+✗ docs/plans/review-output.md :: 0.20 :: Остальные правки вычитки внесены в разделы.
+✗ docs/plans/review-output.md :: 0.50 :: Решение 3 план-гейта и «Готово» читаются с этой ревизией.
+✗ docs/plans/review-output.md :: 0.58 :: docs/ops/continue.md и docs/plans/README.md несут актуальное состояние: план-гейт, гейт проекций и …
+✗ docs/plans/harness-agnostic.md :: 0.55 :: Приписка среза нейтральности каналов (, решение оператора — упаковка плагина маркета ontoship-ntin).
+✗ docs/plans/harness-agnostic.md :: 0.55 :: Приписка ревизии legacy (, прямое решение оператора — проба пробелов, нога legacy; тикет 08).
+отчёт: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/dry-contract-08/tickets/dry-contract/08-evidence/probe/cleanup/c4/assertion-diff-first.md
+потери утверждений: есть
+exit 1

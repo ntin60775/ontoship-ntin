@@ -1,0 +1,207 @@
+docs/plans/bundle-references.md	Г1	В бандлах `ship`, `onto-doc`, `testing` появились `references/` с
+docs/plans/bundle-references.md	Г2	Guard-фраза в каждом ссылающемся скилле: файл бандла — первоис…
+docs/plans/bundle-references.md	Г3	Паритет несущих: методная секция живёт в наборе носителей о…
+docs/plans/bundle-references.md	Г4	Оба канала установки несут `references/`. Установщик копирует бан…
+docs/plans/bundle-references.md	Г5	Граница в каноне: одна фраза в `docs/decisions/ontoship-core.md` —
+docs/plans/bundle-references.md	Г6	Релиз v0.4.0: тег на origin, пин каталога. Доказательство:
+docs/plans/bundle-references.md	Г7	Приёмка потребителя: `update` раннером в erp-demo
+docs/plans/canon-section-in-bundles.md	Г1	В бандле `ship` появился `references/method-phases.md` — секция
+docs/plans/canon-section-in-bundles.md	Г2	Шесть носителей-упоминаний канона переписаны с пути канона …
+docs/plans/canon-section-in-bundles.md	Г3	Guard-фраза на имя `method-phases.md` в каждом ссылающемся скилле
+docs/plans/canon-section-in-bundles.md	Г4	Релиз v0.5.0: bump версии плагина в `.zcode-plugin/plugin.json`,
+docs/plans/canon-section-in-bundles.md	Г5	Приёмка потребителя: update erp-demo раннером v0.4.0 → v0.5.0 и
+docs/plans/continue-removal.md	Г1	Файла нет, знание не потеряно.
+docs/plans/continue-removal.md	Г2	Индекс планов — индекс папки.
+docs/plans/continue-removal.md	Г3	Трекер без летописи.
+docs/plans/continue-removal.md	Г4	Статус тикета — в тикете.
+docs/plans/continue-removal.md	Г5	`init` не создаёт файл.
+docs/plans/continue-removal.md	Г6	`deliver` переводит проект на карту состояний.
+docs/plans/continue-removal.md	Г7	Живые носители чисты.
+docs/plans/continue-removal.md	Г8	История цела.
+docs/plans/continue-removal.md	Г9	Фазовый чек-лист не потерян.
+docs/plans/continue-removal.md	Г10	Контур юнита зелёный.
+docs/plans/continue-removal.md	Г11	Нормы «Правил продолжения» разобраны.
+docs/plans/continue-removal.md	Г12	Зависимый плагин удалён.
+docs/plans/core-kb.md	Г1	`scripts/install.sh <project>` создаёт `.agents/skills/{kb-search,kb-curate,init}`
+docs/plans/core-kb.md	Г2	Во временном репозитории с минимальной KB: `gitmark.py index` пишет
+docs/plans/core-kb.md	Г3	В том же временном репозитории битая ссылка в теле и несущий…
+docs/plans/core-kb.md	Г4	Файл движка — урезанная версия вендорной базы: нет команды `…
+docs/plans/core-kb.md	Г5	Свежая сессия DSH во временном репозитории видит `kb-search`, `kb-curat…
+docs/plans/core-kb.md	Г6	Собственный `docs/` этого репозитория проходит `lint --strict` после `…
+docs/plans/core-team-boundaries.md	Г1	Канон, зеркало и harnesses несут границы одним проходом.
+docs/plans/core-team-boundaries.md	Г2	Эталон и chain — коннектор с двух сторон.
+docs/plans/core-team-boundaries.md	Г3	Ядро не поставляет chain; установщик — находка, не удаление.
+docs/plans/core-team-boundaries.md	Г4	Самодостаточность ядра живьём — одна изолированная сессия.
+docs/plans/core-team-boundaries.md	Г5	Перенос спеки team-profiles — файлы и индексы, lint ядра.
+docs/plans/core-team-boundaries.md	Г6	Релиз core; team-релиз отложен.
+docs/plans/core-team-boundaries.md	Г7	sa08 разморожен — текст и запись, исполнение вне юнита.
+docs/plans/critic-canon.md	Г1	Норма приоритета в каноне и зеркале.
+docs/plans/critic-canon.md	Г2	Первый проход в скилле critic.
+docs/plans/critic-canon.md	Г3	Механическая проверка вердикта в to-tickets.
+docs/plans/critic-canon.md	Г4	Живая проба первого прохода.
+docs/plans/critic-canon.md	Г5	Контур юнита зелёный.
+docs/plans/critic-consilium.md	Г1	`skills/critic/SKILL.md` описывает консилиум: три члена, полный спек и
+docs/plans/critic-consilium.md	Г2	`.agents/config.toml`: пул `[validation]` несёт три различных модели по
+docs/plans/critic-consilium.md	Г3	`skills/init/SKILL.md`: абзац пула несёт инвариант (три различных моде…
+docs/plans/critic-consilium.md	Г4	`docs/decisions/ontoship-core.md` и
+docs/plans/critic-consilium.md	Г5	`docs/reference/harnesses.md`: DSH-блок проекций переписан на членов и
+docs/plans/critic-consilium.md	Г6	`skills/to-tickets/SKILL.md` проверяет файл гейта
+docs/plans/critic-consilium.md	Г7	Отчёт гейта несёт: прогон; состав (член — маршрут, уровень, ф…
+docs/plans/critic-consilium.md	Г8	`docs/plans/standards-autoship.md` несёт пересмотр решений 15/16:
+docs/plans/critic-consilium.md	Г9	Тесты `test_skill_critic.py`, `test_canon_sync.py`,
+docs/plans/critic-consilium.md	Г10	Живая проба на `tickets/critic-consilium/probe-spec.md` (трекуемый
+docs/plans/critic-consilium.md	Г11	`docs/ops/continue.md` фиксирует решение и состояние. Носитель: файл,
+docs/plans/deliver.md	Г1	Бандл `deliver` в ядре.
+docs/plans/deliver.md	Г2	Строка команды в блоке входа.
+docs/plans/deliver.md	Г3	Протокол исполним.
+docs/plans/deliver.md	Г4	Семантическая маршрутизация доказана.
+docs/plans/deliver.md	Г5	Реестр DSH-нативен.
+docs/plans/deliver.md	Г6	Коннектор deliver→реестр с absence-поведением.
+docs/plans/deliver.md	Г7	Релизы.
+docs/plans/deliver.md	Г8	KB и контур зелёные.
+docs/plans/dsh-adaptation.md	Г1	Матрица и runbook.
+docs/plans/dsh-adaptation.md	Г2	Init на DSH.
+docs/plans/dsh-adaptation.md	Г3	Ревью-панель DSH.
+docs/plans/dsh-adaptation.md	Г4	Критик DSH.
+docs/plans/dsh-adaptation.md	Г5	Онто-док DSH.
+docs/plans/dsh-adaptation.md	Г6	ZCode legacy.
+docs/plans/dsh-adaptation.md	Г7	Документы и индексы.
+docs/plans/dsh-adaptation.md	Г8	Без плагина и глобальной установки.
+docs/plans/dsh-adaptation.md	Г9	Запись доказательств.
+docs/plans/entry-and-continuity.md	Г1	Секция «Вход в работу» в шаблоне `init`.
+docs/plans/entry-and-continuity.md	Г2	Скелет `docs/ops/continue.md`.
+docs/plans/entry-and-continuity.md	Г3	Якорные и мутационные пробы формулировок.
+docs/plans/entry-and-continuity.md	Г4	Живой холодный старт — полигон `consumer-registry`.
+docs/plans/entry-and-continuity.md	Г5	Условный тикет хука.
+docs/plans/entry-and-continuity.md	Г6	Документация и индексы.
+docs/plans/entry-and-continuity.md	Г7	Релиз v0.3.0 и раскатка маркета.
+docs/plans/evidence-verification.md	Г1	to-tickets требует артефакт в критериях:  [лид без точки]
+docs/plans/evidence-verification.md	Г2	testing.md несёт раздел «Артефакт доказательства»:  [лид без точки]
+docs/plans/evidence-verification.md	Г3	reviewer-tests проверяет артефакт:  [лид без точки]
+docs/plans/evidence-verification.md	Г4	Критик спрашивает про дорогую верификацию и сверяет носители:  [лид без точки]
+docs/plans/evidence-verification.md	Г5	grilling задаёт вопрос о цене доказательства:  [лид без точки]
+docs/plans/evidence-verification.md	Г6	Контракты красные до, зелёные после:  [лид без точки]
+docs/plans/evidence-verification.md	Г7	Чек-листы фазовых переходов в механизмах:  [лид без точки]
+docs/plans/formal-convergence.md	Г1	канон и зеркало.
+docs/plans/formal-convergence.md	Г2	спека с ID.
+docs/plans/formal-convergence.md	Г3	нарезка и вход ship.
+docs/plans/formal-convergence.md	Г4	валидатор.
+docs/plans/formal-convergence.md	Г5	категории нарушений доказаны.
+docs/plans/formal-convergence.md	Г6	зависимость объявлена.
+docs/plans/formal-convergence.md	Г7	dogfood.
+docs/plans/formal-convergence.md	Г8	проверки зелёные.
+docs/plans/formal-convergence.md	Г9	закрытие юнита.
+docs/plans/harness-agnostic.md	Г1	`scripts/install.sh <project>` ставит `kb-search`, `kb-curate` и `init` в
+docs/plans/harness-agnostic.md	Г2	`--check` сообщает о старой записи `.dsh/skills`, `.zcode/skills` или
+docs/plans/harness-agnostic.md	Г3	Ни один текст инструкции в `skills/*/SKILL.md` и ни один управляемый …
+docs/plans/harness-agnostic.md	Г4	Движок не индексирует установленную копию `.agents`; `.dsh` и `.zcode` …
+docs/plans/harness-agnostic.md	Г5	`init` пишет строку корня своего канала в `.gitignore` (у установщика…
+docs/plans/harness-agnostic.md	Г6	Этот репозиторий мигрирован: в `.agents/skills` три ссылки, `.dsh/skills` …
+docs/plans/harness-agnostic.md	Г7	Свежая сессия Qoder и сессия DSH показывают `kb-search`, `kb-curate` и `init`;
+docs/plans/harness-agnostic.md	Г8	`pytest` проходит, `lint --strict` чистый, `search "canon"` и
+docs/plans/harness-agnostic.md	Г9	Runbook фиксирует новое состояние, стартовый промпт и оставшие…
+docs/plans/install-dry-run.md	Г1	`scripts/install.sh --dry-run <project>` печатает `would create <dest>`, затем по
+docs/plans/install-dry-run.md	Г2	`--dry-run` проводит preflight: занятый не-симлинком путь даёт `refusing to
+docs/plans/install-dry-run.md	Г3	`--dry-run --copy` печатает `would copy <name> -> <path>` или `would leave …
+docs/plans/install-dry-run.md	Г4	Справка `usage()` и шапка скрипта называют режим; `tests/test_install.py` д…
+docs/plans/install-dry-run.md	Г5	`--dry-run` печатает `would remove legacy ...` для legacy-симлинков на
+docs/plans/kb-scope.md	Г1	Scope режет корпус целиком.
+docs/plans/kb-scope.md	Г2	Корпус не зависит от наличия git.
+docs/plans/kb-scope.md	Г3	Отказ вместо молчания.
+docs/plans/kb-scope.md	Г4	Исключения видны.
+docs/plans/kb-scope.md	Г5	Выборка путей не меняет контракт.
+docs/plans/kb-scope.md	Г6	Consumer-кейс закрыт.
+docs/plans/kb-scope.md	Г7	Догфуд в этом репозитории.
+docs/plans/kb-scope.md	Г8	Носители правил.
+docs/plans/onto-doc.md	Г1	Конфиг несёт куратора и уровни.
+docs/plans/onto-doc.md	Г2	Скилл onto-doc.
+docs/plans/onto-doc.md	Г3	Механика прогона.
+docs/plans/onto-doc.md	Г4	init спрашивает куратора.
+docs/plans/onto-doc.md	Г5	Вендор-README и индексы.
+docs/plans/onto-doc.md	Г6	Живое доказательство.
+docs/plans/onto-doc.md	Г7	Контракты красные до, зелёные после.
+docs/plans/plan-gate-ask.md	Г1	Пункт «План-гейт» в `skills/grilling/SKILL.md` несёт форму гейта.
+docs/plans/plan-gate-ask.md	Г2	Пункт 3 «Раундов» в `skills/grilling/SKILL.md` несёт ограду от
+docs/plans/plan-gate-ask.md	Г3	Существующие проверки контракта grilling остаются зелёными:
+docs/plans/plan-gate-ask.md	Г4	Красная проба до среза: на базовом коммите падают новые пров…
+docs/plans/plan-gate-ask.md	Г5	Спека и тикет не сироты: строка спеки в `docs/plans/README.md`,
+docs/plans/registry-source.md	Г1	`.agents/config.toml` `[validation]`: пул из трёх различных моделей по
+docs/plans/registry-source.md	Г2	`tests/test_role_registry.py`: читает конфиг (`tomllib`); инвариант —
+docs/plans/registry-source.md	Г3	`tests/test_skill_critic.py`: `POOL_MODELS` читается из конфига,
+docs/plans/registry-source.md	Г4	`skills/init/SKILL.md`: пул — структура (три различных модели по
+docs/plans/registry-source.md	Г5	`docs/plans/critic-consilium.md`: инвариант «3 различных
+docs/plans/registry-source.md	Г6	Живость: вывод живого `list_subagent_models` по парам пула и
+docs/plans/registry-source.md	Г7	Доказательство single-source: смена структурно валидного маршрут…
+docs/plans/registry-source.md	Г8	Полный `pytest tests/ -q` зелёный, `gitmark.py lint --strict` чист.
+docs/plans/review-config.md	Г1	Контракты ролей  [лид без точки]
+docs/plans/review-config.md	Г2	Схема конфига  [лид без точки]
+docs/plans/review-config.md	Г3	init  [лид без точки]
+docs/plans/review-config.md	Г4	ship  [лид без точки]
+docs/plans/review-config.md	Г5	Критик плана  [лид без точки]
+docs/plans/review-config.md	Г6	Канал установки  [лид без точки]
+docs/plans/review-config.md	Г7	zcode-адаптер рабочий  [лид без точки]
+docs/plans/review-config.md	Г8	Справочник ролей и регламент паков  [лид без точки]
+docs/plans/review-config.md	Г9	Матрица `harnesses.md`  [лид без точки]
+docs/plans/review-config.md	Г10	Контрактные тесты  [лид без точки]
+docs/plans/review-config.md	Г11	Живое доказательство  [лид без точки]
+docs/plans/review-loose-ends.md	Г1	Паритет перечня бандлов во всех носителях.
+docs/plans/review-loose-ends.md	Г2	Формулировки реестра ролей.
+docs/plans/review-loose-ends.md	Г3	Сторож счётчика.
+docs/plans/review-loose-ends.md	Г4	Критик и панель.
+docs/plans/review-output.md	Г1	`skills/ship/references/review-panel.md` и
+docs/plans/review-output.md	Г2	`skills/ship/SKILL.md`: шаг панели — вход роли область роли целиком,
+docs/plans/review-output.md	Г3	`docs/reference/harnesses.md`: DSH-блок раздела «Ревью-панель по
+docs/plans/review-output.md	Г4	Норма ёмкости: `review-panel.md` «Запуск», DSH-блок `harnesses.md` и
+docs/plans/review-output.md	Г5	Чистка фолбэка (семь мест в двух файлах): `review-config.md` — Цель
+docs/plans/review-output.md	Г6	Живая проба: разовая, вне гейтов, ведёт исполнитель тикета п…
+docs/plans/review-output.md	Г7	`review-slices` несёт обратную ссылку на замену `review-output`;
+docs/plans/review-output.md	Г8	Полный `pytest tests/ -q` зелёный, `gitmark.py lint --strict` чист.
+docs/plans/review-slices.md	Г1	`skills/ship/references/review-panel.md` и
+docs/plans/review-slices.md	Г2	`skills/ship/SKILL.md`: шаг панели собирает план срезов до спавна,
+docs/plans/review-slices.md	Г3	`docs/reference/harnesses.md`: DSH-блок раздела «Ревью-панель по
+docs/plans/review-slices.md	Г4	План срезов и отчёт живут в разделе «Один отчёт» `ship/SKILL.md` и
+docs/plans/review-slices.md	Г5	Полнота и картина: план срезов сверяется арифметически — об…
+docs/plans/review-slices.md	Г6	Живая проба: срез-панель на инцидентном диффе `fca5642..6baa41c`
+docs/plans/review-slices.md	Г7	`docs/ops/continue.md` фиксирует состояние; `docs/plans/README.md`
+docs/plans/review-slices.md	Г8	Полный `pytest tests/ -q` зелёный, `gitmark.py lint --strict` чист.
+docs/plans/role-registry.md	Г1	Реестр.
+docs/plans/role-registry.md	Г2	Якорный тест.
+docs/plans/role-registry.md	Г3	Выравнивание фикстур.
+docs/plans/role-registry.md	Г4	Доставка.
+docs/plans/role-registry.md	Г5	Критик и панель.
+docs/plans/ship-isolation.md	Г1	`skills/ship/SKILL.md`, шаг 1 раздела «Один проход», несёт: «Отдели
+docs/plans/ship-isolation.md	Г2	`tests/test_skill_ship.py` требует фразу «изолированный worktree» в
+docs/plans/ship-isolation.md	Г3	Два новых утверждения контракта красные на базовом коммите …
+docs/plans/ship-isolation.md	Г4	Исполнение тикета идёт в изолированном worktree. Артефакт в тик…
+docs/plans/standards-autoship.md	Г1	Бандл `pack`.
+docs/plans/standards-autoship.md	Г2	Канал паков установщика.
+docs/plans/standards-autoship.md	Г3	Обнаружение и регистрация паков.
+docs/plans/standards-autoship.md	Г4	Базовые стандарты.
+docs/plans/standards-autoship.md	Г5	Проекционная валидация.
+docs/plans/standards-autoship.md	Г6	Самопроверка нарезки.
+docs/plans/standards-autoship.md	Г7	Бандл `chain` — оркестратор.
+docs/plans/standards-autoship.md	Г8	Ship-исполнитель.
+docs/plans/standards-autoship.md	Г9	Реестр ролей и политика.
+docs/plans/standards-autoship.md	Г10	Канон и зеркало.
+docs/plans/standards-autoship.md	Г11	Финишная приёмка.
+docs/plans/standards-autoship.md	Г12	Живая проба в temp-проекте.
+docs/plans/standards-autoship.md	Г13	KB и сопровождение.
+docs/plans/standards-autoship.md	Г14	Набор и проверка.
+docs/plans/standards-autoship.md	Г15	Инициирующий промпт оркестратора.
+docs/plans/to-tickets-agent.md	Г1	Канон `docs/decisions/ontoship-core.md`: в абзаце «Переходы»
+docs/plans/to-tickets-agent.md	Г2	Бандл-секция `skills/ship/references/method-phases.md` — та же
+docs/plans/to-tickets-agent.md	Г3	Скилл `skills/to-tickets/SKILL.md`: frontmatter без
+docs/plans/to-tickets-agent.md	Г4	Контракт `tests/test_skill_to_tickets.py`: якорь «вызывает агент»
+docs/plans/to-tickets-agent.md	Г5	Регрессионный охранник: полный набор `python3 -m pytest tests/ -q`
+docs/plans/to-tickets-agent.md	Г6	Спека и тикет не сироты: `grep to-tickets-agent`
+docs/plans/to-tickets-agent.md	Г7	`tests/test_skill_testing.py` — только формулировки: строка
+docs/plans/understanding-check.md	Г1	Шаг 3 — сверка понимания.
+docs/plans/understanding-check.md	Г2	Runbook и индекс без хвоста.
+docs/plans/workflow-skills.md	Г1	`skills/grilling/SKILL.md`: раунды по фронтиру, нумерованные вопросы с
+docs/plans/workflow-skills.md	Г2	`skills/to-tickets/SKILL.md`: tracer-bullet, демо-путь, блокирующие рёбра, сверк…
+docs/plans/workflow-skills.md	Г3	`skills/ship/SKILL.md`: один проход от worktree до merge; точки остановки из
+docs/plans/workflow-skills.md	Г4	`skills/testing/SKILL.md`: три класса тестов, правило независимого ожид…
+docs/plans/workflow-skills.md	Г5	`scripts/install.sh` и `tests/test_install.py`: семь скиллов в
+docs/plans/workflow-skills.md	Г6	Контрактные тесты `tests/test_skill_{grilling,to_tickets,ship,testing}.py` —
+docs/plans/workflow-skills.md	Г7	Догфуд-тикет: сквозной прогон на игрушечной спеке — grilling → t…
+docs/plans/workflow-skills.md	Г8	Документация: индексы планов, runbook и `tickets/README.md` отражают юни…

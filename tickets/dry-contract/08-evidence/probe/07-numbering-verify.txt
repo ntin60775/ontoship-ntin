@@ -1,0 +1,29 @@
+docs/plans/bundle-references.md	пунктов: было 7, стало 7	ID: Г1 Г2 Г3 Г4 Г5 Г6 Г7	ok
+docs/plans/canon-section-in-bundles.md	пунктов: было 5, стало 5	ID: Г1 Г2 Г3 Г4 Г5	ok
+docs/plans/continue-removal.md	пунктов: было 12, стало 12	ID: Г1 Г2 Г3 Г4 Г5 Г6 Г7 Г8 Г9 Г10 Г11 Г12	ok
+docs/plans/core-kb.md	пунктов: было 6, стало 6	ID: Г1 Г2 Г3 Г4 Г5 Г6	ok
+docs/plans/core-team-boundaries.md	пунктов: было 7, стало 7	ID: Г1 Г2 Г3 Г4 Г5 Г6 Г7	ok
+docs/plans/critic-canon.md	пунктов: было 5, стало 5	ID: Г1 Г2 Г3 Г4 Г5	ok
+docs/plans/critic-consilium.md	пунктов: было 11, стало 11	ID: Г1 Г2 Г3 Г4 Г5 Г6 Г7 Г8 Г9 Г10 Г11	ok
+docs/plans/deliver.md	пунктов: было 8, стало 8	ID: Г1 Г2 Г3 Г4 Г5 Г6 Г7 Г8	ok
+docs/plans/dsh-adaptation.md	пунктов: было 9, стало 9	ID: Г1 Г2 Г3 Г4 Г5 Г6 Г7 Г8 Г9	ok
+docs/plans/entry-and-continuity.md	пунктов: было 7, стало 7	ID: Г1 Г2 Г3 Г4 Г5 Г6 Г7	ok
+docs/plans/evidence-verification.md	пунктов: было 7, стало 7	ID: Г1 Г2 Г3 Г4 Г5 Г6 Г7	ok
+docs/plans/formal-convergence.md	пунктов: было 9, стало 9	ID: Г1 Г2 Г3 Г4 Г5 Г6 Г7 Г8 Г9	ok
+docs/plans/harness-agnostic.md	пунктов: было 9, стало 9	ID: Г1 Г2 Г3 Г4 Г5 Г6 Г7 Г8 Г9	ok
+docs/plans/install-dry-run.md	пунктов: было 5, стало 5	ID: Г1 Г2 Г3 Г4 Г5	ok
+docs/plans/kb-scope.md	пунктов: было 8, стало 8	ID: Г1 Г2 Г3 Г4 Г5 Г6 Г7 Г8	ok
+docs/plans/onto-doc.md	пунктов: было 7, стало 7	ID: Г1 Г2 Г3 Г4 Г5 Г6 Г7	ok
+docs/plans/plan-gate-ask.md	пунктов: было 5, стало 5	ID: Г1 Г2 Г3 Г4 Г5	ok
+docs/plans/registry-source.md	пунктов: было 8, стало 8	ID: Г1 Г2 Г3 Г4 Г5 Г6 Г7 Г8	ok
+docs/plans/review-config.md	пунктов: было 11, стало 11	ID: Г1 Г2 Г3 Г4 Г5 Г6 Г7 Г8 Г9 Г10 Г11	ok
+docs/plans/review-loose-ends.md	пунктов: было 4, стало 4	ID: Г1 Г2 Г3 Г4	ok
+docs/plans/review-output.md	пунктов: было 8, стало 8	ID: Г1 Г2 Г3 Г4 Г5 Г6 Г7 Г8	ok
+docs/plans/review-slices.md	пунктов: было 8, стало 8	ID: Г1 Г2 Г3 Г4 Г5 Г6 Г7 Г8	ok
+docs/plans/role-registry.md	пунктов: было 5, стало 5	ID: Г1 Г2 Г3 Г4 Г5	ok
+docs/plans/ship-isolation.md	пунктов: было 4, стало 4	ID: Г1 Г2 Г3 Г4	ok
+docs/plans/standards-autoship.md	пунктов: было 15, стало 15	ID: Г1 Г2 Г3 Г4 Г5 Г6 Г7 Г8 Г9 Г10 Г11 Г12 Г13 Г14 Г15	ok
+docs/plans/to-tickets-agent.md	пунктов: было 7, стало 7	ID: Г1 Г2 Г3 Г4 Г5 Г6 Г7	ok
+docs/plans/understanding-check.md	пунктов: было 2, стало 2	ID: Г1 Г2	ok
+docs/plans/workflow-skills.md	пунктов: было 8, стало 8	ID: Г1 Г2 Г3 Г4 Г5 Г6 Г7 Г8	ok
+сверка: ok

@@ -40,9 +40,9 @@ open`) под идущими тикетами не трогаются; выте�
   «Акт — маркер однократности: он же закрывает повторный прогон».
 
 Проба: акт записан один раз (`result: ok`, `consumer:
-dry-contract-probe`, `to: v0.8.0-190-g7dc8977`), повторная проверка
+dry-contract-probe`, `to: v0.8.0-194-g88e8e58`), повторная проверка
 однократности — 1 ([11-act.log](probe/11-act.log),
-[registry-final.json](probe/registry-final.json)).
+[registry-after-act.json](probe/registry-after-act.json)).
 
 ## Грязное дерево — стоп
 
@@ -72,7 +72,7 @@ Runbook, шаг 2: «`issues/` должен быть исключён из KB-к
 
 Проба: `gitmark.scope.json` — `{"exclude_prefixes":["tickets/","issues/"]}`;
 `stat.scope` — `{"excluded_files":322,"prefix_count":2}`; `lint` —
-`scope: 326 файлов исключено по 2 префиксам`; `issues/` в счёте;
+`scope: 322 файлов исключено по 2 префиксам`; `issues/` в счёте;
 `git ls-files issues` — 5 файлов (`README.md` + 4 локальных ишью), в
 корпус не попали. Логи: [05-scope.log](probe/05-scope.log),
 [probe/lint.log](probe/lint.log), [probe/index.log](probe/index.log).

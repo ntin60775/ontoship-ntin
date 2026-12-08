@@ -4,8 +4,9 @@
 тикет 08, критерий К8.4. Ожидание: `install.sh --check` только читает;
 потребитель не мутирован.
 
-Потребитель: `/home/prog7/home/dev/work/erp-demo` — путь из машино-локального
-`.agents/registry.local.json` (запись `erp-demo`). HEAD `f32c801`, состояние
+Потребитель: `/home/prog7/home/dev/work/erp-demo` — путь из
+машино-локального `.agents/registry.local.json` (запись `erp-demo`). HEAD
+`f32c801`, состояние
 владельца до пробы уже было грязным: `M docs/plans/bus-mapping-module/README.md`,
 `?? .agents/config.toml.bak-20261123T154114`, `?? tests/e2e/test_gui_solo.py`.
 Эти правки не трогались.
@@ -42,6 +43,9 @@ mtime.
 before: 127497 files; after: 127497 files
 diff of snapshots: empty  →  SNAPSHOT_IDENTICAL
 ```
+
+Артефакт снимков — [erp-snapshot.sha256](erp-snapshot.sha256): sha256 обоих
+списков совпадает (`d7e09e3a…430b`), строк 127497.
 
 `git rev-parse HEAD` и `git status --porcelain` после прогона — те же, что
 до: `f32c801`, три прежние правки владельца на месте.

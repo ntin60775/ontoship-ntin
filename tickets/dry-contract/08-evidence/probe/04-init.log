@@ -1,0 +1,9 @@
+# шаг 3: init по установленному бандлу — 2026-12-08T19:44:20Z
+harness: DSH; root: /tmp/dc08-probe
+AGENTS.md: маркеры 1/1; блок — unchanged
+.gitignore: ok ok ok ok ok 
+.agents/config.toml: sync_config: .agents/config.toml already matches the delivery matrix
+живой каталог: пары ROLE_ROUTES/POOL_ROUTES сверены в этой сессии через list_subagent_models (qwen4-max@medium, glm-5.4@max/@high, deepseek-flash@max/@low, qwen3.8-flash@xhigh) — все живы
+.agents/packs/: каталога нет — шаг молчит; бандл пресетов ролей команды в профиле не установлен — шаг молчит
+issues/README.md: created — байт-в-байт по шаблону
+повторный проход: sync_config: .agents/config.toml already matches the delivery matrix; git status: ?? issues/ 

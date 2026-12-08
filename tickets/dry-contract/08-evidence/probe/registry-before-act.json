@@ -1,0 +1,24 @@
+{
+  "schema": "consumer-registry/1",
+  "machine": {
+    "hostname": "prog7",
+    "operator": "worker-08"
+  },
+  "project": {
+    "name": "ontoship",
+    "path": "/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/dry-contract-08"
+  },
+  "updated_at": "2026-12-08T21:45:00Z",
+  "consumers": [
+    {
+      "name": "dry-contract-probe",
+      "kind": "project",
+      "machine": "prog7",
+      "path": "/tmp/dc08-probe",
+      "version": "unpinned",
+      "state": "planned",
+      "note": "изолированная /tmp-копия для живой пробы миграции dry-contract"
+    }
+  ],
+  "deploy_log": []
+}

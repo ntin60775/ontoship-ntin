@@ -1,0 +1,235 @@
+docs/plans/bundle-references.md	Г1	без заголовка	1. В бандлах `ship`, `onto-doc`, `testing` появились `references/` с
+docs/plans/bundle-references.md	Г2	без заголовка	2. Guard-фраза в каждом ссылающемся скилле: файл бандла — первоисточник,
+docs/plans/bundle-references.md	Г3	без заголовка	3. Паритет несущих: методная секция живёт в наборе носителей одного
+docs/plans/bundle-references.md	Г4	без заголовка	4. Оба канала установки несут `references/`. Установщик копирует бандл
+docs/plans/bundle-references.md	Г5	без заголовка	5. Граница в каноне: одна фраза в `docs/decisions/ontoship-core.md` —
+docs/plans/bundle-references.md	Г6	без заголовка	6. Релиз v0.4.0: тег на origin, пин каталога. Доказательство:
+docs/plans/bundle-references.md	Г7	без заголовка	7. Приёмка потребителя: `update` раннером в erp-demo
+## docs/plans/bundle-references.md: пунктов 7, перенумеровано 7, уже с ID 0, apply=true
+docs/plans/canon-section-in-bundles.md	Г1	без заголовка	1. В бандле `ship` появился `references/method-phases.md` — секция
+docs/plans/canon-section-in-bundles.md	Г2	без заголовка	2. Шесть носителей-упоминаний канона переписаны с пути канона на
+docs/plans/canon-section-in-bundles.md	Г3	без заголовка	3. Guard-фраза на имя `method-phases.md` в каждом ссылающемся скилле
+docs/plans/canon-section-in-bundles.md	Г4	без заголовка	4. Релиз v0.5.0: bump версии плагина в `.zcode-plugin/plugin.json`,
+docs/plans/canon-section-in-bundles.md	Г5	без заголовка	5. Приёмка потребителя: update erp-demo раннером v0.4.0 → v0.5.0 и
+## docs/plans/canon-section-in-bundles.md: пунктов 5, перенумеровано 5, уже с ID 0, apply=true
+docs/plans/continue-removal.md	Г1	уже нумерован	- **Г1 — Файла нет, знание не потеряно.** В репозитории нет
+docs/plans/continue-removal.md	Г2	уже нумерован	- **Г2 — Индекс планов — индекс папки.** `docs/plans/README.md`: ровно одна
+docs/plans/continue-removal.md	Г3	уже нумерован	- **Г3 — Трекер без летописи.** `tickets/README.md` — перечисленные правила
+docs/plans/continue-removal.md	Г4	уже нумерован	- **Г4 — Статус тикета — в тикете.** Шаг merge скилла `ship` пишет `Статус:
+docs/plans/continue-removal.md	Г5	уже нумерован	- **Г5 — `init` не создаёт файл.** Шаг скелета удалён; контракт — три файла
+docs/plans/continue-removal.md	Г6	уже нумерован	- **Г6 — `deliver` переводит проект на карту состояний.** Файл читается до
+docs/plans/continue-removal.md	Г7	уже нумерован	- **Г7 — Живые носители чисты.** Ни один живой носитель не предписывает
+docs/plans/continue-removal.md	Г8	уже нумерован	- **Г8 — История цела.** `tickets/<slug>/**` закрытых юнитов не меняется диффом
+docs/plans/continue-removal.md	Г9	уже нумерован	- **Г9 — Фазовый чек-лист не потерян.** Четыре записи гейтов —
+docs/plans/continue-removal.md	Г10	уже нумерован	- **Г10 — Контур юнита зелёный.** `pytest`, `gitmark.py lint --strict`,
+docs/plans/continue-removal.md	Г11	уже нумерован	- **Г11 — Нормы «Правил продолжения» разобраны.** Таблица «норма → дом» в
+docs/plans/continue-removal.md	Г12	уже нумерован	- **Г12 — Зависимый плагин удалён.** Каталог `.dsh-created-plugins/…` удалён; в
+## docs/plans/continue-removal.md: пунктов 12, перенумеровано 0, уже с ID 12, apply=true
+docs/plans/core-kb.md	Г1	без заголовка	1. `scripts/install.sh <project>` создаёт `.dsh/skills/{kb-search,kb-curate,init}`
+docs/plans/core-kb.md	Г2	без заголовка	2. Во временном репозитории с минимальной KB: `gitmark.py index` пишет
+docs/plans/core-kb.md	Г3	без заголовка	3. В том же временном репозитории битая ссылка в теле и несущий документ без
+docs/plans/core-kb.md	Г4	без заголовка	4. Файл движка — урезанная версия вендорной базы: нет команды `inventory` или `serve`
+docs/plans/core-kb.md	Г5	без заголовка	5. Свежая сессия DSH во временном репозитории видит `kb-search`, `kb-curate`, `init`
+docs/plans/core-kb.md	Г6	без заголовка	6. Собственный `docs/` этого репозитория проходит `lint --strict` после `init` +
+## docs/plans/core-kb.md: пунктов 6, перенумеровано 6, уже с ID 0, apply=true
+docs/plans/core-team-boundaries.md	Г1	заголовок	1. **Канон, зеркало и harnesses несут границы одним проходом.**
+docs/plans/core-team-boundaries.md	Г2	заголовок	2. **Эталон и chain — коннектор с двух сторон.**
+docs/plans/core-team-boundaries.md	Г3	заголовок	3. **Ядро не поставляет chain; установщик — находка, не удаление.**
+docs/plans/core-team-boundaries.md	Г4	заголовок	4. **Самодостаточность ядра живьём — одна изолированная сессия.**
+docs/plans/core-team-boundaries.md	Г5	заголовок	5. **Перенос спеки team-profiles — файлы и индексы, lint ядра.**
+docs/plans/core-team-boundaries.md	Г6	заголовок	6. **Релиз core; team-релиз отложен.** Core v0.7.0: тег на origin
+docs/plans/core-team-boundaries.md	Г7	заголовок	7. **sa08 разморожен — текст и запись, исполнение вне юнита.**
+## docs/plans/core-team-boundaries.md: пунктов 7, перенумеровано 7, уже с ID 0, apply=true
+docs/plans/critic-canon.md	Г1	уже нумерован	- **Г1 — Норма приоритета в каноне и зеркале.** Канон
+docs/plans/critic-canon.md	Г2	уже нумерован	- **Г2 — Первый проход в скилле critic.** [critic/SKILL.md](../../skills/critic/SKILL.md)
+docs/plans/critic-canon.md	Г3	уже нумерован	- **Г3 — Механическая проверка вердикта в to-tickets.** Шаг 1
+docs/plans/critic-canon.md	Г4	уже нумерован	- **Г4 — Живая проба первого прохода.** Фикстуры — трекуемые файлы в
+docs/plans/critic-canon.md	Г5	уже нумерован	- **Г5 — Контур юнита зелёный.** `pytest`, `gitmark.py lint --strict`,
+## docs/plans/critic-canon.md: пунктов 5, перенумеровано 0, уже с ID 5, apply=true
+docs/plans/critic-consilium.md	Г1	без заголовка	- `skills/critic/SKILL.md` описывает консилиум: три члена, полный спек и
+docs/plans/critic-consilium.md	Г2	без заголовка	- `.agents/config.toml`: пул `[validation]` несёт три различных модели по
+docs/plans/critic-consilium.md	Г3	без заголовка	- `skills/init/SKILL.md`: абзац пула несёт инвариант (три различных модели
+docs/plans/critic-consilium.md	Г4	без заголовка	- `docs/decisions/ontoship-core.md` и
+docs/plans/critic-consilium.md	Г5	без заголовка	- `docs/reference/harnesses.md`: DSH-блок проекций переписан на членов и
+docs/plans/critic-consilium.md	Г6	без заголовка	- `skills/to-tickets/SKILL.md` проверяет файл гейта
+docs/plans/critic-consilium.md	Г7	без заголовка	- Отчёт гейта несёт: прогон; состав (член — маршрут, уровень, фокус,
+docs/plans/critic-consilium.md	Г8	без заголовка	- `docs/plans/standards-autoship.md` несёт приписку 2026-11-24 о
+docs/plans/critic-consilium.md	Г9	без заголовка	- Тесты `test_skill_critic.py`, `test_canon_sync.py`,
+docs/plans/critic-consilium.md	Г10	без заголовка	- Живая проба на `tickets/critic-consilium/probe-spec.md` (трекуемый
+docs/plans/critic-consilium.md	Г11	без заголовка	- `docs/ops/continue.md` фиксирует решение и состояние. Носитель: файл,
+## docs/plans/critic-consilium.md: пунктов 11, перенумеровано 11, уже с ID 0, apply=true
+docs/plans/deliver.md	Г1	заголовок	1. **Бандл `deliver` в ядре.** `skills/deliver/SKILL.md` существует,
+docs/plans/deliver.md	Г2	заголовок	2. **Строка команды в блоке входа.** Шаблон блока init несёт команду
+docs/plans/deliver.md	Г3	заголовок	3. **Протокол исполним.** Исполнитель — deliver (на базовом коммите
+docs/plans/deliver.md	Г4	заголовок	4. **Семантическая маршрутизация доказана.** Изолированный хост —
+docs/plans/deliver.md	Г5	заголовок	5. **Реестр DSH-нативен.** Репо `consumer-registry`: свой `install.sh`
+docs/plans/deliver.md	Г6	заголовок	6. **Коннектор deliver→реестр с absence-поведением.** Бандл коннектора —
+docs/plans/deliver.md	Г7	заголовок	7. **Релизы.** Теги `v0.8.0` (ядро) и `v0.3.0` (реестр) на origin.
+docs/plans/deliver.md	Г8	заголовок	8. **KB и контур зелёные.** Спека, индексы (`docs/plans/README.md`,
+## docs/plans/deliver.md: пунктов 8, перенумеровано 8, уже с ID 0, apply=true
+docs/plans/dsh-adaptation.md	Г1	заголовок	1. **Матрица и runbook.** `docs/reference/harnesses.md` объявляет DSH
+docs/plans/dsh-adaptation.md	Г2	заголовок	2. **Init на DSH.** Во временном git-проекте с установленным ядром `init`
+docs/plans/dsh-adaptation.md	Г3	заголовок	3. **Ревью-панель DSH.** `skills/ship/SKILL.md` и
+docs/plans/dsh-adaptation.md	Г4	заголовок	4. **Критик DSH.** `skills/critic/SKILL.md` несёт проверку модели через
+docs/plans/dsh-adaptation.md	Г5	заголовок	5. **Онто-док DSH.** `skills/onto-doc/SKILL.md` и
+docs/plans/dsh-adaptation.md	Г6	заголовок	6. **ZCode legacy.** `gen_agents.py`, `.zcode/agents/`, `.zcode/workflows/`
+docs/plans/dsh-adaptation.md	Г7	заголовок	7. **Документы и индексы.** `README.md`, `skills/README.md`,
+docs/plans/dsh-adaptation.md	Г8	заголовок	8. **Без плагина и глобальной установки.** В репозитории нет DSH-бандла
+docs/plans/dsh-adaptation.md	Г9	заголовок	9. **Запись доказательств.** У каждой живой пробы есть запись в
+## docs/plans/dsh-adaptation.md: пунктов 9, перенумеровано 9, уже с ID 0, apply=true
+docs/plans/entry-and-continuity.md	Г1	заголовок	1. **Секция «Вход в работу» в шаблоне `init`.** `skills/init/SKILL.md`: шаблон
+docs/plans/entry-and-continuity.md	Г2	заголовок	2. **Скелет `docs/ops/continue.md`.** `init` создаёт файл при отсутствии:
+docs/plans/entry-and-continuity.md	Г3	заголовок	3. **Якорные и мутационные пробы формулировок.** Каждое запрещённое правило и
+docs/plans/entry-and-continuity.md	Г4	заголовок	4. **Живой холодный старт — полигон `consumer-registry`.** Клон
+docs/plans/entry-and-continuity.md	Г5	заголовок	5. **Условный тикет хука.** Если третий раунд полигона красный — тикет
+docs/plans/entry-and-continuity.md	Г6	заголовок	6. **Документация и индексы.** `docs/plans/README.md`,
+docs/plans/entry-and-continuity.md	Г7	заголовок	7. **Релиз v0.3.0 и раскатка маркета.** Тег `v0.3.0` в ntin; перепин
+## docs/plans/entry-and-continuity.md: пунктов 7, перенумеровано 7, уже с ID 0, apply=true
+docs/plans/evidence-verification.md	Г1	заголовок	1. **to-tickets требует артефакт в критериях:** разделы «Срезы» и «Порядок»
+docs/plans/evidence-verification.md	Г2	заголовок	2. **testing.md несёт раздел «Артефакт доказательства»:** определение
+docs/plans/evidence-verification.md	Г3	заголовок	3. **reviewer-tests проверяет артефакт:** чек-лист роли в
+docs/plans/evidence-verification.md	Г4	заголовок	4. **Критик спрашивает про дорогую верификацию и сверяет носители:**
+docs/plans/evidence-verification.md	Г5	заголовок	5. **grilling задаёт вопрос о цене доказательства:** во фронтир входит
+docs/plans/evidence-verification.md	Г6	заголовок	6. **Контракты красные до, зелёные после:** все новые тесты пунктов 1–5
+docs/plans/evidence-verification.md	Г7	заголовок	7. **Чек-листы фазовых переходов в механизмах:** `grilling` несёт шаг
+## docs/plans/evidence-verification.md: пунктов 7, перенумеровано 7, уже с ID 0, apply=true
+docs/plans/formal-convergence.md	Г1	уже нумерован	- **Г1 — канон и зеркало.** «Три фазы»: нарезка замыкается логической
+docs/plans/formal-convergence.md	Г2	уже нумерован	- **Г2 — спека с ID.** `skills/grilling/SKILL.md`: каждый пункт «Готово»
+docs/plans/formal-convergence.md	Г3	уже нумерован	- **Г3 — нарезка и вход ship.** `skills/to-tickets/SKILL.md`: таблица
+docs/plans/formal-convergence.md	Г4	уже нумерован	- **Г4 — валидатор.** `skills/to-tickets/validate_criteria.py`:
+docs/plans/formal-convergence.md	Г5	уже нумерован	- **Г5 — категории нарушений доказаны.** Фикстуры: дыра покрытия,
+docs/plans/formal-convergence.md	Г6	уже нумерован	- **Г6 — зависимость объявлена.** `skills/to-tickets/SKILL.md` называет
+docs/plans/formal-convergence.md	Г7	уже нумерован	- **Г7 — dogfood.** Артефакты этого юнита: отчёт вычитки спеки до
+docs/plans/formal-convergence.md	Г8	уже нумерован	- **Г8 — проверки зелёные.** Полный pytest, `gitmark.py lint --strict`,
+docs/plans/formal-convergence.md	Г9	уже нумерован	- **Г9 — закрытие юнита.** Проход закрытия прогоняет
+## docs/plans/formal-convergence.md: пунктов 9, перенумеровано 0, уже с ID 9, apply=true
+docs/plans/harness-agnostic.md	Г1	без заголовка	1. `scripts/install.sh <project>` ставит `kb-search`, `kb-curate` и `init` в
+docs/plans/harness-agnostic.md	Г2	без заголовка	2. `--check` сообщает о старой записи `.dsh/skills`, `.zcode/skills` или
+docs/plans/harness-agnostic.md	Г3	без заголовка	3. Ни один текст инструкции в `skills/*/SKILL.md` и ни один управляемый блок не
+docs/plans/harness-agnostic.md	Г4	без заголовка	4. Движок не индексирует установленную копию `.agents`; `.dsh` и `.zcode` остаются
+docs/plans/harness-agnostic.md	Г5	без заголовка	5. `init` пишет `.agents/skills/` в `.gitignore` (четвёртая строка), сохраняет три
+docs/plans/harness-agnostic.md	Г6	без заголовка	6. Этот репозиторий мигрирован: в `.agents/skills` три ссылки, `.dsh/skills` удалён,
+docs/plans/harness-agnostic.md	Г7	без заголовка	7. Свежая сессия Qoder и сессия DSH показывают `kb-search`, `kb-curate` и `init`;
+docs/plans/harness-agnostic.md	Г8	без заголовка	8. `pytest` проходит, `lint --strict` чистый, `search "canon"` и
+docs/plans/harness-agnostic.md	Г9	без заголовка	9. Runbook фиксирует новое состояние, стартовый промпт и оставшиеся пробелы
+## docs/plans/harness-agnostic.md: пунктов 9, перенумеровано 9, уже с ID 0, apply=true
+docs/plans/install-dry-run.md	Г1	без заголовка	1. `scripts/install.sh --dry-run <project>` печатает `would create <dest>`, затем по
+docs/plans/install-dry-run.md	Г2	без заголовка	2. `--dry-run` проводит preflight: занятый не-симлинком путь даёт `refusing to
+docs/plans/install-dry-run.md	Г3	без заголовка	3. `--dry-run --copy` печатает `would copy <name> -> <path>` или `would leave …
+docs/plans/install-dry-run.md	Г4	без заголовка	4. Справка `usage()` и шапка скрипта называют режим; `tests/test_install.py` держит
+docs/plans/install-dry-run.md	Г5	без заголовка	5. `--dry-run` печатает `would remove legacy ...` для legacy-симлинков на
+## docs/plans/install-dry-run.md: пунктов 5, перенумеровано 5, уже с ID 0, apply=true
+docs/plans/kb-scope.md	Г1	заголовок	1. **Scope режет корпус целиком.** `iter_md` — фасад `iter_corpus` ([gitmark.py](../../skills/kb-search/gitmark.py)) —
+docs/plans/kb-scope.md	Г2	заголовок	2. **Корпус не зависит от наличия git.** Фильтр стоит в `iter_corpus`, до развилки
+docs/plans/kb-scope.md	Г3	заголовок	3. **Отказ вместо молчания.** Битый JSON, `exclude_prefixes` не список, элемент не
+docs/plans/kb-scope.md	Г4	заголовок	4. **Исключения видны.** При ненулевом excludes `lint` печатает строку
+docs/plans/kb-scope.md	Г5	заголовок	5. **Выборка путей не меняет контракт.** `lint <paths>` печатает две строки —
+docs/plans/kb-scope.md	Г6	заголовок	6. **Consumer-кейс закрыт.** На consumer-дереве с тремя префиксами
+docs/plans/kb-scope.md	Г7	заголовок	7. **Догфуд в этом репозитории.** `gitmark.scope.json` с `tickets/`:
+docs/plans/kb-scope.md	Г8	заголовок	8. **Носители правил.** Полный текст про корпус и scope — в
+## docs/plans/kb-scope.md: пунктов 8, перенумеровано 8, уже с ID 0, apply=true
+docs/plans/onto-doc.md	Г1	заголовок	1. **Конфиг несёт куратора и уровни.** `[agents.curator]` с дефолтом
+docs/plans/onto-doc.md	Г2	заголовок	2. **Скилл onto-doc.** Текст оригинала в переводе, адаптации — только из
+docs/plans/onto-doc.md	Г3	заголовок	3. **Механика прогона.** Сохранённый workflow по решению 8; файл отвечает за
+docs/plans/onto-doc.md	Г4	заголовок	4. **init спрашивает куратора.** Шестой вопрос с рекомендацией — дефолтом
+docs/plans/onto-doc.md	Г5	заголовок	5. **Вендор-README и индексы.** Строка «Not copied: … workflows …»
+docs/plans/onto-doc.md	Г6	заголовок	6. **Живое доказательство.** Полный прогон по этому репозиторию в выделенном
+docs/plans/onto-doc.md	Г7	заголовок	7. **Контракты красные до, зелёные после.** Новые тесты падают на базовом
+## docs/plans/onto-doc.md: пунктов 7, перенумеровано 7, уже с ID 0, apply=true
+docs/plans/plan-gate-ask.md	Г1	без заголовка	1. Пункт «План-гейт» в `skills/grilling/SKILL.md` несёт форму гейта.
+docs/plans/plan-gate-ask.md	Г2	без заголовка	2. Пункт 3 «Раундов» в `skills/grilling/SKILL.md` несёт ограду от
+docs/plans/plan-gate-ask.md	Г3	без заголовка	3. Существующие проверки контракта grilling остаются зелёными:
+docs/plans/plan-gate-ask.md	Г4	без заголовка	4. Красная проба до среза: на базовом коммите падают новые проверки —
+docs/plans/plan-gate-ask.md	Г5	без заголовка	5. Спека и тикет не сироты: строка спеки в `docs/plans/README.md`,
+## docs/plans/plan-gate-ask.md: пунктов 5, перенумеровано 5, уже с ID 0, apply=true
+docs/plans/registry-source.md	Г1	без заголовка	- `.agents/config.toml` `[validation]`: пул из трёх различных моделей по
+docs/plans/registry-source.md	Г2	без заголовка	- `tests/test_role_registry.py`: читает конфиг (`tomllib`); инвариант —
+docs/plans/registry-source.md	Г3	без заголовка	- `tests/test_skill_critic.py`: `POOL_MODELS` читается из конфига,
+docs/plans/registry-source.md	Г4	без заголовка	- `skills/init/SKILL.md`: пул — структура (три различных модели по
+docs/plans/registry-source.md	Г5	без заголовка	- `docs/plans/critic-consilium.md`: приписка — инвариант «3 различных
+docs/plans/registry-source.md	Г6	без заголовка	- Живость: вывод живого `list_subagent_models` по парам пула и
+docs/plans/registry-source.md	Г7	без заголовка	- Доказательство single-source: смена структурно валидного маршрута в
+docs/plans/registry-source.md	Г8	без заголовка	- Полный `pytest tests/ -q` зелёный, `gitmark.py lint --strict` чист.
+## docs/plans/registry-source.md: пунктов 8, перенумеровано 8, уже с ID 0, apply=true
+docs/plans/review-config.md	Г1	заголовок	1. **Контракты ролей** зафиксированы в спеке и перенесены в процедуру, справочник
+docs/plans/review-config.md	Г2	заголовок	2. **Схема конфига**: `.agents/config.toml` с секцией на роль
+docs/plans/review-config.md	Г3	заголовок	3. **init** создаёт конфиг: вопрос по ролям текущей версии ядра, выбор из
+docs/plans/review-config.md	Г4	заголовок	4. **ship** ведёт ревью панелью: роли из конфига запускаются параллельно в
+docs/plans/review-config.md	Г5	заголовок	5. **Критик плана** — отдельный шаг юнита со своим носителем: модельный скилл
+docs/plans/review-config.md	Г6	заголовок	6. **Канал установки** расширен до восьми бандлов: `scripts/install.sh` и его
+docs/plans/review-config.md	Г7	заголовок	7. **zcode-адаптер рабочий** (решение 9 — генерация; запасной путь workflow
+docs/plans/review-config.md	Г8	заголовок	8. **Справочник ролей и регламент паков** — `docs/reference/review-roles.md`:
+docs/plans/review-config.md	Г9	заголовок	9. **Матрица `harnesses.md`** дополнена: способ организации ревью у DSH и Qoder
+docs/plans/review-config.md	Г10	заголовок	10. **Контрактные тесты** обновлены для `init`, `ship` и установщика; схема
+docs/plans/review-config.md	Г11	заголовок	11. **Живое доказательство**: ревью тикета панелью на моделях из конфига и
+## docs/plans/review-config.md: пунктов 11, перенумеровано 11, уже с ID 0, apply=true
+docs/plans/review-loose-ends.md	Г1	заголовок	1. **Паритет перечня бандлов во всех носителях.** Машинный источник —
+docs/plans/review-loose-ends.md	Г2	заголовок	2. **Формулировки реестра ролей.** `skills/init/SKILL.md` — «реестр
+docs/plans/review-loose-ends.md	Г3	заголовок	3. **Сторож счётчика.** Ассерт в `tests/test_install.py`:
+docs/plans/review-loose-ends.md	Г4	заголовок	4. **Критик и панель.** Критик — после приёмки нарезки, до первого ship;
+## docs/plans/review-loose-ends.md: пунктов 4, перенумеровано 4, уже с ID 0, apply=true
+docs/plans/review-output.md	Г1	без заголовка	- `skills/ship/references/review-panel.md` и
+docs/plans/review-output.md	Г2	без заголовка	- `skills/ship/SKILL.md`: шаг панели — вход роли область роли целиком,
+docs/plans/review-output.md	Г3	без заголовка	- `docs/reference/harnesses.md`: DSH-блок раздела «Ревью-панель по
+docs/plans/review-output.md	Г4	без заголовка	- Норма ёмкости: `review-panel.md` «Запуск», DSH-блок `harnesses.md` и
+docs/plans/review-output.md	Г5	без заголовка	- Чистка фолбэка (семь мест в двух файлах): `review-config.md` — Цель
+docs/plans/review-output.md	Г6	без заголовка	- Живая проба: разовая, вне гейтов, ведёт исполнитель тикета пробы,
+docs/plans/review-output.md	Г7	без заголовка	- `docs/ops/continue.md` и `docs/plans/README.md` несут актуальное
+docs/plans/review-output.md	Г8	без заголовка	- Полный `pytest tests/ -q` зелёный, `gitmark.py lint --strict` чист.
+## docs/plans/review-output.md: пунктов 8, перенумеровано 8, уже с ID 0, apply=true
+docs/plans/review-slices.md	Г1	без заголовка	- `skills/ship/references/review-panel.md` и
+docs/plans/review-slices.md	Г2	без заголовка	- `skills/ship/SKILL.md`: шаг панели собирает план срезов до спавна,
+docs/plans/review-slices.md	Г3	без заголовка	- `docs/reference/harnesses.md`: DSH-блок раздела «Ревью-панель по
+docs/plans/review-slices.md	Г4	без заголовка	- План срезов и отчёт живут в разделе «Один отчёт» `ship/SKILL.md` и
+docs/plans/review-slices.md	Г5	без заголовка	- Полнота и картина: план срезов сверяется арифметически — объединение
+docs/plans/review-slices.md	Г6	без заголовка	- Живая проба: срез-панель на инцидентном диффе `fca5642..6baa41c`
+docs/plans/review-slices.md	Г7	без заголовка	- `docs/ops/continue.md` фиксирует состояние; `docs/plans/README.md`
+docs/plans/review-slices.md	Г8	без заголовка	- Полный `pytest tests/ -q` зелёный, `gitmark.py lint --strict` чист.
+## docs/plans/review-slices.md: пунктов 8, перенумеровано 8, уже с ID 0, apply=true
+docs/plans/role-registry.md	Г1	заголовок	1. **Реестр.** `skills/init/roles.py` — кортеж `CORE_ROLES` (ядро: четыре
+docs/plans/role-registry.md	Г2	заголовок	2. **Якорный тест.** `tests/test_role_registry.py` парсит реестр текстом
+docs/plans/role-registry.md	Г3	заголовок	3. **Выравнивание фикстур.** `tests/test_gen_agents.py` строит конфиги из
+docs/plans/role-registry.md	Г4	заголовок	4. **Доставка.** Бандл `init` ставится целиком: `roles.py` доезжает
+docs/plans/role-registry.md	Г5	заголовок	5. **Критик и панель.** Критик — после приёмки нарезки, до первого ship;
+## docs/plans/role-registry.md: пунктов 5, перенумеровано 5, уже с ID 0, apply=true
+docs/plans/ship-isolation.md	Г1	без заголовка	1. `skills/ship/SKILL.md`, шаг 1 раздела «Один проход», несёт: «Отдели
+docs/plans/ship-isolation.md	Г2	без заголовка	2. `tests/test_skill_ship.py` требует фразу «изолированный worktree» в
+docs/plans/ship-isolation.md	Г3	без заголовка	3. Два новых утверждения контракта красные на базовом коммите — во вводной
+docs/plans/ship-isolation.md	Г4	без заголовка	4. Исполнение тикета идёт в изолированном worktree. Артефакт в тикете:
+## docs/plans/ship-isolation.md: пунктов 4, перенумеровано 4, уже с ID 0, apply=true
+docs/plans/standards-autoship.md	Г1	заголовок	1. **Бандл `pack`.** Новый бандл ядра: скилл `pack` (модельный: контракт
+docs/plans/standards-autoship.md	Г2	заголовок	2. **Канал паков установщика.** `scripts/install.sh --pack <источник>
+docs/plans/standards-autoship.md	Г3	заголовок	3. **Обнаружение и регистрация паков.** Init обнаруживает `.agents/packs/`,
+docs/plans/standards-autoship.md	Г4	заголовок	4. **Базовые стандарты.** Скилл `pack` отдельным шагом после init собирает
+docs/plans/standards-autoship.md	Г5	заголовок	5. **Проекционная валидация.** Скилл critic переписан, имя бандла
+docs/plans/standards-autoship.md	Г6	заголовок	6. **Самопроверка нарезки.** To-tickets несёт тикетные грани бывшего
+docs/plans/standards-autoship.md	Г7	заголовок	7. **Бандл `chain` — оркестратор.** Новый модельный скилл: старт в чистой
+docs/plans/standards-autoship.md	Г8	заголовок	8. **Ship-исполнитель.** Frontmatter снимает `disable-model-invocation`;
+docs/plans/standards-autoship.md	Г9	заголовок	9. **Реестр ролей и политика.** `.agents/config.toml` несёт маршруты
+docs/plans/standards-autoship.md	Г10	заголовок	10. **Канон и зеркало.** Канон получает: проекционную валидацию до
+docs/plans/standards-autoship.md	Г11	заголовок	11. **Финишная приёмка.** Скилл `chain` собирает отчёт фактами с
+docs/plans/standards-autoship.md	Г12	заголовок	12. **Живая проба в temp-проекте.** Полный поток: установка ядра и
+docs/plans/standards-autoship.md	Г13	заголовок	13. **KB и сопровождение.** Справочник паков в `docs/reference/` (проектный
+docs/plans/standards-autoship.md	Г14	заголовок	14. **Набор и проверка.** Полный набор тестов зелёный, `lint --strict`
+docs/plans/standards-autoship.md	Г15	заголовок	15. **Инициирующий промпт оркестратора.** Сессия планирования генерирует
+## docs/plans/standards-autoship.md: пунктов 15, перенумеровано 15, уже с ID 0, apply=true
+docs/plans/to-tickets-agent.md	Г1	без заголовка	1. Канон `docs/decisions/ontoship-core.md`: в абзаце «Переходы»
+docs/plans/to-tickets-agent.md	Г2	без заголовка	2. Бандл-секция `skills/ship/references/method-phases.md` — та же
+docs/plans/to-tickets-agent.md	Г3	без заголовка	3. Скилл `skills/to-tickets/SKILL.md`: frontmatter без
+docs/plans/to-tickets-agent.md	Г4	без заголовка	4. Контракт `tests/test_skill_to_tickets.py`: якорь «вызывает агент»
+docs/plans/to-tickets-agent.md	Г5	без заголовка	5. Регрессионный охранник: полный набор `python3 -m pytest tests/ -q`
+docs/plans/to-tickets-agent.md	Г6	без заголовка	6. Спека и тикет не сироты — уже закрыто: обе записи индексов внесены
+docs/plans/to-tickets-agent.md	Г7	без заголовка	7. `tests/test_skill_testing.py` — только формулировки: строка
+## docs/plans/to-tickets-agent.md: пунктов 7, перенумеровано 7, уже с ID 0, apply=true
+docs/plans/understanding-check.md	Г1	заголовок	1. **Шаг 3 — сверка понимания.** Текст шага: после принятия срезов агент
+docs/plans/understanding-check.md	Г2	заголовок	2. **Runbook и индекс без хвоста.** Зацепка «сверка понимания в
+## docs/plans/understanding-check.md: пунктов 2, перенумеровано 2, уже с ID 0, apply=true
+docs/plans/workflow-skills.md	Г1	без заголовка	1. `skills/grilling/SKILL.md`: раунды по фронтиру, нумерованные вопросы с
+docs/plans/workflow-skills.md	Г2	без заголовка	2. `skills/to-tickets/SKILL.md`: tracer-bullet, демо-путь, блокирующие рёбра, сверка понимания
+docs/plans/workflow-skills.md	Г3	без заголовка	3. `skills/ship/SKILL.md`: один проход от worktree до merge; точки остановки из
+docs/plans/workflow-skills.md	Г4	без заголовка	4. `skills/testing/SKILL.md`: три класса тестов, правило независимого ожидаемого
+docs/plans/workflow-skills.md	Г5	без заголовка	5. `scripts/install.sh` и `tests/test_install.py`: семь скиллов в
+docs/plans/workflow-skills.md	Г6	без заголовка	6. Контрактные тесты `tests/test_skill_{grilling,to_tickets,ship,testing}.py` —
+docs/plans/workflow-skills.md	Г7	без заголовка	7. Догфуд-тикет: сквозной прогон на игрушечной спеке — grilling → to-tickets →
+docs/plans/workflow-skills.md	Г8	без заголовка	8. Документация: индексы планов, runbook и `tickets/README.md` отражают юнит;
+## docs/plans/workflow-skills.md: пунктов 8, перенумеровано 8, уже с ID 0, apply=true

@@ -30,8 +30,7 @@ $ git status --porcelain -- \
   элемент массива:
 
   ```
-  readonly SKILLS=(kb-search kb-curate init grilling to-tickets ship \
-  testing critic onto-doc pack deliver migrate)
+  readonly SKILLS=(kb-search kb-curate init grilling to-tickets ship testing critic onto-doc pack deliver migrate)
   ```
 
   (`scripts/install.sh:26`); строка в индексе `skills/README.md`; паритет
