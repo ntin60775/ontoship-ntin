@@ -1,0 +1,8 @@
+# шаг 6 — коммит вычистки — 2026-12-08T19:11:09Z
+commit: 9c3760c12c9f4f5132fd9d1acce57bce0c39267d
+9c3760c docs(migrate): dry-contract — вычистка закрытых спек
+2a221c6 docs(migrate): нумерация пунктов «Готово» — Г-ID 1:1
+a581e45 chore(migrate): установка ядра до вычистки
+d32e072 docs: спека и тикеты юнита dry-contract — вход фазы ship
+status-lines: 0
+коммитов после BASE0: 3

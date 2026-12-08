@@ -1,0 +1,31 @@
+continue-removal	Готово	- **Г10 — Контур юнита зелёный.** `pytest`, `gitmark.py lint --strict`,
+core-team-boundaries	Готово	- **Г6 — Релиз core; team-релиз отложен.** Core v0.7.0: тег на origin
+core-team-boundaries	Рамки	- Маркет-канал снят 2026-11-10 — релизы через git-тег и `install.sh`;
+critic-canon	Готово	- **Г5 — Контур юнита зелёный.** `pytest`, `gitmark.py lint --strict`,
+critic-consilium	Готово	- **Г9.** Тесты `test_skill_critic.py`, `test_canon_sync.py`,
+critic-consilium	Рамки	- Отчёт этой спеки пишет текущий одиночный критик в старом ф�
+critic-consilium	Ограничения	- Сама спека валидируется текущим критиком до реализации ко�
+deliver	Готово	- **Г8 — KB и контур зелёные.** Спека, индексы (`docs/plans/README.md`,
+formal-convergence	Готово	- **Г8 — проверки зелёные.** Полный pytest, `gitmark.py lint --strict`,
+harness-agnostic	Готово	- **Г5.** `init` пишет `.agents/skills/` в `.gitignore` (четвёртая строка), сохран
+harness-agnostic	Готово	- **Г8.** `pytest` проходит, `lint --strict` чистый, `search "canon"` и
+install-dry-run	Ограничения	- Судьба спеки решена: оператор утвердил её вживую 2026-10-23, до �
+install-dry-run	Ограничения	- Решения 1–7 подтверждены оператором 2026-10-23; менять их в прох
+kb-scope	Ограничения	- Условных мест не осталось: формат префикса закрешён решени
+plan-gate-ask	Рамки	- Оградка памяти проекта 1c-zcode исполнена вне юнита, решение
+plan-gate-ask	Рамки	- Нарезка: один тикет «форма гейта + ограда + контрактные проб
+registry-source	Готово	- **Г5.** `docs/plans/critic-consilium.md`: приписка — инвариант «3 различных
+registry-source	Готово	- **Г8.** Полный `pytest tests/ -q` зелёный, `gitmark.py lint --strict` чист.
+review-config	Рамки	- Роли ядра — пять: четыре ревью-роли базового набора и крити
+review-config	Рамки	- Ядро растёт на один скилл: `critic` (модельный — запускается аг
+review-config	Ограничения	- **План-гейт пройден 2026-10-28:** решения 1–14 утверждены оператор
+review-loose-ends	Готово	- **Г4 — Критик и панель.** Критик — после приёмки нарезки, до п
+review-loose-ends	Ограничения	- Утверждённые спеки не переписываются: только приписка-вст�
+review-output	Готово	- **Г8.** Полный `pytest tests/ -q` зелёный, `gitmark.py lint --strict` чист.
+role-registry	Готово	- **Г5 — Критик и панель.** Критик — после приёмки нарезки, до п
+role-registry	Рамки	- Ошибка атрибуции «отвергнуто оператором» в continue.md исправл�
+ship-isolation	Рамки	- Плановое обновление `docs/ops/continue.md` в конце прогона — обычный
+standards-autoship	Готово	- **Г14 — Набор и проверка.** Полный набор тестов зелёный, `lint --st
+to-tickets-agent	Готово	- **Г6.** Спека и тикет не сироты — уже закрыто: обе записи инде�
+understanding-check	Готово	- **Г2 — Runbook и индекс без хвоста.** Зацепка «сверка понимания в
+workflow-skills	Ограничения	- `to-tickets` и `ship` недоступны модели; `grilling` и `testing` модельные —

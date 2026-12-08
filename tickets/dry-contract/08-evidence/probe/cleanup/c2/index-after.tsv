@@ -1,0 +1,33 @@
+docs/plans/standards-autoship.md	Г1	Бандл `pack`.
+docs/plans/standards-autoship.md	Г2	Канал паков установщика.
+docs/plans/standards-autoship.md	Г3	Обнаружение и регистрация паков.
+docs/plans/standards-autoship.md	Г4	Базовые стандарты.
+docs/plans/standards-autoship.md	Г5	Проекционная валидация.
+docs/plans/standards-autoship.md	Г6	Самопроверка нарезки.
+docs/plans/standards-autoship.md	Г7	Бандл `chain` — оркестратор.
+docs/plans/standards-autoship.md	Г8	Ship-исполнитель.
+docs/plans/standards-autoship.md	Г9	Реестр ролей и политика.
+docs/plans/standards-autoship.md	Г10	Канон и зеркало.
+docs/plans/standards-autoship.md	Г11	Финишная приёмка.
+docs/plans/standards-autoship.md	Г12	Живая проба в temp-проекте.
+docs/plans/standards-autoship.md	Г13	KB и сопровождение.
+docs/plans/standards-autoship.md	Г15	Инициирующий промпт оркестратора.
+docs/plans/bundle-references.md	Г1	В бандлах `ship`, `onto-doc`, `testing` появились `references/` с
+docs/plans/bundle-references.md	Г2	Guard-фраза в каждом ссылающемся скилле: файл бандла — первоис…
+docs/plans/bundle-references.md	Г3	Паритет несущих: методная секция живёт в наборе носителей о…
+docs/plans/bundle-references.md	Г4	Оба канала установки несут `references/`. Установщик копирует бан…
+docs/plans/bundle-references.md	Г5	Граница в каноне: одна фраза в `docs/decisions/ontoship-core.md` —
+docs/plans/bundle-references.md	Г6	Релиз v0.4.0: тег на origin, пин каталога. Доказательство:
+docs/plans/bundle-references.md	Г7	Приёмка потребителя: `update` раннером в erp-demo
+docs/plans/canon-section-in-bundles.md	Г1	В бандле `ship` появился `references/method-phases.md` — секция
+docs/plans/canon-section-in-bundles.md	Г2	Шесть носителей-упоминаний канона переписаны с пути канона …
+docs/plans/canon-section-in-bundles.md	Г3	Guard-фраза на имя `method-phases.md` в каждом ссылающемся скилле
+docs/plans/canon-section-in-bundles.md	Г4	Релиз v0.5.0: bump версии плагина в `.zcode-plugin/plugin.json`,
+docs/plans/canon-section-in-bundles.md	Г5	Приёмка потребителя: update erp-demo раннером v0.4.0 → v0.5.0 и
+docs/plans/understanding-check.md	Г1	Шаг 3 — сверка понимания.
+docs/plans/core-kb.md	Г1	`scripts/install.sh <project>` создаёт `.agents/skills/{kb-search,kb-curate,init}`
+docs/plans/core-kb.md	Г2	Во временном репозитории с минимальной KB: `gitmark.py index` пишет
+docs/plans/core-kb.md	Г3	В том же временном репозитории битая ссылка в теле и несущий…
+docs/plans/core-kb.md	Г4	Файл движка — урезанная версия вендорной базы: нет команды `…
+docs/plans/core-kb.md	Г5	Свежая сессия DSH во временном репозитории видит `kb-search`, `kb-curat…
+docs/plans/core-kb.md	Г6	Собственный `docs/` этого репозитория проходит `lint --strict` после `…

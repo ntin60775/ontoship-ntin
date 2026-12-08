@@ -1,0 +1,14 @@
+# Заметки ведущего (прогон 2) — не отчёт
+- PRODUCER a1cefb2 = v0.8.0-189-ga1cefb2; CONSUMER /tmp/dc08-probe; BASE0=d32e072144985db10c9b22d482e3443969da1950.
+- BASE (установка+init+scope) = a581e4508b278756543df28f69a631ea73f36d91; коммит нумерации = 2a221c6 (28 спек, 207 пунктов, verify ok).
+- Отрицательная проба скана на BASE: 420 находок (08-scan-negative-probe-base.log).
+- Корпус: closed 28, corpus (минус archived) 27, вычищается 26 (corpus минус entry-and-continuity — вытеснена). review-slices — archived+Superseded, только ID.
+- Атрибуция тестов запускается ПОСЛЕ чистки (снимок финальных ID), чтобы не было висячих адресов на снятые пункты-состояния.
+- Шаблон grep 4.3 (новый): --exclude-dir=tickets --exclude-dir=.scratch --exclude-dir=vendor; шаблон `#Г<n>` — не адрес.
+- 3 красных теста после конверсии (как в прогоне 1): _engine_cap() локатор `^4\. ` → `Г4`; test_review_roles::test_fallback_cleanup... — тест формы приписки → переписать на слитый текст; test_scope.py:3 шаблон → переформулировать.
+- Акт: рецепт переписан (if/else) — применять дословно из SKILL.md; реестр = <producer>/.agents/registry.local.json (копия для пробы).
+- Чистка (6 разрезов c1..c6) завершена: assertion-diff по 26 спекам — базис 959, потерь 0, выведено 70 (9 (а), 61 (б)); скан 0; пунктов в 26 спеках 183 (сняты 9 пунктов-состояний: standards-autoship Г14, understanding-check Г2, registry-source Г8, review-output Г8, critic-consilium Г9, critic-canon Г5, continue-removal Г10, formal-convergence Г8, to-tickets-agent Г6). Ведущий унифицировал пункт «Критик и панель» (role-registry Г5 возвращён как поведение «Панель ревью-ролей»; в review-loose-ends Г4 зависимость ушла в «Ограничения») и снял «Следующий юнит — critic-canon» из continue-removal.
+- Ишью: 4 (01 акт реестра, 02 critic SKILL, 03 носители, 04 роли паков потребителя).
+- Атрибуция: разрезы trace2-t1..t6 запущены по финальному снимку /tmp/dc08-snapshot; t7 (test_skill_testing, test_skill_kb_search, test_skill_deliver, test_skill_kb_curate, test_kb_flow, test_baseline_standards) — запустить при свободном слоте.
+- После атрибуции: правки 3 тестов (_engine_cap локатор; test_review_roles fallback-тест на слитый текст — норма теперь в строках решений 4 и 14 review-config и standards-autoship), pytest, --check/index/lint, коммит вычистки, акт (рецепт новый, дословно), отчёт (перезаписать migration-probe.md).
+- ПРАВКА ПО ХОДУ (продюсер 7dc8977, v0.8.0-190-g7dc8977): правило снятия сужено. Возвращены 9 снятых пунктов + 4 результатные оговорки (deliver Г8, harness-agnostic Г8, dsh-adaptation Г7, standards-autoship Г13) + оригиналы role-registry Г5 и review-loose-ends Г4; статусные оговорки сняты только в continue-removal Г10 и to-tickets-agent Г6. Из выведения сняты 3 строки. Итог: базис 962, потерь 0, выведено 67 (9 а, 58 б); скан 0; 192 пункта в 26 спеках, 207 в 28. Список снятого/возвращённого — removed-bullets-review.txt.

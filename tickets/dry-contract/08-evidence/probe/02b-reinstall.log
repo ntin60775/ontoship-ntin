@@ -1,0 +1,18 @@
+# установка обновлена повторно после смены продюсера в ходе прогона (7dc8977) — 2026-12-08T19:12:58Z
+# причина: copy-копия migrate сделана с a1cefb2 (v0.8.0-189-ga1cefb2); продюсер получил правку регламента (7dc8977, v0.8.0-190-g7dc8977); install.sh --check: drift: migrate; install.sh --copy: copy differs (remove it to reinstall)
+# решение оператора (worker-08): обновить установку тем же каналом copy — снос drifted-копии migrate и повторный install.sh --copy
+# копия migrate без локальных знаний: SKILL.py/SKILL.md побайтно равен a1cefb2:skills/migrate/SKILL.md; архив копии — migrate-copy-a1cefb2/
+drifted-копия снята: /tmp/dc08-probe/.agents/skills/migrate
+unchanged kb-search
+unchanged kb-curate
+unchanged init
+unchanged grilling
+unchanged to-tickets
+unchanged ship
+unchanged testing
+unchanged critic
+unchanged onto-doc
+unchanged pack
+unchanged deliver
+copied migrate -> /tmp/dc08-probe/.agents/skills/migrate
+install --copy exit: 0

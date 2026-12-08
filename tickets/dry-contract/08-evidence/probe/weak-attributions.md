@@ -1,0 +1,80 @@
+- `skills/pack/run_gates.py:26` docstring модуля → `docs/plans/standards-autoship.md#Г1`
+- `test_skill_ship.py:54` (module docstring) → `docs/plans/review-config.md#Г4`
+- `test_skill_ship.py:672` test_question_form_survives_for_the_operator → `docs/plans/standards-autoship.md#Г8`
+- `test_skill_ship.py:731` test_projection_gate_holds_before_the_units_first_ship → `docs/plans/standards-autoship.md#Г5`
+- `test_skill_ship.py:1093` test_panel_checks_routes_and_levels_before_launch → `docs/plans/review-config.md#Г4`
+- `test_skill_ship.py:1108` test_panel_names_missing_roles → `docs/plans/review-config.md#Г4`
+- `test_skill_init.py:19` (module docstring) → `docs/plans/dsh-adaptation.md#Г2`
+- `test_skill_init.py:583` test_skill_is_a_discoverable_directory_bundle → `docs/plans/core-kb.md#Г1`
+- `test_skill_init.py:729` test_harness_is_dsh_only → `docs/plans/dsh-adaptation.md#Г2`
+- `test_skill_init.py:750` test_bootstrap_carries_the_standard_layout → `docs/plans/dsh-adaptation.md#Г2`
+- `test_skill_init.py:942` test_insertion_separator_is_named_not_contradicted → `docs/plans/entry-and-continuity.md#Г1`
+- `test_skill_init.py:973` test_model_distinctness_is_not_required → `docs/plans/review-config.md#Г3`
+- `test_skill_init.py:988` test_existing_config_is_untouched_and_a_new_role_is_a_named_gap → `docs/plans/review-config.md#Г3`
+- `test_skill_init.py:1320` test_new_file_newline_rule_is_pinned_and_mutation_reddens → `docs/plans/entry-and-continuity.md#Г2`
+- `test_install.py:20` (docstring модуля) → `docs/plans/standards-autoship.md#Г7`
+- `test_lint_paths.py:10` (docstring модуля) → `docs/plans/core-kb.md#Г3`
+- `test_lint_paths.py:122` test_existing_but_unselectable_path_refuses → `docs/plans/core-kb.md#Г3`
+- `test_lint_paths.py:176` test_canonical_path_does_not_refuse → `docs/plans/core-kb.md#Г3`
+- `test_lint_paths.py:208` test_selection_narrows_only_per_file_checks → `docs/plans/core-kb.md#Г3`
+- `test_lint_paths.py:271` test_cli_refusal_exit2_stderr_stdout_empty → `docs/plans/core-kb.md#Г3`
+- `test_lint_paths.py:280` test_cli_refusal_without_strict_is_still_exit2 → `docs/plans/core-kb.md#Г3`
+- `test_lint_paths.py:287` test_cli_dir_argument_refuses_instead_of_silent_clean → `docs/plans/core-kb.md#Г3`
+- `test_lint_paths.py:295` test_cli_mixed_paths_exit2 → `docs/plans/core-kb.md#Г3`
+- `test_lint_paths.py:374` test_cli_without_strict_dirty_kb_still_exit0 → `docs/plans/core-kb.md#Г3`
+- `test_skill_to_tickets.py:394` test_tickets_publish_location → `docs/plans/workflow-skills.md#Г2`
+- `test_ticket_criteria.py:19` (докстринг модуля) → `docs/plans/formal-convergence.md#Г4`
+- `test_ticket_criteria.py:303` test_contract_refusals_exit_2 → `docs/plans/formal-convergence.md#Г4`
+- `test_skill_grilling.py:12` (докстринг модуля) → `docs/plans/workflow-skills.md#Г1`
+- `test_redact.py:8` (докстринг модуля) → `docs/plans/core-kb.md#Г2`
+- `test_redact.py:214` test_lint_stdout_redacted → `docs/plans/core-kb.md#Г2`
+- `test_skill_critic.py:409` test_skill_is_model_invoked_before_slicing → `docs/plans/critic-consilium.md#Г1`
+- `test_skill_critic.py:443` test_pool_routes_are_distinct_and_dead_routes_do_not_substitute → `docs/plans/critic-consilium.md#Г2`
+- `test_skill_critic.py:493` test_manual_probe_is_an_exception_not_a_gate → `docs/plans/critic-consilium.md#Г10`
+- `test_skill_critic.py:503` test_skill_hardcodes_no_pool_route → `docs/plans/registry-source.md#Г3`
+- `test_skill_critic.py:537` test_catalog_names_the_first_pass → `docs/plans/critic-canon.md#Г2`
+- `test_review_roles.py:593` test_reference_names_the_core_pack_assembly_and_route_stop → `docs/plans/standards-autoship.md#Г3`
+- `test_skill_pack.py:195` test_gate_execution_contract_is_named → `docs/plans/standards-autoship.md#Г8`
+- `test_skill_pack.py:222` test_channel_gap_wording_is_gone → `docs/plans/standards-autoship.md#Г2`
+- `test_skill_pack.py:231` test_skill_contract_can_fail → `docs/plans/standards-autoship.md#Г1`
+- `test_pack_gates.py:21` (docstring модуля) → `docs/plans/standards-autoship.md#Г8`
+- `test_pack_gates.py:87` test_runner_is_a_stdlib_bundle_file → `docs/plans/standards-autoship.md#Г1`
+- `test_pack_gates.py:99` test_usage_refusals_are_named → `docs/plans/standards-autoship.md#Г1`
+- `test_pack_gates.py:191` test_command_runs_without_shell_interpretation → `docs/plans/standards-autoship.md#Г8`
+- `test_pack_gates.py:204` test_command_runs_in_the_project_environment → `docs/plans/standards-autoship.md#Г8`
+- `test_pack_gates.py:215` test_missing_command_is_a_red_gate_not_a_crash → `docs/plans/standards-autoship.md#Г8`
+- `test_pack_gates.py:227` test_invalid_manifest_is_the_validator_refusal → `docs/plans/standards-autoship.md#Г1`
+- `test_pack_gates.py:242` test_mixed_packs_refuse_before_any_gate_runs → `docs/plans/standards-autoship.md#Г1`
+- `test_pack_gates.py:264` test_non_executable_command_is_a_red_gate_not_a_crash → `docs/plans/standards-autoship.md#Г8`
+- `test_pack_gates.py:281` test_packs_root_is_a_file_is_a_named_refusal → `docs/plans/standards-autoship.md#Г8`
+- `test_pack_gates.py:327` test_timeout_is_a_red_gate_with_a_named_reason → `docs/plans/standards-autoship.md#Г8`
+- `test_pack_gates.py:359` test_gate_stderr_is_shown_on_red → `docs/plans/standards-autoship.md#Г8`
+- `test_pack_channel.py:182` test_dry_run_pack_writes_nothing → `docs/plans/standards-autoship.md#Г2`
+- `test_pack_channel.py:191` test_pack_usage_errors → `docs/plans/standards-autoship.md#Г2`
+- `test_pack_channel.py:225` test_check_report_stays_line_based_for_wild_names → `docs/plans/standards-autoship.md#Г2`
+- `test_pack_channel.py:241` test_link_refuses_to_replace_a_copy → `docs/plans/standards-autoship.md#Г2`
+- `test_pack_channel.py:279` test_check_without_packs_stays_ok → `docs/plans/standards-autoship.md#Г2`
+- `test_pack_validator.py:223` test_unreadable_manifest_is_a_named_refusal → `docs/plans/standards-autoship.md#Г1`
+- `test_pack_validator.py:242` test_refusal_redacts_untrusted_text → `docs/plans/standards-autoship.md#Г1`
+- `test_pack_validator.py:254` test_usage_errors_share_the_refusal_contour → `docs/plans/standards-autoship.md#Г1`
+- `test_no_session_state.py:345` test_unit_state_field → `docs/plans/continue-removal.md#Г6`
+- `test_engine.py:87` test_package_root_in_this_repo → `docs/plans/core-kb.md#Г4`
+- `test_engine.py:94` test_package_root_in_an_install_copy → `docs/plans/core-kb.md#Г4`
+- `test_engine.py:130` test_version_cli → `docs/plans/core-kb.md#Г2`
+- `test_engine.py:166` test_search_before_index_is_a_named_refusal → `docs/plans/core-kb.md#Г2`
+- `test_skill_onto_doc.py:20` (docstring модуля) → `docs/plans/onto-doc.md#Г2`
+- `test_skill_onto_doc.py:565` test_six_steps_of_the_original_in_the_original_order → `docs/plans/onto-doc.md#Г2`
+- `test_skill_onto_doc.py:683` test_derived_commands_run_in_the_kb_curate_order → `docs/plans/core-kb.md#Г3`
+- `test_skill_onto_doc.py:752` test_principle_is_word_for_word → `docs/plans/onto-doc.md#Г2`
+- `test_bundle_references.py:21` (docstring модуля) → `docs/plans/bundle-references.md#Г1`
+- `test_bundle_references.py:328` test_bundle_files_carry_no_repo_paths → `docs/plans/bundle-references.md#Г1`
+- `test_skill_kb_search.py:7` docstring модуля → test_skill_is_a_discoverable_directory_bundle → `docs/plans/core-kb.md#Г5`
+- `test_skill_kb_search.py:8` docstring модуля → test_skill_omits_a_forbidden_entity → `docs/plans/core-kb.md#Г4`
+- `test_skill_kb_search.py:105` test_skill_is_a_discoverable_directory_bundle → `docs/plans/core-kb.md#Г5`
+- `test_skill_kb_search.py:123` test_skill_names_the_kb_search_commands_and_json_contract → `docs/plans/core-kb.md#Г2`
+- `test_skill_kb_search.py:145` test_skill_omits_a_forbidden_entity → `docs/plans/core-kb.md#Г4`
+- `test_skill_kb_search.py:335` test_stat_json_is_honest_about_the_scope_refusal → `docs/plans/core-kb.md#Г2`
+- `test_skill_kb_curate.py:3` docstring модуля → test_skill_is_a_discoverable_directory_bundle → `docs/plans/core-kb.md#Г5`
+- `test_skill_kb_curate.py:98` test_skill_is_a_discoverable_directory_bundle → `docs/plans/core-kb.md#Г5`
+- `test_skill_kb_curate.py:296` test_invariant_table_is_exactly_the_core_set → `docs/plans/core-kb.md#Г4`
+- `test_skill_kb_curate.py:307` test_ontology_resolves_overlapping_types_and_named_sources → `docs/plans/core-kb.md#Г3`
