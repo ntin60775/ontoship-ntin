@@ -1,0 +1,14 @@
+docs/plans/install-dry-run.md :: text :: На раунд прогона оператор не отвечал
+docs/plans/install-dry-run.md :: text :: Ниже — умолчания, по которым шёл прогон
+docs/plans/install-dry-run.md :: text :: Утверждением спеки
+docs/plans/install-dry-run.md :: text :: статус спеки
+docs/plans/install-dry-run.md :: text :: Приписка ревизии legacy
+docs/plans/install-dry-run.md :: text :: Решение 5 читается так
+docs/plans/install-dry-run.md :: text :: Прогон не останавливается — тикет dogfood
+docs/plans/install-dry-run.md :: text :: Судьба спеки решена
+docs/plans/workflow-skills.md :: text :: Объём установки — снимок на момент юнита
+docs/plans/registry-source.md :: text :: читаются с этой ревизией
+docs/plans/kb-scope.md :: text :: Приняты оператором ask-проходом
+docs/plans/kb-scope.md :: text :: План-гейт утвердил спеку вместе с решениями 16–17
+docs/plans/kb-scope.md :: text :: Решения 18–19 приняты тем же оператором
+docs/plans/role-registry.md :: text :: Ошибка атрибуции «отвергнуто оператором»

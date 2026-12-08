@@ -9,18 +9,6 @@
 
 ## Отложенные тест-иды
 
-отложено: К1.1 → pytest tests/test_skill_grilling.py::test_spec_genre_contract_and_records_zones
-отложено: К1.2 → pytest tests/test_skill_kb_curate.py::test_plan_genre_ontology_parity
-отложено: К1.3 → pytest tests/test_ticket_criteria.py::test_process_state_in_gotovo_reds
-отложено: К1.4 → pytest tests/test_traceability.py::test_single_source_rule_and_gate_link
-отложено: К2.1 → pytest tests/test_canon_sync.py::test_canon_genre_and_mirror_parity
-отложено: К3.2 → pytest tests/test_traceability.py::test_spec_markers_use_gotovo_id
-отложено: К3.4 → pytest tests/test_traceability.py::test_invariant_target_canon_markers_unchanged
-отложено: К4.1 → pytest tests/test_skill_ship.py::test_executor_input_slice
-отложено: К4.2 → pytest tests/test_review_roles.py::test_role_input_domain_per_review_output
-отложено: К4.3 → pytest tests/test_skill_critic.py::test_first_pass_reads_whole_spec
-отложено: К4.4 → pytest tests/test_skill_ship.py::test_invariant_source_delivered
-отложено: К5.1 → pytest tests/test_assertion_diff.py::test_extract_and_compare_contract
 отложено: К7.1 → pytest tests/test_skill_critic.py::test_critic_reads_current_truth_no_addenda
 отложено: К7.2 → pytest tests/test_skill_critic.py::test_supersession_marks_preserved_and_distinguished
 отложено: К9.1 → pytest tests/test_skill_ship.py::test_issue_filed_locally
