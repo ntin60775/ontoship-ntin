@@ -1,0 +1,41 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+__________________ test_critic_reads_current_truth_no_addenda __________________
+
+    def test_critic_reads_current_truth_no_addenda():
+        """spec: docs/plans/dry-contract.md#Г2 — ревизия закрытой спеки —
+        перезапись действующего текста решением оператора; приписки не
+        создаются, снятое удалено, история — git; критик читает текущую
+        правду. К7.1: на базе красный: контракт краснит по отсутствию
+        формулировок текущей правды, а возврат старой приписки — находка."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == [], _contract_errors(text)
+E       AssertionError: ["body: addenda mechanism phrase 'живая ревизия закрытой спеки — две формы' is back", "body: addenda mechanism phrase ..., "first-pass: section «первый проход» lost 'Пометка вытеснения снимает контракт спеки целиком или её названный'", ...]
+E       assert ["body: adden...ванный'", ...] == []
+E         
+E         Left contains 22 more items, first extra item: "body: addenda mechanism phrase 'живая ревизия закрытой спеки — две формы' is back"
+E         Use -v to get more diff
+
+tests/test_skill_critic.py:760: AssertionError
+_____________ test_supersession_marks_preserved_and_distinguished ______________
+
+    def test_supersession_marks_preserved_and_distinguished():
+        """spec: docs/plans/dry-contract.md#Г2 — пометки вытеснения
+        сохраняются; полный съём (status archived/deprecated, Superseded:,
+        supersedes in frontmatter, «Заменено.», объявляющая текст историей)
+        снимает весь контракт и выводит спеку из корпуса, частичный
+        («Заменено.», называющая фрагмент и его новый дом) оставляет спеку в
+        корпусе. Решение оператора Р5-A. К7.2: на базе красный."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == [], _contract_errors(text)
+E       AssertionError: ["body: addenda mechanism phrase 'живая ревизия закрытой спеки — две формы' is back", "body: addenda mechanism phrase ..., "first-pass: section «первый проход» lost 'Пометка вытеснения снимает контракт спеки целиком или её названный'", ...]
+E       assert ["body: adden...ванный'", ...] == []
+E         
+E         Left contains 22 more items, first extra item: "body: addenda mechanism phrase 'живая ревизия закрытой спеки — две формы' is back"
+E         Use -v to get more diff
+
+tests/test_skill_critic.py:784: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_critic.py::test_critic_reads_current_truth_no_addenda
+FAILED tests/test_skill_critic.py::test_supersession_marks_preserved_and_distinguished
+2 failed in 0.20s
