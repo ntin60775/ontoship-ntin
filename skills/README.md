@@ -3,7 +3,7 @@ node_type: index
 title: Скиллы — бандлы метода
 service: _platform
 status: active
-updated: 2026-11-17
+updated: 2026-12-08
 tags: [index, skills, bundles]
 links:
   part_of: [../README.md]
@@ -17,8 +17,9 @@ links:
 фазы метода — `grilling`, `to-tickets`, `ship`; правило качества —
 `testing`; проекционная валидация спеки — `critic`; док-часть —
 `onto-doc`; контракт паков стандартов — `pack`; поставка и обновление
-ядра в проекте — `deliver`. Ведение метода (автономная цепочка) —
-поставка team-бандла `ontoship-team`, не ядра.
+ядра в проекте — `deliver`; миграция KB потребителя на dry-contract —
+`migrate`. Ведение метода (автономная цепочка) — поставка team-бандла
+`ontoship-team`, не ядра.
 
 - [kb-search/](kb-search/SKILL.md) — движок GitMark и поиск по KB.
 - [kb-curate/](kb-curate/SKILL.md) — CREATE, UPDATE, DEPRECATE, LINK,
@@ -42,6 +43,9 @@ links:
   пак.
 - [deliver/](deliver/SKILL.md) — поставка и обновление ядра в проекте:
   протокол, коннектор к реестру потребителей, контракт акта rollout.
+- [migrate/](migrate/SKILL.md) — миграция KB потребителя на
+  dry-contract: история, установка, вычистка закрытых спек, трассировка,
+  `--check`, акт; deliver не трогается.
 
 Новый скилл появляется бандлом в `scripts/install.sh`, строкой здесь,
 кортежем в `tests/test_install.py` и пином состава в

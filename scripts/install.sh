@@ -23,7 +23,7 @@
 
 set -euo pipefail
 
-readonly SKILLS=(kb-search kb-curate init grilling to-tickets ship testing critic onto-doc pack deliver)
+readonly SKILLS=(kb-search kb-curate init grilling to-tickets ship testing critic onto-doc pack deliver migrate)
 readonly LEGACY_ROOTS=(.dsh .zcode .qoder)
 # Bundles the core no longer ships. An old install may still carry one;
 # a retired entry is reported by --check and never touched.
@@ -45,7 +45,7 @@ shared by zcode, DSH and Qoder.
 
   (default)  symlink the skill bundles to this repository:
              kb-search, kb-curate, init, grilling, to-tickets, ship, testing,
-             critic, onto-doc, pack, deliver
+             critic, onto-doc, pack, deliver, migrate
   --dry-run  print the planned links (or copies with --copy), the planned legacy
              removals, and run the same preflight checks without writing;
              cannot be combined with --check
