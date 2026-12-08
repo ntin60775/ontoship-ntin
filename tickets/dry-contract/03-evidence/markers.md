@@ -9,6 +9,23 @@ test_block_is_verbatim_and_has_one_marker_pair`) нёс два адреса пл
 нёс второй адрес прозой — сведён к одному адресу. Плюс два новых
 гейта тикета несут по одному маркеру `#Г3` (не конверсия).
 
+## Расхождения с замером спеки
+
+Замер спеки (Context): 425 spec: (407 на планы, 18 канон/reference),
+223 invariant:, 27 target:, 51 не-Готово. Живой замер базы 5d83bcd —
+435 spec: (417 на планы), 223 invariant:, 28 target:, 52 не-Готово.
+Причины:
+
+- +10 plan-маркеров — тикеты 01 и 02 (по два маркера в каждом файле:
+  `test_canon_sync.py`, `test_skill_grilling.py`, `test_skill_kb_curate.py`,
+  `test_ticket_criteria.py`, `test_traceability.py`; все — на
+  `dry-contract.md` Г1/Г5/Г6);
+- +1 target: — `target: 01 review P2 — пустая строка внутри пункта
+  «Готово» не рвёт` в `test_ticket_criteria.py` (тикет 01);
+- 51 → 52 не-Готово — критерий `#готово,` (опечатка с запятой,
+  `harness-agnostic`) замер спеки счёл Готово-маркером;
+- invariant: 223 и канон 18 — без изменений.
+
 | # | тест | было | стало |
 |---|---|---|---|
 | 1 | test_baseline_standards.py::модуль | standards-autoship#готово | standards-autoship#Г4 |
@@ -429,7 +446,7 @@ test_block_is_verbatim_and_has_one_marker_pair`) нёс два адреса пл
 | 416 | test_traceability.py::модуль | dry-contract#готово | dry-contract#Г6 |
 | 417 | test_traceability.py::test_single_source_rule_and_gate_link | dry-contract#готово | dry-contract#Г6 |
 
-Итого конвертировано: 417 маркеров; несогласованных
+Итого конвертировано: 417 маркеров базы (407 замера + 10 тикетов 01/02); несогласованных
 (не-Г) среди них — ноль. Живой счёт после тикета: 420
 plan-маркеров (417 базы + 1 от раздвоения + 2 у новых гейтов).
 

@@ -11,6 +11,59 @@
 спеки юнита: `- **Г<n> — ...**` в continue-removal, critic-canon,
 formal-convergence, dry-contract.
 
+Проверка равенства тел на срезе — скрипт и его вывод:
+
+```python
+import re, subprocess
+from pathlib import Path
+
+LEAD = re.compile(r'^(\d+\.|[-*])\s+(.*)$')
+
+
+def _body(first, cont):
+    body = first[2:] if first.startswith('**') else first
+    body = re.sub(r'^Г\d+(?: — |\.\*\*\s*)', '', body)
+    return re.sub(r'\s+', ' ', '\n'.join([body] + cont)).strip()
+
+
+def items(text):
+    lines = text.splitlines()
+    start = next(i for i, l in enumerate(lines) if l.startswith('## Готово'))
+    end = next(j for j in range(start + 1, len(lines)) if lines[j].startswith('## '))
+    blocks, cur = [], None
+    for line in lines[start + 1:end]:
+        match = LEAD.match(line)
+        if match:
+            if cur:
+                blocks.append(cur)
+            cur = [match.group(2)]
+        elif cur is not None:
+            cur.append(line)
+    if cur:
+        blocks.append(cur)
+    return [_body(block[0], block[1:]) for block in blocks]
+
+
+checked = 0
+for path in sorted(Path('docs/plans').glob('*.md')):
+    if path.name == 'README.md':
+        continue
+    old = subprocess.run(['git', 'show', f'5d83bcd:docs/plans/{path.name}'],
+                         capture_output=True, text=True).stdout
+    before, after = items(old), items(path.read_text('utf-8'))
+    assert len(before) == len(after), (path.name, len(before), len(after))
+    for x, y in zip(before, after):
+        assert x == y, (path.name, x[:60], y[:60])
+        checked += 1
+print(f'пунктов сверено: {checked}, тел совпало: {checked}')
+```
+
+```
+пунктов сверено: 216, тел совпало: 216
+```
+
+(216 — все пункты 29 спек: 181 пронумерованный + 35 уже нумерованных.)
+
 Спеки с Г-ID до этого тикета (не трогались, ID стабильны):
 continue-removal (12), critic-canon (5), dry-contract (9),
 formal-convergence (9) — 35 пунктов.

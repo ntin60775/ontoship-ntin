@@ -24,7 +24,7 @@ target: (28) не переклассифицировались — форм не
 | 6 | test_pack_gates.py::test_command_runs_without_shell_interpretation | standards-autoship#ограничения | standards-autoship#Г8 | команда гейта без shell-интерпретации — исполнение гейтов, Г8 |
 | 7 | test_pack_gates.py::test_invalid_manifest_is_the_validator_refusal | standards-autoship#ограничения | standards-autoship#Г8 | невалидный манифест останавливает исполнение — контур Г8 |
 | 8 | test_pack_gates.py::test_mixed_packs_refuse_before_any_gate_runs | standards-autoship#ограничения | standards-autoship#Г8 | отказ до исполнения на смеси паков — контур Г8 |
-| 9 | test_review_roles.py::модуль | standards-autoship#решения | standards-autoship#Г13 | решения 9, 11, 12: базовый набор ролей и регламент паков несут `review-roles.md` — Г8; решение 9 (zcode-адаптер) в DSH снят |
+| 9 | test_review_roles.py::модуль | standards-autoship#решения | standards-autoship#Г13 | решение 3: регламент паков (стандарты, чек-листы ролей, конфиги гейтов как данные, имена `reviewer-<kontur>-<aspect>`) — регламент паков в `review-roles.md`, Г13 |
 | 10 | test_review_roles.py::модуль | review-config#решения | review-config#Г8 | решение 11: роли базового набора с узкими чек-листами — носитель `review-roles.md`, Г8 |
 | 11 | test_review_roles.py::test_reference_carries_the_base_set_role_contracts | review-config#решения | review-config#Г8 | то же: договор роли в справочнике — Г8 |
 | 12 | test_review_roles.py::test_reference_carries_the_pack_rules | standards-autoship#решения | standards-autoship#Г13 | решение 3: пак несёт стандарты, чек-листы и конфиги гейтов как данные — регламент паков в `review-roles.md`, Г13 |

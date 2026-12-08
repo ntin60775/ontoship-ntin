@@ -225,21 +225,19 @@ def _plan_anchor_errors(markers, plan_ids: dict[str, set[str]]) -> list[str]:
     for kind, value in markers:
         if kind != "spec":
             continue
-        match = PATH_RE.search(value)
-        if not match:
-            continue
-        path, criterion = match.groups()
-        if not path.startswith("docs/plans/"):
-            continue
-        if not G_ADDRESS_RE.match(criterion):
-            errors.append(f"{path} uses section address {criterion!r}, "
-                          f"expected #Г<n>")
-            continue
-        name = path.split("/")[-1]
-        if name not in plan_ids:
-            errors.append(f"{path} is not a plan in docs/plans/")
-        elif criterion not in plan_ids[name]:
-            errors.append(f"{path}#{criterion} does not resolve")
+        for match in PATH_RE.finditer(value):
+            path, criterion = match.groups()
+            if not path.startswith("docs/plans/"):
+                continue
+            if not G_ADDRESS_RE.match(criterion):
+                errors.append(f"{path} uses section address {criterion!r}, "
+                              f"expected #Г<n>")
+                continue
+            name = path.split("/")[-1]
+            if name not in plan_ids:
+                errors.append(f"{path} is not a plan in docs/plans/")
+            elif criterion not in plan_ids[name]:
+                errors.append(f"{path}#{criterion} does not resolve")
     return errors
 
 
@@ -286,8 +284,9 @@ def _plans_and_markers():
         if path.name == "README.md":
             continue
         section = _gotovo_section(path.read_text("utf-8")) or ""
-        plan_ids[path.name] = set(re.findall(
-            r"^(?:\d+\.|[-*])\s+\*{0,2}(Г\d+)", section, re.MULTILINE))
+        plan_ids[path.name] = {match.group(2)
+                               for match in LIST_ITEM_RE.finditer(section)
+                               if match.group(2)}
     markers = []
     for path in sorted(TESTS.glob("test_*.py")):
         markers.extend(_markers(path.read_text("utf-8")))
@@ -311,6 +310,9 @@ def test_spec_markers_use_gotovo_id():
         [("spec", "docs/plans/deliver.md#Г99 — x")], plan_ids))
     assert any("not a plan" in error for error in _plan_anchor_errors(
         [("spec", "docs/plans/nope.md#Г1 — x")], plan_ids))
+    assert any("expected #Г<n>" in error for error in _plan_anchor_errors(
+        [("spec", "docs/plans/deliver.md#Г1 "
+                  "docs/plans/standards-autoship.md#готово — x")], plan_ids))
     assert any("without Г-ID" in error for error in _plan_id_errors(
         "## Готово\n\n1. пункт без номера\n", "fixture.md"))
     assert any("duplicate" in error for error in _plan_id_errors(
@@ -330,5 +332,10 @@ def test_invariant_target_canon_markers_unchanged():
         [("invariant", "docs/plans/x.md#Г1 — y")]))
     assert any("stays sectional" in error for error in _frozen_marker_errors(
         [("spec", "docs/decisions/ontoship-core.md#Г1 — y")]))
-    assert any("markers" in error for error in _frozen_marker_errors(
-        [("invariant", "I2 — x")]))
+    assert any("floor 28" in error for error in _frozen_marker_errors(
+        [("invariant", "I2 — x")] * INVARIANT_FLOOR))
+    canon = [("spec", f"{path}#{word} — x")
+             for path, word in sorted(CANON_CARRIERS)]
+    assert any("expected 18" in error for error in _frozen_marker_errors(canon))
+    assert any("unknown carriers" in error for error in _frozen_marker_errors(
+        canon * 4 + [("spec", "docs/reference/other.md#x — y")]))
