@@ -423,12 +423,12 @@ def _carrier_errors(text: str) -> list[str]:
 
 
 def _plan_live_errors(text: str, name: str) -> list[str]:
-    """Violated fallback-cleanup contract of one plan spec; empty is sound.
+    """Violated merged fallback-cleanup contract of one plan spec; empty is sound.
 
-    The live sections (Цель, Готово, Ограничения) carry the route-stop norm
-    and no fallback wording; the dated decisions 4, 14 and 15 stay untouched
-    and are read with the addendum «снято решением 2026-11-25», which sits in
-    the appendix area after the decisions table and before «Готово».
+    The route-stop norm is merged into the live sections (Цель, Готово,
+    Ограничения) and no fallback wording survives anywhere in them; the dated
+    addendum beside the decisions table is gone (dry-contract, Г7): the
+    decisions rows themselves carry the merged norm.
     """
     live = "\n".join(_h2_section(text, heading)
                      for heading in ("Цель", "Готово", "Ограничения"))
@@ -439,18 +439,8 @@ def _plan_live_errors(text: str, name: str) -> list[str]:
     for phrase in FALLBACK_PHRASES:
         if phrase in lowered:
             errors.append(f"{name}: the live text carries {phrase!r}")
-    marker = "снято решением 2026-11-25"
-    lowered_text = text.lower()
-    if marker not in lowered_text:
-        errors.append(f"{name}: the fallback addendum is missing")
-    elif "## решения план-гейта" not in lowered_text:
-        errors.append(f"{name}: the decisions-table heading is missing")
-    else:
-        table = lowered_text.find("## решения план-гейта")
-        ready = lowered_text.find("## готово")
-        at = lowered_text.find(marker)
-        if not table < at < ready:
-            errors.append(f"{name}: the addendum left the appendix area")
+    if "снято решением 2026-11-25" in _normalized_lower(text):
+        errors.append(f"{name}: the dated addendum is back")
     return errors
 
 
@@ -536,15 +526,15 @@ def test_panel_output_contract_lives_in_the_preamble_of_both_carriers():
 
 
 def test_fallback_cleanup_is_recorded_and_live_plans_are_clean():
-    """spec: docs/plans/review-output.md#Г5 — чистка фолбэка: датированные
-    решения 4, 14 и 15 не переписываются, после таблицы решений — приписка
-    «снято решением 2026-11-25»; живой текст обоих планов несёт норму
-    «подмены маршрута нет, стоп и вопрос оператору» и не несёт фолбэк-фраз."""
+    """spec: docs/plans/review-output.md#Г5 — чистка фолбэка слита в живой
+    текст: норму «подмены маршрута нет, стоп и вопрос оператору» несут Цель,
+    Готово и Ограничения обоих планов, фолбэк-фраз нет, датированной
+    приписки у таблицы решений нет (dry-contract, Г7)."""
     for path in PLAN_CARRIERS:
         assert _plan_live_errors(path.read_text("utf-8"), path.name) == []
 
-    # can-fail: a planted fallback phrase, a lost addendum and an addendum
-    # that left the appendix area all redden.
+    # can-fail: a planted fallback phrase, a lost norm and a returned dated
+    # addendum all redden.
     path = PLAN_CARRIERS[0]
     text = path.read_text("utf-8")
     planted = text.replace(
@@ -554,19 +544,19 @@ def test_fallback_cleanup_is_recorded_and_live_plans_are_clean():
     assert any("carries" in error
                for error in _plan_live_errors(planted, path.name))
 
-    marker = "Снято решением 2026-11-25"
-    no_addendum = text.replace(marker, "Разбор снят", 1)
-    assert no_addendum != text
-    assert any("addendum is missing" in error
-               for error in _plan_live_errors(no_addendum, path.name))
+    norm_pattern = r"\s+".join(part for part in
+                               map(re.escape, ROUTE_STOP_NORM.split()))
+    no_norm = re.sub(norm_pattern, "маршрут выбирается по доступности", text)
+    assert no_norm != text
+    assert any("lost the route stop" in error
+               for error in _plan_live_errors(no_norm, path.name))
 
-    # Moving the addendum before the decisions table reddens.
-    body_without = text.replace(marker, "", 1)
-    moved = body_without.replace("## Решения план-гейта",
-                                 f"{marker}\n\n## Решения план-гейта", 1)
-    assert moved != body_without
-    assert any("appendix area" in error
-               for error in _plan_live_errors(moved, path.name))
+    returned = text.replace(
+        "## Готово\n",
+        "Снято решением 2026-11-25: подмены маршрута нет.\n\n## Готово\n", 1)
+    assert returned != text
+    assert any("addendum is back" in error
+               for error in _plan_live_errors(returned, path.name))
 
 
 def test_live_panel_carriers_carry_no_fallback():

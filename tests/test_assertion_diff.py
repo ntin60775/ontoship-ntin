@@ -1,0 +1,262 @@
+"""assertion-diff: сохранность контракта спеки при вычистке.
+
+Инструмент читает базис «до» из коммита и действующий текст из рабочего
+дерева, извлекает утверждения контрактной зоны и применённых приписок и
+сравнивает покрытие слов. Здесь три вещи: инструмент извлекает и
+сравнивает (К5.1), сеяные пробы — потеря краснеет, переформулировка без
+потери проходит (К5.2), строка выведения убирает клаузу из базиса, а
+неприменимая строка — отказ контракта. Плюс нулевой скан хроники по
+корпусу партии A (К5.5).
+"""
+from __future__ import annotations
+
+import importlib.util
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parent.parent
+TOOL = REPO / "skills" / "to-tickets" / "assertion_diff.py"
+ISO_DATE_RE = re.compile(r"\b20\d{2}-\d{2}-\d{2}\b")
+PROCESS_STATE_RE = re.compile(
+    r"\bпринят[аоы]?\b"
+    r"|исполнение (?:впереди|в работе)"
+    r"|включается после"
+    r"|следующий шаг"
+    r"|нарезка (?:пройдена|впереди|позади)"
+    r"|гейт пройден",
+    re.IGNORECASE)
+
+# Партия A вычистки dry-contract (Г7): спеки с приписками.
+BATCH_A = (
+    "review-output",
+    "deliver",
+    "harness-agnostic",
+    "review-config",
+    "standards-autoship",
+    "dsh-adaptation",
+    "formal-convergence",
+    "evidence-verification",
+    "critic-canon",
+    "continue-removal",
+    "review-loose-ends",
+)
+
+BEFORE = """---
+node_type: plan
+title: проба
+---
+
+# проба
+
+## Цель
+
+Цель в базис не входит.
+
+## Решения
+
+| # | решение | принято | альтернатива |
+|---|---|---|---|
+| 1 | Проводник одноразовый, находки собираются в один отчёт | оператор, ask 2026-11-01 | общий список |
+
+## Готово
+
+- **Г1 — первый пункт.** Инструмент читает базис из коммита и действующий
+  текст из рабочего дерева; потеря утверждения краснит прогон. —
+  носитель: контрактный тест.
+- **Г2 — второй пункт.** Строка выведения убирает клаузу из базиса, а
+  неприменимая строка — отказ контракта. Доказательство: прогон пробы.
+
+## Рамки
+
+- Скоуп пробы: только контрактная зона.
+
+## Ограничения
+
+- Потеря утверждения — стоп без обхода.
+
+## Ревизия 2026-11-02 — приписка
+
+Приписка: подмена маршрута запрещена, стоп и вопрос оператору.
+
+## Тикеты
+
+- 01 проба.
+"""
+
+AFTER_LOSS = BEFORE.replace(
+    "- **Г2 — второй пункт.** Строка выведения убирает клаузу из базиса, а\n"
+    "  неприменимая строка — отказ контракта. Доказательство: прогон пробы.\n",
+    "")
+
+AFTER_REFORMULATED = """---
+node_type: plan
+title: проба
+---
+
+# проба
+
+## Цель
+
+Цель в базис не входит.
+
+## Решения
+
+| # | решение | кто | альтернатива |
+|---|---|---|---|
+| 1 | Находки собираются в один отчёт: проводник одноразовый | оператор | общий список |
+
+## Готово
+
+- **Г1 — первый пункт.** Действующий текст читается из рабочего дерева, а
+  базис — из коммита.
+- **Г1, продолжение.** Потеря утверждения краснит прогон. Носитель:
+  контрактный тест.
+- **Г2 — второй пункт.** Неприменимая строка выведения — отказ контракта;
+  строка выведения убирает клаузу из базиса.
+
+## Рамки
+
+- Только контрактная зона — скоуп пробы.
+
+## Ограничения
+
+- Подмена маршрута запрещена, стоп и вопрос оператору.
+- Стоп без обхода: потеря утверждения.
+"""
+
+
+def _git(args: list[str], cwd: Path) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True,
+                          text=True, encoding="utf-8")
+
+
+def _repo_with_base(tmp_path: Path, text: str) -> Path:
+    """Репозиторий с одним коммитом базиса: `git show HEAD:спека` работает."""
+    spec = tmp_path / "docs" / "plans" / "probe.md"
+    spec.parent.mkdir(parents=True)
+    spec.write_text(text, "utf-8")
+    assert _git(["init", "-q"], tmp_path).returncode == 0
+    assert _git(["add", "-A"], tmp_path).returncode == 0
+    assert _git(["-c", "user.name=t", "-c", "user.email=t@e",
+                 "commit", "-qm", "base"], tmp_path).returncode == 0
+    return tmp_path
+
+
+def _run(repo: Path, *args: str) -> subprocess.CompletedProcess:
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    return subprocess.run(
+        [sys.executable, str(TOOL), "--before", "HEAD", *args],
+        cwd=repo, capture_output=True, text=True, encoding="utf-8", env=env)
+
+
+@pytest.fixture()
+def tool():
+    """Инструмент, импортированный по пути (как движок и валидатор)."""
+    spec = importlib.util.spec_from_file_location("assertion_diff", TOOL)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["assertion_diff"] = module
+    try:
+        spec.loader.exec_module(module)
+        yield module
+    finally:
+        sys.modules.pop("assertion_diff", None)
+
+
+def test_extract_and_compare_contract(tool, tmp_path):
+    """spec: docs/plans/dry-contract.md#Г7 (К5.1) — инструмент извлекает
+    утверждения контрактной зоны с приписками и сравнивает базис до с
+    действующим текстом; на базе красный (файла инструмента нет)."""
+    units = tool.extract_units(BEFORE)
+    texts = [unit.text for unit in units]
+    assert any("Проводник одноразовый" in text for text in texts), texts
+    assert any(text.startswith("Г1") or "первый пункт" in text for text in texts)
+    assert any("Потеря утверждения" in text for text in texts)
+    # Приписка — применённая клауза: в базисе; «Цель» и «Тикеты» — нет.
+    assert any("подмена маршрута запрещена" in text for text in texts)
+    assert not any("Цель в базис" in text for text in texts)
+    assert not any("01 проба" in text for text in texts)
+    # Придатки и даты в единицу не входят.
+    assert not any("носитель:" in text.lower() for text in texts)
+    assert not any(ISO_DATE_RE.search(text) for text in texts)
+
+    repo = _repo_with_base(tmp_path, BEFORE)
+    (repo / "docs" / "plans" / "probe.md").write_text(AFTER_REFORMULATED, "utf-8")
+    green = _run(repo, "docs/plans/probe.md")
+    assert green.returncode == 0, green.stdout + green.stderr
+    assert "потери утверждений: нет" in green.stdout
+
+
+def test_seeded_loss_reddens_and_reformulation_passes(tmp_path):
+    """spec: docs/plans/dry-contract.md#Г7 (К5.2) — сеяная негативная проба:
+    потеря утверждения краснеет; позитивная: переформулировка без потери
+    проходит."""
+    repo = _repo_with_base(tmp_path, BEFORE)
+    spec = repo / "docs" / "plans" / "probe.md"
+
+    spec.write_text(AFTER_LOSS, "utf-8")
+    red = _run(repo, "docs/plans/probe.md")
+    assert red.returncode == 1, red.stdout + red.stderr
+    assert "Г2" in red.stdout and "второй пункт" in red.stdout
+    assert "потери утверждений: есть" in red.stdout
+
+    spec.write_text(AFTER_REFORMULATED, "utf-8")
+    green = _run(repo, "docs/plans/probe.md")
+    assert green.returncode == 0, green.stdout + green.stderr
+
+
+def test_subtract_drops_a_clause_and_unused_rule_is_a_contract_error(tmp_path):
+    """spec: docs/plans/dry-contract.md#Г7 — суперсесированная клауза
+    выводится из базиса строкой выведения; строка, не совпавшая ни с одной
+    единицей, — отказ контракта (молчаливое выведение ослабляло бы базис)."""
+    repo = _repo_with_base(tmp_path, BEFORE)
+    spec = repo / "docs" / "plans" / "probe.md"
+    dropped = BEFORE.replace(
+        "- Потеря утверждения — стоп без обхода.\n", "")
+    spec.write_text(dropped, "utf-8")
+    rules = repo / "subtract.txt"
+    rules.write_text("docs/plans/probe.md :: text :: "
+                     "Потеря утверждения — стоп без обхода\n", "utf-8")
+    green = _run(repo, "--subtract", "subtract.txt", "docs/plans/probe.md")
+    assert green.returncode == 0, green.stdout + green.stderr
+
+    rules.write_text("docs/plans/probe.md :: text :: такой клаузы нет\n",
+                     "utf-8")
+    refused = _run(repo, "--subtract", "subtract.txt", "docs/plans/probe.md")
+    assert refused.returncode == 2, refused.stdout + refused.stderr
+    assert "не совпало" in refused.stderr
+
+
+def _body(text: str) -> str:
+    """Тело документа без frontmatter."""
+    if text.startswith("---"):
+        return text.split("---", 2)[2]
+    return text
+
+
+def _gotovo(body: str) -> str:
+    match = re.search(r"^## Готово\n(.*?)(?=^## )", body, re.MULTILINE | re.DOTALL)
+    return match.group(1) if match else ""
+
+
+def test_batch_a_has_no_chronicle():
+    """spec: docs/plans/dry-contract.md#Г7 (К5.5) — нулевой скан хроники по
+    вычищаемым спекам: ни дат в прозе, ни разделов «Ревизия»/«Тикеты», ни
+    процессных состояний в «Готово»."""
+    for slug in BATCH_A:
+        body = _body((REPO / "docs" / "plans" / f"{slug}.md").read_text("utf-8"))
+        assert not re.search(r"^##\s+Ревизия", body, re.MULTILINE), \
+            f"{slug}: раздел «Ревизия» вернулся"
+        assert not re.search(r"^##\s+Тикеты", body, re.MULTILINE), \
+            f"{slug}: раздел «Тикеты» вернулся"
+        assert ISO_DATE_RE.findall(body) == [], \
+            f"{slug}: даты в прозе: {ISO_DATE_RE.findall(body)}"
+        # Скобки-«ёлочки» — упоминание правила («принять риск»), а не
+        # строка доказательства: тем же приёмом живёт валидатор Г5.
+        prose = re.sub(r"«[^»]*»", "", _gotovo(body))
+        states = PROCESS_STATE_RE.findall(prose)
+        assert states == [], f"{slug}: процессное состояние в «Готово»: {states}"
