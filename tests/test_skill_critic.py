@@ -34,6 +34,10 @@ DESCRIPTION_MAX = 500
 FIRST_PASS_PHRASES = (
     "первый проход гейта проекций защищает инварианты проекта",
     "внутреннее качество спеки — второй проход",
+    "первый проход читает весь спек и корпус инвариантов",
+    "фокуса у него нет",
+    "контракт входа по ролям",
+    "к первому проходу не применяется",
     "исполнитель первого прохода — отдельный `subagent` на",
     "`[agents.critic]`, последовательно до членов",
     "члены стартуют после его отчёта",
@@ -93,6 +97,8 @@ FIRST_PASS_PHRASES = (
 
 FOCUS_PHRASES = (
     "три брифа",
+    "консилиум читает весь спек и фокус",
+    "каждый член получает весь спек целиком",
     "чек-лист критика и восемь проекций",
     "покрытость «Готово», связность, рёбра, демо-пути, честность критериев, "
     "цена доказательства",
@@ -675,3 +681,38 @@ def test_critic_anchors_to_the_bundle_section():
                             "docs/decisions/ontoship-core.md")
     assert any("../ship/references/method-phases.md" in error
                for error in _contract_errors(relinked))
+
+
+def test_first_pass_reads_whole_spec():
+    """spec: docs/plans/dry-contract.md#Г4 — критик первый проход читает
+    весь спек и корпус инвариантов, фокуса у него нет; консилиум читает
+    весь спек и фокус. Вход исполнителя (тикет и пункты «Готово») к
+    первому проходу не применяется."""
+    text = SKILL.read_text("utf-8")
+    body = _parse(text)[1]
+    first = _normalized_lower(_section(body, "первый проход"))
+    assert "первый проход читает весь спек и корпус инвариантов" in first
+    for phrase in ("фокуса у него нет", "контракт входа по ролям",
+                   "к первому проходу не применяется"):
+        assert phrase in first, f"first pass input lost {phrase!r}"
+
+    focus = _normalized_lower(_section(body, "семя и фокусы"))
+    for phrase in ("консилиум читает весь спек и фокус",
+                   "каждый член получает весь спек целиком"):
+        assert phrase in focus, f"consilium input lost {phrase!r}"
+
+    narrowed, hits = re.subn(
+        re.escape("первый проход читает весь спек и корпус инвариантов")
+        .replace(r"\ ", r"\s+"),
+        "первый проход читает пункты «Готово» и корпус инвариантов",
+        text, count=1)
+    assert hits == 1
+    assert any("первый проход читает весь спек" in error
+               for error in _contract_errors(narrowed)), _contract_errors(narrowed)
+
+    sliced, hits = re.subn(
+        re.escape("консилиум читает весь спек и фокус").replace(r"\ ", r"\s+"),
+        "консилиум читает фокус", text, count=1, flags=re.IGNORECASE)
+    assert hits == 1
+    assert any("консилиум читает весь спек и фокус" in error
+               for error in _contract_errors(sliced)), _contract_errors(sliced)

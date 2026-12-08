@@ -145,6 +145,12 @@ PANEL_INTRO_ANCHORS = (
     # template is part of the contract, not a convention.
     "одна строка: `p2 <файл:строка> — зацепка",
     "<принять | принять с находками | вернуть>",
+    # dry-contract Г4: the review role's input is its own domain by the
+    # review-output contract — not one unified diff with a shared artifact
+    # list for every role.
+    "у каждой роли своя область",
+    "раздел «Область» роли",
+    "унифицированного набора «дифф плюс тикет, спека, лог» нет",
 )
 
 ONTODOC_CARRIERS = (

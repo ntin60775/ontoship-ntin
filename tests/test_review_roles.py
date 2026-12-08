@@ -351,6 +351,7 @@ def _reference_errors(text: str) -> list[str]:
     for phrase in RETIRED_MODEL_RULE:
         if phrase in lowered:
             errors.append(f"retired model rule {phrase!r} is back")
+    errors.extend(_role_input_errors(text))
     errors.extend(_reviewer_tests_evidence_errors(text))
     return errors
 
@@ -839,3 +840,78 @@ def test_evidence_items_can_fail():
     assert no_link != text
     assert any("docs/reference/testing.md" in error
                for error in _reference_errors(no_link))
+
+
+# dry-contract Г4: the review role's input is its own domain by the
+# review-output contract, not one unified diff plus the same artifact list
+# for every role. The contract lives in the preamble of the panel pair, the
+# domain — in the role's «Область» line.
+ROLE_INPUT_DOMAIN_ANCHORS = (
+    "у каждой роли своя область",
+    "раздел «область» роли",
+    "унифицированного набора «дифф плюс тикет, спека, лог» нет",
+)
+UNIFIED_INPUT_RETIRED = "приложенные артефакты роли (тикет, спека, лог)"
+ROLE_INPUT_DOMAINS = {
+    "reviewer-spec": ("дифф изменения", "тикет", "спека юнита"),
+    "reviewer-tests": ("новые и изменённые тесты", "лог прогона", "тикет"),
+    "reviewer-code": ("код диффа", "источники стандартов"),
+    "reviewer-kb": ("изменённые документы kb", "индексы папок", "runbook"),
+}
+
+
+def _replace_ws(text: str, old: str, new: str) -> str:
+    """Replace a phrase across wrapping: one hit, whitespace-tolerant."""
+    pattern = re.escape(old).replace(r"\ ", r"\s+")
+    mutated, count = re.subn(pattern, new, text, count=1)
+    assert count == 1, f"the mutation must hit the carrier: {old!r}"
+    return mutated
+
+
+def _role_input_errors(text: str) -> list[str]:
+    """Violated per-role input contract of one panel carrier; empty is sound."""
+    errors: list[str] = []
+    intro = _panel_intro(text)
+    errors.extend(f"role input intro lost {anchor!r}"
+                  for anchor in ROLE_INPUT_DOMAIN_ANCHORS
+                  if anchor not in intro)
+    if UNIFIED_INPUT_RETIRED in _normalized_lower(text):
+        errors.append(f"retired unified input {UNIFIED_INPUT_RETIRED!r} is back")
+    sections = _h3_sections(text)
+    for role, artifacts in ROLE_INPUT_DOMAINS.items():
+        heading = next((h for h in sections if role in h.lower()), None)
+        if heading is None:
+            errors.append(f"role {role!r} has no section")
+            continue
+        body = _normalized_lower(sections[heading])
+        errors.extend(f"role {role} input lost {artifact!r}"
+                      for artifact in artifacts if artifact not in body)
+    return errors
+
+
+def test_role_input_domain_per_review_output():
+    """spec: docs/plans/dry-contract.md#Г4 — ревью-роль получает свою
+    область по контракту review-output: у каждой роли свой набор файлов и
+    артефактов, унифицированного диффа с общим списком артефактов нет."""
+    for carrier in PANEL_OUTPUT_CARRIERS:
+        assert _role_input_errors(carrier.read_text("utf-8")) == [], carrier
+
+    reference = PANEL_OUTPUT_CARRIERS[0].read_text("utf-8")
+    unified = _replace_ws(reference, "у каждой роли своя область",
+                          UNIFIED_INPUT_RETIRED)
+    assert any("retired unified input" in error
+               for error in _role_input_errors(unified)), \
+        _role_input_errors(unified)
+
+    same_scope = _replace_ws(
+        reference, "новые и изменённые тесты, лог прогона, тикет",
+        "дифф изменения, тикет, спека юнита")
+    assert any("reviewer-tests input lost" in error
+               for error in _role_input_errors(same_scope)), \
+        _role_input_errors(same_scope)
+
+    panel = PANEL_OUTPUT_CARRIERS[1].read_text("utf-8")
+    no_domain = _replace_ws(panel, "раздел «Область» роли", "общий список")
+    assert any("role input intro lost" in error
+               for error in _role_input_errors(no_domain)), \
+        _role_input_errors(no_domain)
