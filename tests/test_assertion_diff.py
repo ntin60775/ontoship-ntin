@@ -76,6 +76,9 @@ BATCH_B = (
 # Вытесненные/архивные спеки: не переписываются, пометка сохраняется,
 # в корпус нулевого скана не входят (Г7).
 DISPLACED = ("entry-and-continuity", "review-slices")
+# Спека самого юнита: закрывается вместе с юнитом и с этого момента входит
+# в корпус нулевого скана — иначе закрытая спека жила бы вне правила Г7.
+SELF_UNIT = "dry-contract"
 DISPLACEMENT_MARKS = ("> **Заменено.**", "> Superseded:")
 
 BEFORE = """---
@@ -368,8 +371,9 @@ def test_cleanable_specs_have_no_chronicle():
     ВСЕМ вычищаемым спекам (партии A и B); вытесненные/архивные в корпус не
     входят и своим текстом скан не краснят."""
     corpus = _cleanable_specs(REPO)
-    # Корпус — ровно обе партии: вытесненные в него не попадают по build.
-    assert set(corpus) == set(BATCH_A) | set(BATCH_B), corpus
+    # Корпус — ровно обе партии плюс спека закрытого юнита: вытесненные в
+    # него не попадают по build.
+    assert set(corpus) == set(BATCH_A) | set(BATCH_B) | {SELF_UNIT}, corpus
     bad = {slug: _chronicle_violations(
                (REPO / "docs" / "plans" / f"{slug}.md").read_text("utf-8"))
            for slug in corpus}

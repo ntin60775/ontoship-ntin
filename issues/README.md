@@ -30,3 +30,4 @@
 - [10 — dsh-adaptation: «стандартная раскладка» маршрутов против живого реестра](10-role-layout-divergence.md) — open; метки: bug, documentation
 - [11 — партия A: вне-канонические разделы остались секциями](11-batch-a-extra-sections.md) — open; метки: documentation
 - [12 — harnesses.md: датированная пометка о ревизии legacy-архива](12-harnesses-dated-note.md) — open; метки: documentation
+- [13 — спека dry-contract: вне-канонический раздел «Цена доказательства»](13-unit-spec-extra-section.md) — open; метки: documentation

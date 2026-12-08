@@ -28,8 +28,8 @@
 
 | ID | проверяет | артефакт | проверка | ожидание |
 |---|---|---|---|---|
-| К1.1 | Г1 | вывод pytest | pytest tests/test_skill_grilling.py::test_spec_genre_contract_and_records_zones | якоря жанра зелёные (на базе красные) |
-| К1.2 | Г1 | вывод pytest | pytest tests/test_skill_kb_curate.py::test_plan_genre_ontology_parity | паритет жанра I8 зелёный (на базе красный) |
-| К1.3 | Г5 | вывод pytest | pytest tests/test_ticket_criteria.py::test_process_state_in_gotovo_reds | фикстура процессного пункта/даты краснеет |
-| К1.4 | Г6 | вывод pytest | pytest tests/test_traceability.py::test_single_source_rule_and_gate_link | дубль правила/полная запись гейта краснеет |
+| К1.1 | Г1 | tickets/dry-contract/01-evidence/anchor-tests.md | pytest tests/test_skill_grilling.py::test_spec_genre_contract_and_records_zones | якоря жанра зелёные (на базе красные) |
+| К1.2 | Г1 | tickets/dry-contract/01-evidence/anchor-tests.md | pytest tests/test_skill_kb_curate.py::test_plan_genre_ontology_parity | паритет жанра I8 зелёный (на базе красный) |
+| К1.3 | Г5 | tickets/dry-contract/01-evidence/anchor-tests.md | pytest tests/test_ticket_criteria.py::test_process_state_in_gotovo_reds | фикстура процессного пункта/даты краснеет |
+| К1.4 | Г6 | tickets/dry-contract/01-evidence/anchor-tests.md | pytest tests/test_traceability.py::test_single_source_rule_and_gate_link | дубль правила/полная запись гейта краснеет |
 | К1.5 | Г1, Г5 | tickets/dry-contract/01-evidence/pilot-check.md | probe tickets/dry-contract/01-evidence/pilot-check.md | пилот dry-contract проходит форму (Г-ID, одна строка Доказательство, нет процессных состояний) |

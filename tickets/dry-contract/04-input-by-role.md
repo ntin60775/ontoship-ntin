@@ -31,10 +31,10 @@
 
 | ID | проверяет | артефакт | проверка | ожидание |
 |---|---|---|---|---|
-| К4.1 | Г4 | вывод pytest | pytest tests/test_skill_ship.py::test_executor_input_slice | исполнитель получает срез (тикет + Г по ссылкам + Рамки + Ограничения), не всю спеку; на базе красный |
-| К4.2 | Г4 | вывод pytest | pytest tests/test_review_roles.py::test_role_input_domain_per_review_output | ревью-роль получает свою область по review-output; на базе красный |
-| К4.3 | Г4 | вывод pytest | pytest tests/test_skill_critic.py::test_first_pass_reads_whole_spec | критик первый проход читает весь спек + корпус; на базе красный |
-| К4.4 | Г4 | вывод pytest | pytest tests/test_skill_ship.py::test_invariant_source_delivered | критерий с ожиданием из инварианта получает инвариант-источник |
+| К4.1 | Г4 | tickets/dry-contract/04-evidence/02-green-criteria.log | pytest tests/test_skill_ship.py::test_executor_input_slice | исполнитель получает срез (тикет + Г по ссылкам + Рамки + Ограничения), не всю спеку; на базе красный |
+| К4.2 | Г4 | tickets/dry-contract/04-evidence/02-green-criteria.log | pytest tests/test_review_roles.py::test_role_input_domain_per_review_output | ревью-роль получает свою область по review-output; на базе красный |
+| К4.3 | Г4 | tickets/dry-contract/04-evidence/02-green-criteria.log | pytest tests/test_skill_critic.py::test_first_pass_reads_whole_spec | критик первый проход читает весь спек + корпус; на базе красный |
+| К4.4 | Г4 | tickets/dry-contract/04-evidence/02-green-criteria.log | pytest tests/test_skill_ship.py::test_invariant_source_delivered | критерий с ожиданием из инварианта получает инвариант-источник |
 
 ## Доказательства
 

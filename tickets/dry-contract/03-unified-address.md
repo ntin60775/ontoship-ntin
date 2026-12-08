@@ -27,9 +27,9 @@ spec:-якорей на docs/plans/» + test_traceability.
 | ID | проверяет | артефакт | проверка | ожидание |
 |---|---|---|---|---|
 | К3.1 | Г3 | tickets/dry-contract/03-evidence/numbering.md | probe tickets/dry-contract/03-evidence/numbering.md | 25 спек получили Г-ID 1:1, утверждения не изменены |
-| К3.2 | Г3 | вывод pytest | pytest tests/test_traceability.py::test_spec_markers_use_gotovo_id | ноль не-Г spec:-якорей на docs/plans/ (на базе красный) |
+| К3.2 | Г3 | tickets/dry-contract/03-evidence/pytest.log | pytest tests/test_traceability.py::test_spec_markers_use_gotovo_id | ноль не-Г spec:-якорей на docs/plans/ (на базе красный) |
 | К3.3 | Г3 | tickets/dry-contract/03-evidence/reattribution.md | probe tickets/dry-contract/03-evidence/reattribution.md | 51 переатрибуцирован к Г или invariant: решением оператора |
-| К3.4 | Г3 | вывод pytest | pytest tests/test_traceability.py::test_invariant_target_canon_markers_unchanged | 223 invariant:/27 target:/18 канон spec: целы |
+| К3.4 | Г3 | tickets/dry-contract/03-evidence/pytest.log | pytest tests/test_traceability.py::test_invariant_target_canon_markers_unchanged | 223 invariant:/27 target:/18 канон spec: целы |
 
 Числа критериев — замер спеки на план-гейте. Живые после среза: `target:`
 28 — 27 замера + маркер `01 review P2` из `test_ticket_criteria.py`

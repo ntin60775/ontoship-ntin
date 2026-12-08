@@ -36,11 +36,11 @@ issues/, под git), исполнение и миграция не требую
 
 | ID | проверяет | артефакт | проверка | ожидание |
 |---|---|---|---|---|
-| К9.1 | Г9 | вывод pytest | pytest tests/test_skill_ship.py::test_issue_filed_locally | ишью заводится локально (issues/ markdown, ship); на базе красный |
-| К9.2 | Г9 | вывод pytest | pytest tests/test_scope.py::test_issues_excluded_from_corpus | issues/ исключён из KB-корпуса; на базе красный |
+| К9.1 | Г9 | tickets/dry-contract/09-evidence/pytest-criteria.log | pytest tests/test_skill_ship.py::test_issue_filed_locally | ишью заводится локально (issues/ markdown, ship); на базе красный |
+| К9.2 | Г9 | tickets/dry-contract/09-evidence/pytest-criteria.log | pytest tests/test_scope.py::test_issues_excluded_from_corpus | issues/ исключён из KB-корпуса; на базе красный |
 | К9.3 | Г9 | tickets/dry-contract/09-evidence/local-issues.md | probe tickets/dry-contract/09-evidence/local-issues.md | issues/ источник, индекс README (init создаёт), GitHub #1–17 зеркалятся |
 | К9.4 | Г9 | tickets/dry-contract/09-evidence/no-origin-probe.md | probe tickets/dry-contract/09-evidence/no-origin-probe.md | /tmp-копия без origin: ишью локально, sync-gap назван, платформа не требуется |
-| К9.5 | Г9 | вывод pytest | pytest tests/test_skill_ship.py::test_no_remote_invariant_guard | no-remote: green на базе, red на мутации (инвариант-охранник) |
+| К9.5 | Г9 | tickets/dry-contract/09-evidence/pytest-criteria.log | pytest tests/test_skill_ship.py::test_no_remote_invariant_guard | no-remote: green на базе, red на мутации (инвариант-охранник) |
 
 Расхождение К9.3: «GitHub-ишью #1–17» — нумерация платформы общая с pull
 request; ишью в диапазоне восемь (#1, 2, 3, 4, 14, 15, 16, 17), остальные

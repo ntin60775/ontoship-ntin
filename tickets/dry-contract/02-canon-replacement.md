@@ -26,7 +26,7 @@ test_canon_sync + assertion-diff канона + lint.
 
 | ID | проверяет | артефакт | проверка | ожидание |
 |---|---|---|---|---|
-| К2.1 | Г1 | вывод pytest | pytest tests/test_canon_sync.py::test_canon_genre_and_mirror_parity | паритет канона/зеркала зелёный (на базе красный под новый жанр) |
+| К2.1 | Г1 | tickets/dry-contract/02-evidence/pytest-canon.log | pytest tests/test_canon_sync.py::test_canon_genre_and_mirror_parity | паритет канона/зеркала зелёный (на базе красный под новый жанр) |
 | К2.2 | Г1 | tickets/dry-contract/02-evidence/canon-assertion-diff.md | probe tickets/dry-contract/02-evidence/canon-assertion-diff.md | утверждения под маркерами сохранены, имена разделов целы |
-| К2.3 | Г1 | вывод команды | probe tickets/dry-contract/02-evidence/lint-traceability.md | lint чист, маркеры на канон резолвятся |
+| К2.3 | Г1 | tickets/dry-contract/02-evidence/lint-traceability.md | probe tickets/dry-contract/02-evidence/lint-traceability.md | lint чист, маркеры на канон резолвятся |
 | К2.4 | Г1 | tickets/dry-contract/02-evidence/canon-no-chronicle.md | probe tickets/dry-contract/02-evidence/canon-no-chronicle.md | нет датированных хроник/отсылок к старому/бэкапов |

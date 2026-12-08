@@ -42,10 +42,10 @@
 
 | ID | проверяет | артефакт | проверка | ожидание |
 |---|---|---|---|---|
-| К5.1 | Г7 | вывод pytest | pytest tests/test_assertion_diff.py::test_extract_and_compare_contract | инструмент извлекает утверждения и сравнивает базис до/после; на базе красный |
+| К5.1 | Г7 | tickets/dry-contract/05-evidence/pytest-criteria.log | pytest tests/test_assertion_diff.py::test_extract_and_compare_contract | инструмент извлекает утверждения и сравнивает базис до/после; на базе красный |
 | К5.2 | Г7 | tickets/dry-contract/05-evidence/probes.md | probe tickets/dry-contract/05-evidence/probes.md | потеря утверждения краснеет; переформулировка без потери проходит |
 | К5.3 | Г7 | tickets/dry-contract/05-evidence/batch-a-diff.md | probe tickets/dry-contract/05-evidence/batch-a-diff.md | контракт партии A сохранён, хроника удалена, клаузы решения 8 выведены из базиса |
-| К5.4 | Г7 | вывод pytest | pytest tests/test_review_roles.py::test_fallback_cleanup_is_recorded_and_live_plans_are_clean | тест формы приписки переписан на слитый текст, зелёный |
+| К5.4 | Г7 | tickets/dry-contract/05-evidence/pytest-criteria.log | pytest tests/test_review_roles.py::test_fallback_cleanup_is_recorded_and_live_plans_are_clean | тест формы приписки переписан на слитый текст, зелёный |
 | К5.5 | Г7 | tickets/dry-contract/05-evidence/batch-a-no-chronicle.md | probe tickets/dry-contract/05-evidence/batch-a-no-chronicle.md | нет датированных приписок/нарративов/процессных состояний |
 
 ## Разбор расхождений

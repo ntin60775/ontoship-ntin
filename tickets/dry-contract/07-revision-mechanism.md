@@ -31,8 +31,8 @@
 
 | ID | проверяет | артефакт | проверка | ожидание |
 |---|---|---|---|---|
-| К7.1 | Г2 | вывод pytest | pytest tests/test_skill_critic.py::test_critic_reads_current_truth_no_addenda | механизм приписок упразднён, критик читает текущую правду; на базе красный |
-| К7.2 | Г2 | вывод pytest | pytest tests/test_skill_critic.py::test_supersession_marks_preserved_and_distinguished | пометки вытеснения сохранены, полный/частичный съём различён (Р5) |
+| К7.1 | Г2 | tickets/dry-contract/07-evidence/pytest-critic.log | pytest tests/test_skill_critic.py::test_critic_reads_current_truth_no_addenda | механизм приписок упразднён, критик читает текущую правду; на базе красный |
+| К7.2 | Г2 | tickets/dry-contract/07-evidence/pytest-critic.log | pytest tests/test_skill_critic.py::test_supersession_marks_preserved_and_distinguished | пометки вытеснения сохранены, полный/частичный съём различён (Р5) |
 | К7.3 | Г2 | tickets/dry-contract/07-evidence/critic-probe.md | probe tickets/dry-contract/07-evidence/critic-probe.md | критик ловит сеяное нарушение (исход — поймано) |
 | К7.4 | Г2 | tickets/dry-contract/07-evidence/order.md | probe tickets/dry-contract/07-evidence/order.md | Г2 влит после 05 и 06 (строго после вычистки) |
 ## Разбор расхождений
