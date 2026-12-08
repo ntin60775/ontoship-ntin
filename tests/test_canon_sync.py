@@ -2,6 +2,10 @@
 
 Named carrier sets share the anchor mechanics:
 
+- ``spec-genre`` — the spec genre (the contract zone plus the records zone
+  «Решения», no chronicle, decision dates in git): the canon, the method
+  mirror, the producing skill, the two ontology copies and the text-style
+  page; dry-contract ticket 02 added the canon and the mirror;
 - ``quality`` — the quality rule in full: the canon, the testing skill, the
   KB page (docs/reference/testing.md) and the bundle carrier
   (skills/testing/references/quality-rule.md);
@@ -360,8 +364,11 @@ INVARIANT_PRIORITY_CARRIERS = (*METHOD_CARRIERS, CRITIC_SKILL)
 
 # dry-contract ticket 01 («Готово» 1): the spec genre — the contract zone plus
 # the records zone «Решения» — is one wording in the producing skill and the
-# KB carriers. The canon joins the set when ticket 02 replaces it wholesale.
+# KB carriers; ticket 02 adds the canon and the method mirror, so the genre
+# rule has one text in every carrier that states it.
 GENRE_CARRIERS = (
+    REPO / "docs/decisions/ontoship-core.md",
+    REPO / "skills/ship/references/method-phases.md",
     REPO / "skills/grilling/SKILL.md",
     REPO / "docs/ontology.md",
     REPO / "skills/kb-curate/ontology.md",
@@ -497,6 +504,37 @@ def test_anchor_in_every_carrier(set_name: str, anchor: str,
         f"{', '.join(missing)} — reword one carrier without the others; "
         "edit all carriers or none"
     )
+
+
+CANON_AND_MIRROR = (
+    REPO / "docs/decisions/ontoship-core.md",
+    REPO / "skills/ship/references/method-phases.md",
+)
+
+
+def test_canon_genre_and_mirror_parity() -> None:
+    """spec: docs/plans/dry-contract.md#готово — Г1, критерий К2.1: канон
+    описывает жанр спеки (контрактная зона + зона записей «Решения», хроника
+    не пишется, даты решений — git), зеркало method-phases несёт ту же
+    формулировку; на базе молчат оба, паритет красный."""
+    assert _missing_carriers(GENRE_ANCHORS[0], CANON_AND_MIRROR) == [], (
+        "the canon and the method mirror must carry the spec genre wording"
+    )
+
+
+def test_canon_genre_and_mirror_parity_can_fail(tmp_path: Path) -> None:
+    """spec: docs/plans/dry-contract.md#готово — Г1, критерий К2.1: проба
+    паритета жанра — потеря формулировки в каноне или отдельно в зеркале
+    краснит компаратор; на базе формулировки нет, поэтому проба красна и
+    там (посев не находит фразу), — это критерий нового поведения, не
+    инвариант."""
+    for carrier in CANON_AND_MIRROR:
+        mutated = _mutate(carrier.read_text(encoding="utf-8"),
+                          "хроника не пишется", "хроника пишется")
+        seed = tmp_path / carrier.name
+        seed.write_text(mutated, "utf-8")
+        assert _missing_carriers(GENRE_ANCHORS[0], (seed, carrier)) == [
+            seed.as_posix()], f"the probe must redden only {seed.name}"
 
 
 @pytest.mark.parametrize("page,carrier", KB_NAMED_CARRIERS,
