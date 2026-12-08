@@ -4,7 +4,7 @@ title: План-гейт ask-проходом и ограда молчания
 service: _platform
 status: active
 unit: done
-updated: 2026-11-05
+updated: 2026-12-08
 tags: [skills, grilling, plan-gate, ask-tool, contract-tests]
 links:
   relates_to:

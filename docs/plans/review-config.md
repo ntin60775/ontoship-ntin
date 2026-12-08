@@ -4,7 +4,7 @@ title: review-config — проектный конфиг субагентов и
 service: _platform
 status: active
 unit: done
-updated: 2026-11-25
+updated: 2026-12-08
 tags: [plan, review, config, adapters, subagents, critic, ship]
 links:
   relates_to: [../decisions/ontoship-core.md, ../reference/harnesses.md, install-dry-run.md, onto-doc.md]

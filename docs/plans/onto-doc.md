@@ -4,7 +4,7 @@ title: onto-doc — тяжёлая док-часть из оригинала, fa
 service: _platform
 status: active
 unit: done
-updated: 2026-10-30
+updated: 2026-12-08
 tags: [plan, onto-doc, curators, config, workflow, kb]
 links:
   relates_to: [../decisions/ontoship-core.md, review-config.md, evidence-verification.md, ../reference/harnesses.md, ../reference/sources.md]

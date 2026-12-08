@@ -4,7 +4,7 @@ title: registry-source — config единственный источник ма
 service: _platform
 status: active
 unit: done
-updated: 2026-11-25
+updated: 2026-12-08
 tags: [plan, registry, config, single-source, tests, validation]
 links:
   part_of: [README.md]

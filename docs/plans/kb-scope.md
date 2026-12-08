@@ -4,7 +4,7 @@ title: kb-scope — настраиваемый корпус KB в движке G
 service: _platform
 status: active
 unit: done
-updated: 2026-11-11
+updated: 2026-12-08
 tags: [engine, gitmark, lint, corpus, scope, i4, i5]
 links:
   relates_to: [core-kb.md, ../decisions/ontoship-core.md]

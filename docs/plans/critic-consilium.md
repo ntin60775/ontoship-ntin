@@ -4,7 +4,7 @@ title: critic-consilium — консилиум моделей вместо ди�
 service: _platform
 status: active
 unit: done
-updated: 2026-11-25
+updated: 2026-12-08
 tags: [plan, critic, projections, consilium, models, gate]
 links:
   part_of: [README.md]

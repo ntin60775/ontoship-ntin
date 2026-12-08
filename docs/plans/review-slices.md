@@ -4,7 +4,7 @@ title: review-slices — срезы ревью-панели вместо пол�
 service: _platform
 status: archived
 unit: done
-updated: 2026-11-25
+updated: 2026-12-08
 tags: [plan, review, panel, slices, ship, qwen]
 links:
   part_of: [README.md]

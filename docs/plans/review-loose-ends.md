@@ -4,7 +4,7 @@ title: review-loose-ends — закрытие зацепок ревью 03–04 
 service: _platform
 status: active
 unit: done
-updated: 2026-11-01
+updated: 2026-12-08
 tags: [plan, loose-ends, parity, roles, config]
 links:
   relates_to: [onto-doc.md, review-config.md, ../reference/harnesses.md]

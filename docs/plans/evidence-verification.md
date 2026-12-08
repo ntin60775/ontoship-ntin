@@ -4,7 +4,7 @@ title: evidence-verification — артефакт доказательства �
 service: _platform
 status: active
 unit: done
-updated: 2026-10-30
+updated: 2026-12-08
 tags: [plan, testing, evidence, artifacts, do-178c, acceptance]
 links:
   relates_to: [../decisions/ontoship-core.md, ../reference/testing.md, review-config.md, ../reference/review-roles.md]

@@ -4,7 +4,7 @@ title: understanding-check — сверка понимания вместо кв
 service: _platform
 status: active
 unit: done
-updated: 2026-10-30
+updated: 2026-12-08
 tags: [plan, to-tickets, slicing, check]
 links:
   relates_to: [../decisions/ontoship-core.md, workflow-skills.md, evidence-verification.md, onto-doc.md]

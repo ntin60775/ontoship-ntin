@@ -4,7 +4,7 @@ title: deliver — поставка и обновление ядра в прое
 service: _platform
 status: active
 unit: done
-updated: 2026-11-25
+updated: 2026-12-08
 tags: [plan, deliver, install, update, routing, consumer-registry, rollout]
 links:
   part_of: [README.md]

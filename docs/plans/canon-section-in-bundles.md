@@ -4,7 +4,7 @@ title: Секция канона «Три фазы» в бандлах
 service: _platform
 status: active
 unit: done
-updated: 2026-11-04
+updated: 2026-12-08
 tags: [skills, canon, references, delivery, consumer-sufficiency]
 links:
   relates_to:

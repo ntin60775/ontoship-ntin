@@ -459,9 +459,9 @@ plan-маркеров (417 базы + 1 от раздвоения + 2 у нов�
 |---|---|---|---|
 | skills/pack/validate_pack.py | standards-autoship#готово | standards-autoship#Г1 | бандл pack: валидатор — Г1 |
 | skills/pack/run_gates.py | standards-autoship#готово | standards-autoship#Г8 | шаг механических гейтов — Г8 |
-| skills/pack/run_gates.py | standards-autoship#ограничения | standards-autoship#Г8 | контур отказа исполнителя гейтов — Г8 (та же база, что строка 4) |
+| skills/pack/run_gates.py | standards-autoship#ограничения | standards-autoship#Г8 | контур отказа исполнителя гейтов — Г8 (та же база, что строка 4 таблицы `reattribution.md`) |
 | skills/to-tickets/validate_criteria.py | formal-convergence#готово | formal-convergence#Г4 | валидатор формы — Г4 |
-| skills/to-tickets/validate_criteria.py | formal-convergence#определения | formal-convergence#Г4 | разрешимость тест-ида — Г4 (та же база, что строка 51) |
+| skills/to-tickets/validate_criteria.py | formal-convergence#определения | formal-convergence#Г4 | разрешимость тест-ида — Г4 (та же база, что строка 51 таблицы `reattribution.md`) |
 | skills/to-tickets/validate_criteria.py | dry-contract#готово | dry-contract#Г5 | гигиена «Готово» — Г5 |
 
 `invariant:`-маркеры в этих файлах (3, на `core-kb.md#готово`) не

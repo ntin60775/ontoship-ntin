@@ -4,7 +4,7 @@ title: workflow-skills — фазы метода как скиллы
 service: _platform
 status: active
 unit: done
-updated: 2026-11-12
+updated: 2026-12-08
 links:
   relates_to: [../decisions/ontoship-core.md, harness-agnostic.md, ../reference/sources.md, ../reference/testing.md]
 ---

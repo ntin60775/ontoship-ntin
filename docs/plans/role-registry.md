@@ -4,7 +4,7 @@ title: role-registry — машинный источник перечня рол
 service: _platform
 status: active
 unit: done
-updated: 2026-11-01
+updated: 2026-12-08
 tags: [plan, roles, registry, parity, init]
 links:
   relates_to: [review-loose-ends.md, review-config.md, ../reference/review-roles.md]

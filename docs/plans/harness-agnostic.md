@@ -4,7 +4,7 @@ title: harness-agnostic — один project-local корень установк
 service: _platform
 status: active
 unit: done
-updated: 2026-11-25
+updated: 2026-12-08
 links:
   relates_to: [core-kb.md, ../decisions/ontoship-core.md]
 ---

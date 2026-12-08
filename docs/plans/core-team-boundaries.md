@@ -4,7 +4,7 @@ title: core-team-boundaries — разделение метода и веден�
 service: _platform
 status: active
 unit: done
-updated: 2026-11-17
+updated: 2026-12-08
 tags: [plan, boundaries, core, team, chain, contract, canon, migration]
 links:
   part_of: [README.md]

@@ -29,6 +29,11 @@ spec:-якорей на docs/plans/» + test_traceability.
 | К3.2 | Г3 | вывод pytest | pytest tests/test_traceability.py::test_spec_markers_use_gotovo_id | ноль не-Г spec:-якорей на docs/plans/ (на базе красный) |
 | К3.3 | Г3 | tickets/dry-contract/03-evidence/reattribution.md | probe tickets/dry-contract/03-evidence/reattribution.md | 51 переатрибуцирован к Г или invariant: решением оператора |
 | К3.4 | Г3 | вывод pytest | pytest tests/test_traceability.py::test_invariant_target_canon_markers_unchanged | 223 invariant:/27 target:/18 канон spec: целы |
+
+Числа критериев — замер спеки на план-гейте. Живой `target:` — 28: 27
+замера + маркер `01 review P2` из `test_ticket_criteria.py` (тикет 01);
+критерий К3.4 читается как «все целы, счёт вырос только добавленным
+маркером», порог гейта — 28.
 ## Замер и расхождения
 
 Живой замер (regex гварда `tests/test_traceability.py`, база `5d83bcd`)
@@ -61,5 +66,24 @@ spec:-якорей на docs/plans/» + test_traceability.
 | К3.3 | `03-evidence/reattribution.md` | 52 маркера: было → стало → основание; 0 переклассификаций |
 | К3.4 | `tests/test_traceability.py::test_invariant_target_canon_markers_unchanged` | 223 invariant:, 28 target: (27 замера + 1 тикета 01), 18 канон/reference — целы, формы не менялись |
 
-Полный прогон: `1023 passed` (`03-evidence/pytest.log`); `gitmark.py
+Карта всех 417 маркеров базы (было → стало, файл теста и функция) и
+разбор расхождений с замером — `03-evidence/markers.md`. Полный прогон:
+`1023 passed` (`03-evidence/pytest.log`); `gitmark.py
 lint --strict` — чисто.
+
+## Пробелы
+
+- Числа в тексте Г3 спеки (`407 plan-маркеров`, `51 не-Готово`,
+  `27 target:`) — замер на план-гейте; живой замер и причины расхождения
+  названы в разделе «Замер и расхождения». Спеку в этом тикете не
+  правим (указание оператора «не подгоняй»); текст Г3 переписывается в
+  Г7 вместе с корпусом.
+- `docs/plans/kb-scope.md:116` ссылается на `core-kb.md#готово-4`;
+  адрес устарел после нумерации, правка текста закрытой спеки — Г7.
+- Первые строки пунктов «Готово» выросли на длину ID и местами
+  выходят за 80; выравнивание — при следующей содержательной правке
+  носителя (text-style), отдельный коммит переоформления не делается.
+- Вне `tests/`: 6 spec:-маркеров в поставляемых валидаторах
+  (`skills/pack/*.py`, `skills/to-tickets/validate_criteria.py`)
+  приведены тем же адресом — гейт читает `tests/`, поэтому в его счёт
+  они не входят (`03-evidence/markers.md`, раздел «Вне tests/»).

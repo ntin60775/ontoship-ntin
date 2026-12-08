@@ -4,7 +4,7 @@ title: DSH-адаптация — метод на нативных инстру�
 service: _platform
 status: active
 unit: done
-updated: 2026-11-12
+updated: 2026-12-08
 tags: [plan, dsh, harness, review-panel, critic, onto-doc, init, config, live-proof]
 links:
   relates_to:

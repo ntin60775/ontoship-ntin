@@ -4,7 +4,7 @@ title: review-output — сухие находки без эха: контрак
 service: _platform
 status: active
 unit: done
-updated: 2026-11-26
+updated: 2026-12-08
 tags: [plan, review, panel, output, ship, qwen]
 links:
   part_of: [README.md]

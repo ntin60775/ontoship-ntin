@@ -4,7 +4,7 @@ title: install --dry-run — план установки без записи
 service: _platform
 status: active
 unit: done
-updated: 2026-11-25
+updated: 2026-12-08
 tags: [dogfood, install, dry-run]
 links:
   part_of: [README.md]

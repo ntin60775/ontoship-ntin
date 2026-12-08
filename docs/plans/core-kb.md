@@ -4,7 +4,7 @@ title: core-kb — устанавливаемое ядро базы знаний
 service: _platform
 status: active
 unit: done
-updated: 2026-11-11
+updated: 2026-12-08
 links:
   relates_to: [harness-agnostic.md, ../decisions/ontoship-core.md, ../reference/sources.md]
 ---

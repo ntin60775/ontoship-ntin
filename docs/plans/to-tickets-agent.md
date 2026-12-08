@@ -4,7 +4,7 @@ title: to-tickets вызывает агент
 service: _platform
 status: active
 unit: done
-updated: 2026-11-05
+updated: 2026-12-08
 tags: [canon, to-tickets, skills, contract-tests]
 links:
   relates_to:

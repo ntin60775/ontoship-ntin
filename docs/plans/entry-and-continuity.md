@@ -4,7 +4,7 @@ title: entry-and-continuity — вход в метод после установ
 service: _platform
 status: active
 unit: done
-updated: 2026-11-02
+updated: 2026-12-08
 tags: [plan, entry, routing, init, managed-block, continue, hook, polygon]
 links:
   relates_to: [workflow-skills.md, harness-agnostic.md, ../decisions/ontoship-core.md, ../reference/harnesses.md]
