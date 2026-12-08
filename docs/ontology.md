@@ -3,7 +3,7 @@ node_type: reference
 title: Модель онтологии
 service: _platform
 status: active
-updated: 2026-11-19
+updated: 2026-12-08
 tags: [ontology, kb, curation, invariants, node-types]
 links:
   part_of: [README.md]
@@ -26,7 +26,7 @@ links:
 |---|---|---|
 | `index` | индекс папки: что содержит папка и ссылки на её документы | `README.md` каждой папки |
 | `decision` | решение записи: что решили и почему | `docs/decisions/` |
-| `plan` | durable-спека одного юнита: цель, готово, рамки, ограничения, контекст | `docs/plans/` |
+| `plan` | durable-спека одного юнита: контрактная зона (цель, готово, рамки, ограничения, контекст) + зона записей «Решения» (номер/решение/кто); хроника не пишется, даты решений — git | `docs/plans/` |
 | `reference` | durable-знание: тема, источник, правило | `docs/reference/`; `docs/ontology.md` — модель корневого уровня |
 | `runbook` | операционная процедура непрерывности, которую может выполнить оператор | `docs/ops/` |
 | `guide` | how-to под задачу | любая папка `docs/`, где уместно |

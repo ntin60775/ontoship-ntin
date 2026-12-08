@@ -16,6 +16,8 @@ inline mention inside prose or a code literal is not a marker: the guard cannot
 tell a claim from an example there, so those mentions stay out of scope.
 
 spec: docs/decisions/ontoship-core.md#одно правило качества — durable traceability
+spec: docs/plans/dry-contract.md#готово — Г6: одна якорная формулировка
+      правила на спеку, полной записи гейта в спеке нет
 invariant: docs/decisions/ontoship-core.md#одно правило качества — the contract check can fail
 """
 from __future__ import annotations
@@ -26,6 +28,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 TESTS = REPO / "tests"
 ONTOLOGY = REPO / "docs" / "ontology.md"
+SPEC = REPO / "docs" / "plans" / "dry-contract.md"
 
 MARKER_RE = re.compile(
     r'^\s*(?:"""|\'\'\')?(spec|invariant|target):\s*(.+?)\s*(?:"""|\'\'\')?\s*$',
@@ -42,6 +45,25 @@ def _markers(text: str):
     """Yield ``(kind, value)`` for every line-start marker in a module."""
     for match in MARKER_RE.finditer(text):
         yield match.group(1), match.group(2).strip()
+
+
+# «Одно правило — один полный текст» (Г6): the anchor lives in the spec once,
+# the full gate record stays in tickets/<slug>/00-*.
+SINGLE_SOURCE_ANCHOR = "одно правило — один полный текст"
+FULL_GATE_RE = re.compile(r"^##\s+Прогон\s*$", re.MULTILINE)
+
+
+def _single_source_errors(text: str) -> list[str]:
+    """Anchor count and an embedded full gate record in one spec."""
+    errors: list[str] = []
+    pattern = r"\s+".join(
+        re.escape(word) for word in SINGLE_SOURCE_ANCHOR.split())
+    count = len(re.findall(pattern, text, re.IGNORECASE))
+    if count != 1:
+        errors.append(f"anchor occurs {count} times, expected 1")
+    if FULL_GATE_RE.search(text):
+        errors.append("full gate record found (## Прогон)")
+    return errors
 
 
 def _ontology_codes() -> set[str]:
@@ -130,3 +152,21 @@ def test_traceability_guard_can_fail():
     for text, filename, needle in bad:
         errors = _marker_errors(text, filename, codes)
         assert any(needle in error for error in errors), (text, errors)
+
+
+def test_single_source_rule_and_gate_link():
+    """spec: docs/plans/dry-contract.md#готово — Г6: якорная формулировка
+    правила встречается в спеке ровно один раз; полной записи гейта в
+    спеке нет — гейт живёт строкой-ссылкой в tickets/<slug>/00-*. Мутации:
+    дубль якоря и встроенная запись гейта краснят."""
+    text = SPEC.read_text("utf-8")
+    assert _single_source_errors(text) == []
+
+    duplicate = text + "\n- Одно правило — один полный текст.\n"
+    assert any("occurs 2" in error
+               for error in _single_source_errors(duplicate))
+
+    gate = text + ("\n## Прогон\n\n- Дата: 2026-12-08.\n"
+                   "- Вердикт: инварианты сохранены.\n")
+    assert any("full gate record" in error
+               for error in _single_source_errors(gate))
