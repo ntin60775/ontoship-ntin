@@ -35,6 +35,7 @@ CRITERION_ID_RE = re.compile(r"К\d+\.\d+")
 PYTEST_RE = re.compile(r"pytest\s+(\S+)::(\w+)")
 PROBE_RE = re.compile(r"probe\s+(\S+)")
 EVIDENCE_RE = re.compile(r"^(.+)/(\d{2})-evidence/.+")
+LEAD_ID_RE = re.compile(r"^\s*[-*]\s+\*{0,2}Г(\d+)")
 ISO_DATE_RE = re.compile(r"\b20\d{2}-\d{2}-\d{2}\b")
 PAREN_RE = re.compile(r"\([^)]*\)")
 QUOTED_RE = re.compile(r"«[^»]*»")
@@ -72,35 +73,23 @@ def _section(text: str, title: str) -> str | None:
     return "\n".join(body) if found else None
 
 
-def _spec_ids(text: str) -> tuple[list[str], list[str], list[str]]:
-    """ID пунктов «Готово», дубли и пункты без ID."""
-    ids: list[str] = []
-    dups: list[str] = []
-    missing: list[str] = []
-    for line in (_section(text, "## Готово") or "").splitlines():
-        if re.match(r"\s*[-*]\s", line):
-            match = re.search(r"Г(\d+)", line)
-            if match:
-                gid = "Г" + match.group(1)
-                if gid in ids:
-                    dups.append(gid)
-                else:
-                    ids.append(gid)
-            else:
-                missing.append(line.strip()[:60])
-    return ids, dups, missing
-
-
-def _gotovo_blocks(text: str) -> list[tuple[str, str]]:
-    """Пункты «Готово» с ID: полный текст пункта вместе с переносами строк."""
+def _gotovo_blocks(text: str) -> list[tuple[str | None, str]]:
+    """Пункты «Готово»: ID с ведущей строки пункта (None — ID нет) и полный
+    текст с переносами. Пустая строка внутри пункта не рвёт его, когда
+    следующая строка — продолжение с отступом."""
     blocks: list[list[str]] = []
     current: list[str] = []
-    for line in (_section(text, "## Готово") or "").splitlines():
+    lines = (_section(text, "## Готово") or "").splitlines()
+    for index, line in enumerate(lines):
         if re.match(r"\s*[-*]\s", line):
             if current:
                 blocks.append(current)
             current = [line]
         elif not line.strip():
+            following = next((rest for rest in lines[index + 1:]
+                              if rest.strip()), "")
+            if current and following[:1].isspace():
+                continue
             if current:
                 blocks.append(current)
             current = []
@@ -108,13 +97,27 @@ def _gotovo_blocks(text: str) -> list[tuple[str, str]]:
             current.append(line)
     if current:
         blocks.append(current)
-    items: list[tuple[str, str]] = []
+    items: list[tuple[str | None, str]] = []
     for block in blocks:
-        item = "\n".join(block)
-        match = re.search(r"Г(\d+)", item)
-        if match:
-            items.append(("Г" + match.group(1), item))
+        match = LEAD_ID_RE.match(block[0])
+        items.append((f"Г{match.group(1)}" if match else None,
+                      "\n".join(block)))
     return items
+
+
+def _spec_ids(text: str) -> tuple[list[str], list[str], list[str]]:
+    """ID пунктов «Готово», дубли и пункты без ID."""
+    ids: list[str] = []
+    dups: list[str] = []
+    missing: list[str] = []
+    for gid, item in _gotovo_blocks(text):
+        if gid is None:
+            missing.append(item.splitlines()[0].strip()[:60])
+        elif gid in ids:
+            dups.append(gid)
+        else:
+            ids.append(gid)
+    return ids, dups, missing
 
 
 def _gotovo_hygiene(text: str) -> list[tuple[str, str, str]]:
@@ -124,6 +127,8 @@ def _gotovo_hygiene(text: str) -> list[tuple[str, str, str]]:
     упоминание правила, а не строка доказательства."""
     violations: list[tuple[str, str, str]] = []
     for gid, item in _gotovo_blocks(text):
+        if gid is None:
+            continue
         flat = re.sub(r"\s+", " ", item)
         prose = PAREN_RE.sub("", flat)
         date = ISO_DATE_RE.search(prose)

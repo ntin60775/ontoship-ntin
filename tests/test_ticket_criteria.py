@@ -327,8 +327,9 @@ def test_contract_refusals_exit_2(tmp_path: Path):
 
 def test_process_state_in_gotovo_reds(tmp_path: Path):
     """spec: docs/plans/dry-contract.md#готово — Г5: процессное состояние и
-    дата в пункте «Готово» краснят категорией «гигиена»; чистый юнит
-    зелёный."""
+    дата в пункте «Готово» краснят категорией «гигиена»; дата краснит и без
+    процессной фразы; пункт несёт ровно одну строку «Доказательство:» —
+    ноль и две краснят. Чистый юнит зелёный."""
     unit = _unit(tmp_path)
     clean = _run(_args(unit, "--check"))
     assert clean.returncode == 0, _report(unit, "--check")
@@ -342,20 +343,28 @@ def test_process_state_in_gotovo_reds(tmp_path: Path):
     assert "2026-12-08" in report
     assert "Исполнение впереди, приняты" in report
 
+    dates = tmp_path / "date"
+    dates.mkdir()
+    unit = _unit(dates)
+    _edit(unit["spec"], "Наблюдаемое состояние.", "Пункт закрыт 2026-12-08.")
+    result = _run(_args(unit, "--check"))
+    assert result.returncode == 1, result.stdout
+    report = _report(unit, "--check")
+    assert "дата в пункте «Готово»: 2026-12-08" in report
+    assert "процессное состояние" not in report
 
-def test_gotovo_proof_line_hygiene(tmp_path: Path):
-    """spec: docs/plans/dry-contract.md#готово — Г5: пункт «Готово» несёт
-    ровно одну строку «Доказательство:»; ноль и две краснят «гигиену»."""
-    unit = _unit(tmp_path)
+    zero = tmp_path / "proof-zero"
+    zero.mkdir()
+    unit = _unit(zero)
     _edit(unit["spec"],
           "  Доказательство: pytest tests/test_unit.py::test_alpha.\n", "")
     result = _run(_args(unit, "--check"))
     assert result.returncode == 1, result.stdout
     assert "строк «Доказательство:» — 0" in _report(unit, "--check")
 
-    second = tmp_path / "double"
-    second.mkdir()
-    unit = _unit(second)
+    doubled = tmp_path / "proof-two"
+    doubled.mkdir()
+    unit = _unit(doubled)
     _edit(unit["spec"],
           "  Доказательство: pytest tests/test_unit.py::test_beta.",
           "  Доказательство: pytest tests/test_unit.py::test_beta.\n"
@@ -363,6 +372,20 @@ def test_gotovo_proof_line_hygiene(tmp_path: Path):
     result = _run(_args(unit, "--check"))
     assert result.returncode == 1, result.stdout
     assert "строк «Доказательство:» — 2" in _report(unit, "--check")
+
+
+def test_blank_line_inside_gotovo_item_keeps_proof(tmp_path: Path):
+    """target: 01 review P2 — пустая строка внутри пункта «Готово» не рвёт
+    пункт: строка «Доказательство:» с отступом остаётся его частью, гигиена
+    не даёт ложного нуля."""
+    unit = _unit(tmp_path)
+    _edit(unit["spec"],
+          "Наблюдаемое состояние.\n"
+          "  Доказательство: pytest tests/test_unit.py::test_alpha.",
+          "Наблюдаемое состояние.\n\n"
+          "  Доказательство: pytest tests/test_unit.py::test_alpha.")
+    result = _run(_args(unit, "--check"))
+    assert result.returncode == 0, _report(unit, "--check")
 
 
 def test_blockers_word_with_comment_is_no_edge(tmp_path: Path):
@@ -390,12 +413,16 @@ def test_output_is_utf8_in_the_c_locale(tmp_path: Path):
 
 def test_spec_item_without_id_reddens_form(tmp_path: Path):
     """spec: docs/plans/formal-convergence.md#готово — Г4: пункт «Готово» без
-    ID не выпадает молча, а даёт нарушение формы."""
+    ID не выпадает молча, а даёт нарушение формы; упоминание Г<n> в
+    продолжении пункта ID не подменяет."""
     unit = _unit(tmp_path)
-    _edit(unit["spec"], "## Рамки", "- **пункт без ID.** Текст.\n\n## Рамки")
+    _edit(unit["spec"], "## Рамки",
+          "- **пункт без ID.** Смотри Г2 выше.\n\n## Рамки")
     result = _run(_args(unit, "--check"))
     assert result.returncode == 1
-    assert "| форма |" in _report(unit, "--check")
+    report = _report(unit, "--check")
+    assert "| форма |" in report
+    assert "пункт «Готово» без ID" in report
 
 
 def test_foreign_slug_artifact_reddens_artifact(tmp_path: Path):

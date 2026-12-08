@@ -50,7 +50,7 @@ def _markers(text: str):
 # «Одно правило — один полный текст» (Г6): the anchor lives in the spec once,
 # the full gate record stays in tickets/<slug>/00-*.
 SINGLE_SOURCE_ANCHOR = "одно правило — один полный текст"
-FULL_GATE_RE = re.compile(r"^##\s+Прогон\s*$", re.MULTILINE)
+FULL_GATE_RE = re.compile(r"^#{2,3}\s+Прогон\b", re.MULTILINE)
 
 
 def _single_source_errors(text: str) -> list[str]:
@@ -166,7 +166,7 @@ def test_single_source_rule_and_gate_link():
     assert any("occurs 2" in error
                for error in _single_source_errors(duplicate))
 
-    gate = text + ("\n## Прогон\n\n- Дата: 2026-12-08.\n"
+    gate = text + ("\n## Прогон гейта проекций\n\n- Дата: 2026-12-08.\n"
                    "- Вердикт: инварианты сохранены.\n")
     assert any("full gate record" in error
                for error in _single_source_errors(gate))
