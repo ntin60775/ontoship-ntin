@@ -3,11 +3,11 @@ node_type: reference
 title: Ревью-роли — базовый набор и регламент паков
 service: _platform
 status: active
-updated: 2026-12-01
+updated: 2026-12-08
 tags: [review, roles, panel, packs, ship]
 links:
   part_of: [README.md]
-  relates_to: [../plans/review-config.md, ../plans/standards-autoship.md, harnesses.md, pack-contract.md, ../decisions/ontoship-core.md]
+  relates_to: [../plans/review-config.md, ../plans/review-output.md, ../plans/standards-autoship.md, harnesses.md, pack-contract.md, ../decisions/ontoship-core.md]
 ---
 
 # Ревью-роли — базовый набор и регламент паков
@@ -24,9 +24,11 @@ links:
 её в свежем DSH-проекте без ask, когда все маршруты живы (приписка
 2026-11-10 спеки [dsh-adaptation](../plans/dsh-adaptation.md)); роли пака
 получают модели бутстрап-вопросом.
-Вход роли — область роли целиком по контракту: файлы изменения
-(`git diff --name-only <база>..HEAD`, база — коммит до среза) плюс приложенные
-артефакты роли (тикет, спека, лог); артефакты сверх области не передаются.
+Вход роли — область роли целиком по контракту review-output: у каждой роли
+своя область; раздел «Область» роли называет файлы изменения
+(`git diff --name-only <база>..HEAD`, база — коммит до среза) и артефакты;
+унифицированного набора «дифф плюс тикет, спека, лог» нет; артефакты сверх
+области не передаются.
 Выход — вердикт и сухие структурированные находки: приоритет, место и зацепка
 ≤10 слов (слова считаются только в зацепке); без дословного эха входа
 (код/дифф/тикет/спека) и без развёрнутых абзацев — только перечень находок;
@@ -160,6 +162,8 @@ runbook.
 
 - Спека: [review-config.md](../plans/review-config.md) — решения о ролях,
   панели и паках.
+- Контракт вывода и входа: [review-output.md](../plans/review-output.md)
+  — область роли целиком, сухие находки без эха.
 - Спека: [standards-autoship.md](../plans/standards-autoship.md) — паки
   стандартов, гейты как данные, панель из ролей ядра и паков.
 - Контракт паков: [pack-contract.md](pack-contract.md) — API v1, проектный
