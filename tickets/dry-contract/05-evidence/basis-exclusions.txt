@@ -87,13 +87,28 @@ docs/plans/dsh-adaptation.md :: text :: Приписка (решение опе�
 docs/plans/dsh-adaptation.md :: text :: Строка «Недоступный маршрут роли — фолбэк на маршрут сессии с пометкой»
 docs/plans/dsh-adaptation.md :: text :: История не переписывается.
 # review-output: рамка «метрика уточнена той же ревизией по первой пробе» —
-# хроника; сама метрика (цитата ≥5 слов прозы; путь/идентификатор/номера
-# пунктов — место) стоит в «Ограничениях».
+# хроника; норма (цитата ≥5 слов прозы; путь, идентификатор и номера
+# пунктов — место, не цитата) стоит в «Ограничениях» дословно.
 docs/plans/review-output.md :: text :: Метрика сухости уточнена той же ревизией
 # Снятые формы, прошедшие порог по общему словарю: проверять их как
 # сохранённые нельзя — содержание заменено позднейшей припиской/решением 8.
+# Нормы, которые они несли, стоят в действующем тексте: метрика сухости —
+# «Ограничения» review-output; консилиум трёх полных чтений — решение 15 и
+# Г5 standards-autoship; «фолбэка у критика нет» — следствие 4 и
+# «Ограничения» dsh-adaptation.
 docs/plans/review-output.md :: text :: Датированные решения 4, 14 и 15 не переписываются
 docs/plans/standards-autoship.md :: text :: Приписка (решение оператора, юнит critic-consilium)
 docs/plans/dsh-adaptation.md :: text :: Маршруты шести ролей. Все шесть ролей — на
 docs/plans/dsh-adaptation.md :: text :: Уровни: reviewer-spec, reviewer-tests
 docs/plans/dsh-adaptation.md :: text :: Реестр .agents/config.toml, таблица init и её пин правятся
+# dsh-adaptation: промежуточные раскладки маршрутов и их рамки —
+# вытеснены последней припиской (2026-11-11); действующая раскладка в
+# решении 5 и «Ограничениях», подмена маршрута — в следствии 4.
+docs/plans/dsh-adaptation.md :: text :: Стандарт принадлежит DSH: ZCode-ветка
+docs/plans/dsh-adaptation.md :: text :: Приписка (решение оператора, прогон юнита kb-scope)
+docs/plans/dsh-adaptation.md :: text :: Маршрут critic переезжает на qwen-token-plan-max/qwen3.8-max
+docs/plans/dsh-adaptation.md :: text :: Живой каталог: оба маршрута несут
+docs/plans/dsh-adaptation.md :: text :: Пробел: ссылка «равенство сторожит
+docs/plans/dsh-adaptation.md :: text :: Приписка (решение оператора): фолбэк панели
+# dsh-adaptation: ещё одна рамка вытесненной раскладки.
+docs/plans/dsh-adaptation.md :: text :: Приписка (решение оператора).

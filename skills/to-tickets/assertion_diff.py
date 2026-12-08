@@ -248,8 +248,9 @@ def parse_subtract(path: Path) -> list[tuple[str, str, str]]:
 
 def apply_subtract(units: list[Unit], rules: list[tuple[str, str, str]],
                    spec: str) -> tuple[list[Unit], list[tuple[str, str, str]],
-                                       list[str]]:
-    """База без выведенных единиц, применённые правила и неприменимые."""
+                                       list[str], int]:
+    """База без выведенных единиц, применённые правила, неприменимые и
+    число выведенных единиц (правило может снять несколько утверждений)."""
     dropped: set[int] = set()
     applied: list[tuple[str, str, str]] = []
     unused: list[str] = []
@@ -270,7 +271,7 @@ def apply_subtract(units: list[Unit], rules: list[tuple[str, str, str]],
         dropped.update(hits)
         applied.append((rule_spec, kind, value))
     kept = [unit for index, unit in enumerate(units) if index not in dropped]
-    return kept, applied, unused
+    return kept, applied, unused, len(dropped)
 
 
 def compare(base: list[Unit], live: list[Unit], threshold: float) -> list[Match]:
@@ -302,7 +303,7 @@ def _excerpt(text: str, width: int = 78) -> str:
 def _spec_paragraph(spec: str, results: list[Match], threshold: float,
                     applied: list[tuple[str, str, str]],
                     unused: list[str], details: bool,
-                    live_texts: set[str]) -> list[str]:
+                    live_texts: set[str], dropped_units: int) -> list[str]:
     lost = [match for match in results if match.coverage < threshold]
     changed = [match for match in results
                if match.coverage >= threshold and match.unit.text not in live_texts]
@@ -310,7 +311,8 @@ def _spec_paragraph(spec: str, results: list[Match], threshold: float,
              f"утверждений в базисе: {len(results)}; сохранено: "
              f"{len(results) - len(lost)}; потерь: {len(lost)}; "
              f"текст изменён: {len(changed)}; "
-             f"выведено правилами: {len(applied)}", ""]
+             f"выведено: {dropped_units} утверждений "
+             f"({len(applied)} правил)", ""]
     if applied:
         lines += ["Выведено из базиса:", ""]
         lines += [f"- {kind}: {value}" for _, kind, value in applied]
@@ -388,7 +390,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"assertion_diff: {error}", file=sys.stderr)
             return 2
         base = extract_units(before_text)
-        base, applied, unused = apply_subtract(base, rules, spec)
+        base, applied, unused, dropped_units = apply_subtract(base, rules, spec)
         if unused:
             print(f"assertion_diff: {spec}: правило выведения не совпало "
                   f"ни с одной единицей: {unused[0]}", file=sys.stderr)
@@ -399,7 +401,7 @@ def main(argv: list[str] | None = None) -> int:
         failed = failed or bool(lost)
         report += _spec_paragraph(spec, results, args.threshold, applied,
                                   unused, args.details,
-                                  {unit.text for unit in live})
+                                  {unit.text for unit in live}, dropped_units)
         for match in lost:
             print(f"✗ {spec} :: {match.coverage:.2f} :: "
                   f"{_excerpt(match.unit.text, 100)}")

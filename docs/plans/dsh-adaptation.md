@@ -153,10 +153,10 @@ ship. `workflow` для онто-дока не используется: его 
    линками от чекаута-источника;
    определения ролей в `.zcode/agents/` не нужны; сверка маршрутов — по
    `list_subagent_models`.
-7. **Legacy-поправки.** `docs/plans/review-config.md` получает приписку:
-   решение 6 действует для ZCode, DSH — первый класс;
-   `docs/plans/onto-doc.md` — приписку: DSH-прогон идёт через
-   `subagent`-fan-out, ZCode-файл `.dwf.ts` остаётся.
+7. **Legacy-поправки.** `docs/plans/review-config.md`: решение 6
+   действует для ZCode, DSH — первый класс; `docs/plans/onto-doc.md`:
+   DSH-прогон идёт через `subagent`-fan-out, ZCode-файл `.dwf.ts`
+   остаётся.
 8. **Релиз вне рамок.** Версия ZCode-плагина и пин маркета не меняются;
    общие тексты скиллов уедут в ZCode-канал отдельным релизом, когда
    оператор его назовёт.
