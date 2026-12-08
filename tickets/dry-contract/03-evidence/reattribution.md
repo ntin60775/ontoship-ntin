@@ -14,6 +14,12 @@ target: (28) не переклассифицировались — форм не
 или решений, адрес — ведущий пункт прозы маркера; остальные названы в
 колонке «основание».
 
+Решение оператора 2026-12-08 (получено после ревью-панели): два маркера
+`core-kb` — модуль `test_skill_kb_curate.py` и тест модели онтологии —
+переклассифицированы в `invariant: I2`: пункта «Готово», который нёс бы
+их утверждение, у юнита нет. Это единственные две переклассификации;
+остальные 50 строк — переатрибуция доказательства к пункту «Готово».
+
 | # | тест | было | стало | основание |
 |---|---|---|---|---|
 | 1 | test_baseline_standards.py::модуль | standards-autoship#решения | standards-autoship#Г4 | решения 8–9 (приоритет норм, базовые стандарты) — документ `baseline-standards.md` и его утверждение: Г4 |
@@ -38,10 +44,10 @@ target: (28) не переклассифицировались — форм не
 | 20 | test_skill_init.py::test_harness_is_dsh_only | dsh-adaptation#решения | dsh-adaptation#Г2 | следствие 2: харнесс определяется инструментом хоста, без него init останавливается — раскладка init на DSH, Г2 |
 | 21 | test_skill_init.py::test_bootstrap_carries_the_standard_layout | dsh-adaptation#решения | dsh-adaptation#Г2 | стандартная раскладка шести ролей пишется init — Г2 |
 | 22 | test_skill_init.py::test_existing_config_is_untouched_and_a_new_role_is_a_named_gap | review-config#ограничения | review-config#Г3 | новая роль ядра при существующем конфиге — названный пропуск init, Г3 |
-| 23 | test_skill_kb_curate.py::модуль | core-kb#рамки | core-kb#Г1 | Г1 называет три бандла канала установки; содержимое бандла `kb-curate` — предпосылка его поставки |
+| 23 | test_skill_kb_curate.py::модуль | core-kb#рамки | `invariant: I2` | решение оператора 2026-12-08: утверждение (правила куратора и модель онтологии) не несёт ни один пункт «Готово» core-kb; форма `invariant: I2` (словарь типов) его несёт |
 | 24 | test_skill_kb_curate.py::test_skill_is_a_discoverable_directory_bundle | core-kb#рамки | core-kb#Г5 | directory bundle с frontmatter — предпосылка видимости, Г5 |
 | 25 | test_skill_kb_curate.py::test_invariant_table_is_exactly_the_core_set | core-kb#рамки | core-kb#Г4 | «I7 вне ядра» — утверждение Г4 о урезанном ядре |
-| 26 | test_skill_kb_curate.py::test_ontology_resolves_overlapping_types_and_named_sources | core-kb#рамки | core-kb#Г3 | правила словаря (строки типов, относительность ссылок) — определение ошибок I1/I4, которые доказывает Г3; отдельного пункта модель онтологии не имеет |
+| 26 | test_skill_kb_curate.py::test_ontology_resolves_overlapping_types_and_named_sources | core-kb#рамки | `invariant: I2` | решение оператора 2026-12-08: модель онтологии (строки типов, правило приоритета, относительные ссылки, словарь сервиса) не имеет пункта «Готово»; форма `invariant: I2` его несёт |
 | 27 | test_skill_kb_search.py::модуль | core-kb#рамки | core-kb#Г5 | bundle `kb-search` с frontmatter — предпосылка видимости в каталоге, Г5 |
 | 28 | test_skill_kb_search.py::модуль | core-kb#ограничения | core-kb#Г4 | «никаких inventory/serve/реестров» — Г4; frontmatter — условие видимости (Г5) |
 | 29 | test_skill_kb_search.py::test_skill_is_a_discoverable_directory_bundle | core-kb#рамки | core-kb#Г5 | то же: bundle `kb-search` — Г5 |
@@ -74,7 +80,7 @@ target: (28) не переклассифицировались — форм не
 — `#определения` → Г4); они не входят в счёт 52: гейт и замер спеки
 читают `tests/`.
 
-Итог: 52 маркера tests/ переатрибуцированы, все — к пункту «Готово»
-своего юнита; переклассификаций в `invariant:` — ноль, вопрос оператору
-не требуется. Каждый адрес резолвится: валидатор
+Итог: 52 маркера tests/ закрыты — 50 переатрибуцированы к пункту
+«Готово» своего юнита, 2 переклассифицированы в `invariant: I2` решением
+оператора 2026-12-08. Каждый адрес резолвится: валидатор
 `test_spec_markers_use_gotovo_id` — 0 не-Г якорей на `docs/plans/`.

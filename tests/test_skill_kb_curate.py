@@ -1,7 +1,8 @@
 """Contract for the kb-curate skill and the shipped ontology model.
 
-spec: docs/plans/core-kb.md#Г1 — skills/kb-curate/SKILL.md and ontology.md;
-      CREATE/UPDATE/DEPRECATE/LINK/REINDEX
+invariant: I2 — skills/kb-curate/SKILL.md and ontology.md;
+      CREATE/UPDATE/DEPRECATE/LINK/REINDEX (переклассифицировано решением
+      оператора 2026-12-08: пункта «Готово» у юнита нет, spec: снят)
 spec: docs/plans/dry-contract.md#Г1 — Г1: тип `plan` — контрактная зона
       и зона записей «Решения»; обе копии онтологии несут одну формулировку
 invariant: I2 — docs/ontology.md is the single type vocabulary
@@ -359,10 +360,11 @@ def test_invariant_table_is_exactly_the_core_set(gm):
 
 
 def test_ontology_resolves_overlapping_types_and_named_sources():
-    """spec: docs/plans/core-kb.md#Г3 — the model stays a dictionary: the
-    type rows carry their differentia, one priority rule follows the table,
-    link paths are document-relative and the service vocabulary is named
-    (logika K2, K5, K6, K8)."""
+    """invariant: I2 — the model stays a dictionary: the type rows carry
+    their differentia, one priority rule follows the table, link paths are
+    document-relative and the service vocabulary is named (logika K2, K5,
+    K6, K8). Переклассифицировано решением оператора 2026-12-08: пункта
+    «Готово» под это утверждение нет."""
     for path in (PROJECT, SHIPPED):
         assert _model_errors(path.read_text("utf-8")) == [], path
     project_body = _body_from_text(PROJECT.read_text("utf-8"))

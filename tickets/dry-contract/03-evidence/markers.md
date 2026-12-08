@@ -311,13 +311,13 @@ test_block_is_verbatim_and_has_one_marker_pair`) нёс два адреса пл
 | 281 | test_skill_init.py::test_team_bundle_is_named_by_reference | core-team-boundaries#готово | core-team-boundaries#Г3 |
 | 282 | test_skill_init.py::test_team_reference_contract_can_fail | core-team-boundaries#готово | core-team-boundaries#Г3 |
 | 283 | test_skill_init.py::test_new_file_newline_rule_is_pinned_and_mutation_reddens | entry-and-continuity#готово | entry-and-continuity#Г2 |
-| 284 | test_skill_kb_curate.py::модуль | core-kb#рамки | core-kb#Г1 |
+| 284 | test_skill_kb_curate.py::модуль | core-kb#рамки | `invariant: I2` (решение оператора) |
 | 285 | test_skill_kb_curate.py::модуль | dry-contract#готово | dry-contract#Г1 |
 | 286 | test_skill_kb_curate.py::test_skill_is_a_discoverable_directory_bundle | core-kb#рамки | core-kb#Г5 |
 | 287 | test_skill_kb_curate.py::test_kb_curate_links_the_scope_rule_without_retelling_it | kb-scope#готово-8 | kb-scope#Г8 |
 | 288 | test_skill_kb_curate.py::test_plan_genre_ontology_parity | dry-contract#готово | dry-contract#Г1 |
 | 289 | test_skill_kb_curate.py::test_invariant_table_is_exactly_the_core_set | core-kb#рамки | core-kb#Г4 |
-| 290 | test_skill_kb_curate.py::test_ontology_resolves_overlapping_types_and_named_sources | core-kb#рамки | core-kb#Г3 |
+| 290 | test_skill_kb_curate.py::test_ontology_resolves_overlapping_types_and_named_sources | core-kb#рамки | `invariant: I2` (решение оператора) |
 | 291 | test_skill_kb_curate.py::test_repository_kb_passes_lint_without_errors | core-kb#готово-6 | core-kb#Г6 |
 | 292 | test_skill_kb_curate.py::test_demo_doc_passes_then_i1_and_i4_fail_strict | core-kb#готово-3 | core-kb#Г3 |
 | 293 | test_skill_kb_search.py::модуль | core-kb#рамки | core-kb#Г5 |
@@ -446,9 +446,12 @@ test_block_is_verbatim_and_has_one_marker_pair`) нёс два адреса пл
 | 416 | test_traceability.py::модуль | dry-contract#готово | dry-contract#Г6 |
 | 417 | test_traceability.py::test_single_source_rule_and_gate_link | dry-contract#готово | dry-contract#Г6 |
 
-Итого конвертировано: 417 маркеров базы (407 замера + 10 тикетов 01/02); несогласованных
-(не-Г) среди них — ноль. Живой счёт после тикета: 420
-plan-маркеров (417 базы + 1 от раздвоения + 2 у новых гейтов).
+Итого: 417 маркеров базы (407 замера + 10 тикетов 01/02) закрыты —
+415 plan-адресов и 2 маркера, переклассифицированных в `invariant: I2`
+решением оператора 2026-12-08 (строки 284 и 290); несогласованных (не-Г)
+среди plan-адресов — ноль. Живой счёт после тикета: 418 plan-маркеров
+(417 базы + 1 от раздвоения + 2 у новых гейтов − 2 переклассифицированных)
+и 225 `invariant:`.
 
 ## Вне `tests/`: поставляемые валидаторы
 
