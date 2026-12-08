@@ -22,6 +22,9 @@ spec: docs/plans/standards-autoship.md#готово — «Готово» 5: вы
 называет проекции следующим шагом после план-гейта; отчёт триажа — запись
 гейта проекций, без неё нарезка не идёт; снятая формулировка «критик после
 нарезки» под запретом
+spec: docs/plans/dry-contract.md#готово — Г1: выход grilling — спека жанра:
+контрактная зона и зона записей «Решения»; хроника не пишется, даты
+решений — git
 invariant: docs/decisions/ontoship-core.md#три фазы — the agent never answers for the operator
 invariant: docs/plans/harness-agnostic.md#готово — skill texts name no harness root
 """
@@ -44,7 +47,7 @@ REQUIRED_PHRASES = (
     "сломал скилл",
     "молчание оператора — не согласие",
     "docs/plans/<slug>.md",
-    "цель / готово / рамки / ограничения / контекст",
+    "цель, готово, рамки, ограничения, контекст",
     "план-гейт",
     "один вопрос на тикет",
     "ask-инструмент хоста",
@@ -98,6 +101,21 @@ PROJECTION_CONTRADICTIONS = (
     "проекции после нарезки",
 )
 RETIRED_CRITIC_PHRASE = "критик после нарезки"
+
+# Spec genre (dry-contract ticket 01, «Готово» 1): a spec is the contract zone
+# (Цель / Готово / Рамки / Ограничения / Контекст) plus the records zone
+# «Решения» (номер/решение/кто); chronicle is not written, decision dates
+# live in git.
+GENRE_PHRASES = (
+    "жанр спеки",
+    "контрактная зона",
+    "цель, готово, рамки, ограничения, контекст",
+    "зона записей «решения»",
+    "номер/решение/кто",
+    "хроника не пишется",
+    "даты решений — git",
+    "инцидент — ссылка на ишью",
+)
 
 # Triviality filter (team-profiles ticket 14, decision 23): under full
 # requirements the agent settles trivial reversible forks itself and names
@@ -221,6 +239,9 @@ def _contract_errors(text: str) -> list[str]:
         errors.append("exit: the projection step must follow the plan gate item")
     if proj_at >= 0 and slice_at >= 0 and slice_at < proj_at:
         errors.append("exit: slicing must follow the projection step")
+    for phrase in GENRE_PHRASES:
+        if phrase not in proofread:
+            errors.append(f"exit: missing genre phrase {phrase!r}")
     if RETIRED_CRITIC_PHRASE in lowered:
         errors.append(f"body: retired phrase {RETIRED_CRITIC_PHRASE!r}")
     rounds = re.sub(r"\s+", " ", _section(body, TRIVIALITY_HEADING).lower())
@@ -258,7 +279,8 @@ def test_skill_carries_the_interview_mechanism():
     lowered = re.sub(r"\s+", " ", body.lower())
     for phrase in ("дерево дизайна", "фронтир", "рекомендованный ответ",
                    "ask-инструмент хоста",
-                   "docs/plans/<slug>.md", "цель / готово / рамки / ограничения / контекст",
+                   "docs/plans/<slug>.md",
+                   "цель, готово, рамки, ограничения, контекст",
                    "план-гейт"):
         assert phrase in lowered, f"the mechanism phrase {phrase!r} is missing"
 
@@ -747,6 +769,24 @@ def test_triviality_filter_contract():
     assert any("description lost the triviality filter clause" in error
                for error in _contract_errors(mutated_desc)), \
         _contract_errors(mutated_desc)
+
+
+def test_spec_genre_contract_and_records_zones():
+    """spec: docs/plans/dry-contract.md#готово — Г1: выход grilling отдаёт
+    спеку жанра: контрактная зона (цель, готово, рамки, ограничения,
+    контекст) + зона записей «Решения» (номер/решение/кто); хроника не
+    пишется, даты решений — git. Мутации: снятие каждой якорной фразы
+    краснит контракт."""
+    text = SKILL.read_text("utf-8")
+    assert _contract_errors(text) == []
+    body = _parse(text)[1]
+    exit_text = re.sub(r"\s+", " ", _section(body, EXIT_HEADING).lower())
+    for phrase in GENRE_PHRASES:
+        assert phrase in exit_text, f"the phrase {phrase!r} left the exit"
+        mutated = _remove_phrase(text, phrase)
+        assert mutated != text, f"the needle {phrase!r} matched nothing"
+        assert any("missing genre phrase" in error
+                   for error in _contract_errors(mutated)), phrase
 
 
 def test_spec_items_carry_gotovo_ids() -> None:

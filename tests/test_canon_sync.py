@@ -358,7 +358,23 @@ INVARIANT_PRIORITY_ANCHORS = (
 )
 INVARIANT_PRIORITY_CARRIERS = (*METHOD_CARRIERS, CRITIC_SKILL)
 
+# dry-contract ticket 01 («Готово» 1): the spec genre — the contract zone plus
+# the records zone «Решения» — is one wording in the producing skill and the
+# KB carriers. The canon joins the set when ticket 02 replaces it wholesale.
+GENRE_CARRIERS = (
+    REPO / "skills/grilling/SKILL.md",
+    REPO / "docs/ontology.md",
+    REPO / "skills/kb-curate/ontology.md",
+    REPO / "docs/reference/text-style.md",
+)
+GENRE_ANCHORS = (
+    "контрактная зона (цель, готово, рамки, ограничения, контекст) + "
+    "зона записей «Решения» (номер/решение/кто); хроника не пишется, "
+    "даты решений — git",
+)
+
 SETS = (
+    ("spec-genre", GENRE_CARRIERS, GENRE_ANCHORS),
     ("quality", QUALITY_CARRIERS, QUALITY_ANCHORS),
     ("panel-rules", PANEL_CARRIERS, PANEL_ANCHORS),
     ("panel-run", PANEL_RUN_CARRIERS, PANEL_RUN_ANCHORS),
@@ -473,7 +489,7 @@ def test_anchor_in_every_carrier(set_name: str, anchor: str,
             "anchor tuples (QUALITY_ANCHORS / PANEL_ANCHORS / PANEL_RUN_"
             "ANCHORS / PANEL_INTRO_ANCHORS / ONTODOC_ANCHORS / METHOD_"
             "ANCHORS / BOUNDARIES_ANCHORS / DSH_BOUNDARIES_ANCHORS / "
-            "PACK_CONTRACT_ANCHORS / GUARD_ANCHORS) "
+            "PACK_CONTRACT_ANCHORS / GUARD_ANCHORS / GENRE_ANCHORS) "
             "in this test"
         )
     assert not missing, (

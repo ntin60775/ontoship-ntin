@@ -2,6 +2,8 @@
 
 spec: docs/plans/core-kb.md#рамки — skills/kb-curate/SKILL.md and ontology.md;
       CREATE/UPDATE/DEPRECATE/LINK/REINDEX
+spec: docs/plans/dry-contract.md#готово — Г1: тип `plan` — контрактная зона
+      и зона записей «Решения»; обе копии онтологии несут одну формулировку
 invariant: I2 — docs/ontology.md is the single type vocabulary
 invariant: I8 — project and shipped ontology bodies agree from the first `## `
 invariant: I1/I4 — a curated doc passes; removing its type or breaking its link fails
@@ -224,6 +226,43 @@ def _body_from_first_h2(path: Path) -> str:
     return _body_from_text(path.read_text("utf-8"))
 
 
+# The spec genre (dry-contract ticket 01, «Готово» 1): the plan row states the
+# contract zone plus the records zone «Решения», and the chronicle ban with
+# decision dates in git. Both ontology copies carry one wording (I8).
+GENRE_NEEDLES = (
+    "контрактная зона",
+    "зона записей «решения»",
+    "номер/решение/кто",
+    "хроника не пишется",
+    "даты решений — git",
+)
+
+
+def _type_row(text: str, node_type: str) -> str:
+    """The normalized `node_type` row of one ontology text; empty when absent."""
+    for line in text.splitlines():
+        match = TYPE_ROW.match(line)
+        if match and match.group(1) == node_type:
+            return re.sub(r"\s+", " ", line).lower()
+    return ""
+
+
+def _plan_genre_errors(project_text: str, shipped_text: str) -> list[str]:
+    """I8 body parity plus the plan-genre wording in both copies."""
+    errors: list[str] = []
+    if _body_from_text(project_text) != _body_from_text(shipped_text):
+        errors.append("I8: project and shipped ontology bodies differ")
+    for label, text in (("project", project_text), ("shipped", shipped_text)):
+        row = _type_row(text, "plan")
+        if not row:
+            errors.append(f"{label}: no plan row")
+            continue
+        for needle in GENRE_NEEDLES:
+            if needle not in row:
+                errors.append(f"{label}: plan row misses {needle!r}")
+    return errors
+
+
 def _drop_phrase(text: str, phrase: str) -> str:
     """Remove every occurrence of a phrase regardless of line wrapping."""
     pattern = re.escape(phrase).replace("\\ ", r"\s+")
@@ -290,6 +329,22 @@ def test_project_and_shipped_ontology_bodies_agree(gm):
     assert project, "docs/ontology.md has no `## ` body"
     assert project == shipped
     assert gm.ontology_twin_issues(REPO) == []
+
+
+def test_plan_genre_ontology_parity():
+    """spec: docs/plans/dry-contract.md#готово — Г1: тип `plan` — контрактная
+    зона и зона записей «Решения» (номер/решение/кто); хроника не пишется,
+    даты решений — git. Обе копии онтологии (I8-паритет) несут одну
+    формулировку; мутация одной копии краснит и паритет, и жанр."""
+    project = PROJECT.read_text("utf-8")
+    shipped = SHIPPED.read_text("utf-8")
+    assert _plan_genre_errors(project, shipped) == []
+
+    mutated = _drop_phrase(project, "зона записей «Решения» (номер/решение/кто);")
+    assert mutated != project, "the genre needle matched nothing"
+    errors = _plan_genre_errors(mutated, shipped)
+    assert any("bodies differ" in error for error in errors), errors
+    assert any("misses" in error for error in errors), errors
 
 
 def test_invariant_table_is_exactly_the_core_set(gm):

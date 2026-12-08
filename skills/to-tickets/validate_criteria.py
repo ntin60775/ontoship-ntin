@@ -8,6 +8,10 @@
 `| категория | место | утверждение |`; отказ контракта (нет спеки, нет
 каталога тикетов, usage-ошибка) — именованный отказ: stderr, exit 2,
 stdout пустой. Вывод в UTF-8 независимо от локали (идиома cli-utf8).
+Гигиена «Готово» (Г5 dry-contract): пункт несёт одну строку
+«Доказательство:»; процессное состояние или дата в утверждении — нарушение
+категории «гигиена». Скобки — слой ссылок (пути, тест-иды, имена
+артефактов), дата в них не утверждение о состоянии и не краснеет.
 Валидатор проверяет форму и разрешимость, не истинность: ожидание
 доказывает исполнение вместе с прочитанным артефактом.
 
@@ -15,6 +19,8 @@ spec: docs/plans/formal-convergence.md#готово — Г4: валидатор 
       покрытия, рёбер и демо-пути; записи гейтов, коды выхода
 spec: docs/plans/formal-convergence.md#определения — разрешимость
       критерия, покрытие; машинное закрытие — непустой артефакт
+spec: docs/plans/dry-contract.md#готово — Г5: гигиена «Готово» —
+      процессное состояние/дата и одна строка «Доказательство:»
 invariant: docs/plans/core-kb.md#готово — движки метода только stdlib
 target: cli-utf8 — вывод в UTF-8 независимо от локали
 """
@@ -29,6 +35,18 @@ CRITERION_ID_RE = re.compile(r"К\d+\.\d+")
 PYTEST_RE = re.compile(r"pytest\s+(\S+)::(\w+)")
 PROBE_RE = re.compile(r"probe\s+(\S+)")
 EVIDENCE_RE = re.compile(r"^(.+)/(\d{2})-evidence/.+")
+LEAD_ID_RE = re.compile(r"^\s*[-*]\s+\*{0,2}Г(\d+)")
+ISO_DATE_RE = re.compile(r"\b20\d{2}-\d{2}-\d{2}\b")
+PAREN_RE = re.compile(r"\([^)]*\)")
+QUOTED_RE = re.compile(r"«[^»]*»")
+PROCESS_STATE_RE = re.compile(
+    r"\bпринят[аоы]?\b"
+    r"|исполнение (?:впереди|в работе)"
+    r"|включается после"
+    r"|следующий шаг"
+    r"|нарезка (?:пройдена|впереди|позади)"
+    r"|гейт пройден",
+    re.IGNORECASE)
 
 
 def force_utf8_output() -> None:
@@ -55,23 +73,79 @@ def _section(text: str, title: str) -> str | None:
     return "\n".join(body) if found else None
 
 
+def _gotovo_blocks(text: str) -> list[tuple[str | None, str]]:
+    """Пункты «Готово»: ID с ведущей строки пункта (None — ID нет) и полный
+    текст с переносами. Пустая строка внутри пункта не рвёт его, когда
+    следующая строка — продолжение с отступом."""
+    blocks: list[list[str]] = []
+    current: list[str] = []
+    lines = (_section(text, "## Готово") or "").splitlines()
+    for index, line in enumerate(lines):
+        if re.match(r"\s*[-*]\s", line):
+            if current:
+                blocks.append(current)
+            current = [line]
+        elif not line.strip():
+            following = next((rest for rest in lines[index + 1:]
+                              if rest.strip()), "")
+            if current and following[:1].isspace():
+                continue
+            if current:
+                blocks.append(current)
+            current = []
+        elif current:
+            current.append(line)
+    if current:
+        blocks.append(current)
+    items: list[tuple[str | None, str]] = []
+    for block in blocks:
+        match = LEAD_ID_RE.match(block[0])
+        items.append((f"Г{match.group(1)}" if match else None,
+                      "\n".join(block)))
+    return items
+
+
 def _spec_ids(text: str) -> tuple[list[str], list[str], list[str]]:
     """ID пунктов «Готово», дубли и пункты без ID."""
     ids: list[str] = []
     dups: list[str] = []
     missing: list[str] = []
-    for line in (_section(text, "## Готово") or "").splitlines():
-        if re.match(r"\s*[-*]\s", line):
-            match = re.search(r"Г(\d+)", line)
-            if match:
-                gid = "Г" + match.group(1)
-                if gid in ids:
-                    dups.append(gid)
-                else:
-                    ids.append(gid)
-            else:
-                missing.append(line.strip()[:60])
+    for gid, item in _gotovo_blocks(text):
+        if gid is None:
+            missing.append(item.splitlines()[0].strip()[:60])
+        elif gid in ids:
+            dups.append(gid)
+        else:
+            ids.append(gid)
     return ids, dups, missing
+
+
+def _gotovo_hygiene(text: str) -> list[tuple[str, str, str]]:
+    """Гигиена пункта «Готово» (Г5): одна строка «Доказательство:», без
+    процессного состояния и даты в утверждении. Скобки — слой ссылок,
+    поэтому дата в них состоянием не считается; маркер в «ёлочках» —
+    упоминание правила, а не строка доказательства."""
+    violations: list[tuple[str, str, str]] = []
+    for gid, item in _gotovo_blocks(text):
+        if gid is None:
+            continue
+        flat = re.sub(r"\s+", " ", item)
+        prose = PAREN_RE.sub("", flat)
+        date = ISO_DATE_RE.search(prose)
+        if date:
+            violations.append(("гигиена", gid,
+                               f"дата в пункте «Готово»: {date.group(0)}"))
+        states = [match.group(0) for match in PROCESS_STATE_RE.finditer(prose)]
+        if states:
+            violations.append(("гигиена", gid,
+                               "процессное состояние в пункте «Готово»: "
+                               f"{', '.join(states)}"))
+        proofs = QUOTED_RE.sub("", flat).count("Доказательство:")
+        if proofs != 1:
+            violations.append(("гигиена", gid,
+                               f"строк «Доказательство:» — {proofs}, "
+                               "ожидается одна"))
+    return violations
 
 
 def _node_exists(path: Path, test: str) -> bool:
@@ -120,6 +194,7 @@ def validate(spec_text: str, tickets_dir: Path, root: Path,
     for item in missing:
         violations.append(("форма", "спека",
                            f"пункт «Готово» без ID Г<n>: {item}"))
+    violations.extend(_gotovo_hygiene(spec_text))
     spec_set = set(spec_ids)
     try:
         prefix = tickets_dir.resolve().relative_to(root.resolve()).as_posix()
