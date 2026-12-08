@@ -25,7 +25,7 @@ spec: docs/plans/core-team-boundaries.md#Г1 — «Готово» 1, триаж 
 spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3, триаж G10/S3:
       chain выведен из ядра (SKILLS без chain, skills/chain снят); --check
       находит выведенный бандл по образцу legacy_warnings и не удаляет его
-invariant: docs/plans/harness-agnostic.md#готово — install writes <project>/.agents/skills and clears legacy entries (ревизия 2026-11-25: symlinks removed, real copies archived and removed); symlinked roots pointing elsewhere are never followed; --check is read-only and deletes nothing
+invariant: docs/plans/harness-agnostic.md#готово — install writes <project>/.agents/skills and clears legacy entries (symlinks removed, real copies archived and removed); symlinked roots pointing elsewhere are never followed; --check is read-only and deletes nothing
 """
 from __future__ import annotations
 
@@ -523,9 +523,9 @@ def test_check_warns_about_legacy_entries_without_deleting_them(project: Path) -
 def test_install_removes_legacy_symlinks_to_the_producer(
     project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """invariant: docs/plans/harness-agnostic.md#готово (ревизия 2026-11-25) —
-    install removes legacy symlinks pointing into the producer; real directories
-    not named after bundles, foreign targets and the producer itself are never
+    """invariant: docs/plans/harness-agnostic.md#готово — install removes
+    legacy symlinks pointing into the producer; real directories not named
+    after bundles, foreign targets and the producer itself are never
     touched."""
     monkeypatch.setenv("HOME", str(tmp_path))
     producer_before = {k: v for k, v in tree(REPO / "skills").items()
@@ -570,8 +570,8 @@ def test_install_removes_legacy_symlinks_to_the_producer(
 
 
 def test_copy_install_removes_legacy_symlinks(project: Path) -> None:
-    """spec: docs/plans/harness-agnostic.md#Г1 — приписка ревизии legacy
-    2026-11-25: install-режимы (link/copy) сносят legacy-симлинки на продюсера."""
+    """spec: docs/plans/harness-agnostic.md#Г1 — install-режимы (link/copy)
+    сносят legacy-симлинки, указывающие в `skills/` продюсера."""
     dsh = project / ".dsh" / "skills"
     dsh.mkdir(parents=True)
     os.symlink(REPO / "skills" / "kb-search", dsh / "kb-search")
@@ -589,8 +589,8 @@ def test_copy_install_removes_legacy_symlinks(project: Path) -> None:
 
 
 def test_pack_install_does_not_touch_legacy_roots(project: Path) -> None:
-    """invariant: docs/plans/harness-agnostic.md#готово — приписка ревизии legacy
-    2026-11-25: --pack-установка legacy-корни не трогает."""
+    """invariant: docs/plans/harness-agnostic.md#готово — --pack-установка
+    legacy-корни не трогает."""
     dsh = project / ".dsh" / "skills"
     dsh.mkdir(parents=True)
     os.symlink(REPO / "skills" / "kb-search", dsh / "kb-search")
@@ -605,9 +605,9 @@ def test_pack_install_does_not_touch_legacy_roots(project: Path) -> None:
 def test_install_archives_and_removes_real_legacy_copies(
     project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """spec: docs/plans/harness-agnostic.md#Г1 — приписка ревизии legacy
-    2026-11-25 (второе решение оператора): реальные legacy-копии бандлов
-    сносятся install-режимами с архивом; знание форка переживает снос."""
+    """spec: docs/plans/harness-agnostic.md#Г1 — реальные legacy-копии
+    бандлов сносятся install-режимами с архивом; знание форка переживает
+    снос."""
     monkeypatch.setenv("HOME", str(tmp_path))
     legacy = project / ".dsh" / "skills" / "kb-search"
     legacy.mkdir(parents=True)
@@ -664,8 +664,8 @@ def test_install_archive_keeps_same_named_copies_from_different_roots(
 def test_install_refuses_when_archive_cannot_be_written(
     project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """spec: docs/plans/harness-agnostic.md#Г1 — приписка ревизии legacy-2:
-    отказ архивации — именованный отказ, каталог не тронут."""
+    """spec: docs/plans/harness-agnostic.md#Г1 — отказ архивации —
+    именованный отказ, каталог не тронут."""
     home = tmp_path / "home"
     home.mkdir()
     (home / ".dsh").mkdir()
@@ -702,8 +702,8 @@ def test_install_names_missing_home(
 def test_check_names_real_legacy_copies_without_touching_them(
     project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """spec: docs/plans/harness-agnostic.md#Г2 — приписка ревизии legacy
-    2026-11-25: --check называет реальную legacy-копию, read-only."""
+    """spec: docs/plans/harness-agnostic.md#Г2 — --check называет реальную
+    legacy-копию, read-only."""
     monkeypatch.setenv("HOME", str(tmp_path))
     install = run(project)
     assert install.returncode == 0, output(install)

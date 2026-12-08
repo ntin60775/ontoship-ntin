@@ -716,12 +716,11 @@ def test_block_carries_no_chain_vocabulary():
 
 
 def test_gitignore_set_is_five_lines():
-    """spec: docs/plans/harness-agnostic.md#Г5 — приписка 2026-11-02: пять
-    строк `.gitignore` и проект-local корень скиллов; раскладка init на DSH
-    (`docs/plans/dsh-adaptation.md`, Г2) — следствие 2; операторское решение
-    о чистке ZCode — DSH пишет строки `.gitmark/`, `*-map.html`,
-    `.scratch/`, literal корень `.agents/skills/`; пятая строка
-    `.agents/packs/` — решение оператора 2026-11-11 при приёмке тикета 02
+    """spec: docs/plans/harness-agnostic.md#Г5 — пять строк `.gitignore` и
+    проект-local корень скиллов; раскладка init на DSH
+    (`docs/plans/dsh-adaptation.md`, Г2) — следствие 2; DSH пишет строки
+    `.gitmark/`, `*-map.html`, `.scratch/`, literal корень `.agents/skills/`;
+    пятая строка `.agents/packs/` — решение оператора при приёмке тикета 02
     standards-autoship (зацепка закрыта после приёмки тикета 03)."""
     text = SKILL.read_text("utf-8")
     assert _gitignore_sets(text) == [GITIGNORE]
