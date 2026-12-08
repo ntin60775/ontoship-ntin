@@ -1,0 +1,31 @@
+docs/plans/critic-consilium.md	Г1	`skills/critic/SKILL.md` описывает консилиум: три члена, полный спек и
+docs/plans/critic-consilium.md	Г2	`.agents/config.toml`: пул `[validation]` несёт три различных модели по
+docs/plans/critic-consilium.md	Г3	`skills/init/SKILL.md`: абзац пула несёт инвариант (три различных моде…
+docs/plans/critic-consilium.md	Г4	`docs/decisions/ontoship-core.md` и
+docs/plans/critic-consilium.md	Г5	`docs/reference/harnesses.md`: DSH-блок проекций переписан на членов и
+docs/plans/critic-consilium.md	Г6	`skills/to-tickets/SKILL.md` проверяет файл гейта
+docs/plans/critic-consilium.md	Г7	Отчёт гейта несёт: прогон; состав (член — маршрут, уровень, ф…
+docs/plans/critic-consilium.md	Г8	`docs/plans/standards-autoship.md` несёт пересмотр решений 15/16:
+docs/plans/critic-consilium.md	Г9	Тесты `test_skill_critic.py`, `test_canon_sync.py`,
+docs/plans/critic-consilium.md	Г10	Живая проба на `tickets/critic-consilium/probe-spec.md` (трекуемый
+docs/plans/critic-consilium.md	Г11	`docs/ops/continue.md` фиксирует решение и состояние. Носитель: файл,
+docs/plans/critic-canon.md	Г1	Норма приоритета в каноне и зеркале.
+docs/plans/critic-canon.md	Г2	Первый проход в скилле critic.
+docs/plans/critic-canon.md	Г3	Механическая проверка вердикта в to-tickets.
+docs/plans/critic-canon.md	Г4	Живая проба первого прохода.
+docs/plans/critic-canon.md	Г5	Контур юнита зелёный.
+docs/plans/kb-scope.md	Г1	Scope режет корпус целиком.
+docs/plans/kb-scope.md	Г2	Корпус не зависит от наличия git.
+docs/plans/kb-scope.md	Г3	Отказ вместо молчания.
+docs/plans/kb-scope.md	Г4	Исключения видны.
+docs/plans/kb-scope.md	Г5	Выборка путей не меняет контракт.
+docs/plans/kb-scope.md	Г6	Consumer-кейс закрыт.
+docs/plans/kb-scope.md	Г7	Догфуд в этом репозитории.
+docs/plans/kb-scope.md	Г8	Носители правил.
+docs/plans/onto-doc.md	Г1	Конфиг несёт куратора и уровни.
+docs/plans/onto-doc.md	Г2	Скилл onto-doc.
+docs/plans/onto-doc.md	Г3	Механика прогона.
+docs/plans/onto-doc.md	Г4	init спрашивает куратора.
+docs/plans/onto-doc.md	Г5	Вендор-README и индексы.
+docs/plans/onto-doc.md	Г6	Живое доказательство.
+docs/plans/onto-doc.md	Г7	Контракты красные до, зелёные после.

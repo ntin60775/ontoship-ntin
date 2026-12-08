@@ -1,0 +1,5 @@
+[33mWARN[0m [90mI8[0m docs/ontology.md — модель онтологии разошлась с пакетной копией (.agents/skills/kb-curate/ontology.md) — синхронизируй тело от первого '## '
+
+scope: 326 файлов исключено по 2 префиксам
+[31m0 ERR[0m · [33m1 WARN[0m  (66 файлов · I8×1)
+lint exit: 0

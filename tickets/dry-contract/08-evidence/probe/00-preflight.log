@@ -1,0 +1,10 @@
+# прогон 3 — шаги 0–2 — 2026-12-08T19:43:43Z
+CONSUMER toplevel: /tmp/dc08-probe
+test -n && test -d: ok
+status-lines: 0; branch: '' (пусто = detached)
+BASE0=d32e072144985db10c9b22d482e3443969da1950; remotes: 0
+test -x install.sh: ok; test -d docs/plans: ok; test -f REG: ok
+карта состояний: docs/ops = README.md  (файла состояния сверх README.md нет); unit: в 29 спеках
+продюсер: 88e8e58 v0.8.0-194-g88e8e58
+однократность (ожидание 0): 0
+канал по дереву: установки нет → свежая copy

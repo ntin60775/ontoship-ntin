@@ -3,7 +3,7 @@ node_type: index
 title: Ops
 service: _platform
 status: active
-updated: 2026-12-01
+updated: 2026-12-08
 links:
   part_of: [../README.md]
   relates_to: [../plans/README.md, ../../tickets/README.md]
@@ -19,5 +19,9 @@ links:
 строки `Статус:`, все `Блокеры:` которого влиты; где стоим — последняя
 запись гейта и последний влитый тикет. Правила ведения — `tickets/README.md`.
 
-Готовых runbook'ов сейчас нет; новый документ добавляй строкой в этот
-индекс.
+- [migration-dry-contract.md](migration-dry-contract.md) — миграция KB
+  потребителя на жанр dry-contract: история, установка, вычистка
+  закрытых спек, трассировка, `--check`, акт; исполнитель — скилл
+  `migrate`.
+
+Новый runbook добавляй строкой в этот индекс.

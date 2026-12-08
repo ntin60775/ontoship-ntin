@@ -293,4 +293,4 @@ def test_skills_array_unchanged_by_pack_channel() -> None:
     deliver."""
     source = INSTALL.read_text(encoding="utf-8")
     assert "readonly SKILLS=(kb-search kb-curate init grilling to-tickets " \
-        "ship testing critic onto-doc pack deliver)" in source
+        "ship testing critic onto-doc pack deliver migrate)" in source

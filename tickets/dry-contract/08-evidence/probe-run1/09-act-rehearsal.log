@@ -1,0 +1,18 @@
+# репетиция акта — 2026-12-08T16:32:56Z — на временной копии реестра, живой файл не тронут
+## 1. рецепт дословно (skills/migrate/SKILL.md, шаг 8)
+$ jq --arg c ... '<выражение из контракта дословно>' $REG > $REG.tmp && mv $REG.tmp $REG
+jq: error: syntax error, unexpected '+', expecting '}' (Unix shell quoting issues?) at <top-level>, line 9:
+        + (if $from == "unpinned" then {} else {from: $from} end)]        
+jq: error: syntax error, unexpected ')', expecting end of file (Unix shell quoting issues?) at <top-level>, line 10:
+    | (.consumers[] | select(.name == $c) | .version) = $to                                                    
+jq: 2 compile errors
+exit кода в скобках: 3
+deploy_log после дословного рецепта: []  (записи акта нет)
+проверка контракта на этом состоянии: jq empty → ok; валидатор → OK: /tmp/dc08-act-rehearsal.7ej2Wy/registry.json (consumer-r
+## 2. с минимальной правкой по замыслу: объект акта закрыт до «+ (if …)»
+exit кода в скобках: 0
+deploy_log после правки: [{"at":"2026-12-08T16:32:56Z","actor":"rehearsal","action":"migration dry-contract","consumer":"dry-contract-probe","to":"v0.8.0-188-g6684ab7","result":"ok","followups":[{"kind":"consumer-fresh-session","owner":"consumer:dry-contract-probe","done":false,"note":"свежая сессия потребителя: KB после миграции"}]}]
+потребитель: {"name":"dry-contract-probe","kind":"project","machine":"prog7","path":"/tmp/dc08-probe","version":"v0.8.0-188-g6684ab7","state":"active","note":"изолированная /tmp-копия для живой пробы миграции dry-contract"}
+jq empty: ok
+валидатор: OK: /tmp/dc08-act-rehearsal.7ej2Wy/registry.json (consumer-registry/1)
+повторная проверка однократности (ожидание 1): 1

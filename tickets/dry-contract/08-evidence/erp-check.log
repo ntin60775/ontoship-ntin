@@ -1,0 +1,14 @@
+ok kb-search (copy)
+drift: kb-curate: directory differs from the source
+drift: init: directory differs from the source
+drift: grilling: directory differs from the source
+drift: to-tickets: directory differs from the source
+drift: ship: directory differs from the source
+ok testing (copy)
+drift: critic: directory differs from the source
+ok onto-doc (copy)
+drift: pack: directory differs from the source
+ok deliver (copy)
+drift: migrate: missing
+ok pack org-dev-regulations
+check: 8 skill(s) drifted
