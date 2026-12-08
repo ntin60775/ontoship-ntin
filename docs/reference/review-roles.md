@@ -3,11 +3,11 @@ node_type: reference
 title: Ревью-роли — базовый набор и регламент паков
 service: _platform
 status: active
-updated: 2026-12-01
+updated: 2026-12-08
 tags: [review, roles, panel, packs, ship]
 links:
   part_of: [README.md]
-  relates_to: [../plans/review-config.md, ../plans/standards-autoship.md, harnesses.md, pack-contract.md, ../decisions/ontoship-core.md]
+  relates_to: [../plans/review-config.md, ../plans/review-output.md, ../plans/standards-autoship.md, harnesses.md, pack-contract.md, ../decisions/ontoship-core.md]
 ---
 
 # Ревью-роли — базовый набор и регламент паков
@@ -40,9 +40,6 @@ links:
 артефакты изменения, а не ход исполнения: рассказ исполнителя не входит во
 вход роли. P3 — не долг, а триаж: правка в этом проходе, когда в рамках
 тикета, иначе ишью; не проблема снимается.
-
-Контракт входа по ролям — про область чтения роли; «Матрица поставки» ниже
-— про маршруты и модели, это разные контракты.
 
 Шаблон вывода:
 
@@ -165,6 +162,8 @@ runbook.
 
 - Спека: [review-config.md](../plans/review-config.md) — решения о ролях,
   панели и паках.
+- Контракт вывода и входа: [review-output.md](../plans/review-output.md)
+  — область роли целиком, сухие находки без эха.
 - Спека: [standards-autoship.md](../plans/standards-autoship.md) — паки
   стандартов, гейты как данные, панель из ролей ядра и паков.
 - Контракт паков: [pack-contract.md](pack-contract.md) — API v1, проектный

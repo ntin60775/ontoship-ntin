@@ -1,3 +1,5 @@
+# Зелёный срез: тесты HEAD, дерево после правок ревью-панели.
+# Команда: python3 -m pytest -v tests/test_skill_ship.py::test_executor_input_slice tests/test_skill_ship.py::test_invariant_source_delivered tests/test_review_roles.py::test_role_input_domain_per_review_output tests/test_skill_critic.py::test_first_pass_reads_whole_spec
 ============================= test session starts ==============================
 platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
 cachedir: .pytest_cache

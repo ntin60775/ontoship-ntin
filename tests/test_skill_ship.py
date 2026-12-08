@@ -133,6 +133,9 @@ FORBIDDEN_PHRASES = (
     # review-output 01: the old artifact menu is replaced by the holistic
     # scope of the role; its return reddens.
     "что читать (дифф, тикет, спека, тесты, доки)",
+    # dry-contract Г4: the old unified input (one diff plus the same
+    # artifacts for every role) must not return.
+    "приложенные артефакты роли (тикет, спека, лог)",
 )
 PANEL_PHRASES = (
     "ревью-панель",
@@ -164,6 +167,11 @@ PANEL_PHRASES = (
 PANEL_OUTPUT_PHRASES = (
     "область роли целиком",
     "git diff --name-only <база>..head",
+    # dry-contract Г4: the role's area is its own domain by review-output,
+    # not one unified diff with the same artifact list for every role.
+    "у каждой роли своя область",
+    "раздел «область» роли",
+    "унифицированного набора «дифф плюс тикет, спека, лог» нет",
     "сухие структурированные находки",
     "зацепка ≤10 слов",
     "слова считаются только в зацепке",
@@ -983,7 +991,10 @@ def test_panel_runs_roles_from_config_in_one_pass():
 
 def test_panel_role_input_output_and_independence():
     """spec: docs/plans/review-output.md#Г2 — вход роли: область роли
-    целиком по контракту (файлы изменения от базы плюс артефакты роли);
+    целиком по контракту review-output, у каждой роли своя область и
+    унифицированного набора артефактов нет;
+    spec: docs/plans/dry-contract.md#Г4 — та же граница входа в разделе
+    панели: файлы области плюс артефакты роли, не общий дифф;
     выход: вердикт и сухие структурированные находки с приоритетом, местом
     и зацепкой ≤10 слов, без дословного эха входа и развёрнутых абзацев;
     пустая область — названный пропуск, роль не стартует; независимость —
@@ -996,6 +1007,14 @@ def test_panel_role_input_output_and_independence():
     for phrase in ("вердикт", "приоритет", "зацепк", "артефакты",
                    "не ход исполнения"):
         assert phrase in panel, f"the panel section lost {phrase!r}"
+
+    text = SKILL.read_text("utf-8")
+    old_input = _body_mutated(
+        text, "у каждой роли своя область",
+        "файлы изменения плюс приложенные артефакты роли (тикет, спека, лог)")
+    assert any("у каждой роли своя область" in error
+               for error in _contract_errors(old_input)), \
+        _contract_errors(old_input)
 
 
 def test_panel_output_contract_is_sectional():
@@ -1474,16 +1493,37 @@ def test_executor_input_slice():
         _executor_input_errors(no_section)
 
 
+TICKET_CRITERIA_BLOCK = "**Критерий как запись.**"
+TICKET_INVARIANT_ANCHOR = \
+    "ожидание из инварианта называет инвариант-источник"
+
+
+def _ticket_invariant_source_errors(text: str) -> list[str]:
+    """Violated invariant-source rule inside the ticket criteria record."""
+    lowered = _normalized_lower(text)
+    start = lowered.find(_normalized_lower(TICKET_CRITERIA_BLOCK))
+    if start < 0:
+        return ["to-tickets: criteria record block is missing"]
+    stop = lowered.find("- **блокирующие рёбра**", start)
+    block = lowered[start:stop if stop >= 0 else len(lowered)]
+    if TICKET_INVARIANT_ANCHOR not in block:
+        return ["to-tickets: criteria record lost the invariant-source "
+                "expectation"]
+    return []
+
+
 def test_invariant_source_delivered():
     """spec: docs/plans/dry-contract.md#Г4 — критерий с ожиданием из
     инварианта получает инвариант-источник: ship передаёт его исполнителю
-    вместе с критерием, нарезка называет источник в поле «ожидание»."""
+    вместе с критерием, нарезка называет источник в поле «ожидание»
+    (проверяется блок записи критерия, а не весь файл)."""
     text = SKILL.read_text("utf-8")
     section = _section(_normalized_lower(_parse(text)[1]), "вход по ролям")
     assert "инвариант-источник критерия" in section
 
     tickets = TICKETS_SKILL.read_text("utf-8")
-    assert "инвариант-источник" in _normalized_lower(tickets)
+    assert _ticket_invariant_source_errors(tickets) == [], \
+        _ticket_invariant_source_errors(tickets)
 
     lost = _body_mutated(text, "инвариант-источник критерия",
                          "ожидание критерия")
@@ -1492,5 +1532,16 @@ def test_invariant_source_delivered():
         _executor_input_errors(lost)
 
     no_source = tickets.replace("инвариант-источник", "инвариант")
-    assert no_source != tickets
-    assert "инвариант-источник" not in _normalized_lower(no_source)
+    assert any("invariant-source" in error
+               for error in _ticket_invariant_source_errors(no_source)), \
+        _ticket_invariant_source_errors(no_source)
+
+    moved = tickets.replace(
+        "  Ожидание из инварианта называет инвариант-источник — путь и раздел\n"
+        "  (`invariant:`): исполнитель получает его дословно вместе с критерием;\n"
+        "  без источника критерий не доказывает инвариант.\n", "", 1)
+    assert moved != tickets
+    moved += "\nОжидание из инварианта называет инвариант-источник вне блока.\n"
+    assert any("lost the invariant-source" in error
+               for error in _ticket_invariant_source_errors(moved)), \
+        _ticket_invariant_source_errors(moved)
