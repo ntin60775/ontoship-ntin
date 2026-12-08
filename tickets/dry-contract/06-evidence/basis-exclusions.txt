@@ -7,7 +7,6 @@ docs/plans/install-dry-run.md :: text :: Решение 5 читается та�
 docs/plans/install-dry-run.md :: text :: Прогон не останавливается — тикет dogfood
 docs/plans/install-dry-run.md :: text :: Судьба спеки решена
 docs/plans/workflow-skills.md :: text :: Объём установки — снимок на момент юнита
-docs/plans/workflow-skills.md :: text :: семь — объём на момент юнита
 docs/plans/registry-source.md :: text :: читаются с этой ревизией
 docs/plans/kb-scope.md :: text :: Приняты оператором ask-проходом
 docs/plans/kb-scope.md :: text :: План-гейт утвердил спеку вместе с решениями 16–17

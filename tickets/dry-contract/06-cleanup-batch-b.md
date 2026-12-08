@@ -36,3 +36,27 @@
 | К6.3 | Г7 | tickets/dry-contract/06-evidence/extra-sections.md | probe tickets/dry-contract/06-evidence/extra-sections.md | нормы перенесены в контракт/Решения/Контекст, хроника удалена |
 | К6.4 | Г7 | tickets/dry-contract/06-evidence/archived-preserved.md | probe tickets/dry-contract/06-evidence/archived-preserved.md | вытесненные не переписаны, пометка сохранена |
 | К6.5 | Г7 | tickets/dry-contract/06-evidence/full-suite.md | probe tickets/dry-contract/06-evidence/full-suite.md | полный набор pytest tests/ -q зелёный |
+## Разбор расхождений
+
+Ожидание/факт, разобранные в проходе (неразобранных нет):
+
+- assertion-diff партии B: ожидание «0 потерь» — факт 415/415, 0 потерь,
+  14 выведенных утверждений (14 правил); расхождения нет —
+  `06-evidence/batch-b-diff.md`;
+- общий нулевой скан: ожидание «ноль по всем вычищаемым» — факт 0/26;
+  на базисе `9f85335` тот же предикат даёт 15/15 грязных — скан не no-op,
+  `06-evidence/no-chronicle.md`;
+- ревью-панель: 5 P1 (обрывы фраз и оторванные строки таблиц — следствие
+  слияния приписок; `review-panel.md`/`independent-check.md` не
+  существовали на момент ревью; неверные счётчики в evidence) и 9 P2
+  (включая самопротиворечивое решение 5 `install-dry-run`, ложные
+  носители `continue.md`, `tickets/README.md`, `test_gen_agents.py`,
+  дубль нарратива `fddc307`, отсутствие lint/index-логов, разбора
+  «ожидание/факт» и разбора пары связности 0.28) — исправлено в проходе,
+  реестр `06-evidence/review-panel.md`;
+- независимая сверка на другом маршруте: «сохранность не подтверждена —
+  потерь норм нет», но шесть правок второй волны переформулируют
+  «Готово»/«Ограничения» (мёртвые носители заменены действующими);
+  по решению 5 спеки это решение оператора — правки оставлены, вопрос
+  вынесен, проход стоит. Вердикт и разбор — `06-evidence/independent-check.md`,
+  таблица правок — `06-evidence/review-panel.md`.

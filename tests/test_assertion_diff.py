@@ -316,21 +316,12 @@ def _gotovo(body: str) -> str:
 
 def test_batch_a_has_no_chronicle():
     """spec: docs/plans/dry-contract.md#Г7 (К5.5) — нулевой скан хроники по
-    вычищаемым спекам: ни дат в прозе, ни разделов «Ревизия»/«Тикеты», ни
-    процессных состояний в «Готово»."""
+    партии A: ни дат в прозе, ни разделов «Ревизия»/«Тикеты», ни процессных
+    состояний в «Готово»; предикат — один на оба скана."""
     for slug in BATCH_A:
-        body = _body((REPO / "docs" / "plans" / f"{slug}.md").read_text("utf-8"))
-        assert not re.search(r"^##\s+Ревизия", body, re.MULTILINE), \
-            f"{slug}: раздел «Ревизия» вернулся"
-        assert not re.search(r"^##\s+Тикеты", body, re.MULTILINE), \
-            f"{slug}: раздел «Тикеты» вернулся"
-        assert ISO_DATE_RE.findall(body) == [], \
-            f"{slug}: даты в прозе: {ISO_DATE_RE.findall(body)}"
-        # Скобки-«ёлочки» — упоминание правила («принять риск»), а не
-        # строка доказательства: тем же приёмом живёт валидатор Г5.
-        prose = QUOTED_RE.sub("", _gotovo(body))
-        states = PROCESS_STATE_RE.findall(prose)
-        assert states == [], f"{slug}: процессное состояние в «Готово»: {states}"
+        text = (REPO / "docs" / "plans" / f"{slug}.md").read_text("utf-8")
+        problems = _chronicle_violations(text)
+        assert problems == [], f"{slug}: {problems}"
 
 
 def _chronicle_violations(text: str) -> list[str]:
@@ -372,22 +363,13 @@ def _cleanable_specs(root: Path) -> list[str]:
     return slugs
 
 
-def test_batch_b_has_no_chronicle():
-    """spec: docs/plans/dry-contract.md#Г7 (К6.2) — нулевой скан хроники по
-    партии B: ни дат в прозе, ни разделов «Ревизия»/«Тикеты», ни процессных
-    состояний в «Готово»."""
-    for slug in BATCH_B:
-        text = (REPO / "docs" / "plans" / f"{slug}.md").read_text("utf-8")
-        assert _chronicle_violations(text) == [], f"{slug}: {_chronicle_violations(text)}"
-
-
 def test_cleanable_specs_have_no_chronicle():
     """spec: docs/plans/dry-contract.md#Г7 (К6.2) — общий нулевой скан по
     ВСЕМ вычищаемым спекам (партии A и B); вытесненные/архивные в корпус не
     входят и своим текстом скан не краснят."""
     corpus = _cleanable_specs(REPO)
+    # Корпус — ровно обе партии: вытесненные в него не попадают по build.
     assert set(corpus) == set(BATCH_A) | set(BATCH_B), corpus
-    assert not set(corpus) & set(DISPLACED)
     bad = {slug: _chronicle_violations(
                (REPO / "docs" / "plans" / f"{slug}.md").read_text("utf-8"))
            for slug in corpus}
@@ -436,13 +418,16 @@ unit: done
 Приписка.
 """, "utf-8")
     problems = _chronicle_violations(seeded.read_text("utf-8"))
-    assert len(problems) == 4, problems
+    categories = [problem.split(":")[0] for problem in problems]
+    assert categories == ["даты в прозе", "раздел «Ревизия»",
+                          "раздел «Тикеты»",
+                          "процессное состояние в «Готово»"], problems
 
 
 def test_displaced_specs_keep_marks_and_stay_out_of_corpus():
-    """spec: docs/plans/dry-contract.md#Г7 (К6.4) — вытесненные спеки не
-    переписаны: пометка вытеснения на месте, в корпус вычистки не входят."""
+    """spec: docs/plans/dry-contract.md#Г7 (К6.4) — пометка вытеснения на
+    месте у обеих вытесненных спек; в корпус вычистки они не входят по
+    построению `_cleanable_specs` (там же проверка корпуса)."""
     for slug in DISPLACED:
         text = (REPO / "docs" / "plans" / f"{slug}.md").read_text("utf-8")
         assert any(mark in text for mark in DISPLACEMENT_MARKS), slug
-        assert slug not in _cleanable_specs(REPO), slug

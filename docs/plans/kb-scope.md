@@ -110,7 +110,9 @@ links:
    `skills/kb-search/SKILL.md`; `skills/kb-curate/SKILL.md` ссылается на него без
    пересказа; `docs/ontology.md` и его копия `skills/kb-curate/ontology.md` не
    правятся (I4 и I5 остаются текущими текстами); в
-   [core-kb.md#готово-4](core-kb.md) «≤ ~1300» меняется на измеренное «≤ ~1450» решением 14. — носитель: контрактный тест скилла сверяет якоря текста,
+   [core-kb.md#готово-4](core-kb.md) «≤ ~1300» меняется на измеренное
+   «≤ ~1450» решением 14. — носитель: контрактный тест скилла сверяет
+   якоря текста,
    I8 (twin-проверка онтологии) проходит, `git diff` не затрагивает онтологию —
    проверяется в критерии тикета.
 
@@ -139,8 +141,9 @@ links:
 - Условных мест не осталось: формат префикса закрешён решением 16, поле `scope`
   в `stat --json` — решением 17, оба приняты на план-гейте.
 - Пробел: поведение на дереве, где `git ls-files` отдаёт `.md` вне рабочей копии
-  (submodule, symlink), не замерено; фолбэк-предупреждение `gitignore_warnings`
-  `gitignore_warnings` ([gitmark.py](../../skills/kb-search/gitmark.py)) про такие файлы не докладывает.
+  (submodule, symlink), не замерено; фолбэк-предупреждение
+  `gitignore_warnings` ([gitmark.py](../../skills/kb-search/gitmark.py)) про
+  такие файлы не докладывает.
 
 ## Контекст
 
@@ -185,5 +188,5 @@ $ python3 .agents/skills/kb-search/gitmark.py lint docs/README.md | tail -1
 [gitmark.py](../../skills/kb-search/gitmark.py)). Собственный `lint --strict`
 этого репозитория чист (exit 0, 107 файлов на перездмере).
 
-Практика релиза — bump с тегом и rollout в consumer-registry
-(continue.md:515); в этом юните — вне объёма (решение 15).
+Практика релиза — bump с тегом и rollout в consumer-registry (runbook
+юнита на момент юнита); в этом юните — вне объёма (решение 15).
