@@ -112,3 +112,18 @@ docs/plans/dsh-adaptation.md :: text :: Пробел: ссылка «равен�
 docs/plans/dsh-adaptation.md :: text :: Приписка (решение оператора): фолбэк панели
 # dsh-adaptation: ещё одна рамка вытесненной раскладки.
 docs/plans/dsh-adaptation.md :: text :: Приписка (решение оператора).
+
+# Решение оператора: приписка harness-agnostic 2026-11-02 (канал
+# `.zcode/skills`, шесть строк, плейсхолдер «навыковый корень») снята —
+# контракт недействующий: канал выведен с ZCode-рельсами, `deploy.json` и
+# `.zcode*` в репо нет, init пишет пять строк и запрещает `.zcode` и
+# «навыковый корень» тестом FORBIDDEN.
+docs/plans/harness-agnostic.md :: text :: Приписка среза нейтральности каналов
+docs/plans/harness-agnostic.md :: text :: Появился второй канал поставки
+docs/plans/harness-agnostic.md :: text :: Пункт 3 читается так: скиллы называют навыковый корень канала
+docs/plans/harness-agnostic.md :: text :: Пункт 5: init пишет строку корня своего канала
+docs/plans/harness-agnostic.md :: text :: .zcode/skills в раскладке плагина — канал
+# Решение оператора: пункт Г7 review-output (состояние continue.md и
+# plans/README на дату) снят — процессное состояние в «Готово», файла
+# состояния в методе нет (continue-removal).
+docs/plans/review-output.md :: text :: несут актуальное состояние
