@@ -25,15 +25,20 @@
 
 ```
 ============================= test session starts ==============================
-platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
 rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/dry-contract-03
 configfile: pytest.ini
 plugins: typeguard-4.4.2, anyio-4.8.0
-collected 5 items
+collecting ... collected 5 items
 
-tests/test_traceability.py .....                                         [100%]
+tests/test_traceability.py::test_every_test_marker_resolves_to_a_durable_source PASSED [ 20%]
+tests/test_traceability.py::test_traceability_guard_can_fail PASSED      [ 40%]
+tests/test_traceability.py::test_single_source_rule_and_gate_link PASSED [ 60%]
+tests/test_traceability.py::test_spec_markers_use_gotovo_id PASSED       [ 80%]
+tests/test_traceability.py::test_invariant_target_canon_markers_unchanged PASSED [100%]
 
-============================== 5 passed in 0.09s ===============================
+============================== 5 passed in 0.08s ===============================
 ```
 
 KB-гейт `python3 skills/kb-search/gitmark.py lint --strict`:
