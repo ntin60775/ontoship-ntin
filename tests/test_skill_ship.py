@@ -595,6 +595,76 @@ def test_remote_appearing_later_is_caught_up():
     assert "sync: догнал" in section
 
 
+ISSUE_CLAUSES = (
+    "issues/nn-<slug>.md",
+    "issues/readme.md",
+    "источник истины — локальный markdown всегда",
+    "опциональная проекция",
+    "не второй источник",
+    "канал тот же, что у push",
+    "tickets/<slug>/leads.md",
+)
+
+
+def test_issue_filed_locally():
+    """spec: docs/plans/dry-contract.md#Г9 — ишью заводится локально:
+    markdown `issues/NN-<slug>.md` плюс строка индекса `issues/README.md`;
+    платформенный ишью — опциональная проекция при remote, не второй
+    источник; реестр зацепок юнита носит ссылки, не дублирует."""
+    body = _parse(SKILL.read_text("utf-8"))[1]
+    section = _section(_normalized_lower(body), "ишью")
+    assert section, "the «Ишью» section is missing"
+    for needle in ISSUE_CLAUSES:
+        assert needle in section, f"the «Ишью» section lost {needle!r}"
+    lowered = _normalized_lower(body)
+    for phrase in ("gh issue create", "создай ишью на github"):
+        assert phrase not in lowered, \
+            f"a platform-first issue step leaked: {phrase!r}"
+    # Триаж P3 ведёт в тот же раздел, а не в платформу.
+    assert "раздел «ишью»" in lowered
+
+
+NO_REMOTE_CLAUSES = (
+    "готовность прохода от remote не зависит",
+    "`origin` нет — проход оканчивается локальным коммитом",
+    "sync: origin не настроен, n коммитов не отправлено",
+    "недоступны (origin нет)",
+    "а не «не пройдены»",
+    "появился позже",
+    "догон",
+)
+
+
+def _no_remote_errors(text: str) -> list[str]:
+    """No-remote invariant errors: the sync section keeps the single rule."""
+    section = _section(_normalized_lower(_parse(text)[1]), "синхронизация")
+    if not section:
+        return ["the «Синхронизация» section is missing"]
+    return [f"no-remote clause is missing: {needle!r}"
+            for needle in NO_REMOTE_CLAUSES if needle not in section]
+
+
+def test_no_remote_invariant_guard():
+    """invariant: docs/decisions/ontoship-core.md#три фазы — готовность не
+    зависит от remote: локальный коммит, названный sync-пробел, PR/CI
+    «недоступны (origin нет)», догон при появлении remote. Норма стояла на
+    базе — охранник зелёный на базовом тексте; ветка «если remote иначе»
+    краснит."""
+    text = SKILL.read_text("utf-8")
+    assert _no_remote_errors(text) == []
+    dropped = text.replace(
+        "Готовность прохода от remote не зависит", "Готовность зависит от remote", 1)
+    assert dropped != text
+    assert any("готовность прохода от remote не зависит" in error
+               for error in _no_remote_errors(dropped))
+    branch = text.replace(
+        "`origin` нет — проход оканчивается локальным коммитом",
+        "`origin` нет — проход останавливается", 1)
+    assert branch != text
+    assert any("проход оканчивается локальным коммитом" in error
+               for error in _no_remote_errors(branch))
+
+
 STATUS_TICKET_CLAUSE = "запиши слияние в файл тикета строкой `статус: влит <дата>`"
 HASH_RULE = "hash не пишется — он в `git log`"
 

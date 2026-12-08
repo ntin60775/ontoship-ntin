@@ -20,7 +20,7 @@ spec: docs/plans/standards-autoship.md#Г4 — «Готово» 4: скилл pa
       отдельным шагом после init собирает baseline-standards.md из знаний
       модели, оператор утверждает ask-ом один раз, утверждение фиксируется
       в документе; источник стандартов называется во входе панели; init
-      сохраняет контракт трёх файлов
+      сохраняет контракт четырёх файлов
 spec: docs/plans/standards-autoship.md#Г4 — решения 8, 9:
       приоритет норм канон > проект > команда > стек > базовый документ,
       неразрешимый конфликт — вопрос оператору; базовые стандарты без пака
@@ -42,7 +42,7 @@ STEP_HEADING = "базовые стандарты"
 STEP_PHRASES = (
     "отдельный проход после init",
     "не часть init",
-    "контракт трёх файлов",
+    "контракт четырёх файлов",
     "docs/reference/baseline-standards.md",
     "из знаний модели",
     "оператор утверждает документ ask-инструментом хоста один раз",
@@ -244,13 +244,15 @@ def test_document_is_linked_from_the_folder_index() -> None:
         "the folder index must link the baseline-standards document"
 
 
-def test_init_three_file_contract_is_untouched() -> None:
-    """spec: docs/plans/continue-removal.md#Г5 — «Готово» Г5: init владеет
-    тремя файлами; базовые стандарты — шаг pack, не четвёртый файл init.
-    Полный текст контракта живёт в скилле init; pack называет его, не
-    пересказывая список файлов."""
+def test_init_file_contract_is_untouched() -> None:
+    """spec: docs/plans/dry-contract.md#Г9 — индекс трекера ишью — четвёртый
+    файл init, шаблон его создаёт.
+    spec: docs/plans/continue-removal.md#Г5 — «Готово» Г5: init владеет
+    четырьмя файлами (индекс трекера ишью — четвёртый, dry-contract Г9);
+    базовые стандарты — шаг pack, не файл init. Полный текст контракта
+    живёт в скилле init; pack называет его, не пересказывая список файлов."""
     text = INIT.read_text(encoding="utf-8")
     lowered = _normalized(text)
-    assert "пишет эти три файла и ничего больше" in lowered
+    assert "пишет эти четыре файла и ничего больше" in lowered
     assert "baseline-standards" not in lowered, \
         "init must not own the baseline-standards document"

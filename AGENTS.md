@@ -17,12 +17,15 @@ tracer-bullet тикетами и гейтированным ship-потоком
 - **Канон** → [docs/decisions/ontoship-core.md](docs/decisions/ontoship-core.md)
 - **Источники** → [docs/reference/sources.md](docs/reference/sources.md)
 - **KB** → [docs/README.md](docs/README.md)
+- **Ишью** → [issues/README.md](issues/README.md): локальный трекер ишью
+  (не KB; платформа — опциональная проекция).
 
 ## Раскладка
 
 ```
 docs/          KB: канон, тестирование, источники, планы, ops
 tickets/       локальный трекер исполнения (не KB; закрытые тикеты хранят доказательства)
+issues/        локальный трекер ишью (не KB; платформа — опциональная проекция)
 vendor/        база движка ontoship-zcode (MIT); копия — skills/kb-search/
 skills/        скиллы-бандлы установщика; индекс — skills/README.md
 scripts/       project-local канал установки (link/copy/check)
