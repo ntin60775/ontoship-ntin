@@ -1,12 +1,12 @@
 """Anchor parity between the role registry and its carriers.
 
-spec: docs/plans/role-registry.md#готово — skills/init/roles.py is the machine
+spec: docs/plans/role-registry.md#Г2 — skills/init/roles.py is the machine
 source of the role lists; every carrier (the test tuples, the init skill's
 check line, the reference base-set sections) must stay in two-way parity with
 it. Parsing is text-based, like the installer array SKILLS; the check-list
 parser is reused from tests/test_skill_init.py, not duplicated.
 
-spec: docs/plans/registry-source.md#готово — the config is the single source
+spec: docs/plans/registry-source.md#Г2 — the config is the single source
 of the route values; these tests read it and guard the spec's structural
 invariant, so a structurally valid route change stays green.
 
@@ -205,7 +205,7 @@ def _carriers(tmp_path: Path, **overrides: str) -> Path:
 
 
 def test_registry_carries_data_with_the_two_tuples() -> None:
-    """spec: docs/plans/role-registry.md#готово-1 — the registry holds the
+    """spec: docs/plans/role-registry.md#Г1 — the registry holds the
     role tuples and the delivery matrix and nothing executable: only data and
     the origin comment."""
     core, panel, errors = _registry_internal_errors(REPO)
@@ -222,7 +222,7 @@ def test_panel_is_a_subset_of_the_core() -> None:
 
 
 def test_registry_holds_two_way_parity_now() -> None:
-    """spec: docs/plans/role-registry.md#готово-2 — on the aligned tree every
+    """spec: docs/plans/role-registry.md#Г2 — on the aligned tree every
     carrier agrees with the registry in both directions: no misses, no
     phantoms, no duplicates."""
     assert _registry_errors(REPO) == []
@@ -233,7 +233,7 @@ def test_registry_holds_two_way_parity_now() -> None:
 def test_a_mutated_carrier_is_named_by_the_probe(
         tmp_path: Path, probe: str, rel: str, old: str, new: str,
         needle: str) -> None:
-    """spec: docs/plans/role-registry.md#готово-2 — each mutation, ordered
+    """spec: docs/plans/role-registry.md#Г2 — each mutation, ordered
     by the plan: a dropped role, a phantom, a duplicate, a broken subset is
     caught and named, not just met with a non-empty error list."""
     source = (REPO / rel).read_text("utf-8")
@@ -448,7 +448,7 @@ def _init_pool_errors(text: str) -> list[str]:
 
 
 def test_init_pool_carries_the_invariant() -> None:
-    """spec: docs/plans/registry-source.md#готово — паритет config ↔ init по
+    """spec: docs/plans/registry-source.md#Г4 — паритет config ↔ init по
     инварианту: три различных модели по model-части, ask из живого каталога,
     запись после ответа; пар пула init не несёт."""
     assert set(INIT_POOL_NEEDLES) <= set(test_skill_init.POOL_NEEDLES)
@@ -470,7 +470,7 @@ def test_init_pool_parity_can_fail() -> None:
 
 
 def test_committed_registry_carries_roles_and_the_pool() -> None:
-    """spec: docs/plans/registry-source.md#готово — реестр
+    """spec: docs/plans/registry-source.md#Г1 — реестр
     .agents/config.toml несёт секции ролей ядра и пул из трёх различных
     моделей по model-части."""
     assert _config_errors(REPO) == []
@@ -741,7 +741,7 @@ def test_registry_config_contract_can_fail(tmp_path: Path) -> None:
 
 
 def test_a_structurally_valid_route_change_is_green(tmp_path: Path) -> None:
-    """spec: docs/plans/registry-source.md#готово — смена model-части
+    """spec: docs/plans/registry-source.md#Г7 — смена model-части
     (провайдер тот же) не краснит инвариант: значения живут в конфиге, тест
     сторожит структуру. На базовом коммите тот же сдвиг был красным — тест
     пинил точный стандарт пула."""

@@ -8,21 +8,21 @@ evidence-verification ticket 03 before the spec is written (spec decision 5).
 The exit section additionally carries the control read of the draft spec
 before the plan gate of evidence-verification ticket 04 (spec decision 7).
 
-spec: docs/plans/workflow-skills.md#готово — skills/grilling/SKILL.md
-spec: docs/plans/workflow-skills.md#ограничения — no strict-profile apparatus,
+spec: docs/plans/workflow-skills.md#Г1 — skills/grilling/SKILL.md
+spec: docs/plans/workflow-skills.md#Г1 — no strict-profile apparatus,
 autonomous flag is out of scope for v1
-spec: docs/plans/evidence-verification.md#готово — во фронтир входит вопрос
+spec: docs/plans/evidence-verification.md#Г5 — во фронтир входит вопрос
 «как каждый пункт будет доказываться и что будет дорого» до написания спеки
-spec: docs/plans/evidence-verification.md#готово — контрольная вычитка спеки
+spec: docs/plans/evidence-verification.md#Г7 — контрольная вычитка спеки
 перед план-гейтом: носители шагов, условные решения, числа, противоречия
 между разделами
-spec: docs/plans/plan-gate-ask.md#готово — форма план-гейта ask-проходом и
+spec: docs/plans/plan-gate-ask.md#Г1 — форма план-гейта ask-проходом и
 ограда от правил автономии в «Раундах»
-spec: docs/plans/standards-autoship.md#готово — «Готово» 5: выход grilling
+spec: docs/plans/standards-autoship.md#Г5 — «Готово» 5: выход grilling
 называет проекции следующим шагом после план-гейта; отчёт триажа — запись
 гейта проекций, без неё нарезка не идёт; снятая формулировка «критик после
 нарезки» под запретом
-spec: docs/plans/dry-contract.md#готово — Г1: выход grilling — спека жанра:
+spec: docs/plans/dry-contract.md#Г1 — Г1: выход grilling — спека жанра:
 контрактная зона и зона записей «Решения»; хроника не пишется, даты
 решений — git
 invariant: docs/decisions/ontoship-core.md#три фазы — the agent never answers for the operator
@@ -264,7 +264,7 @@ def _contract_errors(text: str) -> list[str]:
 
 
 def test_skill_is_a_discoverable_directory_bundle():
-    """spec: docs/plans/workflow-skills.md#готово — skills/grilling/SKILL.md."""
+    """spec: docs/plans/workflow-skills.md#Г1 — skills/grilling/SKILL.md."""
     assert SKILL.is_file(), "the grilling skill is missing"
     fields, _ = _parse(SKILL.read_text("utf-8"))
     assert fields["name"] == "grilling"
@@ -274,7 +274,7 @@ def test_skill_is_a_discoverable_directory_bundle():
 
 
 def test_skill_carries_the_interview_mechanism():
-    """spec: docs/plans/workflow-skills.md#готово — rounds, frontier, exit, gate."""
+    """spec: docs/plans/workflow-skills.md#Г1 — rounds, frontier, exit, gate."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = re.sub(r"\s+", " ", body.lower())
     for phrase in ("дерево дизайна", "фронтир", "рекомендованный ответ",
@@ -321,7 +321,7 @@ def test_slicing_handoff_follows_the_canon():
 
 
 def test_autonomous_flag_is_out_of_scope_for_v1():
-    """spec: docs/plans/workflow-skills.md#решения план-гейта — flag deferred."""
+    """spec: docs/plans/workflow-skills.md#Г1 — flag deferred."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = re.sub(r"\s+", " ", body.lower())
     assert "автономный режим" in lowered
@@ -329,7 +329,7 @@ def test_autonomous_flag_is_out_of_scope_for_v1():
 
 
 def test_frontier_asks_the_price_of_evidence():
-    """spec: docs/plans/evidence-verification.md#готово — во фронтир входит
+    """spec: docs/plans/evidence-verification.md#Г5 — во фронтир входит
     вопрос «как каждый пункт будет доказываться и что будет дорого» — до
     написания спеки; дорогие пункты переформулируются или разрезаются на
     фронтире (решение 5). Проверяется по месту: фразы ищутся внутри раздела
@@ -370,7 +370,7 @@ def test_evidence_contract_can_fail():
 
 
 def test_spec_gets_a_control_read_before_the_plan_gate():
-    """spec: docs/plans/evidence-verification.md#готово — контрольная вычитка
+    """spec: docs/plans/evidence-verification.md#Г7 — контрольная вычитка
     спеки перед план-гейтом: носители шагов, условные решения, числа,
     противоречия между разделами (решение 7). Фразы ищутся внутри раздела
     «Готовность и выход», не по всему телу скилла."""
@@ -605,7 +605,7 @@ def _fence_errors(skill_text: str) -> list[str]:
 
 
 def test_plan_gate_carries_the_ask_form():
-    """spec: docs/plans/plan-gate-ask.md#готово 1 — пункт «План-гейт» несёт
+    """spec: docs/plans/plan-gate-ask.md#Г1 — пункт «План-гейт» несёт
     форму гейта: полный текст пункта равен дословной цитате спеки после
     нормализации переносов — перенос формы в другой раздел или правка
     хвоста пункта краснят."""
@@ -636,7 +636,7 @@ def test_plan_gate_contract_can_fail():
 
 
 def test_autonomy_fence_follows_the_silence_rule():
-    """spec: docs/plans/plan-gate-ask.md#готово 2 — пункт 3 «Раундов» несёт
+    """spec: docs/plans/plan-gate-ask.md#Г2 — пункт 3 «Раундов» несёт
     ограду от правил автономии: ограда стоит непосредственно после
     предложения «Молчание оператора — не согласие…», якоря на месте."""
     assert _fence_errors(SKILL.read_text("utf-8")) == []
@@ -663,7 +663,7 @@ def test_autonomy_fence_can_fail():
 
 
 def test_exit_names_projections_as_the_next_step():
-    """spec: docs/plans/standards-autoship.md#готово — «Готово» 5: выход
+    """spec: docs/plans/standards-autoship.md#Г5 — «Готово» 5: выход
     grilling называет проекции следующим шагом после план-гейта; отчёт
     триажа — запись гейта проекций, без неё нарезка не идёт. Фразы ищутся
     в разделе «Готовность и выход», порядок: план-гейт → проекции →
@@ -772,7 +772,7 @@ def test_triviality_filter_contract():
 
 
 def test_spec_genre_contract_and_records_zones():
-    """spec: docs/plans/dry-contract.md#готово — Г1: выход grilling отдаёт
+    """spec: docs/plans/dry-contract.md#Г1 — Г1: выход grilling отдаёт
     спеку жанра: контрактная зона (цель, готово, рамки, ограничения,
     контекст) + зона записей «Решения» (номер/решение/кто); хроника не
     пишется, даты решений — git. Мутации: снятие каждой якорной фразы
@@ -790,7 +790,7 @@ def test_spec_genre_contract_and_records_zones():
 
 
 def test_spec_items_carry_gotovo_ids() -> None:
-    """spec: docs/plans/formal-convergence.md#готово — Г2: пункт «Готово»
+    """spec: docs/plans/formal-convergence.md#Г2 — Г2: пункт «Готово»
     несёт ID «Г<n>», контрольная вычитка спеки идёт через `logika` с
     отчётом `00-logic-spec.md`; скилла нет — стоп."""
     body = _parse(SKILL.read_text("utf-8"))[1]

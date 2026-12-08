@@ -8,10 +8,10 @@ validates installed packs by the contract and names every invalid pack.
 Expected behavior comes from the ticket and the pack contract, not from
 the installer's own wording.
 
-spec: docs/plans/standards-autoship.md#готово — канал паков установщика:
+spec: docs/plans/standards-autoship.md#Г2 — канал паков установщика:
       установка copy/link, отказ на невалидном манифесте, --check
       валидирует манифесты и называет пропуски
-spec: docs/plans/standards-autoship.md#готово — массив SKILLS ядра не
+spec: docs/plans/standards-autoship.md#Г2 — массив SKILLS ядра не
       меняется: пак не становится бандлом ядра
 """
 from __future__ import annotations
@@ -53,7 +53,7 @@ def _broken_pack(tmp_path: Path) -> Path:
 
 
 def test_pack_link_install_and_idempotence(project: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — канал ставит пак
+    """spec: docs/plans/standards-autoship.md#Г2 — канал ставит пак
     link-режимом и идемпотентен."""
     first = _install("--pack", str(REFERENCE), str(project))
     assert first.returncode == 0, first.stderr
@@ -68,7 +68,7 @@ def test_pack_link_install_and_idempotence(project: Path) -> None:
 
 
 def test_pack_copy_install_is_detached(project: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — copy-режим канала."""
+    """spec: docs/plans/standards-autoship.md#Г2 — copy-режим канала."""
     result = _install("--copy", "--pack", str(REFERENCE), str(project))
     assert result.returncode == 0, result.stderr
     assert "copied pack reference-pack" in result.stdout
@@ -143,7 +143,7 @@ def test_pack_copy_from_link_keeps_source_git(tmp_path: Path,
 
 def test_installed_pack_dir_matches_manifest_name(tmp_path: Path,
                                                   project: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — каталог цели равен
+    """spec: docs/plans/standards-autoship.md#Г2 — каталог цели равен
     name манифеста. Контракт требует равенства имени каталога-источника и
     name, поэтому источник имени (манифест vs каталог) наблюдательно не
     отличим; тест доказывает равенство цели манифесту, не источник имени."""
@@ -160,7 +160,7 @@ def test_installed_pack_dir_matches_manifest_name(tmp_path: Path,
 
 def test_invalid_source_installs_nothing(tmp_path: Path,
                                          project: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — отказ на невалидном
+    """spec: docs/plans/standards-autoship.md#Г2 — отказ на невалидном
     манифесте именованный, до записи."""
     broken = _broken_pack(tmp_path)
     result = _install("--pack", str(broken), str(project))
@@ -171,7 +171,7 @@ def test_invalid_source_installs_nothing(tmp_path: Path,
 
 
 def test_pack_channel_does_not_install_skills(project: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — канал паков отделён
+    """spec: docs/plans/standards-autoship.md#Г2 — канал паков отделён
     от канала скиллов."""
     result = _install("--pack", str(REFERENCE), str(project))
     assert result.returncode == 0, result.stderr
@@ -179,7 +179,7 @@ def test_pack_channel_does_not_install_skills(project: Path) -> None:
 
 
 def test_dry_run_pack_writes_nothing(project: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — dry-run канала без
+    """spec: docs/plans/standards-autoship.md#Г2 — dry-run канала без
     записи."""
     result = _install("--dry-run", "--pack", str(REFERENCE), str(project))
     assert result.returncode == 0, result.stderr
@@ -188,7 +188,7 @@ def test_dry_run_pack_writes_nothing(project: Path) -> None:
 
 
 def test_pack_usage_errors(project: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — usage-контур
+    """spec: docs/plans/standards-autoship.md#Г2 — usage-контур
     канала."""
     no_source = _install("--pack")
     assert no_source.returncode == 2
@@ -210,7 +210,7 @@ def test_pack_usage_errors(project: Path) -> None:
 
 
 def test_check_names_a_non_directory_packs_root(project: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — --check называет
+    """spec: docs/plans/standards-autoship.md#Г2 — --check называет
     пропуски: не-каталог на месте packs — drift, не молчаливый ok."""
     assert _install(str(project)).returncode == 0
     agents = project / ".agents"
@@ -222,7 +222,7 @@ def test_check_names_a_non_directory_packs_root(project: Path) -> None:
 
 
 def test_check_report_stays_line_based_for_wild_names(project: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — имя с ФС недоверено:
+    """spec: docs/plans/standards-autoship.md#Г2 — имя с ФС недоверено:
     управляющие символы заменяются, отчёт остаётся построчным."""
     assert _install(str(project)).returncode == 0
     packs = project / ".agents" / "packs"
@@ -238,7 +238,7 @@ def test_check_report_stays_line_based_for_wild_names(project: Path) -> None:
 
 
 def test_link_refuses_to_replace_a_copy(project: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — предполётный отказ
+    """spec: docs/plans/standards-autoship.md#Г2 — предполётный отказ
     канала: link не заменяет detached-копию."""
     assert _install("--copy", "--pack", str(REFERENCE),
                     str(project)).returncode == 0
@@ -248,7 +248,7 @@ def test_link_refuses_to_replace_a_copy(project: Path) -> None:
 
 
 def test_check_validates_installed_packs(project: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — --check валидирует
+    """spec: docs/plans/standards-autoship.md#Г2 — --check валидирует
     манифесты установленных паков."""
     assert _install(str(project)).returncode == 0
     assert _install("--pack", str(REFERENCE), str(project)).returncode == 0
@@ -259,7 +259,7 @@ def test_check_validates_installed_packs(project: Path) -> None:
 
 
 def test_check_names_a_broken_pack(project: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — --check называет
+    """spec: docs/plans/standards-autoship.md#Г2 — --check называет
     пропуски: невалидный пак — drift с причиной, exit 1."""
     assert _install(str(project)).returncode == 0
     assert _install("--copy", "--pack", str(REFERENCE),
@@ -276,7 +276,7 @@ def test_check_names_a_broken_pack(project: Path) -> None:
 
 
 def test_check_without_packs_stays_ok(project: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — паки опциональны:
+    """spec: docs/plans/standards-autoship.md#Г2 — паки опциональны:
     нет каталога — нет проверок паков."""
     assert _install(str(project)).returncode == 0
     result = _install("--check", str(project))
@@ -286,7 +286,7 @@ def test_check_without_packs_stays_ok(project: Path) -> None:
 
 
 def test_skills_array_unchanged_by_pack_channel() -> None:
-    """spec: docs/plans/standards-autoship.md#готово — массив SKILLS ядра
+    """spec: docs/plans/standards-autoship.md#Г2 — массив SKILLS ядра
     не меняется каналом паков; состав выводится из массива SKILLS,
     паритет сторожит test_install. core-team-boundaries 03: chain выведен
     из ядра — литерал несёт состав без него; deliver 01: состав несёт

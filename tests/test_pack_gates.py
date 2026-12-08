@@ -16,9 +16,9 @@ The marker-gate case is the target test of the ticket's demo path: the gate
 falls on the broken toy diff and passes after the fix — the executor reads
 the output, a green summary without the read output is not a proof.
 
-spec: docs/plans/standards-autoship.md#готово — «Готово» 8: шаг механических
+spec: docs/plans/standards-autoship.md#Г8 — «Готово» 8: шаг механических
       гейтов пака, конфиги-данные исполняет ядро в окружении проекта
-spec: docs/plans/standards-autoship.md#ограничения — конфиги гейтов пака —
+spec: docs/plans/standards-autoship.md#Г8 — конфиги гейтов пака —
       данные, которые исполняет ядро; валидатор проверяет схему, не семантику
 target: standards-autoship 05 demo — гейт умеет падать и проходит после
       правки игрушечного диффа (marker-gate)
@@ -84,7 +84,7 @@ def runner():
 
 
 def test_runner_is_a_stdlib_bundle_file():
-    """spec: docs/plans/standards-autoship.md#готово — исполнитель гейтов
+    """spec: docs/plans/standards-autoship.md#Г8 — исполнитель гейтов
     лежит в бандле pack рядом с валидатором, только stdlib."""
     assert RUNNER.is_file(), "the gate runner is missing from the pack bundle"
     source = RUNNER.read_text("utf-8")
@@ -96,7 +96,7 @@ def test_runner_is_a_stdlib_bundle_file():
 
 
 def test_usage_refusals_are_named(tmp_path: Path):
-    """spec: docs/plans/standards-autoship.md#ограничения — usage-ошибки и
+    """spec: docs/plans/standards-autoship.md#Г8 — usage-ошибки и
     нарушения контракта — именованный отказ: stderr, exit 2, stdout пустой."""
     no_args = _run([])
     assert no_args.returncode == 2
@@ -117,7 +117,7 @@ def test_usage_refusals_are_named(tmp_path: Path):
 
 
 def test_no_packs_is_a_named_zero(tmp_path: Path):
-    """spec: docs/plans/standards-autoship.md#готово — паков нет: шаг
+    """spec: docs/plans/standards-autoship.md#Г8 — паков нет: шаг
     называет ноль, контур зелёный."""
     result = _run([str(tmp_path)])
     assert result.returncode == 0
@@ -130,7 +130,7 @@ def test_no_packs_is_a_named_zero(tmp_path: Path):
 
 
 def test_reference_pack_gate_runs_green(tmp_path: Path):
-    """spec: docs/plans/standards-autoship.md#готово — гейт эталонного пака
+    """spec: docs/plans/standards-autoship.md#Г8 — гейт эталонного пака
     исполняется в окружении проекта, вывод прочитан: строка на гейт, вывод
     команды и зелёная сводка."""
     _install_reference(tmp_path)
@@ -166,7 +166,7 @@ def test_gate_falls_on_the_broken_diff_and_passes_after_the_fix(tmp_path: Path):
 
 
 def test_expect_exit_is_compared_not_assumed(tmp_path: Path):
-    """spec: docs/plans/standards-autoship.md#готово — код выхода сверяется
+    """spec: docs/plans/standards-autoship.md#Г8 — код выхода сверяется
     с expect_exit манифеста: ненулевой ожидаемый код — штатный зелёный,
     расхождение — красный гейт."""
     _pack(tmp_path, "exit-pack", [
@@ -188,7 +188,7 @@ def test_expect_exit_is_compared_not_assumed(tmp_path: Path):
 
 
 def test_command_runs_without_shell_interpretation(tmp_path: Path):
-    """spec: docs/plans/standards-autoship.md#ограничения — команда гейта
+    """spec: docs/plans/standards-autoship.md#Г8 — команда гейта
     исполняется без shell-интерпретации: метасимволы — литералы аргумента,
     вторая команда не исполняется."""
     _pack(tmp_path, "shell-pack", [
@@ -201,7 +201,7 @@ def test_command_runs_without_shell_interpretation(tmp_path: Path):
 
 
 def test_command_runs_in_the_project_environment(tmp_path: Path):
-    """spec: docs/plans/standards-autoship.md#готово — гейты исполняются в
+    """spec: docs/plans/standards-autoship.md#Г8 — гейты исполняются в
     окружении проекта: рабочий каталог команды — корень проекта."""
     _pack(tmp_path, "cwd-pack", [
         {"name": "cwd", "command": ["python3", "-c", "import os; print(os.getcwd())"]},
@@ -212,7 +212,7 @@ def test_command_runs_in_the_project_environment(tmp_path: Path):
 
 
 def test_missing_command_is_a_red_gate_not_a_crash(tmp_path: Path):
-    """spec: docs/plans/standards-autoship.md#готово — ненайденная команда
+    """spec: docs/plans/standards-autoship.md#Г8 — ненайденная команда
     гейта — красный гейт с названной причиной, не краш исполнителя."""
     _pack(tmp_path, "absent-pack", [
         {"name": "absent", "command": ["no-such-command-sa05"]},
@@ -224,7 +224,7 @@ def test_missing_command_is_a_red_gate_not_a_crash(tmp_path: Path):
 
 
 def test_invalid_manifest_is_the_validator_refusal(tmp_path: Path):
-    """spec: docs/plans/standards-autoship.md#ограничения — невалидный
+    """spec: docs/plans/standards-autoship.md#Г8 — невалидный
     манифест останавливает исполнение именованным отказом валидатора:
     stderr, exit 2, stdout пустой."""
     pack = tmp_path / ".agents" / "packs" / "broken-pack"
@@ -239,7 +239,7 @@ def test_invalid_manifest_is_the_validator_refusal(tmp_path: Path):
 
 
 def test_mixed_packs_refuse_before_any_gate_runs(tmp_path: Path):
-    """spec: docs/plans/standards-autoship.md#ограничения — контур отказа
+    """spec: docs/plans/standards-autoship.md#Г8 — контур отказа
     держится на нескольких паках: валидный пак раньше по сортировке не
     печатает гейты и не исполняет команды, когда манифест второго пака
     невалиден (правка панели среза: двухфазный прогон)."""
@@ -261,7 +261,7 @@ def test_mixed_packs_refuse_before_any_gate_runs(tmp_path: Path):
 
 
 def test_non_executable_command_is_a_red_gate_not_a_crash(tmp_path: Path):
-    """spec: docs/plans/standards-autoship.md#готово — ошибка запуска
+    """spec: docs/plans/standards-autoship.md#Г8 — ошибка запуска
     команды (не только отсутствие файла) — красный гейт с названной
     причиной, не трейсбек исполнителя (правка панели среза)."""
     script = tmp_path / "gate.sh"
@@ -278,7 +278,7 @@ def test_non_executable_command_is_a_red_gate_not_a_crash(tmp_path: Path):
 
 
 def test_packs_root_is_a_file_is_a_named_refusal(tmp_path: Path):
-    """spec: docs/plans/standards-autoship.md#готово — битый канал
+    """spec: docs/plans/standards-autoship.md#Г8 — битый канал
     установки (.agents/packs — файл) — именованный отказ, а не молчаливый
     названный ноль (правка панели среза)."""
     (tmp_path / ".agents").mkdir()
@@ -324,7 +324,7 @@ def test_output_is_utf8_in_the_c_locale(tmp_path: Path):
 
 def test_timeout_is_a_red_gate_with_a_named_reason(tmp_path: Path, runner,
                                                    monkeypatch, capsys):
-    """spec: docs/plans/standards-autoship.md#готово — гейт дольше таймаута
+    """spec: docs/plans/standards-autoship.md#Г8 — гейт дольше таймаута
     — красный с названной причиной; порог — именованная константа."""
     _pack(tmp_path, "slow-pack", [
         {"name": "slow", "command": ["python3", "-c",
@@ -339,7 +339,7 @@ def test_timeout_is_a_red_gate_with_a_named_reason(tmp_path: Path, runner,
 
 
 def test_two_packs_one_red_names_both_and_the_count(tmp_path: Path):
-    """spec: docs/plans/standards-autoship.md#готово — гейты всех
+    """spec: docs/plans/standards-autoship.md#Г8 — гейты всех
     установленных паков исполняются: сводка называет число красных, каждый
     гейт назван своим паком."""
     _pack(tmp_path, "green-pack", [
@@ -356,7 +356,7 @@ def test_two_packs_one_red_names_both_and_the_count(tmp_path: Path):
 
 
 def test_gate_stderr_is_shown_on_red(tmp_path: Path):
-    """spec: docs/plans/standards-autoship.md#готово — вывод команды гейта
+    """spec: docs/plans/standards-autoship.md#Г8 — вывод команды гейта
     прочитан исполнителем: stderr красной команды попадает в отчёт."""
     _pack(tmp_path, "err-pack", [
         {"name": "err", "command": ["python3", "-c",

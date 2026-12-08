@@ -22,13 +22,13 @@ dissect every expectation/fact discrepancy or carry the line «не было»,
 linking the «Артефакт доказательства» section of docs/reference/testing.md
 (evidence-verification ticket 02).
 
-spec: docs/plans/review-config.md#готово — справочник ролей и регламент паков
-spec: docs/plans/standards-autoship.md#решения план-гейта — 3: регламент
+spec: docs/plans/review-config.md#Г8 — справочник ролей и регламент паков
+spec: docs/plans/standards-autoship.md#Г13 — 3: регламент
 паков — стандарты, чек-листы и конфиги гейтов как данные, гейты у ядра
-spec: docs/plans/dsh-adaptation.md#готово — DSH первый класс в матрице:
+spec: docs/plans/dsh-adaptation.md#Г1 — DSH первый класс в матрице:
 рабочий способ панели и онто-дока, Qoder — названный пробел
-spec: docs/plans/review-config.md#решения план-гейта — 9, 11, 12
-spec: docs/plans/evidence-verification.md#готово — reviewer-tests проверяет
+spec: docs/plans/review-config.md#Г8 — 9, 11, 12
+spec: docs/plans/evidence-verification.md#Г3 — reviewer-tests проверяет
 артефакт: оба пункта чек-листа, «тест прошёл» без места осмотра — находка
 invariant: docs/decisions/ontoship-core.md#одно правило качества — the
 contract check can fail
@@ -454,13 +454,13 @@ def _plan_live_errors(text: str, name: str) -> list[str]:
 
 
 def test_reference_exists_with_sound_frontmatter():
-    """spec: docs/plans/review-config.md#готово — docs/reference/review-roles.md."""
+    """spec: docs/plans/review-config.md#Г8 — docs/reference/review-roles.md."""
     assert REFERENCE.is_file(), "the review-roles reference is missing"
     assert _reference_errors(REFERENCE.read_text("utf-8")) == []
 
 
 def test_reference_carries_the_base_set_role_contracts():
-    """spec: docs/plans/review-config.md#решения план-гейта — 11: роли
+    """spec: docs/plans/review-config.md#Г8 — 11: роли
     базового набора, каждая — узкий чек-лист."""
     text = REFERENCE.read_text("utf-8")
     sections = _h3_sections(text)
@@ -488,7 +488,7 @@ def test_reference_layer_carries_no_role_count():
 
 
 def test_reference_states_input_output_and_independence():
-    """spec: docs/plans/review-output.md#готово — вход: область роли целиком;
+    """spec: docs/plans/review-output.md#Г1 — вход: область роли целиком;
     выход: сухие структурированные находки; независимость — артефакты, не
     ход исполнения."""
     lowered = _normalized_lower(REFERENCE.read_text("utf-8"))
@@ -497,7 +497,7 @@ def test_reference_states_input_output_and_independence():
 
 
 def test_panel_output_contract_lives_in_the_preamble_of_both_carriers():
-    """spec: docs/plans/review-output.md#готово — общий контракт вывода (все
+    """spec: docs/plans/review-output.md#Г1 — общий контракт вывода (все
     пять игл) — в интро обоих носителей панели; старые строки «Область»
     четырёх ролей переведены на «область роли целиком»."""
     for carrier in PANEL_OUTPUT_CARRIERS:
@@ -535,7 +535,7 @@ def test_panel_output_contract_lives_in_the_preamble_of_both_carriers():
 
 
 def test_fallback_cleanup_is_recorded_and_live_plans_are_clean():
-    """spec: docs/plans/review-output.md#готово — чистка фолбэка: датированные
+    """spec: docs/plans/review-output.md#Г5 — чистка фолбэка: датированные
     решения 4, 14 и 15 не переписываются, после таблицы решений — приписка
     «снято решением 2026-11-25»; живой текст обоих планов несёт норму
     «подмены маршрута нет, стоп и вопрос оператору» и не несёт фолбэк-фраз."""
@@ -569,7 +569,7 @@ def test_fallback_cleanup_is_recorded_and_live_plans_are_clean():
 
 
 def test_live_panel_carriers_carry_no_fallback():
-    """spec: docs/plans/review-output.md#готово — живые носители (ship,
+    """spec: docs/plans/review-output.md#Г5 — живые носители (ship,
     review-panel, harnesses) фолбэк-фраз не несут; сторож зелёный на базе."""
     for path in LIVE_PANEL_CARRIERS:
         lowered = _normalized_lower(path.read_text("utf-8"))
@@ -578,7 +578,7 @@ def test_live_panel_carriers_carry_no_fallback():
 
 
 def test_reference_carries_the_pack_rules():
-    """spec: docs/plans/standards-autoship.md#решения план-гейта — 3: пак
+    """spec: docs/plans/standards-autoship.md#Г13 — 3: пак
     несёт стандарты, чек-листы ролей и конфиги механических гейтов как
     данные, имена reviewer-<kontur>-<aspect>, init обнаруживает роли пака;
     гейты остаются у ядра, конфиги исполняет ядро; снятое правило «только
@@ -590,7 +590,7 @@ def test_reference_carries_the_pack_rules():
 
 
 def test_reference_names_the_core_pack_assembly_and_route_stop():
-    """spec: docs/plans/standards-autoship.md#готово — «Готово» 3, 9: KB-носитель
+    """spec: docs/plans/standards-autoship.md#Г3 — «Готово» 3, 9: KB-носитель
     панели называет сборку из ролей ядра и ролей паков, остановку на
     недоступной паре и приоритет источников стандартов reviewer-code;
     DSH-способ матрицы несёт ту же остановку."""
@@ -619,7 +619,7 @@ def test_reference_names_the_core_pack_assembly_and_route_stop():
 
 
 def test_reviewer_tests_checks_artifact_expectation_and_discrepancies():
-    """spec: docs/plans/evidence-verification.md#готово — чек-лист reviewer-tests
+    """spec: docs/plans/evidence-verification.md#Г3 — чек-лист reviewer-tests
     несёт оба пункта: «что и где смотреть + ожидание из спеки» («тест прошёл»
     без места осмотра — находка) и «разбор каждого расхождения или строка
     «не было»» со ссылкой на раздел testing.md."""
@@ -628,7 +628,7 @@ def test_reviewer_tests_checks_artifact_expectation_and_discrepancies():
 
 
 def test_harnesses_describe_the_review_way_and_keep_the_qoder_gap():
-    """spec: docs/plans/dsh-adaptation.md#готово — «Готово» 1: матрица
+    """spec: docs/plans/dsh-adaptation.md#Г1 — «Готово» 1: матрица
     описывает способ ревью: zcode — снят (рельсы выведены решением
     оператора), DSH — рабочий способ через `subagent` и живой каталог,
     Qoder — названный пробел в своём подразделе."""
@@ -638,7 +638,7 @@ def test_harnesses_describe_the_review_way_and_keep_the_qoder_gap():
 
 
 def test_retired_dsh_gap_phrases_left_the_carriers():
-    """spec: docs/plans/dsh-adaptation.md#готово — «Готово» 1: фраз «DSH —
+    """spec: docs/plans/dsh-adaptation.md#Г1 — «Готово» 1: фраз «DSH —
     пробел окружения» и «DSH и Qoder — вне плана» нет в матрице, справочнике
     панели и прогоне онто-дока; Qoder назван во всех трёх."""
     for path in GAP_CARRIERS:
@@ -695,7 +695,7 @@ def test_dsh_first_class_can_fail():
 
 
 def test_reference_is_linked_from_the_folder_index():
-    """spec: docs/plans/review-config.md#готово — справочник связан из индекса
+    """spec: docs/plans/review-config.md#Г8 — справочник связан из индекса
     папки."""
     index = INDEX.read_text("utf-8")
     assert "review-roles.md" in index

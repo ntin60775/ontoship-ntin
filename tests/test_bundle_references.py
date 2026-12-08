@@ -16,9 +16,9 @@ of critic, grilling, ship and to-tickets name the bundle section
 of to-tickets cross-links the section, and no shipped skill body names the
 canon path (``docs/decisions/ontoship-core.md``) anymore.
 
-spec: docs/plans/bundle-references.md#готово — references/ in the ship,
+spec: docs/plans/bundle-references.md#Г1 — references/ in the ship,
 onto-doc and testing bundles; six links switched; files exist on disk
-spec: docs/plans/bundle-references.md#рамки — bundle sections stand alone;
+spec: docs/plans/bundle-references.md#Г1 — bundle sections stand alone;
 no repo paths (docs/plans/, skills/) inside reference files; the owner
 layout names the three files
 """
@@ -260,7 +260,7 @@ def _repo_path_errors(root: Path = SKILLS) -> list[str]:
 
 
 def test_six_references_point_at_existing_bundle_files():
-    """spec: docs/plans/bundle-references.md#готово — every switched step
+    """spec: docs/plans/bundle-references.md#Г1 — every switched step
     names its own reference phrase, points into its own or a neighbor
     bundle's references/, and the file exists on disk."""
     assert reference_files(), "no bundle references/ directories exist"
@@ -269,7 +269,7 @@ def test_six_references_point_at_existing_bundle_files():
 
 
 def test_every_referencing_step_carries_the_guard():
-    """spec: docs/plans/bundle-references.md#готово — guard phrase in every
+    """spec: docs/plans/bundle-references.md#Г2 — guard phrase in every
     referencing step: bundle file is the primary source, the project
     overrides it with docs/reference/<bundle file name>."""
     errors = _guard_errors(_skill_texts())
@@ -277,9 +277,9 @@ def test_every_referencing_step_carries_the_guard():
 
 
 def test_old_kb_carriers_left_the_skill_bodies():
-    """spec: docs/plans/bundle-references.md#готово — none of the six
+    """spec: docs/plans/bundle-references.md#Г1 — none of the six
     switched references names a project docs/reference/ carrier anymore.
-    spec: docs/plans/canon-section-in-bundles.md#готово — no shipped skill
+    spec: docs/plans/canon-section-in-bundles.md#Г2 — no shipped skill
     body names the ntin canon path (OLD_CARRIERS carries it since this
     unit's rewrite)."""
     errors = _old_carrier_errors(_skill_texts())
@@ -287,7 +287,7 @@ def test_old_kb_carriers_left_the_skill_bodies():
 
 
 def test_canon_path_left_the_reference_files():
-    """spec: docs/plans/canon-section-in-bundles.md#готово — no bundle
+    """spec: docs/plans/canon-section-in-bundles.md#Г1 — no bundle
     reference file names the ntin canon path; consumers read the method
     sections from the bundle files."""
     errors = _canon_in_references_errors()
@@ -295,7 +295,7 @@ def test_canon_path_left_the_reference_files():
 
 
 def test_order_step_crosslinks_the_bundle_section():
-    """spec: docs/plans/canon-section-in-bundles.md#готово — the «Порядок»
+    """spec: docs/plans/canon-section-in-bundles.md#Г2 — the «Порядок»
     step of to-tickets names the bundle section instead of the canon."""
     errors = _crosslink_errors(_skill_texts())
     assert errors == [], "\n".join(errors)
@@ -303,7 +303,7 @@ def test_order_step_crosslinks_the_bundle_section():
 
 @pytest.mark.parametrize("skill", ("critic", "grilling", "ship", "to-tickets"))
 def test_method_section_guard_can_fail_per_skill(skill: str):
-    """spec: docs/plans/canon-section-in-bundles.md#готово — потеря guard-фразы
+    """spec: docs/plans/canon-section-in-bundles.md#Г3 — потеря guard-фразы
     на имя method-phases.md краснит у каждого ссылающегося скилла; ошибки
     называют блок, потерявший фразу."""
     texts = _skill_texts()
@@ -316,7 +316,7 @@ def test_method_section_guard_can_fail_per_skill(skill: str):
 
 
 def test_bundle_reference_links_resolve():
-    """spec: docs/plans/bundle-references.md#готово — every relative link
+    """spec: docs/plans/bundle-references.md#Г1 — every relative link
     inside a bundle reference file resolves (cross-bundle neighbors
     included)."""
     assert reference_files(), "no bundle references/ directories exist"
@@ -325,7 +325,7 @@ def test_bundle_reference_links_resolve():
 
 
 def test_bundle_files_carry_no_repo_paths():
-    """spec: docs/plans/bundle-references.md#рамки — bundle sections stand
+    """spec: docs/plans/bundle-references.md#Г1 — bundle sections stand
     alone: no docs/plans/ or skills/ paths inside reference files."""
     assert reference_files(), "no bundle references/ directories exist"
     errors = _repo_path_errors()
@@ -335,7 +335,7 @@ def test_bundle_files_carry_no_repo_paths():
 def _dsh_run_section_errors(root: Path = SKILLS) -> list[str]:
     """The onto-doc run reference carries the DSH procedure section.
 
-    spec: docs/plans/dsh-adaptation.md#готово — «Готово» 5: процедура
+    spec: docs/plans/dsh-adaptation.md#Г5 — «Готово» 5: процедура
     DSH-прогона живёт в файле бандла онто-дока; ZCode-раздел снят вместе с
     рельсами, общая строка «DSH и Qoder — вне плана» не возвращается.
     """
@@ -364,7 +364,7 @@ def _dsh_run_section_errors(root: Path = SKILLS) -> list[str]:
 
 
 def test_run_reference_carries_the_dsh_procedure():
-    """spec: docs/plans/dsh-adaptation.md#готово — «Готово» 5: DSH-процедура
+    """spec: docs/plans/dsh-adaptation.md#Г5 — «Готово» 5: DSH-процедура
 онто-дока — раздел файла бандла; ZCode-раздел снят вместе с рельсами,
     общая строка «DSH и Qoder — вне плана» не возвращается."""
     errors = _dsh_run_section_errors()

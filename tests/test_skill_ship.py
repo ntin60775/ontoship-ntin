@@ -39,23 +39,23 @@ checked against the live host listing before launch; a base-set or pack
 role missing from the config is a named gap in the report, not a silent
 skip.
 
-spec: docs/plans/workflow-skills.md#готово — skills/ship/SKILL.md
-spec: docs/plans/standards-autoship.md#готово — «Готово» 3 (часть ship), 8, 9:
+spec: docs/plans/workflow-skills.md#Г3 — skills/ship/SKILL.md
+spec: docs/plans/standards-autoship.md#Г3 — «Готово» 3 (часть ship), 8, 9:
 model invocation, auto-acceptance, pack gates, core+pack panel
-spec: docs/plans/standards-autoship.md#решения план-гейта — решения 10, 11,
+spec: docs/plans/standards-autoship.md#Г8 — решения 10, 11,
 15, 16: зелёный контур автоприёмки, ship вызывает модель, гейт проекций
 вместо критик-гейта
-spec: docs/plans/core-team-boundaries.md#готово — «Готово» 3, решение 3:
+spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3, решение 3:
 контекстные строки ship о драйвере сняты, ручной канал /ship назван,
 снятые формулировки драйвера под запретом
 spec: docs/decisions/ontoship-core.md#три фазы — one pass, stop points from
 «Ограничения», review gives leads
-spec: docs/plans/review-config.md#готово — ship ведёт ревью панелью
-spec: docs/plans/review-config.md#ограничения — панель один прогон,
+spec: docs/plans/review-config.md#Г4 — ship ведёт ревью панелью
+spec: docs/plans/review-config.md#Г4 — панель один прогон,
 пропущенная роль названа
-spec: docs/plans/ship-isolation.md#готово — шаг 1 безусловный изолированный
+spec: docs/plans/ship-isolation.md#Г1 — шаг 1 безусловный изолированный
 worktree, «или ветку» запрещена во всём тексте скилла
-spec: docs/plans/canon-section-in-bundles.md#готово — шапка ship называет
+spec: docs/plans/canon-section-in-bundles.md#Г2 — шапка ship называет
 методную секцию своего бандла, не путь канона
 invariant: docs/decisions/ontoship-core.md#три фазы — one review pass, no convergence loop
 invariant: docs/plans/harness-agnostic.md#готово — skill texts name no harness root
@@ -477,7 +477,7 @@ def _contract_errors(text: str) -> list[str]:
 
 
 def test_skill_is_a_discoverable_directory_bundle():
-    """spec: docs/plans/workflow-skills.md#готово — skills/ship/SKILL.md."""
+    """spec: docs/plans/workflow-skills.md#Г3 — skills/ship/SKILL.md."""
     assert SKILL.is_file(), "the ship skill is missing"
     fields, _ = _parse(SKILL.read_text("utf-8"))
     assert fields["name"] == "ship"
@@ -487,7 +487,7 @@ def test_skill_is_a_discoverable_directory_bundle():
 
 
 def test_manual_ship_is_the_core_channel():
-    """spec: docs/plans/core-team-boundaries.md#готово — «Готово» 3, решение 3:
+    """spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3, решение 3:
     контекстные строки о драйвере сняты — цепочку ведёт team-бандл, ядро
     называет ручной канал `/ship` на один тикет; frontmatter без
     disable-model-invocation (модельный вызов остаётся открытым), скилл
@@ -509,7 +509,7 @@ def test_manual_ship_is_the_core_channel():
 
 def test_skill_carries_the_single_pass():
     """spec: docs/decisions/ontoship-core.md#три фазы — one pass, steps in order.
-    spec: docs/plans/standards-autoship.md#готово — «Готово» 8: шаг
+    spec: docs/plans/standards-autoship.md#Г8 — «Готово» 8: шаг
     механических гейтов пака стоит между проверками dev/prod и merge."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)
@@ -521,7 +521,7 @@ def test_skill_carries_the_single_pass():
 
 
 def test_step_one_demands_an_isolated_worktree():
-    """spec: docs/plans/ship-isolation.md#готово — шаг 1: безусловный
+    """spec: docs/plans/ship-isolation.md#Г1 — шаг 1: безусловный
     изолированный worktree; «или ветку» запрещена во всём файле скилла."""
     text = SKILL.read_text("utf-8")
     lowered = _normalized_lower(_parse(text)[1])
@@ -534,8 +534,8 @@ def test_step_one_demands_an_isolated_worktree():
 
 
 def test_stop_points_come_from_the_spec():
-    """spec: docs/plans/workflow-skills.md#готово — stop points from «Ограничения».
-    spec: docs/plans/standards-autoship.md#готово — «Готово» 8: точки
+    """spec: docs/plans/workflow-skills.md#Г3 — stop points from «Ограничения».
+    spec: docs/plans/standards-autoship.md#Г8 — «Готово» 8: точки
     остановки из «Ограничений» спеки не меняются."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)
@@ -560,7 +560,7 @@ def test_review_is_one_pass_and_yields_leads():
 
 
 def test_sync_without_remote_is_honest():
-    """spec: docs/plans/workflow-skills.md#ревизия-2026-11-23 — готовность
+    """spec: docs/plans/workflow-skills.md#Г3 — готовность
     без remote: локальный коммит в целевой ветке и названный sync-пробел,
     проход не останавливается, PR не имитируется."""
     body = _parse(SKILL.read_text("utf-8"))[1]
@@ -574,7 +574,7 @@ def test_sync_without_remote_is_honest():
 
 
 def test_remote_appearing_later_is_caught_up():
-    """spec: docs/plans/workflow-skills.md#ревизия-2026-11-23 — remote
+    """spec: docs/plans/workflow-skills.md#Г3 — remote
     появился позже: ближайший проход пушит неотправленные коммиты и называет
     догон; проверка remote идёт в каждом проходе, без памяти прогонов."""
     body = _parse(SKILL.read_text("utf-8"))[1]
@@ -623,7 +623,7 @@ CONTINUATION_NORMS = (
 
 
 def test_ticket_status_line_written():
-    """spec: docs/plans/continue-removal.md#готово — Г4, критерий К3.4: шаг
+    """spec: docs/plans/continue-removal.md#Г4 — Г4, критерий К3.4: шаг
     merge пишет `Статус: влит <дата>` в файл тикета, hash не пишется — он
     в `git log`; потеря клаузы краснит."""
     text = SKILL.read_text("utf-8")
@@ -634,7 +634,7 @@ def test_ticket_status_line_written():
 
 
 def test_sync_gap_goes_to_ticket():
-    """spec: docs/plans/continue-removal.md#готово — Г4, критерий К3.5:
+    """spec: docs/plans/continue-removal.md#Г4 — Г4, критерий К3.5:
     догон и sync-пробел пишутся в файл тикета, слова «runbook» в разделе
     нет; возврат runbook краснит."""
     text = SKILL.read_text("utf-8")
@@ -648,7 +648,7 @@ def test_sync_gap_goes_to_ticket():
 
 
 def test_continuation_norms_have_homes():
-    """spec: docs/plans/continue-removal.md#готово — Г11, критерий К3.8:
+    """spec: docs/plans/continue-removal.md#Г11 — Г11, критерий К3.8:
     три нормы продолжения названы в `ship`: исследование до правки, чужие
     правки, приёмка пачкой не считается."""
     body = _normalized_lower(_parse(SKILL.read_text("utf-8"))[1])
@@ -657,7 +657,7 @@ def test_continuation_norms_have_homes():
 
 
 def test_auto_acceptance_on_the_green_contour():
-    """spec: docs/plans/standards-autoship.md#решения план-гейта — решение 10:
+    """spec: docs/plans/standards-autoship.md#Г8 — решение 10:
     автоприёмка тикета на полном зелёном контуре без ask; P3 — триаж в
     том же проходе (правка или ишью), а не долг; незакрытое или
     остановка — вопрос оператору."""
@@ -669,7 +669,7 @@ def test_auto_acceptance_on_the_green_contour():
 
 
 def test_question_form_survives_for_the_operator():
-    """spec: docs/plans/standards-autoship.md#решения план-гейта — решение 10:
+    """spec: docs/plans/standards-autoship.md#Г8 — решение 10:
     незакрытое или остановка — вопрос оператору; прежняя форма ask-прохода
     (отчёт фактами в чате перед вызовом, решение в поле вопроса, следствия
     выбора в описаниях вариантов) перенесена в раздел «Автоприёмка»."""
@@ -683,7 +683,7 @@ def test_question_form_survives_for_the_operator():
 
 
 def test_pass_carries_the_pack_gate_step():
-    """spec: docs/plans/standards-autoship.md#готово — «Готово» 8: шаг
+    """spec: docs/plans/standards-autoship.md#Г8 — «Готово» 8: шаг
     механических гейтов пака; конфиги-данные исполняет ядро, вывод
     прочитан, красный гейт — находка, повторный прогон — не ревью."""
     body = _parse(SKILL.read_text("utf-8"))[1]
@@ -694,7 +694,7 @@ def test_pass_carries_the_pack_gate_step():
 
 
 def test_panel_assembles_core_and_pack_roles():
-    """spec: docs/plans/standards-autoship.md#готово — «Готово» 3: ship
+    """spec: docs/plans/standards-autoship.md#Г3 — «Готово» 3: ship
     собирает панель из ролей ядра и ролей паков; чек-лист роли пака — файл
     её манифеста, модель назначает реестр; роль без секции — названный
     пропуск, молчаливая подмена не делается."""
@@ -705,7 +705,7 @@ def test_panel_assembles_core_and_pack_roles():
 
 
 def test_reviewer_code_gets_standards_in_priority_order():
-    """spec: docs/plans/standards-autoship.md#решения план-гейта — решение 8:
+    """spec: docs/plans/standards-autoship.md#Г3 — решение 8:
     reviewer-code получает источники стандартов в порядке приоритета
     (канон > стандарты проекта > пак команды > пак стека > базовый
     документ); источник называется во входе роли, конфликт — оператору."""
@@ -717,7 +717,7 @@ def test_reviewer_code_gets_standards_in_priority_order():
 
 
 def test_unavailable_route_stops_the_pass():
-    """spec: docs/plans/standards-autoship.md#решения план-гейта — решение 15:
+    """spec: docs/plans/standards-autoship.md#Г8 — решение 15:
     маршрут роли берётся из реестра; недоступная пара останавливает проход,
     фолбэка на другую модель нет."""
     body = _parse(SKILL.read_text("utf-8"))[1]
@@ -728,7 +728,7 @@ def test_unavailable_route_stops_the_pass():
 
 
 def test_projection_gate_holds_before_the_units_first_ship():
-    """spec: docs/plans/standards-autoship.md#решения план-гейта — решение 16:
+    """spec: docs/plans/standards-autoship.md#Г8 — решение 16:
     критик-гейт становится гейтом проекций; юнит не идёт в первый ship без
     записи гейта проекций — отчёта триажа в папке юнита трекера."""
     body = _parse(SKILL.read_text("utf-8"))[1]
@@ -739,7 +739,7 @@ def test_projection_gate_holds_before_the_units_first_ship():
 
 
 def test_skill_anchors_to_the_bundle_section():
-    """spec: docs/plans/canon-section-in-bundles.md#готово — the skill cites
+    """spec: docs/plans/canon-section-in-bundles.md#Г2 — the skill cites
     its own bundle section; the canon path leaves the body."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)
@@ -969,7 +969,7 @@ def test_projection_gate_contract_can_fail():
 
 
 def test_panel_runs_roles_from_config_in_one_pass():
-    """spec: docs/plans/review-config.md#готово — роли из конфига параллельно
+    """spec: docs/plans/review-config.md#Г4 — роли из конфига параллельно
     в одном прогоне, исполнитель дедуплицирует находки в один отчёт."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)
@@ -982,7 +982,7 @@ def test_panel_runs_roles_from_config_in_one_pass():
 
 
 def test_panel_role_input_output_and_independence():
-    """spec: docs/plans/review-output.md#готово — вход роли: область роли
+    """spec: docs/plans/review-output.md#Г2 — вход роли: область роли
     целиком по контракту (файлы изменения от базы плюс артефакты роли);
     выход: вердикт и сухие структурированные находки с приоритетом, местом
     и зацепкой ≤10 слов, без дословного эха входа и развёрнутых абзацев;
@@ -1033,7 +1033,7 @@ def test_panel_output_contract_is_sectional():
 
 
 def test_panel_capacity_refusal_waits_for_a_slot():
-    """spec: docs/plans/review-output.md#ограничения — отказ хоста по ёмкости
+    """spec: docs/plans/review-output.md#Г4 — отказ хоста по ёмкости
     пула (`ACTIVATION_LIMIT_REACHED`) — не отказ роли: ждать слота, повтор
     не засчитывать; лимит из живого профиля. Путь профиля в скилле не
     называется (гард harness-agnostic)."""
@@ -1050,10 +1050,10 @@ def test_panel_capacity_refusal_waits_for_a_slot():
 
 
 def test_panel_aggregate_is_dry_and_verdict_stays_with_role():
-    """spec: docs/plans/review-output.md#решения гейта проекций — 6: агрегат
+    """spec: docs/plans/review-output.md#Г2 — 6: агрегат
     сухой (находки, дедуп и названные пропуски), вердикт — выход самой роли
     и в агрегат не входит; автоприёмка решает по P1/P2.
-    spec: docs/plans/review-output.md#готово — шаг панели: вердикт —
+    spec: docs/plans/review-output.md#Г2 — шаг панели: вердикт —
     выход самой роли, контракт не меняется."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     panel = _section(_normalized_lower(body), "ревью-панель")
@@ -1090,12 +1090,12 @@ def test_verdict_is_the_role_output():
 
 
 def test_panel_checks_routes_and_levels_before_launch():
-    """spec: docs/plans/review-config.md#готово — до запуска ролей сверка
+    """spec: docs/plans/review-config.md#Г4 — до запуска ролей сверка
     (решение 9 в DSH-виде: генератора определений нет, недоступная пара —
     остановка); процедура запуска живёт в
     references/review-panel.md бандла, скилл ведёт в неё и требует брать
     процедуру оттуда.
-    spec: docs/plans/onto-doc.md#готово — сверка расширена с модели до
+    spec: docs/plans/onto-doc.md#Г3 — сверка расширена с модели до
     модели и уровня (решение 4)."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)
@@ -1105,9 +1105,9 @@ def test_panel_checks_routes_and_levels_before_launch():
 
 
 def test_panel_names_missing_roles():
-    """spec: docs/plans/review-config.md#ограничения — роль базового набора
+    """spec: docs/plans/review-config.md#Г4 — роль базового набора
     без секции в конфиге не запускается, а называется в отчёте пропуском.
-    spec: docs/plans/standards-autoship.md#готово — «Готово» 3: то же
+    spec: docs/plans/standards-autoship.md#Г3 — «Готово» 3: то же
     правило для ролей паков."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)
@@ -1163,7 +1163,7 @@ def test_panel_check_can_fail():
 
 
 def test_panel_references_come_from_the_bundle():
-    """spec: docs/plans/bundle-references.md#готово — контракты и процедуру
+    """spec: docs/plans/bundle-references.md#Г1 — контракты и процедуру
     запуска панели скилл берёт из references/review-panel.md своего бандла;
     guard-фраза в шаге: файл бандла — первоисточник, проект переопределяет
     его документом docs/reference/review-panel.md — написал свой, бери его.
@@ -1250,7 +1250,7 @@ def _panel_dsh_section(text: str) -> str:
 def _panel_errors(text: str) -> list[str]:
     """Return every violated DSH panel contract; empty means the file is sound.
 
-    spec: docs/plans/dsh-adaptation.md#готово — DSH-раздел панели: роль идёт
+    spec: docs/plans/dsh-adaptation.md#Г3 — DSH-раздел панели: роль идёт
     через `subagent` (spawn, не `subagent_fork`) с `provider`, `model` и
     `reasoning_effort` из конфига, все роли в одном сообщении, отчёт один и
     дедуплицирован; ZCode-раздел снят вместе с рельсами.
@@ -1278,14 +1278,14 @@ def _panel_errors(text: str) -> list[str]:
 
 
 def test_dsh_panel_procedure_is_named():
-    """spec: docs/plans/dsh-adaptation.md#готово — «Готово» 3: DSH-раздел
+    """spec: docs/plans/dsh-adaptation.md#Г3 — «Готово» 3: DSH-раздел
     панели в references/review-panel.md; ZCode-раздел снят с рельсами,
     старая строка «DSH и Qoder — вне плана» заменена Qoder-пробелом."""
     assert _panel_errors(PANEL_FILE.read_text("utf-8")) == []
 
 
 def test_dsh_ship_branch_is_named():
-    """spec: docs/plans/dsh-adaptation.md#готово — «Готово» 3: сверка в ship
+    """spec: docs/plans/dsh-adaptation.md#Г3 — «Готово» 3: сверка в ship
     идёт по `list_subagent_models`, сгенерированные определения ролей не
     нужны, ship вызывается как `/ship`, worktree — `enter_worktree` без
     подмены командой `git worktree`."""
@@ -1405,7 +1405,7 @@ def test_dsh_ship_contract_can_fail():
 
 
 def test_gate_records_before_worktree() -> None:
-    """spec: docs/plans/formal-convergence.md#готово — Г3: до worktree
+    """spec: docs/plans/formal-convergence.md#Г3 — Г3: до worktree
     сверяются записи логического гейта и валидатора, вердикт назван."""
     text = SKILL.read_text("utf-8")
     start = text.index("**Worktree.**")

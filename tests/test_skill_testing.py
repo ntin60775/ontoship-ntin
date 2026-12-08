@@ -8,12 +8,12 @@ the seven-step agent cycle, channels named as tools rather than goals, and
 metrics counting spec items, invariants and fixed defects — never lines or
 test counts.
 
-spec: docs/plans/workflow-skills.md#готово — skills/testing/SKILL.md: three
+spec: docs/plans/workflow-skills.md#Г4 — skills/testing/SKILL.md: three
 classes, independent expected value, target bar, seven-step cycle, metrics
 spec: docs/decisions/ontoship-core.md#одно правило качества — three goals,
 traceability markers, independent expected value, channels as tools,
 coverage in spec items
-spec: docs/plans/canon-section-in-bundles.md#готово — шапка testing называет
+spec: docs/plans/canon-section-in-bundles.md#Г2 — шапка testing называет
 свой бандл-носитель quality-rule.md; путь канона уходит из тела
 invariant: docs/plans/workflow-skills.md#ограничения — the skill stays
 model-invocable; ship is model-inaccessible (источник решения — историческая
@@ -161,7 +161,7 @@ def _contract_errors(text: str) -> list[str]:
 
 
 def test_skill_is_a_discoverable_directory_bundle():
-    """spec: docs/plans/workflow-skills.md#готово — skills/testing/SKILL.md."""
+    """spec: docs/plans/workflow-skills.md#Г4 — skills/testing/SKILL.md."""
     assert SKILL.is_file(), "the testing skill is missing"
     fields, _ = _parse(SKILL.read_text("utf-8"))
     assert fields["name"] == "testing"
@@ -181,7 +181,7 @@ def test_skill_is_model_invocable():
 
 
 def test_skill_carries_the_three_classes():
-    """spec: docs/plans/workflow-skills.md#готово — item 4: three test classes."""
+    """spec: docs/plans/workflow-skills.md#Г4 — item 4: three test classes."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)
     assert "ровно три законные цели" in lowered
@@ -215,7 +215,7 @@ def test_expected_value_has_an_independent_source():
 
 
 def test_target_bar_is_complete():
-    """spec: docs/plans/workflow-skills.md#готово — the target-test bar."""
+    """spec: docs/plans/workflow-skills.md#Г4 — the target-test bar."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)
     for item in TARGET_BAR:
@@ -225,7 +225,7 @@ def test_target_bar_is_complete():
 
 
 def test_agent_cycle_has_seven_steps_in_order():
-    """spec: docs/plans/workflow-skills.md#готово — the seven-step cycle."""
+    """spec: docs/plans/workflow-skills.md#Г4 — the seven-step cycle."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)
     positions = [lowered.find(step) for step in CYCLE_STEPS]
@@ -250,7 +250,7 @@ def test_channels_are_tools_not_goals():
 
 
 def test_metrics_count_spec_items_invariants_and_defects():
-    """spec: docs/plans/workflow-skills.md#готово — item 4: coverage counts
+    """spec: docs/plans/workflow-skills.md#Г4 — item 4: coverage counts
     spec items, invariants and fixed defects."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)
@@ -274,9 +274,9 @@ def test_deprecation_removes_tests_in_the_same_change():
 
 
 def test_skill_anchors_to_the_bundle_section():
-    """spec: docs/plans/canon-section-in-bundles.md#готово — the skill cites
+    """spec: docs/plans/canon-section-in-bundles.md#Г2 — the skill cites
     its own bundle carrier; the canon path leaves the body.
-    spec: docs/plans/bundle-references.md#готово — the deep sections live in
+    spec: docs/plans/bundle-references.md#Г1 — the deep sections live in
     the bundle's references/quality-rule.md.
     """
     body = _parse(SKILL.read_text("utf-8"))[1]

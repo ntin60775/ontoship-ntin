@@ -5,17 +5,17 @@ phase-2 slicing mechanism (tracer-bullet vertical slices, demo path, base-commit
 criteria, blocking edges, comprehension check) and stay agent-invoked: invoked
 right after the plan gate; the frontmatter carries no ``disable-model-invocation``.
 
-spec: docs/plans/workflow-skills.md#готово — skills/to-tickets/SKILL.md
+spec: docs/plans/workflow-skills.md#Г2 — skills/to-tickets/SKILL.md
 spec: docs/decisions/ontoship-core.md#три фазы — one ask question per ticket,
 criteria fall on the base commit, no file:line anchors
-spec: docs/plans/to-tickets-agent.md#готово — agent invocation: the frontmatter
+spec: docs/plans/to-tickets-agent.md#Г3 — agent invocation: the frontmatter
 carries no ``disable-model-invocation``; «Скилл вызывает агент» in the body
-spec: docs/plans/evidence-verification.md#готово — every acceptance criterion
+spec: docs/plans/evidence-verification.md#Г1 — every acceptance criterion
 names an observable artifact and a spec-sourced expectation in both "Срезы"
 and "Порядок"; a green test is a signal to read the artifact, not proof
-spec: docs/plans/critic-consilium.md#готово — пункт 6: to-tickets проверяет
+spec: docs/plans/critic-consilium.md#Г6 — пункт 6: to-tickets проверяет
 файл `tickets/<slug>/00-projection-report.md`, а не папку.
-spec: docs/plans/standards-autoship.md#готово — «Готово» 6: to-tickets несёт
+spec: docs/plans/standards-autoship.md#Г6 — «Готово» 6: to-tickets несёт
 тикетные грани бывшего чек-листа критика (покрытость «Готово», рёбра,
 демо-пути, падение критериев) как самопроверку основной сессии и проверяет
 запись гейта проекций до нарезки; записи нет — остановка вопросом, тихий
@@ -23,19 +23,19 @@ spec: docs/plans/standards-autoship.md#готово — «Готово» 6: to-t
 критиком» выведен из эксплуатации решением 17 стандартов-автошипа: его тест
 уходит тем же изменением (canon: docs/decisions/ontoship-core.md#одно
 правило качества), снятые формулировки запуска критика под запретом
-spec: docs/plans/understanding-check.md#готово — step 3 of "Порядок" is
+spec: docs/plans/understanding-check.md#Г1 — step 3 of "Порядок" is
 a comprehension check: the agent asks about its own understanding of every
 slice («Задумка тикета N, как я её понял: … Верно?», self-sufficient);
 a mismatch sends the slice back for rewording before publication; the
 retired quiz wording stays out of the skill and the runbook, and inside
 this test lives only in mutation probes and the contract ban (решения 1–5)
-spec: docs/plans/core-team-boundaries.md#готово — «Готово» 3, решение 3,
+spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3, решение 3,
 триаж G4: to-tickets заканчивается приёмкой нарезки и самопроверкой; шаг
 «Передача в цепочку» и команда «орк-промт» сняты — правило генерации
 стартового промпта несёт chain team-бандла, актор — сессия планирования;
 снятый словарь передачи под запретом в теле, description и «Когда
 использовать», самопроверка замыкает «Порядок»
-spec: docs/plans/critic-canon.md#готово — Г3: шаг 1 проверяет не только
+spec: docs/plans/critic-canon.md#Г3 — Г3: шаг 1 проверяет не только
 файл `00-projection-report.md`, но строку вердикта первого прохода:
 «инварианты сохранены» — нарезка идёт; «инварианты задеты» без записанного
 решения оператора названной формы — стоп вопросом; строки вердикта нет —
@@ -336,7 +336,7 @@ def _contract_errors(text: str) -> list[str]:
 
 
 def test_skill_is_a_discoverable_directory_bundle():
-    """spec: docs/plans/workflow-skills.md#готово — skills/to-tickets/SKILL.md."""
+    """spec: docs/plans/workflow-skills.md#Г2 — skills/to-tickets/SKILL.md."""
     assert SKILL.is_file(), "the to-tickets skill is missing"
     fields, _ = _parse(SKILL.read_text("utf-8"))
     assert fields["name"] == "to-tickets"
@@ -346,7 +346,7 @@ def test_skill_is_a_discoverable_directory_bundle():
 
 
 def test_skill_is_agent_invoked():
-    """spec: docs/plans/to-tickets-agent.md#готово — скилл вызывает агент:
+    """spec: docs/plans/to-tickets-agent.md#Г3 — скилл вызывает агент:
     frontmatter без disable-model-invocation, description зовёт агента, тело
     несёт «Скилл вызывает агент» без снятых пользовательских формулировок;
     инвариант user-invoked выведен из эксплуатации, и его тест уходит тем же
@@ -363,8 +363,8 @@ def test_skill_is_agent_invoked():
 
 
 def test_skill_carries_the_slicing_mechanism():
-    """spec: docs/plans/workflow-skills.md#готово — slices, demo path;
-    spec: docs/plans/understanding-check.md#готово — comprehension check."""
+    """spec: docs/plans/workflow-skills.md#Г2 — slices, demo path;
+    spec: docs/plans/understanding-check.md#Г1 — comprehension check."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = re.sub(r"\s+", " ", body.lower())
     for phrase in ("вертикальные срезы", "демо-путь", "базовом коммите",
@@ -391,7 +391,7 @@ def test_no_file_line_anchors():
 
 
 def test_tickets_publish_location():
-    """spec: docs/plans/workflow-skills.md#готово — .scratch or project tracker."""
+    """spec: docs/plans/workflow-skills.md#Г2 — .scratch or project tracker."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     assert ".scratch/<slug>/issues/" in body
     assert "tickets/<slug>/" in body
@@ -415,7 +415,7 @@ def test_slicing_handoff_follows_the_canon():
 
 
 def test_criteria_carry_artifact_and_expectation():
-    """spec: docs/plans/evidence-verification.md#готово — artifact + spec-sourced expectation in every criterion, in both sections."""
+    """spec: docs/plans/evidence-verification.md#Г1 — artifact + spec-sourced expectation in every criterion, in both sections."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     sections = _sections(body)
     for title in EVIDENCE_SECTIONS:
@@ -431,7 +431,7 @@ def test_criteria_carry_artifact_and_expectation():
 
 
 def test_step_three_is_a_comprehension_check():
-    """spec: docs/plans/understanding-check.md#готово — шаг 3 «Порядка» —
+    """spec: docs/plans/understanding-check.md#Г1 — шаг 3 «Порядка» —
     сверка понимания: вопрос агента о собственном понимании каждого среза,
     самодостаточный; фразы ищутся в разделе «Порядок», не по всему телу."""
     body = _parse(SKILL.read_text("utf-8"))[1]
@@ -521,7 +521,7 @@ def test_evidence_contract_can_fail():
 
 
 def test_projection_gate_is_checked_before_slicing():
-    """spec: docs/plans/standards-autoship.md#готово — «Готово» 6: to-tickets
+    """spec: docs/plans/standards-autoship.md#Г6 — «Готово» 6: to-tickets
     проверяет запись гейта проекций до нарезки; записи нет — остановка
     вопросом, тихий пропуск невозможен. Фразы ищутся в разделе «Порядок»,
     проверка гейта стоит раньше предложения срезов."""
@@ -540,7 +540,7 @@ def test_projection_gate_is_checked_before_slicing():
 
 
 def test_slicing_carries_the_self_check():
-    """spec: docs/plans/standards-autoship.md#готово — «Готово» 6: тикетные
+    """spec: docs/plans/standards-autoship.md#Г6 — «Готово» 6: тикетные
     грани бывшего чек-листа критика (покрытость «Готово» по носителям,
     рёбра, демо-пути, падение критериев) — самопроверка основной сессии
     после приёмки последнего тикета нарезки (решение 17). Формулировки
@@ -657,7 +657,7 @@ def test_every_slicing_decision_phrase_has_a_failing_probe(phrase: str) -> None:
 
 
 def test_slicing_ends_with_the_self_check():
-    """spec: docs/plans/core-team-boundaries.md#готово — «Готово» 3, решение 3,
+    """spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3, решение 3,
     триаж G4: to-tickets заканчивается приёмкой нарезки и самопроверкой;
     шаг «Передача в цепочку» и команда «орк-промт» сняты — правило генерации
     стартового промпта несёт chain team-бандла, актор — сессия планирования.
@@ -834,7 +834,7 @@ def test_contract_check_can_fail():
 
 
 def test_artifact_rule_comes_from_the_testing_bundle():
-    """spec: docs/plans/bundle-references.md#готово — «Артефакт и ожидание»
+    """spec: docs/plans/bundle-references.md#Г1 — «Артефакт и ожидание»
     ведёт в references/ бандла testing (../testing/references/quality-rule.md)
     с guard-фразой: файл бандла — первоисточник, проект переопределяет его
     документом docs/reference/quality-rule.md — написал свой, бери его.
@@ -906,7 +906,7 @@ def test_reference_guard_can_fail():
 
 
 def test_criteria_table_shape() -> None:
-    """spec: docs/plans/formal-convergence.md#готово — Г3: таблица
+    """spec: docs/plans/formal-convergence.md#Г3 — Г3: таблица
     «Критерии приёмки» с пятью полями, самопроверка валидатором и
     логическим гейтом, стоп без `logika`."""
     body = _parse(SKILL.read_text("utf-8"))[1]
@@ -918,7 +918,7 @@ def test_criteria_table_shape() -> None:
 
 
 def test_runbook_checklist_lines() -> None:
-    """spec: docs/plans/continue-removal.md#готово — «Готово» Г9: чек-лист
+    """spec: docs/plans/continue-removal.md#Г9 — «Готово» Г9: чек-лист
     фазовых переходов живёт в бандле ship — четыре записи гейтов и триггер
     `--closure`; файл состояния его больше не несёт."""
     phases = (REPO / "skills" / "ship" / "references" / "method-phases.md")
@@ -931,7 +931,7 @@ def test_runbook_checklist_lines() -> None:
 
 
 def test_verdict_gate_branches() -> None:
-    """spec: docs/plans/critic-canon.md#готово — Г3: шаг 1 проверяет строку
+    """spec: docs/plans/critic-canon.md#Г3 — Г3: шаг 1 проверяет строку
     вердикта первого прохода: «инварианты сохранены» — нарезка идёт;
     «инварианты задеты» без записанного решения оператора названной формы
     («изменение инварианта» или «правка спеки») — стоп вопросом; строки
@@ -958,7 +958,7 @@ def _verdict_parity_errors(carriers: tuple[tuple[str, str], ...]) -> list[str]:
 
 
 def test_verdict_literal_parity() -> None:
-    """spec: docs/plans/critic-canon.md#готово — Г3: литерал вердикта один на
+    """spec: docs/plans/critic-canon.md#Г3 — Г3: литерал вердикта один на
     оба носителя — critic/SKILL.md пишет, to-tickets/SKILL.md читает;
     кросс-паритет по обоим литералам."""
     carriers = (("critic", CRITIC_SKILL.read_text("utf-8")),

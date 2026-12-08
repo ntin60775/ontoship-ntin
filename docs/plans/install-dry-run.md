@@ -59,17 +59,17 @@ links:
 
 ## Готово
 
-1. `scripts/install.sh --dry-run <project>` печатает `would create <dest>`, затем по
+- **Г1.** `scripts/install.sh --dry-run <project>` печатает `would create <dest>`, затем по
    строке на скилл — `would link <name> -> <src>` или `would leave <name>
    unchanged`; код 0; `.agents` не появляется.
-2. `--dry-run` проводит preflight: занятый не-симлинком путь даёт `refusing to
+- **Г2.** `--dry-run` проводит preflight: занятый не-симлинком путь даёт `refusing to
    replace …`, код 1, диск не меняется; `--dry-run --check` — ошибка использования,
    код 2.
-3. `--dry-run --copy` печатает `would copy <name> -> <path>` или `would leave …
+- **Г3.** `--dry-run --copy` печатает `would copy <name> -> <path>` или `would leave …
    unchanged`, а разошедшаяся копия даёт `copy differs`, код 1 и отсутствие записи.
-4. Справка `usage()` и шапка скрипта называют режим; `tests/test_install.py` держит
+- **Г4.** Справка `usage()` и шапка скрипта называют режим; `tests/test_install.py` держит
    пункты 1–3 spec-тестами, и каждый падает на базовом коммите.
-5. `--dry-run` печатает `would remove legacy ...` для legacy-симлинков на
+- **Г5.** `--dry-run` печатает `would remove legacy ...` для legacy-симлинков на
    продюсера и `would remove legacy copy ...` для реальных legacy-копий,
    не трогая диск (ревизия 2026-11-25).
 

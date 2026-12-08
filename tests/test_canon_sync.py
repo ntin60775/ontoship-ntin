@@ -56,17 +56,17 @@ predicate) on seeded files; the parametrized tests guard the real carriers.
 invariant: docs/decisions/ontoship-core.md#одно правило качества — якорные
 формулировки правила трёх классов теста и его планки совпадают в каноне,
 скилле testing, справочнике testing.md и бандле quality-rule.md
-spec: docs/plans/bundle-references.md#готово — якорные наборы методных
+spec: docs/plans/bundle-references.md#Г3 — якорные наборы методных
 секций: правила панели, запуск панели, контракты панели, прогон онто-дока,
 guard-фраза; KB-страница каждой секции называет файл бандла носителем
-spec: docs/plans/critic-consilium.md#готово — пункт 4: канон и зеркало
+spec: docs/plans/critic-consilium.md#Г4 — пункт 4: канон и зеркало
 несут дословную фразу консилиума и не возвращают срезы.
-spec: docs/plans/canon-section-in-bundles.md#готово — набор method-phases:
+spec: docs/plans/canon-section-in-bundles.md#Г1 — набор method-phases:
 канон ↔ секция бандла ship, четыре якоря тикета
-spec: docs/plans/standards-autoship.md#готово — «Готово» 10, 13: новый поток
+spec: docs/plans/standards-autoship.md#Г10 — «Готово» 10, 13: новый поток
 в каноне и зеркале, форма ручных гейтов; справочник паков — проектный
 носитель контракта, якорный паритет с бандлом pack
-spec: docs/plans/core-team-boundaries.md#готово — «Готово» 1: секция
+spec: docs/plans/core-team-boundaries.md#Г1 — «Готово» 1: секция
 «Границы» канона, снятые team-формулировки в gate-shape, canon-only набор
 «Границ», DSH-набор harnesses (эталон из файла, указатель на team)
 """
@@ -396,7 +396,7 @@ SETS = (
 )
 
 # The KB page of each method section names its bundle carrier file with the
-# phrase (spec: docs/plans/bundle-references.md#готово — «Готово» 3).
+# phrase (spec: docs/plans/bundle-references.md#Г3).
 KB_NAMED_CARRIERS = (
     (REPO / "docs/reference/testing.md",
      "skills/testing/references/quality-rule.md"),
@@ -513,7 +513,7 @@ CANON_AND_MIRROR = (
 
 
 def test_canon_genre_and_mirror_parity() -> None:
-    """spec: docs/plans/dry-contract.md#готово — Г1, критерий К2.1: канон
+    """spec: docs/plans/dry-contract.md#Г1 — Г1, критерий К2.1: канон
     описывает жанр спеки (контрактная зона + зона записей «Решения», хроника
     не пишется, даты решений — git), зеркало method-phases несёт ту же
     формулировку; на базе молчат оба, паритет красный."""
@@ -523,7 +523,7 @@ def test_canon_genre_and_mirror_parity() -> None:
 
 
 def test_canon_genre_and_mirror_parity_can_fail(tmp_path: Path) -> None:
-    """spec: docs/plans/dry-contract.md#готово — Г1, критерий К2.1: проба
+    """spec: docs/plans/dry-contract.md#Г1 — Г1, критерий К2.1: проба
     паритета жанра — потеря формулировки в каноне или отдельно в зеркале
     краснит компаратор; на базе формулировки нет, поэтому проба красна и
     там (посев не находит фразу), — это критерий нового поведения, не
@@ -541,7 +541,7 @@ def test_canon_genre_and_mirror_parity_can_fail(tmp_path: Path) -> None:
                          ids=[f"{page.name}->{carrier.rsplit('/', 1)[-1]}"
                               for page, carrier in KB_NAMED_CARRIERS])
 def test_kb_page_names_its_bundle_carrier(page: Path, carrier: str) -> None:
-    """spec: docs/plans/bundle-references.md#готово — the KB page of a method
+    """spec: docs/plans/bundle-references.md#Г3 — the KB page of a method
     section names its bundle carrier file with the naming phrase."""
     assert _page_names_carrier(page, carrier), (
         f"{_carrier_name(page)} must name the bundle carrier {carrier} "
@@ -551,12 +551,12 @@ def test_kb_page_names_its_bundle_carrier(page: Path, carrier: str) -> None:
 
 @pytest.mark.parametrize("carrier", METHOD_CARRIERS, ids=_carrier_name)
 def test_manual_gates_shape(carrier: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — «Готово» 10, решение 11:
+    """spec: docs/plans/standards-autoship.md#Г10 — «Готово» 10, решение 11:
     план-гейт, нарезка и финишная приёмка — единственные ручные гейты; команда
     ship из перечня ручных гейтов ушла, автоприёмка тикета названа; снятый
     поток (критик после нарезки, «автоматических цепочек нет») не
     возвращается.
-    spec: docs/plans/core-team-boundaries.md#готово — «Готово» 1, критерий 2:
+    spec: docs/plans/core-team-boundaries.md#Г1 — «Готово» 1, критерий 2:
     снятые team-формулировки (chain-описание, абзац ролей команды, абзац
     methodContract) не возвращаются в канон и зеркало."""
     errors = _gate_shape_errors(carrier.read_text(encoding="utf-8"))
@@ -626,7 +626,7 @@ def test_boundaries_anchors_can_fail() -> None:
     boundaries check reddens when the canon loses a connector direction, the
     self-sufficiency definition, the reference file or the bump rule; probes
     mutate the canon text in memory.
-    spec: docs/plans/core-team-boundaries.md#готово — «Готово» 1, критерий 5:
+    spec: docs/plans/core-team-boundaries.md#Г1 — «Готово» 1, критерий 5:
     набор «Границ» умеет падать."""
     canon = BOUNDARIES_CARRIERS[0].read_text(encoding="utf-8")
     flat = _flat(canon)
@@ -653,7 +653,7 @@ def test_dsh_boundaries_anchors_can_fail() -> None:
     """invariant: docs/reference/harnesses.md#цепочка и проекции по харнессам —
     the DSH anchors redden when harnesses loses the reference file or the team
     pointer; probes mutate the page text in memory.
-    spec: docs/plans/core-team-boundaries.md#готово — «Готово» 1, критерий 3:
+    spec: docs/plans/core-team-boundaries.md#Г1 — «Готово» 1, критерий 3:
     DSH-набор якорей умеет падать."""
     page = DSH_BOUNDARIES_CARRIERS[0].read_text(encoding="utf-8")
     flat = _flat(page)
@@ -819,7 +819,7 @@ def test_parity_mutations_can_fail(tmp_path: Path) -> None:
 
 
 def test_gate_anchors_in_canon_and_mirror() -> None:
-    """spec: docs/plans/formal-convergence.md#готово — Г1: канон и зеркало
+    """spec: docs/plans/formal-convergence.md#Г1 — Г1: канон и зеркало
     несут логический гейт, валидатор критериев и пререквизит `logika`."""
     for anchor in ("`validate_criteria.py --check`", "`00-logic-report.md`",
                    "`00-obligations.md`", "логическая вычитка `logika`"):
@@ -829,7 +829,7 @@ def test_gate_anchors_in_canon_and_mirror() -> None:
 
 
 def test_critic_invariant_priority_clause() -> None:
-    """spec: docs/plans/critic-canon.md#готово — Г1: канон §«Три фазы» несёт
+    """spec: docs/plans/critic-canon.md#Г1 — Г1: канон §«Три фазы» несёт
     клаузу приоритета первого прохода (инварианты проекта защищаются,
     нарушение — P1 по определению, «принять риск» не применяется, снятие —
     решением оператора об изменении инварианта либо правкой спеки), зеркало

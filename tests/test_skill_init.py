@@ -7,26 +7,26 @@ cases, the verbatim DSH block and the bootstrap contract — and prove the check
 can fail (mutation probe). ZCode rails and the marketplace channel left the project by
 a direct operator decision; the skill names no ZCode root and no generator.
 
-spec: docs/plans/harness-agnostic.md#готово — skills/init/SKILL.md, the managed
+spec: docs/plans/harness-agnostic.md#Г5 — skills/init/SKILL.md, the managed
       block, .gitignore (five lines), the project-local skill root
-spec: docs/plans/continue-removal.md#готово — «Готово» Г5: init владеет
+spec: docs/plans/continue-removal.md#Г5 — «Готово» Г5: init владеет
       тремя файлами, шаг скелета файла состояния удалён, описание и отчёт
       слов про файл не несут; блок называет пути юнита
-spec: docs/plans/continue-removal.md#готово — «Готово» Г7: init не
+spec: docs/plans/continue-removal.md#Г7 — «Готово» Г7: init не
       предписывает создавать файл состояния
-spec: docs/plans/review-config.md#готово — реестр ролей .agents/config.toml,
+spec: docs/plans/review-config.md#Г3 — реестр ролей .agents/config.toml,
       названный пробел без источника моделей
-spec: docs/plans/dsh-adaptation.md#готово — стандартная раскладка шести ролей,
+spec: docs/plans/dsh-adaptation.md#Г2 — стандартная раскладка шести ролей,
       запись без ask при живых маршрутах (ZCode-ветка выведена решением
       оператора; хроника — continue.md)
-spec: docs/plans/standards-autoship.md#готово — «Готово» 9 (тикет 05): init
+spec: docs/plans/standards-autoship.md#Г9 — «Готово» 9 (тикет 05): init
       пишет стандартную раскладку с пулом валидации, секция пула в существующем
       конфиге — названный пропуск
-spec: docs/plans/core-team-boundaries.md#готово — «Готово» 3, решение 3:
+spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3, решение 3:
       блок init несёт команды ядра, словарь ведения (цепочка, орк-промт)
       снят и под запретом; паритет блока сохранён (шаблон скилла, этот
       литерал, AGENTS.md)
-spec: docs/plans/deliver.md#готово — «Готово» 2: строка «Команды» блока
+spec: docs/plans/deliver.md#Г2 — «Готово» 2: строка «Команды» блока
       несёт команду поставки/обновления со ссылкой на скилл deliver;
       пины блока и ENTRY_RULES обновлены тем же срезом
 invariant: docs/plans/workflow-skills.md#ограничения — no registry, provenance,
@@ -580,7 +580,7 @@ def _contract_errors(text: str) -> list[str]:
 
 
 def test_skill_is_a_discoverable_directory_bundle():
-    """spec: docs/plans/core-kb.md#рамки — skills/init/SKILL.md."""
+    """spec: docs/plans/core-kb.md#Г5 — skills/init/SKILL.md."""
     assert SKILL.is_file(), "the init skill is missing"
     assert SKILL.parent.name == "init", "bundle directory must match the skill name"
     text = SKILL.read_text("utf-8")
@@ -591,8 +591,10 @@ def test_skill_is_a_discoverable_directory_bundle():
 
 
 def test_block_is_verbatim_and_has_one_marker_pair():
-    """spec: docs/plans/harness-agnostic.md#готово, docs/plans/dsh-adaptation.md#готово —
-    один управляемый блок (DSH с `/ship`), дословный, с одной парой маркеров."""
+    """spec: docs/plans/harness-agnostic.md#Г5 — один управляемый блок (DSH
+    с `/ship`), дословный, с одной парой маркеров.
+    spec: docs/plans/dsh-adaptation.md#Г2 — тот же блок init на DSH: `/ship`
+    в блоке, одна пара маркеров."""
     text = SKILL.read_text("utf-8")
     assert _blocks(text) == [BLOCK]
     # The prose marker, the template and the verification grep each name the pair.
@@ -630,7 +632,7 @@ def test_paragraph_guard_sees_every_continuation_kind():
 
 
 def test_entry_section_rules_are_pinned_and_mutation_reddens():
-    """spec: docs/plans/entry-and-continuity.md#готово (1, 3) — секция
+    """spec: docs/plans/entry-and-continuity.md#Г1 — секция
     «Вход в работу»: ship-правило с `/ship`, запрет план-режима без
     харнесс-ветки, состояние и команды."""
     text = SKILL.read_text("utf-8")
@@ -667,7 +669,7 @@ def test_entry_section_rules_are_pinned_and_mutation_reddens():
 
 
 def test_block_carries_no_chain_vocabulary():
-    """spec: docs/plans/core-team-boundaries.md#готово — «Готово» 3, решение 3:
+    """spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3, решение 3:
     блок init несёт команды ядра; словарь ведения снят — «цепочка»,
     «орк-промт», модельный вызов в автономной цепочке живут в team-бандле.
     Мутации: возврат команды цепочки, команды «орк-промт» и снятой
@@ -714,8 +716,9 @@ def test_block_carries_no_chain_vocabulary():
 
 
 def test_gitignore_set_is_five_lines():
-    """spec: docs/plans/harness-agnostic.md#готово (с припиской 2026-11-02),
-    docs/plans/dsh-adaptation.md#решения (следствие 2), операторское решение
+    """spec: docs/plans/harness-agnostic.md#Г5 — приписка 2026-11-02: пять
+    строк `.gitignore` и проект-local корень скиллов; раскладка init на DSH
+    (`docs/plans/dsh-adaptation.md`, Г2) — следствие 2; операторское решение
     о чистке ZCode — DSH пишет строки `.gitmark/`, `*-map.html`,
     `.scratch/`, literal корень `.agents/skills/`; пятая строка
     `.agents/packs/` — решение оператора 2026-11-11 при приёмке тикета 02
@@ -726,7 +729,7 @@ def test_gitignore_set_is_five_lines():
 
 
 def test_harness_is_dsh_only():
-    """spec: docs/plans/dsh-adaptation.md#решения (следствие 2) — харнесс
+    """spec: docs/plans/dsh-adaptation.md#Г2 — харнесс
     определяется доступным инструментом хоста, не путём; без `subagent` и
     `list_subagent_models` init останавливается с названным пробелом: второй
     ветки нет."""
@@ -747,7 +750,7 @@ def test_harness_is_dsh_only():
 
 
 def test_bootstrap_carries_the_standard_layout():
-    """spec: docs/plans/dsh-adaptation.md#решения — стандартная раскладка
+    """spec: docs/plans/dsh-adaptation.md#Г2 — стандартная раскладка
     шести ролей: таблица с маршрутами и уровнями, запись без ask, когда
     маршруты живы, и названное отклонение в остальных случаях."""
     text = SKILL.read_text("utf-8")
@@ -856,7 +859,7 @@ def test_live_catalog_contract_can_fail():
 
 
 def test_bootstrap_writes_the_validation_pool():
-    """spec: docs/plans/registry-source.md#готово — init несёт структуру
+    """spec: docs/plans/registry-source.md#Г4 — init несёт структуру
     пула (три различных модели по model-части), ask из живого каталога и
     запись после ответа; пар пула в скилле нет."""
     text = SKILL.read_text("utf-8")
@@ -906,7 +909,7 @@ def test_pool_contract_can_fail():
 
 
 def test_init_owns_exactly_three_files():
-    """spec: docs/plans/continue-removal.md#готово — «Готово» Г5: владение
+    """spec: docs/plans/continue-removal.md#Г5 — «Готово» Г5: владение
     сжато до трёх файлов (AGENTS.md, .gitignore, .agents/config.toml) и
     счётной фразы «Три файла, ничего больше»; скелет файла состояния снят
     и не возвращается."""
@@ -922,7 +925,7 @@ def test_init_owns_exactly_three_files():
 
 
 def test_init_has_no_skeleton():
-    """spec: docs/plans/continue-removal.md#готово — «Готово» Г5: шаг скелета
+    """spec: docs/plans/continue-removal.md#Г5 — «Готово» Г5: шаг скелета
     `docs/ops/continue.md` удалён из навыка; возврат шага, скелета или
     упоминания пути краснит контракт."""
     text = SKILL.read_text("utf-8")
@@ -939,7 +942,7 @@ def test_init_has_no_skeleton():
 
 
 def test_insertion_separator_is_named_not_contradicted():
-    """spec: docs/plans/entry-and-continuity.md#готово — case 2 of the marker
+    """spec: docs/plans/entry-and-continuity.md#Г1 — case 2 of the marker
     table inserts one separator blank line before the block; the description
     and the ownership section carry that, so «only between the markers» does
     not contradict the insertion (logika K10)."""
@@ -960,7 +963,7 @@ def test_insertion_separator_is_named_not_contradicted():
 
 
 def test_bootstrap_names_core_roles_and_their_routes():
-    """spec: docs/plans/review-config.md#готово — перечень ролей ядра и их
+    """spec: docs/plans/review-config.md#Г3 — перечень ролей ядра и их
     маршруты: реестр .agents/config.toml, проверка секций по ролям ядра."""
     text = SKILL.read_text("utf-8")
     for role in CORE_ROLES:
@@ -970,7 +973,7 @@ def test_bootstrap_names_core_roles_and_their_routes():
 
 
 def test_model_distinctness_is_not_required():
-    """spec: docs/plans/review-config.md#готово — модель роли назначает
+    """spec: docs/plans/review-config.md#Г3 — модель роли назначает
     реестр; обязательного отличия от сессионной нет, старое требование
     не возвращается."""
     text = SKILL.read_text("utf-8")
@@ -985,7 +988,7 @@ def test_model_distinctness_is_not_required():
 
 
 def test_existing_config_is_untouched_and_a_new_role_is_a_named_gap():
-    """spec: docs/plans/review-config.md#ограничения — новая роль ядра при
+    """spec: docs/plans/review-config.md#Г3 — новая роль ядра при
     существующем конфиге: названный пропуск, без молчаливой дописки."""
     text = SKILL.read_text("utf-8")
     assert "не трогай" in text
@@ -994,7 +997,7 @@ def test_existing_config_is_untouched_and_a_new_role_is_a_named_gap():
 
 
 def test_no_model_source_stops_with_a_named_gap():
-    """spec: docs/plans/review-config.md#готово — деградация без источника
+    """spec: docs/plans/review-config.md#Г3 — деградация без источника
     моделей — названный пробел."""
     text = SKILL.read_text("utf-8")
     assert "назови пробел и остановись" in text
@@ -1190,7 +1193,7 @@ def _pack_discovery_missing(text: str) -> list[str]:
 
 
 def test_bootstrap_discovers_and_registers_packs():
-    """spec: docs/plans/standards-autoship.md#готово — init обнаруживает
+    """spec: docs/plans/standards-autoship.md#Г3 — init обнаруживает
     .agents/packs/, валидирует манифесты валидатором бандла pack, называет
     пропуски; роли паков регистрируются бутстрап-вопросом, существующий
     конфиг не трогается; приоритет норм назван."""
@@ -1213,7 +1216,7 @@ def test_missing_registry_section_is_reconciled_not_stopped():
 
 
 def test_pack_discovery_contract_can_fail():
-    """spec: docs/plans/standards-autoship.md#готово — контракт обнаружения
+    """spec: docs/plans/standards-autoship.md#Г3 — контракт обнаружения
     паков умеет падать: потеря каждого носителя краснит проверку. Мутация
     живёт внутри блока паков: «Конфиг существует»/«Конфига нет» есть и в
     бутстрапе ядра, их удаление там не снимает блок паков."""
@@ -1280,7 +1283,7 @@ def _team_reference_missing(text: str) -> list[str]:
 
 
 def test_team_bundle_is_named_by_reference():
-    """spec: docs/plans/core-team-boundaries.md#готово — «Готово» 3 (перенос
+    """spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3 (перенос
     team-profiles 05; бывш. «Готово» 6 team-profiles, решение 15):
     init называет team-бандл ссылкой в §5 и отчёте; роли команды — DSH-бандл
     пресетов уровня профиля, не пак; имени личного репозитория и литералов
@@ -1290,7 +1293,7 @@ def test_team_bundle_is_named_by_reference():
 
 
 def test_team_reference_contract_can_fail():
-    """spec: docs/plans/core-team-boundaries.md#готово — «Готово» 3 (перенос
+    """spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3 (перенос
     team-profiles 05; бывш. «Готово» 6 team-profiles, решение 15):
     проверка ссылки init умеет падать — потеря каждого якоря, возврат имени
     личного репозитория, литерала маршрута и потеря строки отчёта краснят
@@ -1317,7 +1320,7 @@ def test_team_reference_contract_can_fail():
 
 
 def test_new_file_newline_rule_is_pinned_and_mutation_reddens():
-    """spec: docs/plans/entry-and-continuity.md#готово (2) — уточнение
+    """spec: docs/plans/entry-and-continuity.md#Г2 — уточнение
     случая «файл отсутствует»: новый файл байт-в-байт по шаблону, включая
     завершающий перевод строки; граница правила сохранения байтов (только
     существующие файлы) запинена; удаление клаузы и снятие границы краснят

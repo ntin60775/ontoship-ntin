@@ -6,23 +6,23 @@ drift and legacy reporting, clearing of legacy entries (symlinks removed, real
 copies archived and removed), and the refusal to touch anything else outside
 its destination.
 
-spec: docs/plans/workflow-skills.md#готово — skills in <project>/.agents/skills;
+spec: docs/plans/workflow-skills.md#Г5 — skills in <project>/.agents/skills;
       link/copy; idempotent; --check names each missing or drifted skill
-spec: docs/plans/onto-doc.md#готово — the install channel carries the
+spec: docs/plans/onto-doc.md#Г3 — the install channel carries the
       onto-doc bundle: it joins the rest
-spec: docs/plans/review-loose-ends.md#готово — the installer array is the
+spec: docs/plans/review-loose-ends.md#Г1 — the installer array is the
       machine source: the bundle index, the usage listing, this file's tuple
       and the AGENTS.md layout row agree with it, both ways; harnesses.md
       carries no count before «скилл»/«бандл»
-spec: docs/plans/canon-section-in-bundles.md#готово — link и copy ставят
+spec: docs/plans/canon-section-in-bundles.md#Г2 — link и copy ставят
       method-phases.md, ссылки скиллов на секции резолвятся в дереве
       установки
-spec: docs/plans/standards-autoship.md#готово — «Готово» 7, рамки: состав
+spec: docs/plans/standards-autoship.md#Г7 — «Готово» 7, рамки: состав
       бандлов выводится из массива SKILLS; the parity guards the names
-spec: docs/plans/core-team-boundaries.md#готово — «Готово» 1, триаж G17:
+spec: docs/plans/core-team-boundaries.md#Г1 — «Готово» 1, триаж G17:
       число бандлов выводится из SKILLS, носители счётчика не хардкодят
       снятое число
-spec: docs/plans/core-team-boundaries.md#готово — «Готово» 3, триаж G10/S3:
+spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3, триаж G10/S3:
       chain выведен из ядра (SKILLS без chain, skills/chain снят); --check
       находит выведенный бандл по образцу legacy_warnings и не удаляет его
 invariant: docs/plans/harness-agnostic.md#готово — install writes <project>/.agents/skills and clears legacy entries (ревизия 2026-11-25: symlinks removed, real copies archived and removed); symlinked roots pointing elsewhere are never followed; --check is read-only and deletes nothing
@@ -227,13 +227,13 @@ def project(tmp_path: Path) -> Path:
 
 
 def test_installer_is_executable() -> None:
-    """spec: docs/plans/harness-agnostic.md#готово — `scripts/install.sh <project>` is the install channel."""
+    """spec: docs/plans/harness-agnostic.md#Г1 — `scripts/install.sh <project>` is the install channel."""
     assert INSTALL.is_file()
     assert os.access(INSTALL, os.X_OK), "install.sh must be executable"
 
 
 def test_bundle_carriers_stay_in_parity_with_the_installer() -> None:
-    """spec: docs/plans/review-loose-ends.md#готово — the installer array is the
+    """spec: docs/plans/review-loose-ends.md#Г1 — the installer array is the
     machine source; the index, the usage listing, this file's tuple and the
     AGENTS.md layout row agree with it, both ways: no missing, no phantom."""
     assert _parity_errors(REPO) == []
@@ -300,7 +300,7 @@ def test_parity_can_fail(tmp_path: Path) -> None:
     assert any("skills/README.md is missing" in error for error in errors), errors
 
 def test_harnesses_carries_no_bundle_count() -> None:
-    """spec: docs/plans/review-loose-ends.md#готово — harnesses.md and
+    """spec: docs/plans/review-loose-ends.md#Г3 — harnesses.md and
     skills/README.md name no count before «скилл»/«бандл» (the second file
     added with the marketplace-plugin channel, panel mp-01)."""
     for rel in ("docs/reference/harnesses.md", "skills/README.md"):
@@ -349,7 +349,7 @@ def _hardcoded_count_errors(root: Path) -> list[str]:
 
 
 def test_bundle_count_is_derived_from_skills() -> None:
-    """spec: docs/plans/core-team-boundaries.md#готово — «Готово» 1, критерий 4:
+    """spec: docs/plans/core-team-boundaries.md#Г1 — «Готово» 1, критерий 4:
     число бандлов выводится из массива SKILLS — паритет имён носителей с
     массивем (а значит, и равенство чисел) сторожит _parity_errors, повторного
     разбора массива здесь нет; уникальная часть — скан носителей счётчика."""
@@ -379,7 +379,7 @@ def test_derived_count_check_can_fail(tmp_path: Path) -> None:
 
 
 def test_onto_doc_joins_the_install_channel(project: Path) -> None:
-    """spec: docs/plans/onto-doc.md#готово — onto-doc joins the install
+    """spec: docs/plans/onto-doc.md#Г3 — onto-doc joins the install
     channel; all three carriers name it: the installer list, the usage line
     and the link/check output."""
     source = INSTALL.read_text("utf-8")
@@ -401,7 +401,7 @@ def test_onto_doc_joins_the_install_channel(project: Path) -> None:
 def test_fresh_install_links_every_bundle_and_writes_nothing_else(
     project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """spec: docs/plans/onto-doc.md#готово — every bundle linked under .agents/skills."""
+    """spec: docs/plans/onto-doc.md#Г3 — every bundle linked under .agents/skills."""
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
@@ -425,7 +425,7 @@ def test_fresh_install_links_every_bundle_and_writes_nothing_else(
 
 
 def test_second_install_is_idempotent(project: Path) -> None:
-    """spec: docs/plans/workflow-skills.md#готово — a second run makes no change."""
+    """spec: docs/plans/workflow-skills.md#Г5 — a second run makes no change."""
     first = run(project)
     assert first.returncode == 0, output(first)
     before = tree(project)
@@ -437,7 +437,7 @@ def test_second_install_is_idempotent(project: Path) -> None:
 
 
 def test_check_is_clean_and_read_only(project: Path) -> None:
-    """spec: docs/plans/workflow-skills.md#готово — `--check` exits 0 when every link points at this repo."""
+    """spec: docs/plans/workflow-skills.md#Г5 — `--check` exits 0 when every link points at this repo."""
     install = run(project)
     assert install.returncode == 0, output(install)
     before = tree(project)
@@ -451,7 +451,7 @@ def test_check_is_clean_and_read_only(project: Path) -> None:
 
 
 def test_check_on_a_fresh_project_names_every_missing_skill_without_writing(tmp_path: Path) -> None:
-    """spec: docs/plans/workflow-skills.md#готово — every missing skill is named; the check still writes nothing."""
+    """spec: docs/plans/workflow-skills.md#Г5 — every missing skill is named; the check still writes nothing."""
     fresh = tmp_path / "fresh"
     fresh.mkdir()
     result = run(fresh, "--check")
@@ -462,7 +462,7 @@ def test_check_on_a_fresh_project_names_every_missing_skill_without_writing(tmp_
 
 
 def test_check_names_each_missing_or_wrong_link(project: Path) -> None:
-    """spec: docs/plans/workflow-skills.md#готово — a missing or wrong link is named with exit 1 (mutation probe)."""
+    """spec: docs/plans/workflow-skills.md#Г5 — a missing or wrong link is named with exit 1 (mutation probe)."""
     install = run(project)
     assert install.returncode == 0, output(install)
     dest = project / ".agents" / "skills"
@@ -495,7 +495,7 @@ def test_check_names_each_missing_or_wrong_link(project: Path) -> None:
 
 
 def test_check_warns_about_legacy_entries_without_deleting_them(project: Path) -> None:
-    """spec: docs/plans/harness-agnostic.md#готово — legacy .dsh/.zcode/.qoder links warn, never fail."""
+    """spec: docs/plans/harness-agnostic.md#Г2 — legacy .dsh/.zcode/.qoder links warn, never fail."""
     install = run(project)
     assert install.returncode == 0, output(install)
 
@@ -570,7 +570,7 @@ def test_install_removes_legacy_symlinks_to_the_producer(
 
 
 def test_copy_install_removes_legacy_symlinks(project: Path) -> None:
-    """spec: docs/plans/harness-agnostic.md#готово — приписка ревизии legacy
+    """spec: docs/plans/harness-agnostic.md#Г1 — приписка ревизии legacy
     2026-11-25: install-режимы (link/copy) сносят legacy-симлинки на продюсера."""
     dsh = project / ".dsh" / "skills"
     dsh.mkdir(parents=True)
@@ -605,7 +605,7 @@ def test_pack_install_does_not_touch_legacy_roots(project: Path) -> None:
 def test_install_archives_and_removes_real_legacy_copies(
     project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """spec: docs/plans/harness-agnostic.md#готово — приписка ревизии legacy
+    """spec: docs/plans/harness-agnostic.md#Г1 — приписка ревизии legacy
     2026-11-25 (второе решение оператора): реальные legacy-копии бандлов
     сносятся install-режимами с архивом; знание форка переживает снос."""
     monkeypatch.setenv("HOME", str(tmp_path))
@@ -664,7 +664,7 @@ def test_install_archive_keeps_same_named_copies_from_different_roots(
 def test_install_refuses_when_archive_cannot_be_written(
     project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """spec: docs/plans/harness-agnostic.md#готово — приписка ревизии legacy-2:
+    """spec: docs/plans/harness-agnostic.md#Г1 — приписка ревизии legacy-2:
     отказ архивации — именованный отказ, каталог не тронут."""
     home = tmp_path / "home"
     home.mkdir()
@@ -702,7 +702,7 @@ def test_install_names_missing_home(
 def test_check_names_real_legacy_copies_without_touching_them(
     project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """spec: docs/plans/harness-agnostic.md#готово — приписка ревизии legacy
+    """spec: docs/plans/harness-agnostic.md#Г2 — приписка ревизии legacy
     2026-11-25: --check называет реальную legacy-копию, read-only."""
     monkeypatch.setenv("HOME", str(tmp_path))
     install = run(project)
@@ -796,7 +796,7 @@ def test_install_never_follows_legacy_symlinks_outside_the_project(
 
 
 def test_chain_is_retired_from_the_core() -> None:
-    """spec: docs/plans/core-team-boundaries.md#готово — «Готово» 3, критерий 1:
+    """spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3, критерий 1:
     ядро не поставляет chain: каталога skills/chain нет, массив установщика и
     кортеж этого файла его не несут; паритет носителей сторожит _parity_errors,
     уникальная часть — отсутствие каталога и имя в машинном источнике."""
@@ -815,7 +815,7 @@ def test_chain_is_retired_from_the_core() -> None:
 
 
 def test_check_names_a_retired_bundle_without_deleting_it(project: Path) -> None:
-    """spec: docs/plans/core-team-boundaries.md#готово — «Готово» 3, критерий 3,
+    """spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3, критерий 3,
     триаж G10/S3: --check находит выведенный бандл по образцу legacy_warnings —
     находка «chain выведен — удали вручную», exit 0, запись не тронута; обе
     формы старой установки: висящий после снятия link и detached-копия.
@@ -857,7 +857,7 @@ def test_check_names_a_retired_bundle_without_deleting_it(project: Path) -> None
 
 
 def test_check_names_a_retired_bundle_in_legacy_roots(project: Path) -> None:
-    """spec: docs/plans/core-team-boundaries.md#готово — «Готово» 3, критерий 3
+    """spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3, критерий 3
     (панель 03, регрессия): база называла chain в legacy-корнях перебором
     SKILLS; после снятия находка обязана звучать и там — .dsh/.zcode/.qoder,
     exit 0, запись не тронута."""
@@ -934,7 +934,7 @@ def test_install_does_not_touch_a_retired_entry(project: Path, tmp_path: Path) -
 
 
 def test_copy_install_is_detached(tmp_path: Path) -> None:
-    """spec: docs/plans/workflow-skills.md#готово — `--copy` produces real directories, not links."""
+    """spec: docs/plans/workflow-skills.md#Г5 — `--copy` produces real directories, not links."""
     project = tmp_path / "copied"
     project.mkdir()
     result = run(project, "--copy")
@@ -955,7 +955,7 @@ def test_copy_install_is_detached(tmp_path: Path) -> None:
 
 
 def test_second_copy_run_is_idempotent_and_detects_drift(tmp_path: Path) -> None:
-    """spec: docs/plans/workflow-skills.md#готово — copies are checked by content; a changed or missing copy drifts."""
+    """spec: docs/plans/workflow-skills.md#Г5 — copies are checked by content; a changed or missing copy drifts."""
     project = tmp_path / "copied"
     project.mkdir()
     first = run(project, "--copy")
@@ -1015,7 +1015,7 @@ def test_install_refuses_to_clobber_a_real_directory(project: Path) -> None:
 
 
 def test_dry_run_plans_a_link_install_without_writing(tmp_path: Path) -> None:
-    """spec: docs/plans/install-dry-run.md#готово — --dry-run prints the link plan and writes nothing."""
+    """spec: docs/plans/install-dry-run.md#Г1 — --dry-run prints the link plan and writes nothing."""
     project = tmp_path / "fresh"
     project.mkdir()
     before = tree(project)
@@ -1034,7 +1034,7 @@ def test_dry_run_plans_a_link_install_without_writing(tmp_path: Path) -> None:
 
 
 def test_dry_run_reports_a_complete_link_install_as_unchanged(project: Path) -> None:
-    """spec: docs/plans/install-dry-run.md#готово — an existing install is planned as unchanged, tree untouched."""
+    """spec: docs/plans/install-dry-run.md#Г1 — an existing install is planned as unchanged, tree untouched."""
     install = run(project)
     assert install.returncode == 0, output(install)
     before = tree(project)
@@ -1051,7 +1051,7 @@ def test_dry_run_reports_a_complete_link_install_as_unchanged(project: Path) -> 
 
 
 def test_dry_run_runs_preflight_and_refuses_like_a_real_install(project: Path) -> None:
-    """spec: docs/plans/install-dry-run.md#готово — the plan refuses a path a real install would refuse."""
+    """spec: docs/plans/install-dry-run.md#Г2 — the plan refuses a path a real install would refuse."""
     occupied = project / ".agents" / "skills" / "kb-search"
     occupied.mkdir(parents=True)
     sentinel = occupied / "SKILL.md"
@@ -1067,7 +1067,7 @@ def test_dry_run_runs_preflight_and_refuses_like_a_real_install(project: Path) -
 
 
 def test_dry_run_refuses_a_blocked_install_root(tmp_path: Path) -> None:
-    """spec: docs/plans/install-dry-run.md#готово — a blocked root is refused, never planned as writable."""
+    """spec: docs/plans/install-dry-run.md#Г2 — a blocked root is refused, never planned as writable."""
     project = tmp_path / "blocked-root"
     project.mkdir()
     (project / ".agents").mkdir()
@@ -1092,7 +1092,7 @@ def test_dry_run_refuses_a_blocked_install_root(tmp_path: Path) -> None:
 
 
 def test_dry_run_rejects_check(tmp_path: Path) -> None:
-    """spec: docs/plans/install-dry-run.md#готово — --check conflicts with --dry-run."""
+    """spec: docs/plans/install-dry-run.md#Г2 — --check conflicts with --dry-run."""
     project = tmp_path / "fresh"
     project.mkdir()
     before = tree(project)
@@ -1105,7 +1105,7 @@ def test_dry_run_rejects_check(tmp_path: Path) -> None:
 
 
 def test_dry_run_plans_a_copy_install_without_writing(tmp_path: Path) -> None:
-    """spec: docs/plans/install-dry-run.md#готово — --dry-run --copy prints the copy plan and writes nothing."""
+    """spec: docs/plans/install-dry-run.md#Г3 — --dry-run --copy prints the copy plan and writes nothing."""
     project = tmp_path / "fresh"
     project.mkdir()
     before = tree(project)
@@ -1124,7 +1124,7 @@ def test_dry_run_plans_a_copy_install_without_writing(tmp_path: Path) -> None:
 
 
 def test_dry_run_reports_a_complete_copy_install_as_unchanged(tmp_path: Path) -> None:
-    """spec: docs/plans/install-dry-run.md#готово — an existing detached copy is planned as unchanged, tree untouched."""
+    """spec: docs/plans/install-dry-run.md#Г3 — an existing detached copy is planned as unchanged, tree untouched."""
     project = tmp_path / "copied"
     project.mkdir()
     install = run(project, "--copy")
@@ -1143,7 +1143,7 @@ def test_dry_run_reports_a_complete_copy_install_as_unchanged(tmp_path: Path) ->
 
 
 def test_dry_run_copy_refuses_a_drifted_copy_like_a_real_install(tmp_path: Path) -> None:
-    """spec: docs/plans/install-dry-run.md#готово — a drifted copy gets copy differs, exit 1, no write."""
+    """spec: docs/plans/install-dry-run.md#Г3 — a drifted copy gets copy differs, exit 1, no write."""
     project = tmp_path / "copied"
     project.mkdir()
     install = run(project, "--copy")
@@ -1160,7 +1160,7 @@ def test_dry_run_copy_refuses_a_drifted_copy_like_a_real_install(tmp_path: Path)
 
 
 def test_usage_names_dry_run(tmp_path: Path) -> None:
-    """spec: docs/plans/install-dry-run.md#готово — usage and the script header name the mode."""
+    """spec: docs/plans/install-dry-run.md#Г4 — usage and the script header name the mode."""
     result = run(tmp_path, "--help")
     assert result.returncode == 0, output(result)
     assert "--dry-run" in result.stdout
@@ -1170,7 +1170,7 @@ def test_usage_names_dry_run(tmp_path: Path) -> None:
 
 
 def test_install_carries_bundle_references(tmp_path: Path) -> None:
-    """spec: docs/plans/bundle-references.md#готово — both install forms
+    """spec: docs/plans/bundle-references.md#Г4 — both install forms
     deliver the bundles' references/: links resolve into the repo bundles,
     a detached copy carries the files, and --check names a copy that lost
     one (spec «Готово» 4; the runner channel is proved by ticket 03)."""
@@ -1221,7 +1221,7 @@ def _section_refs_resolve(project: Path) -> list[str]:
 
 
 def test_method_section_references_resolve_after_install(tmp_path: Path) -> None:
-    """spec: docs/plans/canon-section-in-bundles.md#готово — link и copy
+    """spec: docs/plans/canon-section-in-bundles.md#Г2 — link и copy
     ставят method-phases.md; каждая ссылка скилла на секцию (и на
     quality-rule.md) резолвится в дереве установки."""
     linked = tmp_path / "linked"
@@ -1253,7 +1253,7 @@ def test_method_section_references_resolve_after_install(tmp_path: Path) -> None
 
 
 def test_copy_install_carries_the_role_registry(tmp_path: Path) -> None:
-    """spec: docs/plans/role-registry.md#готово-4 — the bundle is installed
+    """spec: docs/plans/role-registry.md#Г4 — the bundle is installed
     whole, so roles.py rides along into a detached copy install."""
     project = tmp_path / "copied"
     project.mkdir()

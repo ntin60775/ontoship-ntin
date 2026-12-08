@@ -1,6 +1,6 @@
 """Trimmed GitMark engine: commands, discovery, resolvers, lint invariants.
 
-Each test names its justification: ``spec: docs/plans/core-kb.md#<clause>``,
+Each test names its justification: ``spec: docs/plans/core-kb.md#Г<n>``,
 ``invariant: I<n>``, or ``target: <observed failure>``. The suite is stdlib +
 pytest only; no Node.
 """
@@ -24,14 +24,14 @@ from conftest import ENGINE, REPO, load_engine
 
 
 def test_engine_is_one_auditable_file(gm):
-    """spec: docs/plans/core-kb.md#готово-4 — one file, no package layout."""
+    """spec: docs/plans/core-kb.md#Г4 — one file, no package layout."""
     assert ENGINE.is_file()
     assert ENGINE.parent == REPO / "skills" / "kb-search"
     assert not list(ENGINE.parent.glob("gitmark/*.py"))
 
 
 def test_cmd_lint_is_short_and_orchestrates_helpers(gm):
-    """spec: docs/plans/core-kb.md#готово-4 — cmd_lint <= 80 lines, helpers in-file."""
+    """spec: docs/plans/core-kb.md#Г4 — cmd_lint <= 80 lines, helpers in-file."""
     tree = ast.parse(ENGINE.read_text("utf-8"))
     fn = next(n for n in tree.body
               if isinstance(n, ast.FunctionDef) and n.name == "cmd_lint")
@@ -43,21 +43,24 @@ def test_cmd_lint_is_short_and_orchestrates_helpers(gm):
 
 
 ENGINE_CAP_RE = re.compile(r"≤ ~(\d+) строк")
+GOTOVO_ITEM_RE = re.compile(r"^- \*\*Г(\d+)(?: — |\.\*\* )(.*?)(?=^- \*\*Г\d+|\Z)",
+                            re.MULTILINE | re.DOTALL)
 
 
 def _engine_cap() -> int:
-    """The measured cap from its carrier: core-kb.md «Готово» 4.
+    """The measured cap from its carrier: core-kb.md «Готово» Г4.
 
-    Independent source: the number is read from item 4 of the durable plan
+    Independent source: the number is read from the Г4 item of the durable plan
     (not the first `≤ ~N строк` anywhere in the file), never recomputed from
     the engine file itself.
     """
     text = (REPO / "docs" / "plans" / "core-kb.md").read_text("utf-8")
     section = text.split("## Готово", 1)[1].split("\n## ", 1)[0]
-    item = re.search(r"^4\. .*?(?=^\d+\. |\Z)", section, re.MULTILINE | re.DOTALL)
-    assert item, "core-kb.md «Готово» has no item 4"
-    match = ENGINE_CAP_RE.search(item.group(0))
-    assert match, "core-kb.md «Готово» 4 does not name the engine length cap"
+    item = next((match for match in GOTOVO_ITEM_RE.finditer(section)
+                 if match.group(1) == "4"), None)
+    assert item, "core-kb.md «Готово» has no item Г4"
+    match = ENGINE_CAP_RE.search(item.group(2))
+    assert match, "core-kb.md «Готово» Г4 does not name the engine length cap"
     return int(match.group(1))
 
 
@@ -67,8 +70,8 @@ def _length_errors(text: str, cap: int) -> list[str]:
 
 
 def test_engine_length_stays_within_the_measured_cap(gm):
-    """spec: docs/plans/kb-scope.md#готово-8 — the engine file stays within the
-    measured cap of core-kb.md «Готово» 4 (kb-scope decision 14)."""
+    """spec: docs/plans/kb-scope.md#Г8 — the engine file stays within the
+    measured cap of core-kb.md «Готово» Г4 (kb-scope decision 14)."""
     assert _length_errors(ENGINE.read_text("utf-8"), _engine_cap()) == []
 
 
@@ -84,14 +87,14 @@ def test_engine_length_check_can_fail(gm):
 
 
 def test_package_root_in_this_repo(gm):
-    """spec: docs/plans/core-kb.md#готово-4 — PKG_ROOT works in the repo layout."""
+    """spec: docs/plans/core-kb.md#Г4 — PKG_ROOT works in the repo layout."""
     assert gm.PKG_ROOT == REPO
     assert gm.pkg_version() == gm.VERSION
 
 
 @pytest.mark.parametrize("install", [".agents", ".dsh", ".zcode"])
 def test_package_root_in_an_install_copy(tmp_path: Path, install: str):
-    """spec: docs/plans/core-kb.md#готово-4 — PKG_ROOT works in an install copy."""
+    """spec: docs/plans/core-kb.md#Г4 — PKG_ROOT works in an install copy."""
     dst = tmp_path / install / "skills" / "kb-search"
     dst.mkdir(parents=True)
     shutil.copy2(ENGINE, dst / "gitmark.py")
@@ -101,7 +104,7 @@ def test_package_root_in_an_install_copy(tmp_path: Path, install: str):
 
 
 def test_removed_commands_and_registry_symbols_are_gone(gm, tmp_path: Path, capsys):
-    """spec: docs/plans/core-kb.md#готово-4 — inventory/serve and I7 are absent."""
+    """spec: docs/plans/core-kb.md#Г4 — inventory/serve and I7 are absent."""
     for name in ("cmd_inventory", "cmd_serve", "inventory_issues",
                  "COMMANDS_DIR", "REGISTRY_REL", "PLANS_INDEX_REL"):
         assert not hasattr(gm, name), f"{name} survived the trim"
@@ -113,7 +116,7 @@ def test_removed_commands_and_registry_symbols_are_gone(gm, tmp_path: Path, caps
 
 
 def test_lint_never_emits_i7(gm, tmp_path: Path):
-    """spec: docs/plans/core-kb.md#готово-4 — a registry-looking KB is not I7."""
+    """spec: docs/plans/core-kb.md#Г4 — a registry-looking KB is not I7."""
     docs = tmp_path / "docs" / "reference"
     docs.mkdir(parents=True)
     (tmp_path / "docs" / "README.md").write_text(
@@ -127,7 +130,7 @@ def test_lint_never_emits_i7(gm, tmp_path: Path):
 
 
 def test_version_cli(gm):
-    """spec: docs/plans/core-kb.md#готово-2 — version reports the package version."""
+    """spec: docs/plans/core-kb.md#Г2 — version reports the package version."""
     r = subprocess.run([sys.executable, str(ENGINE), "version"],
                        capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert r.returncode == 0
@@ -151,7 +154,7 @@ def _index_kb(root: Path) -> Path:
 
 
 def test_index_search_and_stat(gm, tmp_path: Path):
-    """spec: docs/plans/core-kb.md#готово-2 — index writes .gitmark/index.db, search finds a doc."""
+    """spec: docs/plans/core-kb.md#Г2 — index writes .gitmark/index.db, search finds a doc."""
     root = _index_kb(tmp_path)
     r = gm.cmd_index(root)
     assert (root / ".gitmark" / "index.db").is_file()
@@ -163,7 +166,7 @@ def test_index_search_and_stat(gm, tmp_path: Path):
 
 
 def test_search_before_index_is_a_named_refusal(gm, tmp_path: Path):
-    """spec: docs/plans/core-kb.md#готово-2 — search without an index tells the operator."""
+    """spec: docs/plans/core-kb.md#Г2 — search without an index tells the operator."""
     with pytest.raises(SystemExit, match="Индекс не найден"):
         gm.cmd_search(tmp_path, "anything")
 
@@ -183,7 +186,7 @@ def _clean_kb(root: Path) -> Path:
 
 
 def test_cli_clean_kb_lint_strict_exit0(tmp_path: Path):
-    """spec: docs/plans/core-kb.md#готово-3 — lint --strict is 0 on a clean KB."""
+    """spec: docs/plans/core-kb.md#Г3 — lint --strict is 0 on a clean KB."""
     root = _clean_kb(tmp_path)
     r = subprocess.run(
         [sys.executable, str(ENGINE), "--root", str(root), "lint", "--strict"],
@@ -193,7 +196,7 @@ def test_cli_clean_kb_lint_strict_exit0(tmp_path: Path):
 
 
 def test_demo_flow_red_green(gm, tmp_path: Path):
-    """spec: docs/plans/core-kb.md#готово-2 — index/search, a broken link is red, fixing it is green."""
+    """spec: docs/plans/core-kb.md#Г2 — index/search, a broken link is red, fixing it is green."""
     root = _clean_kb(tmp_path)
     note = root / "docs" / "reference" / "note.md"
     note.write_text(
@@ -212,7 +215,7 @@ def test_demo_flow_red_green(gm, tmp_path: Path):
 
 
 def test_stat_json_contract(gm, tmp_path: Path):
-    """spec: docs/plans/core-kb.md#готово-2 — stat --json always emits valid JSON."""
+    """spec: docs/plans/core-kb.md#Г2 — stat --json always emits valid JSON."""
     before = subprocess.run(
         [sys.executable, str(ENGINE), "--root", str(tmp_path), "stat", "--json"],
         capture_output=True, text=True, encoding="utf-8", timeout=60)
@@ -232,7 +235,7 @@ def test_stat_json_contract(gm, tmp_path: Path):
 
 
 def test_map_writes_self_contained_html(gm, tmp_path: Path):
-    """spec: docs/plans/core-kb.md#готово-2 — map writes HTML."""
+    """spec: docs/plans/core-kb.md#Г2 — map writes HTML."""
     root = _index_kb(tmp_path)
     out = root / "docs-map.html"
     r = gm.cmd_map(root, out)

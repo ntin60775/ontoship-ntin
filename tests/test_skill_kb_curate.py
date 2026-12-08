@@ -1,8 +1,8 @@
 """Contract for the kb-curate skill and the shipped ontology model.
 
-spec: docs/plans/core-kb.md#рамки — skills/kb-curate/SKILL.md and ontology.md;
+spec: docs/plans/core-kb.md#Г1 — skills/kb-curate/SKILL.md and ontology.md;
       CREATE/UPDATE/DEPRECATE/LINK/REINDEX
-spec: docs/plans/dry-contract.md#готово — Г1: тип `plan` — контрактная зона
+spec: docs/plans/dry-contract.md#Г1 — Г1: тип `plan` — контрактная зона
       и зона записей «Решения»; обе копии онтологии несут одну формулировку
 invariant: I2 — docs/ontology.md is the single type vocabulary
 invariant: I8 — project and shipped ontology bodies agree from the first `## `
@@ -97,7 +97,7 @@ def _contract_errors(text: str) -> list[str]:
 
 
 def test_skill_is_a_discoverable_directory_bundle():
-    """spec: docs/plans/core-kb.md#рамки — skills/kb-curate/SKILL.md."""
+    """spec: docs/plans/core-kb.md#Г5 — skills/kb-curate/SKILL.md."""
     assert SKILL.is_file(), "the kb-curate skill is missing"
     fields, _ = _parse_skill(SKILL.read_text("utf-8"))
     assert fields["name"] == "kb-curate"
@@ -169,7 +169,7 @@ def _scope_link_errors(text: str, carrier: str) -> list[str]:
 
 
 def test_kb_curate_links_the_scope_rule_without_retelling_it():
-    """spec: docs/plans/kb-scope.md#готово-8 — kb-curate refers to the kb-search
+    """spec: docs/plans/kb-scope.md#Г8 — kb-curate refers to the kb-search
     carrier and does not duplicate the rule (decision 13)."""
     carrier = (REPO / "skills" / "kb-search" / "SKILL.md").read_text("utf-8")
     assert _scope_link_errors(SKILL.read_text("utf-8"), carrier) == []
@@ -332,7 +332,7 @@ def test_project_and_shipped_ontology_bodies_agree(gm):
 
 
 def test_plan_genre_ontology_parity():
-    """spec: docs/plans/dry-contract.md#готово — Г1: тип `plan` — контрактная
+    """spec: docs/plans/dry-contract.md#Г1 — Г1: тип `plan` — контрактная
     зона и зона записей «Решения» (номер/решение/кто); хроника не пишется,
     даты решений — git. Обе копии онтологии (I8-паритет) несут одну
     формулировку; мутация одной копии краснит и паритет, и жанр."""
@@ -348,7 +348,7 @@ def test_plan_genre_ontology_parity():
 
 
 def test_invariant_table_is_exactly_the_core_set(gm):
-    """spec: docs/plans/core-kb.md#рамки — I1–I6 and I8–I10; I7 stays out of the core."""
+    """spec: docs/plans/core-kb.md#Г4 — I1–I6 and I8–I10; I7 stays out of the core."""
     body = _body_from_first_h2(PROJECT)
     ids = INVARIANT_ROW.findall(body)
     assert set(ids) == CORE_INVARIANTS
@@ -359,7 +359,7 @@ def test_invariant_table_is_exactly_the_core_set(gm):
 
 
 def test_ontology_resolves_overlapping_types_and_named_sources():
-    """spec: docs/plans/core-kb.md#рамки — the model stays a dictionary: the
+    """spec: docs/plans/core-kb.md#Г3 — the model stays a dictionary: the
     type rows carry their differentia, one priority rule follows the table,
     link paths are document-relative and the service vocabulary is named
     (logika K2, K5, K6, K8)."""
@@ -399,7 +399,7 @@ def test_ontology_model_checks_can_fail():
 
 
 def test_repository_kb_passes_lint_without_errors(gm):
-    """spec: docs/plans/core-kb.md#готово-6 — the curated KB passes lint --strict."""
+    """spec: docs/plans/core-kb.md#Г6 — the curated KB passes lint --strict."""
     result = gm.cmd_lint(REPO)
     assert result["errors"] == [], result["errors"]
 
@@ -431,7 +431,7 @@ def _cli(root: Path) -> subprocess.CompletedProcess:
 
 
 def test_demo_doc_passes_then_i1_and_i4_fail_strict(gm, tmp_path: Path):
-    """spec: docs/plans/core-kb.md#готово-3 — a doc with a type, body link and README link passes; mutations fail."""
+    """spec: docs/plans/core-kb.md#Г3 — a doc with a type, body link and README link passes; mutations fail."""
     root = _demo_repo(tmp_path)
     assert gm.cmd_lint(root)["errors"] == []
     assert _cli(root).returncode == 0

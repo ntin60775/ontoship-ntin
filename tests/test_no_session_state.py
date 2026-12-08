@@ -6,15 +6,15 @@ gate records in the unit folder. These checks pin the deletion, the inventory
 of the file's sections, the shape of the plans index, the tracker rules and
 the live carriers — and prove each check can fail (mutation probes).
 
-spec: docs/plans/continue-removal.md#готово — Г1: файла нет, знание не
+spec: docs/plans/continue-removal.md#Г1 — Г1: файла нет, знание не
       потеряно, у каждого раздела есть дом с иглой
-spec: docs/plans/continue-removal.md#готово — Г2: индекс планов — индекс
+spec: docs/plans/continue-removal.md#Г2 — Г2: индекс планов — индекс
       папки без статусов и прозы
-spec: docs/plans/continue-removal.md#готово — Г3: трекер без летописи,
+spec: docs/plans/continue-removal.md#Г3 — Г3: трекер без летописи,
       правила и следующий тикет
-spec: docs/plans/continue-removal.md#готово — Г7: живые носители чисты,
+spec: docs/plans/continue-removal.md#Г7 — Г7: живые носители чисты,
       единственное живое упоминание — шаг чистки `deliver`
-spec: docs/plans/continue-removal.md#готово — Г12: зависимый плагин удалён
+spec: docs/plans/continue-removal.md#Г12 — Г12: зависимый плагин удалён
 invariant: docs/decisions/ontoship-core.md#одно правило качества — the guard
       rejects a seeded mention, a lost rule and a rewritten index
 """
@@ -232,7 +232,7 @@ def _unit_state_errors(root: Path) -> list[str]:
 
 
 def test_artifact_is_gone() -> None:
-    """spec: docs/plans/continue-removal.md#готово — Г1, критерий К2.1:
+    """spec: docs/plans/continue-removal.md#Г1 — Г1, критерий К2.1:
     пути `docs/ops/continue.md` нет и в индексе git его нет; каталог
     `docs/ops/` остаётся домом типа runbook со своим README."""
     assert not (REPO / STATE).exists(), "the state file is back on disk"
@@ -243,21 +243,21 @@ def test_artifact_is_gone() -> None:
 
 
 def test_facts_inventory_needles() -> None:
-    """spec: docs/plans/continue-removal.md#готово — Г1, критерий К2.2: у
+    """spec: docs/plans/continue-removal.md#Г1 — Г1, критерий К2.2: у
     каждого из восьми разделов есть строка инвентаря, и каждая строка с
     домом находит свою иглу в названном носителе."""
     assert _facts_errors(REPO) == []
 
 
 def test_plans_index_shape() -> None:
-    """spec: docs/plans/continue-removal.md#готово — Г2, критерий К2.3: индекс
+    """spec: docs/plans/continue-removal.md#Г2 — Г2, критерий К2.3: индекс
     без прозы, статусов и ссылок на тикеты; ссылка — только на план папки."""
     text = (REPO / "docs/plans/README.md").read_text("utf-8")
     assert _index_errors(text) == []
 
 
 def test_live_carriers_clean() -> None:
-    """spec: docs/plans/continue-removal.md#готово — Г7, критерий К2.4: ноль
+    """spec: docs/plans/continue-removal.md#Г7 — Г7, критерий К2.4: ноль
     упоминаний в именованном списке живых носителей."""
     assert _carrier_errors(REPO) == []
 
@@ -278,7 +278,7 @@ def _deliver_errors(text: str) -> list[str]:
 
 
 def test_deliver_mentions_file_once() -> None:
-    """spec: docs/plans/continue-removal.md#готово — Г7, критерий К2.5: в
+    """spec: docs/plans/continue-removal.md#Г7 — Г7, критерий К2.5: в
     шаге чистки `deliver` ровно одно упоминание файла; на базовом коммите
     упоминание было вне шага, поэтому проба различает состояния."""
     text = (REPO / DELIVER).read_text("utf-8")
@@ -301,7 +301,7 @@ def _plugin_errors(root: Path) -> list[str]:
 
 
 def test_plugin_removed(tmp_path: Path) -> None:
-    """spec: docs/plans/continue-removal.md#готово — Г12, критерий К2.8:
+    """spec: docs/plans/continue-removal.md#Г12 — Г12, критерий К2.8:
     каталога плагина нет, в индексе git его нет, идентификатора нет в живых
     файлах (evidence закрытых юнитов остаётся историей)."""
     assert _plugin_errors(REPO) == []
@@ -317,14 +317,14 @@ def test_plugin_removed(tmp_path: Path) -> None:
 
 
 def test_tickets_readme_budget() -> None:
-    """spec: docs/plans/continue-removal.md#готово — Г3, критерий К3.1:
+    """spec: docs/plans/continue-removal.md#Г3 — Г3, критерий К3.1:
     трекер ≤ 60 строк, летописи закрытых юнитов нет."""
     text = (REPO / "tickets/README.md").read_text("utf-8")
     assert _tracker_errors(text) == []
 
 
 def test_tracker_rules_pinned() -> None:
-    """spec: docs/plans/continue-removal.md#готово — Г3, критерий К3.2:
+    """spec: docs/plans/continue-removal.md#Г3 — Г3, критерий К3.2:
     правила трекера перечислены и запинены — один файл на тикет, блокеры
     первыми, тикеты не KB, `00-*` — записи гейтов."""
     text = (REPO / "tickets/README.md").read_text("utf-8")
@@ -334,7 +334,7 @@ def test_tracker_rules_pinned() -> None:
 
 
 def test_next_ticket_rule() -> None:
-    """spec: docs/plans/continue-removal.md#готово — Г3, критерий К3.3:
+    """spec: docs/plans/continue-removal.md#Г3 — Г3, критерий К3.3:
     правило «следующий тикет» разрешимо — `NN-*.md`, `Блокеры:`, `00-*` не
     тикеты."""
     text = (REPO / "tickets/README.md").read_text("utf-8")
@@ -342,7 +342,7 @@ def test_next_ticket_rule() -> None:
 
 
 def test_unit_state_field() -> None:
-    """spec: docs/plans/continue-removal.md#готово — Г3, критерий К3.6:
+    """spec: docs/plans/continue-removal.md#Г3 — Г3, критерий К3.6:
     `unit:` есть у каждого плана, значения из словаря open/done/cancelled;
     у текущего юнита — `open` до закрытия."""
     assert (REPO / "docs/plans/continue-removal.md").is_file()

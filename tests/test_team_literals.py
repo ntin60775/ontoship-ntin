@@ -1,6 +1,6 @@
 """Invariant: the core carries no team mechanisms in its skill texts.
 
-spec: docs/plans/core-team-boundaries.md#готово — «Готово» 3, критерий 4,
+spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3, критерий 4,
 триаж G11: инвариант team-литералов — скан skills/**/SKILL.md,
 skills/*/references/*.md и массива SKILLS установщика; литералы —
 session_read, ontoshipExecutors, allowedAgentPresets, id пресетов команды
@@ -60,7 +60,7 @@ def _scan(root: Path) -> list[str]:
 
 
 def test_core_skills_carry_no_team_literals() -> None:
-    """spec: docs/plans/core-team-boundaries.md#готово — «Готово» 3,
+    """spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3,
     критерий 4: скиллы ядра и массив SKILLS не несут team-литералов;
     на базе краснеет — skills/chain нёс session_read, ontoshipExecutors,
     allowedAgentPresets и id пресетов. Sanity против вакуума (панель 03):

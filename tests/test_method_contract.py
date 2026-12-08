@@ -6,7 +6,7 @@ the chain skill of the team bundle reads the file and compares. The
 file carries only the contract — the core version is a git tag, there
 is no machine version file (core-team-boundaries, trivial decisions).
 
-spec: docs/plans/core-team-boundaries.md#готово — «Готово» 2, критерий 1:
+spec: docs/plans/core-team-boundaries.md#Г2 — «Готово» 2, критерий 1:
 method-contract.json в корне ядра, methodContract: 3 (решение 2; решение 6:
 контракт 2→3, вход цепочки меняется); файл несёт только контракт
 invariant: docs/decisions/ontoship-core.md#границы — эталон контракта —
@@ -48,7 +48,7 @@ def _reference_errors(path: Path) -> list[str]:
 
 
 def test_reference_file_carries_contract_3() -> None:
-    """spec: docs/plans/core-team-boundaries.md#готово — «Готово» 2,
+    """spec: docs/plans/core-team-boundaries.md#Г2 — «Готово» 2,
     критерий 1: эталон в корне ядра несёт methodContract: 3 и только его."""
     assert _reference_errors(REFERENCE) == []
 

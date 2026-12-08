@@ -15,11 +15,11 @@ stdout пустой. Вывод в UTF-8 независимо от локали 
 Валидатор проверяет форму и разрешимость, не истинность: ожидание
 доказывает исполнение вместе с прочитанным артефактом.
 
-spec: docs/plans/formal-convergence.md#готово — Г4: валидатор формы,
+spec: docs/plans/formal-convergence.md#Г4 — Г4: валидатор формы,
       покрытия, рёбер и демо-пути; записи гейтов, коды выхода
-spec: docs/plans/formal-convergence.md#определения — разрешимость
+spec: docs/plans/formal-convergence.md#Г4 — разрешимость
       критерия, покрытие; машинное закрытие — непустой артефакт
-spec: docs/plans/dry-contract.md#готово — Г5: гигиена «Готово» —
+spec: docs/plans/dry-contract.md#Г5 — Г5: гигиена «Готово» —
       процессное состояние/дата и одна строка «Доказательство:»
 invariant: docs/plans/core-kb.md#готово — движки метода только stdlib
 target: cli-utf8 — вывод в UTF-8 независимо от локали
