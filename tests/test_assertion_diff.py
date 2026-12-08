@@ -6,7 +6,8 @@
 сравнивает (К5.1), сеяные пробы — потеря краснеет, переформулировка без
 потери проходит (К5.2), строка выведения убирает клаузу из базиса, а
 неприменимая строка — отказ контракта. Плюс нулевой скан хроники по
-корпусу партии A (К5.5).
+корпусу партий A и B (К5.5, К6.2) с сеяной негативной пробой, и
+сохранность пометок вытеснения партии B (К6.4).
 """
 from __future__ import annotations
 
@@ -52,6 +53,30 @@ BATCH_A = (
     "continue-removal",
     "review-loose-ends",
 )
+
+# Партия B вычистки dry-contract (Г7): оставшиеся закрытые спеки без приписок.
+BATCH_B = (
+    "bundle-references",
+    "canon-section-in-bundles",
+    "core-kb",
+    "core-team-boundaries",
+    "critic-consilium",
+    "install-dry-run",
+    "kb-scope",
+    "onto-doc",
+    "plan-gate-ask",
+    "registry-source",
+    "role-registry",
+    "ship-isolation",
+    "to-tickets-agent",
+    "understanding-check",
+    "workflow-skills",
+)
+
+# Вытесненные/архивные спеки: не переписываются, пометка сохраняется,
+# в корпус нулевого скана не входят (Г7).
+DISPLACED = ("entry-and-continuity", "review-slices")
+DISPLACEMENT_MARKS = ("> **Заменено.**", "> Superseded:")
 
 BEFORE = """---
 node_type: plan
@@ -306,3 +331,118 @@ def test_batch_a_has_no_chronicle():
         prose = QUOTED_RE.sub("", _gotovo(body))
         states = PROCESS_STATE_RE.findall(prose)
         assert states == [], f"{slug}: процессное состояние в «Готово»: {states}"
+
+
+def _chronicle_violations(text: str) -> list[str]:
+    """Нарушения жанра спеки: даты в прозе, разделы «Ревизия»/«Тикеты»,
+    процессные состояния в «Готово»."""
+    body = _body(text)
+    problems: list[str] = []
+    dates = ISO_DATE_RE.findall(body)
+    if dates:
+        problems.append(f"даты в прозе: {dates}")
+    for pattern, label in ((r"^##\s+Ревизия", "раздел «Ревизия»"),
+                           (r"^##\s+Тикеты", "раздел «Тикеты»")):
+        if re.search(pattern, body, re.MULTILINE):
+            problems.append(label)
+    # Скобки-«ёлочки» — упоминание правила, а не строка доказательства:
+    # тем же приёмом живёт валидатор Г5.
+    prose = QUOTED_RE.sub("", _gotovo(body))
+    states = PROCESS_STATE_RE.findall(prose)
+    if states:
+        problems.append(f"процессное состояние в «Готово»: {states}")
+    return problems
+
+
+def _cleanable_specs(root: Path) -> list[str]:
+    """Закрытые спеки, которые вычищаются: unit: done минус вытесненные."""
+    slugs: list[str] = []
+    for path in sorted((root / "docs" / "plans").glob("*.md")):
+        text = path.read_text("utf-8")
+        front = text.split("---", 2)[1] if text.startswith("---") else ""
+        if re.search(r"^unit:\s*done\s*$", front, re.MULTILINE) is None:
+            continue
+        if re.search(r"^status:\s*archived\s*$", front, re.MULTILINE):
+            continue
+        # Частичная пометка «Заменено» есть и у вычищенных спек партии A —
+        # корпус режет только полный список вытесненных.
+        if path.stem in DISPLACED:
+            continue
+        slugs.append(path.stem)
+    return slugs
+
+
+def test_batch_b_has_no_chronicle():
+    """spec: docs/plans/dry-contract.md#Г7 (К6.2) — нулевой скан хроники по
+    партии B: ни дат в прозе, ни разделов «Ревизия»/«Тикеты», ни процессных
+    состояний в «Готово»."""
+    for slug in BATCH_B:
+        text = (REPO / "docs" / "plans" / f"{slug}.md").read_text("utf-8")
+        assert _chronicle_violations(text) == [], f"{slug}: {_chronicle_violations(text)}"
+
+
+def test_cleanable_specs_have_no_chronicle():
+    """spec: docs/plans/dry-contract.md#Г7 (К6.2) — общий нулевой скан по
+    ВСЕМ вычищаемым спекам (партии A и B); вытесненные/архивные в корпус не
+    входят и своим текстом скан не краснят."""
+    corpus = _cleanable_specs(REPO)
+    assert set(corpus) == set(BATCH_A) | set(BATCH_B), corpus
+    assert not set(corpus) & set(DISPLACED)
+    bad = {slug: _chronicle_violations(
+               (REPO / "docs" / "plans" / f"{slug}.md").read_text("utf-8"))
+           for slug in corpus}
+    bad = {slug: problems for slug, problems in bad.items() if problems}
+    assert bad == {}, bad
+
+
+def test_chronicle_scan_reddens_on_seeded_prose(tmp_path):
+    """spec: docs/plans/dry-contract.md#Г7 (К6.2) — негативная проба скана:
+    посев даты, раздела «Ревизия» и процессного состояния в «Готово» краснит
+    тот же предикат, что читает корпус; чистая спека проходит."""
+    plans = tmp_path / "docs" / "plans"
+    plans.mkdir(parents=True)
+    clean = plans / "clean.md"
+    clean.write_text("""---
+unit: done
+---
+
+# clean
+
+## Готово
+
+- **Г1.** Пункт без хроники.
+""", "utf-8")
+    assert _chronicle_violations(clean.read_text("utf-8")) == []
+
+    seeded = plans / "seeded.md"
+    seeded.write_text("""---
+unit: done
+---
+
+# seeded
+
+История правки 2026-12-08 в прозе.
+
+## Готово
+
+- **Г1.** Нарезка пройдена, исполнение впереди.
+
+## Тикеты
+
+- 01 проба.
+
+## Ревизия 2026-12-08
+
+Приписка.
+""", "utf-8")
+    problems = _chronicle_violations(seeded.read_text("utf-8"))
+    assert len(problems) == 4, problems
+
+
+def test_displaced_specs_keep_marks_and_stay_out_of_corpus():
+    """spec: docs/plans/dry-contract.md#Г7 (К6.4) — вытесненные спеки не
+    переписаны: пометка вытеснения на месте, в корпус вычистки не входят."""
+    for slug in DISPLACED:
+        text = (REPO / "docs" / "plans" / f"{slug}.md").read_text("utf-8")
+        assert any(mark in text for mark in DISPLACEMENT_MARKS), slug
+        assert slug not in _cleanable_specs(REPO), slug
