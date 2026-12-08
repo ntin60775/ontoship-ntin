@@ -7,7 +7,6 @@
 # действующий текст (Г4, Г5, решения 4/6/10/14, Ограничения). Из базиса
 # выводятся только рамки-«приписка» и правило чтения приписок (снято
 # решением 8), а не нормы.
-docs/plans/review-config.md :: text :: Приписка к решению 10 (durable-правка
 docs/plans/review-config.md :: text :: Формулировка решения 10 и его пять пунктов
 docs/plans/review-config.md :: text :: Приписка (решение оператора
 docs/plans/review-config.md :: text :: Приписка к решению 6 (решение оператора)
@@ -91,3 +90,10 @@ docs/plans/dsh-adaptation.md :: text :: История не переписыва
 # хроника; сама метрика (цитата ≥5 слов прозы; путь/идентификатор/номера
 # пунктов — место) стоит в «Ограничениях».
 docs/plans/review-output.md :: text :: Метрика сухости уточнена той же ревизией
+# Снятые формы, прошедшие порог по общему словарю: проверять их как
+# сохранённые нельзя — содержание заменено позднейшей припиской/решением 8.
+docs/plans/review-output.md :: text :: Датированные решения 4, 14 и 15 не переписываются
+docs/plans/standards-autoship.md :: text :: Приписка (решение оператора, юнит critic-consilium)
+docs/plans/dsh-adaptation.md :: text :: Маршруты шести ролей. Все шесть ролей — на
+docs/plans/dsh-adaptation.md :: text :: Уровни: reviewer-spec, reviewer-tests
+docs/plans/dsh-adaptation.md :: text :: Реестр .agents/config.toml, таблица init и её пин правятся

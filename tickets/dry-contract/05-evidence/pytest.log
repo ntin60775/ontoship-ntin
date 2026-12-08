@@ -38,4 +38,4 @@ E             Use -v to get more diff
 tests/test_assertion_diff.py:256: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_assertion_diff.py::test_batch_a_has_no_chronicle - Assertio...
-1 failed, 1039 passed in 13.85s
+1 failed, 1039 passed in 14.05s

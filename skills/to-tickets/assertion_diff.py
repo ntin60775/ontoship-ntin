@@ -11,9 +11,13 @@
 
 Сравнение — покрытие содержательных слов утверждения словами
 действующего контракта: утверждение сохранено, когда не меньше
-`--threshold` его слов встречаются в тексте «после». Потеря утверждения —
-exit 1; чисто — exit 0; отказ контракта (нет коммита, нет спеки, кривой
-файл выведения, неприменимая строка выведения) — stderr, exit 2.
+`--threshold` его слов встречаются в тексте «после». Отчёт `--details`
+показывает пару «было → стало» и связность — покрытие лучшим одним
+утверждением «после»; связность ниже покрытия означает, что норма
+распределена по тексту, а не стоит одним утверждением, и её читает
+человек. Потеря утверждения — exit 1; чисто — exit 0; отказ контракта
+(нет коммита, нет спеки, кривой файл выведения, неприменимая строка
+выведения) — stderr, exit 2.
 Вывод в UTF-8 независимо от локали (идиома cli-utf8).
 
 Выведение из базиса (`--subtract`) — строки `путь :: section :: <заголовок>`
@@ -89,6 +93,7 @@ class Match:
     unit: Unit
     coverage: float
     best: str
+    best_coverage: float
     missing: list[str] = field(default_factory=list)
 
 
@@ -283,6 +288,7 @@ def compare(base: list[Unit], live: list[Unit], threshold: float) -> list[Match]
                 best, best_hit = other.text, overlap
         missing = sorted(unit.tokens - union, key=len, reverse=True)
         results.append(Match(unit=unit, coverage=coverage, best=best,
+                             best_coverage=max(best_hit, 0) / len(unit.tokens),
                              missing=missing))
     return results
 
@@ -322,10 +328,12 @@ def _spec_paragraph(spec: str, results: list[Match], threshold: float,
                          f"{match.coverage:.2f} | {words} |")
         lines.append("")
     if details and changed:
-        lines += ["| было | стало | покрытие |", "|---|---|---|"]
+        lines += ["| было | стало | покрытие | связность |",
+                  "|---|---|---|---|"]
         for match in changed:
             lines.append(f"| {_excerpt(match.unit.text, 64)} | "
-                         f"{_excerpt(match.best, 64)} | {match.coverage:.2f} |")
+                         f"{_excerpt(match.best, 64)} | {match.coverage:.2f} | "
+                         f"{match.best_coverage:.2f} |")
         lines.append("")
     return lines
 
