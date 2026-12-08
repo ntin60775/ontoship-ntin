@@ -49,8 +49,10 @@
 | К8.5 | [08-evidence/procedure-scope.md](08-evidence/procedure-scope.md) | `unit: done`/открытые не трогаются, однократность по акту, грязное дерево — стоп; `issues/` в `exclude_prefixes`, индекс пересобран |
 
 Полный набор — [08-evidence/pytest.log](08-evidence/pytest.log) (1066 passed);
-`gitmark.py lint --strict` — [08-evidence/lint.log](08-evidence/lint.log)
-(0 ERR, 1 WARN I8 — назван); индекс — [08-evidence/index.log](08-evidence/index.log).
+`gitmark.py lint --strict` продюсера — [08-evidence/lint.log](08-evidence/lint.log)
+(0 ERR); WARN I8 — в копии потребителя после обновления ядра:
+[08-evidence/probe/lint.log](08-evidence/probe/lint.log), назван и не чинился;
+индекс — [08-evidence/index.log](08-evidence/index.log).
 
 ## Разбор расхождений
 

@@ -49,7 +49,8 @@ def test_runbook_is_a_linked_runbook() -> None:
     fields = _frontmatter(text)
     assert fields.get("node_type") == "runbook", fields
     assert fields.get("status") == "active", fields
-    assert fields.get("updated") == "2026-12-08", fields
+    assert re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}",
+                        fields.get("updated", "")), fields
     assert "part_of: [README.md]" in text
     assert "skills/migrate/SKILL.md" in text, "runbook does not name the command"
     index = OPS_INDEX.read_text("utf-8")

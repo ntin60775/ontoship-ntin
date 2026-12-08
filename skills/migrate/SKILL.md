@@ -76,6 +76,7 @@ whenToUse: "Оператор или оркестратор просит пере
 ### 0. Вход и проверки
 
 ```sh
+test -n "$CONSUMER" && test -d "$CONSUMER"                # иначе стоп
 CONSUMER=$(git -C "$CONSUMER" rev-parse --show-toplevel)  # не угадывать
 git -C "$CONSUMER" status --porcelain                     # пусто, иначе стоп
 git -C "$CONSUMER" branch --show-current                  # пусто = detached
@@ -234,7 +235,7 @@ grep -RnoE 'spec: *docs/plans/[^#[:space:]]+#[^[:space:]]+' \
   --include='*.py' --include='*.md' --include='*.go' --include='*.sh' \
   --exclude-dir=.git --exclude-dir=.agents --exclude-dir=.gitmark \
   --exclude-dir=tickets --exclude-dir=.scratch --exclude-dir=vendor . \
-  | awk -F'#' '{ if ($2 !~ /^Г[0-9]/) print }'
+  | awk -F'#' '{ if ($2 !~ /^Г[0-9]/ && $2 !~ /[<]/) print }'
 ```
 
 Живой корпус трассировки — `tests/`, `docs/`, `skills/` (исходники) и
@@ -389,7 +390,7 @@ TO=$(git -C "$PRODUCER" describe --tags --always --dirty)
 FROM=$(jq -r --arg c "$CONSUMER_NAME" \
   '.consumers[] | select(.name == $c) | .version // "unpinned"' "$REG")
 (
-  flock -w 10 9
+  flock -w 10 9 || { printf 'registry lock timeout\n' >&2; exit 1; }
   jq --arg c "$CONSUMER_NAME" --arg at "$AT" --arg actor "$ACTOR" \
      --arg from "$FROM" --arg to "$TO" '
     .updated_at = $at
