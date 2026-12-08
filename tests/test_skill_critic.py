@@ -8,7 +8,7 @@ verdicts; the main session triages and writes the gate report. One run per
 unit; quorum is two of three; no model fallback. The retired slice wording
 stays banned.
 
-spec: docs/plans/critic-consilium.md#готово — пункты 1, 7, 9:
+spec: docs/plans/critic-consilium.md#Г1 — пункты 1, 7, 9:
       контракт консилиума, отчёт гейта, тесты
 invariant: docs/decisions/ontoship-core.md#одно правило качества —
       the contract check can fail
@@ -395,7 +395,7 @@ def _contract_errors(text: str) -> list[str]:
 
 
 def test_skill_is_a_discoverable_directory_bundle():
-    """spec: docs/plans/critic-consilium.md#готово — пункт 1: имя бандла
+    """spec: docs/plans/critic-consilium.md#Г1 — пункт 1: имя бандла
     critic сохраняется, контракт — консилиум."""
     assert SKILL.is_file(), "the critic skill is missing"
     fields, _ = _parse(SKILL.read_text("utf-8"))
@@ -406,7 +406,7 @@ def test_skill_is_a_discoverable_directory_bundle():
 
 
 def test_skill_is_model_invoked_before_slicing():
-    """spec: docs/plans/critic-consilium.md#готово — пункт 1: агент
+    """spec: docs/plans/critic-consilium.md#Г1 — пункт 1: агент
     запускает консилиум после план-гейта, до нарезки; один прогон."""
     fields, body = _parse(SKILL.read_text("utf-8"))
     assert "disable-model-invocation" not in fields
@@ -419,7 +419,7 @@ def test_skill_is_model_invoked_before_slicing():
 
 
 def test_members_read_the_whole_spec_with_three_two_three_focuses():
-    """spec: docs/plans/critic-consilium.md#готово — пункт 1, решение 1:
+    """spec: docs/plans/critic-consilium.md#Г1 — пункт 1, решение 1:
     три члена, весь спек, фокусы 3/3/2, покрытие восьми, находки вне
     фокуса принимаются."""
     body = _parse(SKILL.read_text("utf-8"))[1]
@@ -430,7 +430,7 @@ def test_members_read_the_whole_spec_with_three_two_three_focuses():
 
 
 def test_members_are_isolated_and_write_raw_reports():
-    """spec: docs/plans/critic-consilium.md#готово — пункты 1, 7, решение 8:
+    """spec: docs/plans/critic-consilium.md#Г1 — пункты 1, 7, решение 8:
     spawn в одном сообщении, изоляция, сырой отчёт члена."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     section = _normalized_lower(_section(body, "члены"))
@@ -440,7 +440,7 @@ def test_members_are_isolated_and_write_raw_reports():
 
 
 def test_pool_routes_are_distinct_and_dead_routes_do_not_substitute():
-    """spec: docs/plans/critic-consilium.md#готово — пункт 2, решения 2,
+    """spec: docs/plans/critic-consilium.md#Г2 — пункт 2, решения 2,
     6, 9: три различных маршрута, мёртвый слот выпадает."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     section = _normalized_lower(_section(body, "пул и маршруты"))
@@ -450,7 +450,7 @@ def test_pool_routes_are_distinct_and_dead_routes_do_not_substitute():
 
 
 def test_quorum_and_chairman_failure_stop_the_pass():
-    """spec: docs/plans/critic-consilium.md#готово — решения 3, 9, 10:
+    """spec: docs/plans/critic-consilium.md#Г1 — решения 3, 9, 10:
     кворум 2 из 3, выпавший и его фокус, стоп председателя."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     section = _normalized_lower(_section(body, "отказы и кворум"))
@@ -460,7 +460,7 @@ def test_quorum_and_chairman_failure_stop_the_pass():
 
 
 def test_chairman_merges_without_findings_or_verdicts():
-    """spec: docs/plans/critic-consilium.md#готово — решение 5: вход
+    """spec: docs/plans/critic-consilium.md#Г1 — решение 5: вход
     председателя, сводка с атрибуцией, без новых находок и вердиктов."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     section = _normalized_lower(_section(body, "председатель"))
@@ -470,7 +470,7 @@ def test_chairman_merges_without_findings_or_verdicts():
 
 
 def test_triage_keeps_operator_decisions_and_plan_gate():
-    """spec: docs/plans/critic-consilium.md#готово — triage: подтверждение
+    """spec: docs/plans/critic-consilium.md#Г1 — triage: подтверждение
     с причиной, спорное оператору, решения план-гейта не перепрашиваются."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     section = _normalized_lower(_section(body, "триаж"))
@@ -480,7 +480,7 @@ def test_triage_keeps_operator_decisions_and_plan_gate():
 
 
 def test_gate_report_is_the_file_to_tickets_reads():
-    """spec: docs/plans/critic-consilium.md#готово — пункт 7, решение 8:
+    """spec: docs/plans/critic-consilium.md#Г7 — пункт 7, решение 8:
     файл гейта, состав, ссылки, триаж, решения, запись."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     section = _normalized_lower(_section(body, "отчёт и гейт проекций"))
@@ -490,7 +490,7 @@ def test_gate_report_is_the_file_to_tickets_reads():
 
 
 def test_manual_probe_is_an_exception_not_a_gate():
-    """spec: docs/plans/critic-consilium.md#готово — пункт 10, решение 11:
+    """spec: docs/plans/critic-consilium.md#Г10 — пункт 10, решение 11:
     ручная проба, фикстур в папке юнита, матрица, названный пробел."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     section = _normalized_lower(_section(body, "ручная проба"))
@@ -500,7 +500,7 @@ def test_manual_probe_is_an_exception_not_a_gate():
 
 
 def test_skill_hardcodes_no_pool_route():
-    """spec: docs/plans/registry-source.md#готово — маршруты членов берутся
+    """spec: docs/plans/registry-source.md#Г3 — маршруты членов берутся
     из [validation], в скилле не хардкодятся; всаженный маршрут из конфига
     краснит проверку."""
     text = SKILL.read_text("utf-8")
@@ -511,7 +511,7 @@ def test_skill_hardcodes_no_pool_route():
 
 
 def test_skill_hardcodes_no_corpus_content():
-    """spec: docs/plans/critic-canon.md#готово — Г2: корпус читается живьём
+    """spec: docs/plans/critic-canon.md#Г2 — Г2: корпус читается живьём
     из четырёх источников и растёт без правки скилла; хардкод-списка
     содержимого корпуса в скилле нет. Проба сажает утверждение инварианта из
     онтологии — проверка краснит. Ревью-панель P3-7: объявленный диапазон
@@ -534,7 +534,7 @@ def test_skill_hardcodes_no_corpus_content():
 
 
 def test_catalog_names_the_first_pass():
-    """spec: docs/plans/critic-canon.md#готово — Г2: обязательный первый
+    """spec: docs/plans/critic-canon.md#Г2 — Г2: обязательный первый
     проход — носитель гейта, поэтому description, whenToUse и индекс бандлов
     зовут его, а не только консилиум (ревью-панель P3-9)."""
     fields, _ = _parse(SKILL.read_text("utf-8"))
@@ -545,7 +545,7 @@ def test_catalog_names_the_first_pass():
 
 
 def test_first_pass_norm():
-    """spec: docs/plans/critic-canon.md#готово — Г2: первый проход — отдельный
+    """spec: docs/plans/critic-canon.md#Г2 — Г2: первый проход — отдельный
     ребёнок `[agents.critic]` последовательно до членов; корпус из четырёх
     живых источников с локатором через документ-переопределение; diff
     утверждений (единица — пункты «Готово», «Решений», «Рамок»,
@@ -565,7 +565,7 @@ def test_first_pass_norm():
 
 
 def test_pool_routes_come_from_config_and_are_distinct():
-    """spec: docs/plans/registry-source.md#готово — значения пула читаются
+    """spec: docs/plans/registry-source.md#Г3 — значения пула читаются
     из конфига, инвариант — три различных модели по model-части; пустой пул
     и дубль красные, одна модель на двух провайдерах не различна."""
     models = _pool_models()
@@ -663,7 +663,7 @@ def test_no_forbidden_harness_root():
 
 
 def test_critic_anchors_to_the_bundle_section():
-    """spec: docs/plans/canon-section-in-bundles.md#готово — шапка критика
+    """spec: docs/plans/canon-section-in-bundles.md#Г2 — шапка критика
     называет методную секцию бандла; путь канона уходит из тела."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)

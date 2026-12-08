@@ -8,7 +8,7 @@ refusal contour (stderr, exit 2, empty stdout), the project pack root
 living example. The contract reference file carries no repo paths and its
 relative links resolve.
 
-spec: docs/plans/standards-autoship.md#готово — бандл pack: скилл,
+spec: docs/plans/standards-autoship.md#Г1 — бандл pack: скилл,
       API-документ контракта, валидатор, эталонный пак; паритет перечня
       бандлов сторожит состав
 invariant: docs/plans/harness-agnostic.md#готово — skill texts name no harness root
@@ -109,7 +109,7 @@ def _frontmatter(text: str) -> dict[str, str]:
 
 
 def test_skill_is_a_model_invoked_pack_contract() -> None:
-    """spec: docs/plans/standards-autoship.md#готово — скилл pack модельный,
+    """spec: docs/plans/standards-autoship.md#Г1 — скилл pack модельный,
     несёт контракт, валидацию и эталонный пак."""
     text = SKILL.read_text(encoding="utf-8")
     fields = _frontmatter(text)
@@ -147,7 +147,7 @@ def test_skill_names_no_harness_root_or_retired_carrier() -> None:
 
 
 def test_contract_reference_is_portable() -> None:
-    """spec: docs/plans/standards-autoship.md#готово — API-документ контракта
+    """spec: docs/plans/standards-autoship.md#Г1 — API-документ контракта
     в references/: без репо-путей, ссылки резолвятся."""
     text = CONTRACT.read_text(encoding="utf-8")
     for needle in ("docs/plans/", "skills/"):
@@ -163,7 +163,7 @@ def test_contract_reference_is_portable() -> None:
 
 
 def test_contract_carriers_keep_one_definition() -> None:
-    """spec: docs/plans/standards-autoship.md#готово — два носителя контракта
+    """spec: docs/plans/standards-autoship.md#Г1 — два носителя контракта
     (файл бандла и проектный справочник) несут одну формулировку: пак — это
     манифест и файлы стандартов и чек-листов, гейты живут в манифесте как
     данные; доверие паку — решение оператора, не свойство данных; лестница
@@ -182,7 +182,7 @@ def test_contract_carriers_keep_one_definition() -> None:
 
 
 def test_reference_pack_passes_the_validator() -> None:
-    """spec: docs/plans/standards-autoship.md#готово — эталонный минимальный
+    """spec: docs/plans/standards-autoship.md#Г1 — эталонный минимальный
     пак: валидатор на нём проходит."""
     result = subprocess.run(
         [sys.executable, str(VALIDATOR), str(REFERENCE)],
@@ -192,7 +192,7 @@ def test_reference_pack_passes_the_validator() -> None:
 
 
 def test_gate_execution_contract_is_named() -> None:
-    """spec: docs/plans/standards-autoship.md#готово — «Готово» 8 (тикет 05):
+    """spec: docs/plans/standards-autoship.md#Г8 — «Готово» 8 (тикет 05):
     шаг механических гейтов пака опирается на исполнитель бандла —
     run_gates.py рядом с валидатором; контракт исполнения назван в
     API-документе, скилл ведёт в него."""
@@ -219,7 +219,7 @@ def _missing_phrases(text: str) -> list[str]:
 
 
 def test_channel_gap_wording_is_gone() -> None:
-    """spec: docs/plans/standards-autoship.md#готово — канал --pack и
+    """spec: docs/plans/standards-autoship.md#Г2 — канал --pack и
     обнаружение init поставлены: оговорка пробела снята с носителей."""
     for path in (SKILL, CONTRACT):
         lowered = _normalized(path.read_text(encoding="utf-8"))
@@ -228,7 +228,7 @@ def test_channel_gap_wording_is_gone() -> None:
 
 
 def test_skill_contract_can_fail() -> None:
-    """spec: docs/plans/standards-autoship.md#готово — контракт умеет падать:
+    """spec: docs/plans/standards-autoship.md#Г1 — контракт умеет падать:
     потеря guard-фразы и приоритета норм краснит проверку (предикат гоняется
     по мутированному носителю, не по собственному срезу строки)."""
     text = SKILL.read_text(encoding="utf-8")

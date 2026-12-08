@@ -13,13 +13,13 @@ a missing pytest node is deferred on ``--check``, not red. The validator
 checks form and resolvability, not truth: the expectation is proven by the
 execution together with the read artifact.
 
-spec: docs/plans/formal-convergence.md#готово — Г4: режимы --check и
+spec: docs/plans/formal-convergence.md#Г4 — Г4: режимы --check и
       --closure, записи гейтов, коды выхода; Г5: десять категорий
       нарушений доказаны фикстурами
-spec: docs/plans/formal-convergence.md#ограничения — валидатор проверяет
+spec: docs/plans/formal-convergence.md#Г4 — валидатор проверяет
       форму и разрешимость, не истинность; фикстуры живут во временном
       каталоге, живые тикеты не трогаются
-spec: docs/plans/dry-contract.md#готово — Г5: гигиена «Готово» — процессное
+spec: docs/plans/dry-contract.md#Г5 — Г5: гигиена «Готово» — процессное
       состояние/дата и одна строка «Доказательство:» краснят
 target: formal-convergence 02 demo — прогоны на фикстурах: чисто,
       категория нарушения, отказ контракта
@@ -194,7 +194,7 @@ def _mut_closure_node(unit: dict) -> None:
 
 
 def test_validator_is_a_stdlib_bundle_file():
-    """spec: docs/plans/formal-convergence.md#готово — Г4: валидатор лежит
+    """spec: docs/plans/formal-convergence.md#Г4 — Г4: валидатор лежит
     в бандле to-tickets, только стандартная библиотека."""
     assert VALIDATOR.is_file(), "the criteria validator is missing from the bundle"
     source = VALIDATOR.read_text("utf-8")
@@ -220,7 +220,7 @@ def test_validator_is_a_stdlib_bundle_file():
     pytest.param("--closure", None, None, id="чистый-closure"),
 ])
 def test_violation_categories(tmp_path: Path, mode: str, mutate, category):
-    """spec: docs/plans/formal-convergence.md#готово — Г5: каждая из десяти
+    """spec: docs/plans/formal-convergence.md#Г5 — Г5: каждая из десяти
     категорий ловится своей фикстурой; чистый кейс не даёт нарушений."""
     unit = _unit(tmp_path)
     if mode == "--closure":
@@ -239,7 +239,7 @@ def test_violation_categories(tmp_path: Path, mode: str, mutate, category):
 
 
 def test_check_clean_writes_obligations(tmp_path: Path):
-    """spec: docs/plans/formal-convergence.md#готово — Г4: --check на чистом
+    """spec: docs/plans/formal-convergence.md#Г4 — Г4: --check на чистом
     юните пишет 00-obligations.md: «нарушений нет», матрица покрытия."""
     unit = _unit(tmp_path)
     out = tmp_path / "gate"
@@ -253,7 +253,7 @@ def test_check_clean_writes_obligations(tmp_path: Path):
 
 
 def test_deferred_test_node_does_not_redden_check(tmp_path: Path, validator):
-    """spec: docs/plans/formal-convergence.md#готово — Г4: отсутствующий
+    """spec: docs/plans/formal-convergence.md#Г4 — Г4: отсутствующий
     тест-узел назван отложенным в записи, --check не краснеет."""
     unit = _unit(tmp_path)  # тест-узел не создан
     code = validator.main(_args(unit, "--check"))
@@ -264,7 +264,7 @@ def test_deferred_test_node_does_not_redden_check(tmp_path: Path, validator):
 
 
 def test_closure_without_artifact_names_zakrytie(tmp_path: Path):
-    """spec: docs/plans/formal-convergence.md#определения — машинное закрытие
+    """spec: docs/plans/formal-convergence.md#Г9 — машинное закрытие
     требует непустой артефакт: без него --closure красен категорией закрытие."""
     unit = _unit(tmp_path)
     _close(unit)
@@ -277,7 +277,7 @@ def test_closure_without_artifact_names_zakrytie(tmp_path: Path):
 
 
 def test_closure_without_test_node_names_test_id(tmp_path: Path):
-    """spec: docs/plans/formal-convergence.md#определения — статическая
+    """spec: docs/plans/formal-convergence.md#Г4 — статическая
     разрешимость тест-ида: без def <тест>( --closure красен категорией тест-ид."""
     unit = _unit(tmp_path)
     _close(unit)
@@ -290,7 +290,7 @@ def test_closure_without_test_node_names_test_id(tmp_path: Path):
 
 
 def test_closure_full_fixture_writes_closure_table(tmp_path: Path):
-    """spec: docs/plans/formal-convergence.md#готово — Г9: закрытая фикстура
+    """spec: docs/plans/formal-convergence.md#Г9 — Г9: закрытая фикстура
     даёт 00-closure.md с таблицей «пункт → критерий → артефакт», exit 0."""
     unit = _unit(tmp_path)
     _close(unit)
@@ -304,7 +304,7 @@ def test_closure_full_fixture_writes_closure_table(tmp_path: Path):
 
 
 def test_contract_refusals_exit_2(tmp_path: Path):
-    """spec: docs/plans/formal-convergence.md#готово — Г4: отказ контракта —
+    """spec: docs/plans/formal-convergence.md#Г4 — Г4: отказ контракта —
     именованный отказ: stderr, exit 2, stdout пустой."""
     unit = _unit(tmp_path)
     missing_spec = _run(["--check", "--spec", str(tmp_path / "absent.md"),
@@ -326,7 +326,7 @@ def test_contract_refusals_exit_2(tmp_path: Path):
 
 
 def test_process_state_in_gotovo_reds(tmp_path: Path):
-    """spec: docs/plans/dry-contract.md#готово — Г5: процессное состояние и
+    """spec: docs/plans/dry-contract.md#Г5 — Г5: процессное состояние и
     дата в пункте «Готово» краснят категорией «гигиена»; дата краснит и без
     процессной фразы; пункт несёт ровно одну строку «Доказательство:» —
     ноль и две краснят. Чистый юнит зелёный."""
@@ -389,7 +389,7 @@ def test_blank_line_inside_gotovo_item_keeps_proof(tmp_path: Path):
 
 
 def test_blockers_word_with_comment_is_no_edge(tmp_path: Path):
-    """spec: docs/plans/formal-convergence.md#определения — рёбра объявляет
+    """spec: docs/plans/formal-convergence.md#Г4 — рёбра объявляет
     строка «Блокеры:»: слово «нет» с комментарием — отсутствие рёбер
     (реальный формат тикета 01 юнита formal-convergence)."""
     unit = _unit(tmp_path)
@@ -412,7 +412,7 @@ def test_output_is_utf8_in_the_c_locale(tmp_path: Path):
 
 
 def test_spec_item_without_id_reddens_form(tmp_path: Path):
-    """spec: docs/plans/formal-convergence.md#готово — Г4: пункт «Готово» без
+    """spec: docs/plans/formal-convergence.md#Г4 — Г4: пункт «Готово» без
     ID не выпадает молча, а даёт нарушение формы; упоминание Г<n> в
     продолжении пункта ID не подменяет."""
     unit = _unit(tmp_path)
@@ -426,7 +426,7 @@ def test_spec_item_without_id_reddens_form(tmp_path: Path):
 
 
 def test_foreign_slug_artifact_reddens_artifact(tmp_path: Path):
-    """spec: docs/plans/formal-convergence.md#готово — Г4: evidence чужого
+    """spec: docs/plans/formal-convergence.md#Г4 — Г4: evidence чужого
     юнита не закрывает критерий."""
     unit = _unit(tmp_path)
     _edit(unit["tickets"] / "01-alpha.md",
@@ -438,7 +438,7 @@ def test_foreign_slug_artifact_reddens_artifact(tmp_path: Path):
 
 
 def test_named_output_fails_closure_evidence(tmp_path: Path):
-    """spec: docs/plans/formal-convergence.md#готово — Г9: машинное закрытие
+    """spec: docs/plans/formal-convergence.md#Г9 — Г9: машинное закрытие
     требует evidence-файл, названный вывод её не заменяет."""
     unit = _unit(tmp_path)
     _close(unit)
@@ -450,7 +450,7 @@ def test_named_output_fails_closure_evidence(tmp_path: Path):
 
 
 def test_malformed_criterion_id_reddens_form(tmp_path: Path):
-    """spec: docs/plans/formal-convergence.md#готово — Г4: строка таблицы с
+    """spec: docs/plans/formal-convergence.md#Г4 — Г4: строка таблицы с
     кривым ID критерия — нарушение формы, а не молчаливый пропуск."""
     unit = _unit(tmp_path)
     _edit(unit["tickets"] / "01-alpha.md", "| К1.1 | Г1 |", "| К1 | Г1 |")

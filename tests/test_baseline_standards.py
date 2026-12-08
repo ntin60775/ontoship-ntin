@@ -16,12 +16,12 @@ bundle files are guarded there; this file guards the step section, the
 conflict rule, the document and the index link. KB documents may name harness
 roots legitimately (harnesses.md), so no root ban applies to the document.
 
-spec: docs/plans/standards-autoship.md#готово — «Готово» 4: скилл pack
+spec: docs/plans/standards-autoship.md#Г4 — «Готово» 4: скилл pack
       отдельным шагом после init собирает baseline-standards.md из знаний
       модели, оператор утверждает ask-ом один раз, утверждение фиксируется
       в документе; источник стандартов называется во входе панели; init
       сохраняет контракт трёх файлов
-spec: docs/plans/standards-autoship.md#решения план-гейта — решения 8, 9:
+spec: docs/plans/standards-autoship.md#Г4 — решения 8, 9:
       приоритет норм канон > проект > команда > стек > базовый документ,
       неразрешимый конфликт — вопрос оператору; базовые стандарты без пака
 """
@@ -159,7 +159,7 @@ def _doc_errors(doc_text: str) -> list[str]:
 
 
 def test_step_is_described_in_the_pack_skill() -> None:
-    """spec: docs/plans/standards-autoship.md#готово — «Готово» 4: шаг
+    """spec: docs/plans/standards-autoship.md#Г4 — «Готово» 4: шаг
     базовых стандартов — отдельный проход после init, ask-утверждение
     один раз, фиксация в документе; контракт init не тронут."""
     assert _step_errors(SKILL.read_text(encoding="utf-8")) == []
@@ -194,7 +194,7 @@ def test_step_contract_can_fail() -> None:
 
 
 def test_document_exists_and_is_approved() -> None:
-    """spec: docs/plans/standards-autoship.md#готово — «Готово» 4: документ
+    """spec: docs/plans/standards-autoship.md#Г4 — «Готово» 4: документ
     существует в этом репозитории (dogfood), несёт отметку утверждения
     оператором (решение оператора; дата — во frontmatter), источник — знания модели, оба класса
     практик, приоритет норм дословно, конфликт уходит оператору."""
@@ -237,7 +237,7 @@ def test_document_contract_can_fail() -> None:
 
 
 def test_document_is_linked_from_the_folder_index() -> None:
-    """spec: docs/plans/standards-autoship.md#готово — «Готово» 4: документ
+    """spec: docs/plans/standards-autoship.md#Г4 — «Готово» 4: документ
     связан из индекса папки docs/reference/README.md."""
     index = INDEX.read_text(encoding="utf-8")
     assert "baseline-standards.md" in index, \
@@ -245,7 +245,7 @@ def test_document_is_linked_from_the_folder_index() -> None:
 
 
 def test_init_three_file_contract_is_untouched() -> None:
-    """spec: docs/plans/continue-removal.md#готово — «Готово» Г5: init владеет
+    """spec: docs/plans/continue-removal.md#Г5 — «Готово» Г5: init владеет
     тремя файлами; базовые стандарты — шаг pack, не четвёртый файл init.
     Полный текст контракта живёт в скилле init; pack называет его, не
     пересказывая список файлов."""

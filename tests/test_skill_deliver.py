@@ -13,16 +13,16 @@ delivery/update semantics without the paraphrase literals «раскатай я�
 intent by description. The bundle names no project facts: it installs
 into foreign repositories.
 
-spec: docs/plans/deliver.md#готово — «Готово» 1: бандл существует, несёт
+spec: docs/plans/deliver.md#Г1 — «Готово» 1: бандл существует, несёт
       протокол и текст коннектора, description семантики поставки/обновления
-spec: docs/plans/deliver.md#протокол-deliver — шаги: источник,
+spec: docs/plans/deliver.md#Г1 — шаги: источник,
       поиск X, состояние, канал, установка/обновление, init, акт, отчёт
-spec: docs/plans/continue-removal.md#готово — «Готово» Г6: шаг «Карта
+spec: docs/plans/continue-removal.md#Г6 — «Готово» Г6: шаг «Карта
       состояний» — чтение, перенос `unit:` и `Статус:`, архив, удаление,
       снятие ссылок, `tickets/README.md`, отчёт; файла нет — пробел
-spec: docs/plans/deliver.md#контракт-акта — поля акта, followups,
+spec: docs/plans/deliver.md#Г1 — поля акта, followups,
       журнал приёмок не ведётся, deployed.json не заводится
-spec: docs/plans/deliver.md#решения — решения 1, 7: носитель интента —
+spec: docs/plans/deliver.md#Г1 — решения 1, 7: носитель интента —
       скилл + строка блока; коннектор начинает ведение при отсутствующем файле
 invariant: docs/reference/text-style.md#смысловое-направление — проектных
       фактов в бандле нет: абсолютные пути, имена сессий, порты, дисплеи
@@ -207,7 +207,7 @@ def _contract_errors(text: str) -> list[str]:
 
 
 def test_bundle_carries_the_protocol_and_the_act_contract():
-    """spec: docs/plans/deliver.md#готово — «Готово» 1, решения 1, 7:
+    """spec: docs/plans/deliver.md#Г1 — «Готово» 1, решения 1, 7:
     skills/deliver/SKILL.md существует и несёт протокол из спеки, текст
     коннектора и контракт акта; на базе падает — файла нет."""
     assert SKILL.is_file(), "the deliver bundle is missing"
@@ -216,7 +216,7 @@ def test_bundle_carries_the_protocol_and_the_act_contract():
 
 
 def test_description_carries_intent_without_paraphrase_literals():
-    """spec: docs/plans/deliver.md#готово — «Готово» 1, триаж G-24:
+    """spec: docs/plans/deliver.md#Г1 — «Готово» 1, триаж G-24:
     description несёт семантику поставки/обновления/деплоя и не содержит
     литералов парафраза «раскатай ядро в X»; инъекция литерала краснит."""
     text = SKILL.read_text("utf-8")
@@ -282,7 +282,7 @@ def test_contract_can_fail():
 
 
 def test_cleanup_step_contract():
-    """spec: docs/plans/continue-removal.md#готово — «Готово» Г6, критерий
+    """spec: docs/plans/continue-removal.md#Г6 — «Готово» Г6, критерий
     К4.1: шаг «Карта состояний» называет чтение до удаления, перенос
     `unit:` и `Статус:`, архив, удаление, снятие ссылок, `tickets/README.md`
     и отчёт; потеря клаузы краснит свою строку."""
@@ -294,7 +294,7 @@ def test_cleanup_step_contract():
 
 
 def test_cleanup_absent_file_branch():
-    """spec: docs/plans/continue-removal.md#готово — «Готово» Г6, критерий
+    """spec: docs/plans/continue-removal.md#Г6 — «Готово» Г6, критерий
     К4.2: файла нет — названный пробел, сеять нечего, шаг не падает;
     выпавшая ветка краснит контракт."""
     text = SKILL.read_text("utf-8")

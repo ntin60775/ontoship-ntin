@@ -11,7 +11,7 @@ them; the can-fail probe mutates the text in memory and asserts the named
 error, so a dropped check in this file reddens the probe too. Closed
 checkboxes ([x]) are the executed-ticket idiom and stay green.
 
-spec: docs/plans/core-team-boundaries.md#готово — «Готово» 7: текст sa08
+spec: docs/plans/core-team-boundaries.md#Г7 — «Готово» 7: текст sa08
 несёт обязательные разделы, четыре шага дымового pack-теста, названные
 артефакты, строку «что краснит», запись разморозки, судьбу «Готово» 12/14
 спеки standards-autoship и строку исполнения вне юнита
@@ -166,7 +166,7 @@ def _remove_phrase(text: str, phrase: str) -> str:
 
 
 def test_sa08_text_carries_the_smoke_contract():
-    """spec: docs/plans/core-team-boundaries.md#готово — «Готово» 7: текст
+    """spec: docs/plans/core-team-boundaries.md#Г7 — «Готово» 7: текст
     тикета 08 несёт обязательные разделы, четыре шага дымового pack-теста,
     названные артефакты, строку «что краснит», запись разморозки, судьбу
     «Готово» 12/14 и строку исполнения вне юнита; снятые формулировки

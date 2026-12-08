@@ -12,7 +12,7 @@ stdout пустой.
 метода (решение оператора 2026-11-11: маркеры сохранены, провенанс
 назван явно, комментарий не врёт).
 
-spec: docs/plans/standards-autoship.md#готово — бандл pack: валидатор
+spec: docs/plans/standards-autoship.md#Г1 — бандл pack: валидатор
       на stdlib, именованный отказ (stderr, exit 2, stdout пустой),
       эталон проходит, мутации краснеют
 invariant: docs/plans/core-kb.md#готово — движки метода только stdlib

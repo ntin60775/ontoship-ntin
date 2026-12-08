@@ -8,7 +8,7 @@ values come from the contract reference
 (skills/pack/references/pack-contract.md), never recomputed by the
 validator's own logic.
 
-spec: docs/plans/standards-autoship.md#готово — валидатор краснеет на
+spec: docs/plans/standards-autoship.md#Г1 — валидатор краснеет на
       нарушении схемы и проходит на эталоне; негативная матрица
 target: cli-utf8 — вывод в UTF-8 независимо от локали (C-локаль)
 """
@@ -63,7 +63,7 @@ def _assert_refusal(result, reason: str) -> None:
 
 
 def test_reference_pack_is_valid(tmp_path: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — эталон проходит."""
+    """spec: docs/plans/standards-autoship.md#Г1 — эталон проходит."""
     pack = _copy_reference(tmp_path)
     result = _run(pack)
     assert result.returncode == 0, result.stderr
@@ -72,7 +72,7 @@ def test_reference_pack_is_valid(tmp_path: Path) -> None:
 
 
 def test_minimal_manifest_without_optional_keys(tmp_path: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — контракт:
+    """spec: docs/plans/standards-autoship.md#Г1 — контракт:
     standards/roles/gates необязательны."""
     pack = _copy_reference(tmp_path, name="reference")
     _write_manifest(pack, {"name": "reference", "type": "stack",
@@ -83,7 +83,7 @@ def test_minimal_manifest_without_optional_keys(tmp_path: Path) -> None:
 
 
 def test_gate_without_expect_exit_is_valid(tmp_path: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — контракт:
+    """spec: docs/plans/standards-autoship.md#Г1 — контракт:
     expect_exit необязателен, по умолчанию 0."""
     pack = _copy_reference(tmp_path)
     _mutate(pack, lambda m: m["gates"][0].pop("expect_exit"))
@@ -172,7 +172,7 @@ MUTATIONS = [
                          ids=[m[0] for m in MUTATIONS])
 def test_contract_mutations_are_named_refusals(tmp_path: Path, label: str,
                                                change, reason: str) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — каждая мутация
+    """spec: docs/plans/standards-autoship.md#Г1 — каждая мутация
     контракта отвергается именованным отказом (stderr, exit 2, stdout пуст)."""
     pack = _copy_reference(tmp_path)
     before = (pack / "manifest.json").read_text(encoding="utf-8")
@@ -183,7 +183,7 @@ def test_contract_mutations_are_named_refusals(tmp_path: Path, label: str,
 
 
 def test_symlink_out_of_pack_is_a_named_refusal(tmp_path: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — контракт: цель
+    """spec: docs/plans/standards-autoship.md#Г1 — контракт: цель
     внутри пака; симлинк наружу не проходит."""
     pack = _copy_reference(tmp_path)
     outside = tmp_path / "outside.md"
@@ -195,7 +195,7 @@ def test_symlink_out_of_pack_is_a_named_refusal(tmp_path: Path) -> None:
 
 
 def test_missing_manifest_is_a_named_refusal(tmp_path: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — контракт: манифест
+    """spec: docs/plans/standards-autoship.md#Г1 — контракт: манифест
     обязателен."""
     pack = _copy_reference(tmp_path)
     (pack / "manifest.json").unlink()
@@ -203,7 +203,7 @@ def test_missing_manifest_is_a_named_refusal(tmp_path: Path) -> None:
 
 
 def test_broken_json_is_a_named_refusal(tmp_path: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — контракт: манифест
+    """spec: docs/plans/standards-autoship.md#Г1 — контракт: манифест
     должен быть JSON-объектом (битый JSON)."""
     pack = _copy_reference(tmp_path)
     (pack / "manifest.json").write_text("{not json", encoding="utf-8")
@@ -211,7 +211,7 @@ def test_broken_json_is_a_named_refusal(tmp_path: Path) -> None:
 
 
 def test_non_object_manifest_is_a_named_refusal(tmp_path: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — контракт: манифест
+    """spec: docs/plans/standards-autoship.md#Г1 — контракт: манифест
     должен быть JSON-объектом (не объект)."""
     pack = _copy_reference(tmp_path)
     (pack / "manifest.json").write_text("[]", encoding="utf-8")
@@ -220,7 +220,7 @@ def test_non_object_manifest_is_a_named_refusal(tmp_path: Path) -> None:
 
 @pytest.mark.skipif(os.geteuid() == 0, reason="root читает chmod 000")
 def test_unreadable_manifest_is_a_named_refusal(tmp_path: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — I/O-ошибка чтения
+    """spec: docs/plans/standards-autoship.md#Г1 — I/O-ошибка чтения
     манифеста — именованный отказ, не трейсбек."""
     pack = _copy_reference(tmp_path)
     manifest = pack / "manifest.json"
@@ -232,14 +232,14 @@ def test_unreadable_manifest_is_a_named_refusal(tmp_path: Path) -> None:
 
 
 def test_directory_name_mismatch_is_a_named_refusal(tmp_path: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — контракт: имя
+    """spec: docs/plans/standards-autoship.md#Г1 — контракт: имя
     каталога совпадает с name манифеста."""
     pack = _copy_reference(tmp_path, name="other")
     _assert_refusal(_run(pack), "не совпадает с именем каталога")
 
 
 def test_refusal_redacts_untrusted_text(tmp_path: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — текст манифеста
+    """spec: docs/plans/standards-autoship.md#Г1 — текст манифеста
     недоверен: управляющие символы не попадают в stderr сырыми."""
     pack = _copy_reference(tmp_path)
     _mutate(pack, _set("standards", ["\x1b[31mRED.md\nforged: line"]))
@@ -251,7 +251,7 @@ def test_refusal_redacts_untrusted_text(tmp_path: Path) -> None:
 
 
 def test_usage_errors_share_the_refusal_contour(tmp_path: Path) -> None:
-    """spec: docs/plans/standards-autoship.md#готово — usage-ошибки тем же
+    """spec: docs/plans/standards-autoship.md#Г1 — usage-ошибки тем же
     контуром отказа (stderr, exit 2, stdout пуст)."""
     no_args = subprocess.run([sys.executable, str(VALIDATOR)],
                              capture_output=True, text=True,

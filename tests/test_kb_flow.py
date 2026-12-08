@@ -15,10 +15,10 @@ install channel. ``skills/README.md`` describes the critic bundle as
 projection validation before slicing; the retired plan-critique description
 must not return.
 
-spec: docs/plans/standards-autoship.md#готово — «Готово» 13: справочник
+spec: docs/plans/standards-autoship.md#Г13 — «Готово» 13: справочник
 паков в docs/reference/ (проектный носитель контракта), harnesses.md несёт
 цепочку и проекции, индексы обновлены
-spec: docs/plans/core-team-boundaries.md#готово — «Готово» 1, критерий 3:
+spec: docs/plans/core-team-boundaries.md#Г1 — «Готово» 1, критерий 3:
 chain-часть harnesses — указатель на team, проекции остаются, DSH-блок —
 эталон из method-contract.json
 invariant: docs/decisions/ontoship-core.md#одно правило качества — the
@@ -193,17 +193,17 @@ def _skills_index_errors(text: str) -> list[str]:
 
 
 def test_harnesses_carry_the_chain_and_projections():
-    """spec: docs/plans/standards-autoship.md#готово — «Готово» 13:
+    """spec: docs/plans/standards-autoship.md#Г13 — «Готово» 13:
     harnesses.md несёт цепочку и проекции; zcode снят, Qoder — названный
     пробел.
-    spec: docs/plans/core-team-boundaries.md#готово — «Готово» 1, критерий 3:
+    spec: docs/plans/core-team-boundaries.md#Г1 — «Готово» 1, критерий 3:
     DSH-блок — проекции с пулом валидации; снятая chain-механика не
     возвращается в секцию (указатель на team и эталон сторожит canon_sync)."""
     assert _flow_errors(HARNESSES.read_text("utf-8")) == []
 
 
 def test_pack_reference_exists_and_is_linked():
-    """spec: docs/plans/standards-autoship.md#готово — «Готово» 13:
+    """spec: docs/plans/standards-autoship.md#Г13 — «Готово» 13:
     справочник паков в docs/reference/ — проектный носитель контракта,
     связан из индекса папки, называет канал --pack и гейты как данные."""
     assert PACK_REFERENCE.is_file(), "the pack reference is missing"
@@ -213,14 +213,14 @@ def test_pack_reference_exists_and_is_linked():
 
 
 def test_skills_index_describes_projection_validation():
-    """spec: docs/plans/standards-autoship.md#готово — «Готово» 13, решение
+    """spec: docs/plans/standards-autoship.md#Г13 — «Готово» 13, решение
     16: индекс бандлов описывает critic как проекционную валидацию спеки до
     нарезки; снятая критика плана до первого ship не возвращается."""
     assert _skills_index_errors(SKILLS_INDEX.read_text("utf-8")) == []
 
 
 def test_dsh_first_pass_block():
-    """spec: docs/plans/critic-canon.md#готово — Г2: DSH-блок harnesses.md
+    """spec: docs/plans/critic-canon.md#Г2 — Г2: DSH-блок harnesses.md
     называет первый проход на `[agents.critic]` последовательно до членов
     консилиума. Якорь красный на базовом коммите по отсутствию первого
     прохода."""

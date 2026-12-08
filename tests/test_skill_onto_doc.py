@@ -11,13 +11,13 @@ the host model catalog before dispatch — drift stops, a missing catalog is a
 named gap and a stop, never a guess (decision 4); the saved workflow run is
 read back per area; lint, index and map stay in the session.
 
-spec: docs/plans/onto-doc.md#готово — скилл onto-doc: текст оригинала
+spec: docs/plans/onto-doc.md#Г2 — скилл onto-doc: текст оригинала
       в переводе, адаптации только из списка решения 2, триггеры и граница
       с kb-curate
-spec: docs/plans/onto-doc.md#готово — процедура запуска: сверка model+level
+spec: docs/plans/onto-doc.md#Г3 — процедура запуска: сверка model+level
       со стопом на расхождении, без каталога — названный пробел и стоп,
       чтение отчёта и lint+index+map в сессии (решение 4)
-spec: docs/plans/onto-doc.md#ограничения — перевод не пересказ: шаги,
+spec: docs/plans/onto-doc.md#Г2 — перевод не пересказ: шаги,
       порядок и машинные литералы оригинала сохраняются
 invariant: docs/plans/harness-agnostic.md#готово — skill texts name no harness root
 """
@@ -298,7 +298,7 @@ def _dsh_run_section(text: str) -> str:
 def _dsh_run_errors(text: str) -> list[str]:
     """Return every violated DSH run contract; empty means the file is sound.
 
-    spec: docs/plans/dsh-adaptation.md#готово — DSH-прогон онто-дока: fan-out
+    spec: docs/plans/dsh-adaptation.md#Г5 — DSH-прогон онто-дока: fan-out
     `subagent` (spawn, не `subagent_fork`) с маршрутом и уровнем куратора из
     `[agents.curator]`, все кураторы в одном сообщении, JSON-строка на
     область с четырьмя полями, проверки плана и корня, сверка с diff;
@@ -326,7 +326,7 @@ def _dsh_run_errors(text: str) -> list[str]:
 def _dsh_skill_errors(text: str) -> list[str]:
     """Return every violated DSH branch of the skill body; empty is sound.
 
-    spec: docs/plans/dsh-adaptation.md#готово — DSH-ветка в SKILL.md: запуск
+    spec: docs/plans/dsh-adaptation.md#Г5 — DSH-ветка в SKILL.md: запуск
     идёт через `subagent`, не через `workflow`; план и корень проверяет
     родитель, ответ куратора — JSON-строка, ответ не по схеме — именованный
     отказ.
@@ -342,7 +342,7 @@ def _dsh_skill_errors(text: str) -> list[str]:
 
 
 def test_dsh_run_procedure_is_named():
-    """spec: docs/plans/dsh-adaptation.md#готово — «Готово» 5: DSH-процедура
+    """spec: docs/plans/dsh-adaptation.md#Г5 — «Готово» 5: DSH-процедура
     прогона в references/ontodoc-run.md; ZCode-раздел сохранён, старая строка
     «DSH и Qoder — вне плана» заменена Qoder-пробелом (спека, техническое
     следствие 5)."""
@@ -351,7 +351,7 @@ def test_dsh_run_procedure_is_named():
 
 
 def test_dsh_skill_branch_is_named():
-    """spec: docs/plans/dsh-adaptation.md#готово — «Готово» 5: DSH-ветка в
+    """spec: docs/plans/dsh-adaptation.md#Г5 — «Готово» 5: DSH-ветка в
     SKILL.md — fan-out `subagent`, маршрут и уровень из `[agents.curator]`,
     JSON-строка на область, проверки плана и корня."""
     assert _dsh_skill_errors(SKILL.read_text("utf-8")) == []
@@ -535,7 +535,7 @@ def test_dsh_skill_branch_can_fail():
 
 
 def test_skill_is_a_discoverable_directory_bundle():
-    """spec: docs/plans/onto-doc.md#готово — skills/onto-doc/SKILL.md."""
+    """spec: docs/plans/onto-doc.md#Г2 — skills/onto-doc/SKILL.md."""
     assert SKILL.is_file(), "the onto-doc skill is missing"
     fields, _ = _parse(SKILL.read_text("utf-8"))
     assert fields["name"] == "onto-doc"
@@ -545,7 +545,7 @@ def test_skill_is_a_discoverable_directory_bundle():
 
 
 def test_description_carries_triggers_and_the_kb_curate_boundary():
-    """spec: docs/plans/onto-doc.md#готово — описание несёт триггеры («онто-док»,
+    """spec: docs/plans/onto-doc.md#Г2 — описание несёт триггеры («онто-док»,
     «погони онто-док», «бутстрап KB», «пересбор KB») и границу с kb-curate:
     одна статья — лёгкий путь."""
     fields, _ = _parse(SKILL.read_text("utf-8"))
@@ -562,7 +562,7 @@ def test_description_carries_triggers_and_the_kb_curate_boundary():
 
 
 def test_six_steps_of_the_original_in_the_original_order():
-    """spec: docs/plans/onto-doc.md#ограничения — шаги 1–6 оригинала
+    """spec: docs/plans/onto-doc.md#Г2 — шаги 1–6 оригинала
     сохраняются в порядке оригинала; потеря шага и перестановка краснят."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     assert _step_titles(body) == list(STEP_TITLES)
@@ -591,7 +591,7 @@ def _drop_phrase(text: str, phrase: str) -> str:
 
 
 def test_adaptations_are_limited_to_decision_two():
-    """spec: docs/plans/onto-doc.md#решения-план-гейта — адаптации только из
+    """spec: docs/plans/onto-doc.md#Г2 — адаптации только из
     списка решения 2: движок по пути репозитория, Task → транспорт харнесса,
     запись точки входа — домен init; потеря пункта и возврат убранного
     `$ARGUMENTS` краснят."""
@@ -640,7 +640,7 @@ def test_adaptations_are_limited_to_decision_two():
 
 
 def test_launch_procedure_verifies_model_and_level():
-    """spec: docs/plans/onto-doc.md#готово — сверка model+level с каталогом
+    """spec: docs/plans/onto-doc.md#Г3 — сверка model+level с каталогом
     моделей: расхождение — стоп, каталога нет — названный пробел и стоп;
     запуск — fan-out `subagent` с маршрутом куратора, путь — справочник
     прогона в бандле onto-doc; чтение отчёта и lint+index+map в сессии
@@ -680,7 +680,7 @@ def _derived_order_errors(text: str) -> list[str]:
 
 
 def test_derived_commands_run_in_the_kb_curate_order():
-    """spec: docs/plans/core-kb.md#готово-3 — the derived output follows the
+    """spec: docs/plans/core-kb.md#Г3 — the derived output follows the
     kb-curate REINDEX order: index, then the strict gate, then map (logika
     K3: a plain lint never exits 1 on ERR, so it is not a gate)."""
     text = SKILL.read_text("utf-8")
@@ -749,7 +749,7 @@ def test_launch_contract_can_fail():
 
 
 def test_principle_is_word_for_word():
-    """spec: docs/plans/onto-doc.md#ограничения — принцип оригинала сохраняется
+    """spec: docs/plans/onto-doc.md#Г2 — принцип оригинала сохраняется
     дословно: производное перегенерируется, дубликатов нет, кураторы в своих
     областях."""
     body = _parse(SKILL.read_text("utf-8"))[1]

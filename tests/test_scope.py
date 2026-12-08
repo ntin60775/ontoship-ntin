@@ -1,6 +1,6 @@
 """KB-корпус и `gitmark.scope.json`: scope режет корпус в `iter_md`.
 
-Traceability: каждый тест несёт ``spec: docs/plans/kb-scope.md#готово-N`` или
+Traceability: каждый тест несёт ``spec: docs/plans/kb-scope.md#Г<n>`` или
 ``invariant: <statement>``. Ожидания берутся из литералов спеки (списки
 префиксов, строка `scope: …`, exit-коды 0/1/2), а не пересчитываются движком.
 
@@ -63,7 +63,7 @@ def test_scope_absent_keeps_todays_corpus(tmp_path: Path, gm):
 
 
 def test_scope_cuts_lint_corpus(tmp_path: Path, gm):
-    """spec: docs/plans/kb-scope.md#готово-1 — excluded files leave `checked`."""
+    """spec: docs/plans/kb-scope.md#Г1 — excluded files leave `checked`."""
     root = _repo(tmp_path)
     _scope(root, {"exclude_prefixes": PREFIXES})
     r = gm.cmd_lint(root)
@@ -74,7 +74,7 @@ def test_scope_cuts_lint_corpus(tmp_path: Path, gm):
 
 
 def test_scope_cuts_index_stat_search_map(tmp_path: Path, gm):
-    """spec: docs/plans/kb-scope.md#готово-1 — тот же срез у index, stat, search, map."""
+    """spec: docs/plans/kb-scope.md#Г1 — тот же срез у index, stat, search, map."""
     root = _repo(tmp_path)
     _scope(root, {"exclude_prefixes": PREFIXES})
     idx = gm.cmd_index(root)
@@ -127,14 +127,14 @@ def test_filter_removal_puts_files_back(tmp_path: Path, gm, monkeypatch):
 
 
 def test_slashed_prefix_cuts_subtree_only(tmp_path: Path, gm):
-    """spec: docs/plans/kb-scope.md#готово-1 — `snapshots/` не трогает `snapshots-notes/`."""
+    """spec: docs/plans/kb-scope.md#Г1 — `snapshots/` не трогает `snapshots-notes/`."""
     root = _repo(tmp_path)
     _scope(root, {"exclude_prefixes": ["snapshots/"]})
     assert _rels(root, gm) == sorted(KEEP + ["apps/web/tests/expected/shot.md"])
 
 
 def test_prefix_naming_a_file_works(tmp_path: Path, gm):
-    """spec: docs/plans/kb-scope.md#готово-3 — префикс без `/` обязан именовать файл."""
+    """spec: docs/plans/kb-scope.md#Г3 — префикс без `/` обязан именовать файл."""
     root = _repo(tmp_path)
     _scope(root, {"exclude_prefixes": ["docs/keep.md"]})
     assert _rels(root, gm) == sorted(["docs/README.md", "snapshots-notes/keep2.md"]
@@ -162,7 +162,7 @@ def test_slashed_prefix_may_name_an_absent_folder(tmp_path: Path, gm):
     ({"exclude_prefixes": ["docs/../secrets/"]}, "не может уходить из репозитория"),
 ])
 def test_invalid_scope_refuses(tmp_path: Path, gm, payload, needle):
-    """spec: docs/plans/kb-scope.md#готово-3 — каждый случай битого scope именован."""
+    """spec: docs/plans/kb-scope.md#Г3 — каждый случай битого scope именован."""
     root = _repo(tmp_path)
     _scope(root, payload)
     with pytest.raises(gm.ScopeError, match=needle):
@@ -199,7 +199,7 @@ def test_valid_scope_does_not_refuse(tmp_path: Path):
 
 
 def test_scope_line_appears_with_exclusions(tmp_path: Path):
-    """spec: docs/plans/kb-scope.md#готово-4 — литерал строки и числа из фикстуры."""
+    """spec: docs/plans/kb-scope.md#Г4 — литерал строки и числа из фикстуры."""
     root = _repo(tmp_path)
     _scope(root, {"exclude_prefixes": PREFIXES})
     r = _run(root, "lint")
@@ -214,7 +214,7 @@ def test_no_scope_line_without_a_scope_file(tmp_path: Path):
 
 
 def test_empty_scope_list_still_prints_no_counts(tmp_path: Path):
-    """spec: docs/plans/kb-scope.md#готово-4 — пустой excludes не печатает строку."""
+    """spec: docs/plans/kb-scope.md#Г4 — пустой excludes не печатает строку."""
     root = _repo(tmp_path)
     _scope(root, {"exclude_prefixes": []})
     r = _run(root, "lint")
@@ -222,7 +222,7 @@ def test_empty_scope_list_still_prints_no_counts(tmp_path: Path):
 
 
 def test_dead_prefix_still_reports_zero(tmp_path: Path):
-    """spec: docs/plans/kb-scope.md#готово-4 — строка печатается, когда scope объявлен.
+    """spec: docs/plans/kb-scope.md#Г4 — строка печатается, когда scope объявлен.
 
     Мёртвое правило (префикс есть, исключений ноль) остаётся видимым: молчание
     про ноль исключений отличимо от отсутствия scope-файла.
@@ -245,7 +245,7 @@ def test_refusal_writes_no_files(tmp_path: Path):
 
 
 def test_scope_file_replacing_folder_refuses(tmp_path: Path, gm):
-    """spec: docs/plans/kb-scope.md#готово-3 — «не читается» назван, а не проглочен."""
+    """spec: docs/plans/kb-scope.md#Г3 — «не читается» назван, а не проглочен."""
     root = _repo(tmp_path)
     (root / "gitmark.scope.json").mkdir()
     with pytest.raises(gm.ScopeError, match="не читается"):
@@ -261,7 +261,7 @@ def test_dangling_symlink_scope_refuses(tmp_path: Path, gm):
 
 
 def test_json_scalar_instead_of_object_refuses(tmp_path: Path, gm):
-    """spec: docs/plans/kb-scope.md#готово-3 — «ожидался объект» назван."""
+    """spec: docs/plans/kb-scope.md#Г3 — «ожидался объект» назван."""
     root = _repo(tmp_path)
     _scope(root, '["snapshots/"]')
     with pytest.raises(gm.ScopeError, match="ожидался объект"):
@@ -313,7 +313,7 @@ def _position(stdout: str, prefix: str) -> int:
 
 
 def test_selection_prints_two_lines(tmp_path: Path):
-    """spec: docs/plans/kb-scope.md#готово-5 — находки разделены по выборке."""
+    """spec: docs/plans/kb-scope.md#Г5 — находки разделены по выборке."""
     root = _repo_mixed(tmp_path)
     r = _run(root, "lint", "docs/keep.md", "docs/orphan.md")
     in_sel = _counts(r.stdout, "в выборке")
@@ -332,7 +332,7 @@ def test_selection_prints_two_lines(tmp_path: Path):
 
 
 def test_dir_finding_stays_outside_selection(tmp_path: Path, gm):
-    """spec: docs/plans/kb-scope.md#готово-5 — I5 на каталог не «в выборке»."""
+    """spec: docs/plans/kb-scope.md#Г5 — I5 на каталог не «в выборке»."""
     root = _repo_mixed(tmp_path)
     full = gm.cmd_lint(root)
     sel = gm.cmd_lint(root, ["docs/keep.md", "docs/orphan.md"])
@@ -363,7 +363,7 @@ def test_checked_is_full_corpus_under_selection(tmp_path: Path, gm):
 
 
 def test_stat_json_carries_scope(tmp_path: Path):
-    """spec: docs/plans/kb-scope.md#готово-7 — поле scope с числами из фикстуры."""
+    """spec: docs/plans/kb-scope.md#Г7 — поле scope с числами из фикстуры."""
     root = _repo_mixed(tmp_path)
     _scope(root, {"exclude_prefixes": ["snapshots/"]})
     assert _run(root, "index").returncode == 0
@@ -372,7 +372,7 @@ def test_stat_json_carries_scope(tmp_path: Path):
 
 
 def test_stat_json_scope_is_zero_without_file(tmp_path: Path):
-    """spec: docs/plans/kb-scope.md#готово-7 — без scope-файла поле на месте с нулями."""
+    """spec: docs/plans/kb-scope.md#Г7 — без scope-файла поле на месте с нулями."""
     root = _repo_mixed(tmp_path)
     assert _run(root, "index").returncode == 0
     data = json.loads(_run(root, "stat", "--json").stdout)
@@ -439,7 +439,7 @@ I10_BEFORE = [("ERR", "docs/README.md"), ("ERR", "docs/gen/README.md")]
 
 
 def test_i10_cut_subtree_silences_the_parent(tmp_path: Path, gm):
-    """spec: docs/plans/kb-scope.md#готово-1 — исключённый подраздел вне цепочки.
+    """spec: docs/plans/kb-scope.md#Г1 — исключённый подраздел вне цепочки.
 
     До среза находка законна, после — её нет: docs/gen/ больше не KB, и
     родительский индекс не обязан на него ссылаться.
@@ -452,7 +452,7 @@ def test_i10_cut_subtree_silences_the_parent(tmp_path: Path, gm):
 
 
 def test_i10_cut_index_makes_no_finding_on_itself(tmp_path: Path, gm):
-    """spec: docs/plans/kb-scope.md#готово-1 — ни ERR I10 на срезанном README.
+    """spec: docs/plans/kb-scope.md#Г1 — ни ERR I10 на срезанном README.
 
     Срезан только docs/gen/README.md, его подраздел docs/gen/deep/ остаётся в
     корпусе: находка на исключённом пути исчезает и новой не появляется — без
@@ -470,7 +470,7 @@ def test_i10_without_scope_is_untouched(tmp_path: Path, gm):
 
 
 def test_i10_chain_needs_the_root_index_in_the_corpus(tmp_path: Path, gm):
-    """spec: docs/plans/kb-scope.md#готово-1 — без docs/README.md в корпусе цепочки нет."""
+    """spec: docs/plans/kb-scope.md#Г1 — без docs/README.md в корпусе цепочки нет."""
     root = _cut(_repo_chain(tmp_path), ["docs/README.md"])
     assert _findings(root, gm, "I10") == []
 
@@ -508,7 +508,7 @@ def _repo_edge(tmp_path: Path, links_out: bool) -> Path:
 
 
 def test_edge_to_an_excluded_target_is_not_an_orphan(tmp_path: Path, gm):
-    """spec: docs/plans/kb-scope.md#готово-1 — срез не создаёт мнимых сирот.
+    """spec: docs/plans/kb-scope.md#Г1 — срез не создаёт мнимых сирот.
 
     docs/x.md ведёт в docs/gen/snap.md: цель вне корпуса, но существует на
     файловой системе — связь настоящая, читатель до неё дойдёт.

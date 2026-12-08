@@ -4,8 +4,8 @@ The skill is a directory bundle beside the engine. DSH discovers it as
 ``<root>/<name>/SKILL.md`` and requires YAML ``name`` and ``description``; these
 checks pin that and the ticket-02 surface, not the prose.
 
-spec: docs/plans/core-kb.md#рамки — skills/kb-search/SKILL.md
-spec: docs/plans/core-kb.md#ограничения — DSH frontmatter; no inventory/serve/registry,
+spec: docs/plans/core-kb.md#Г5 — skills/kb-search/SKILL.md
+spec: docs/plans/core-kb.md#Г4 — DSH frontmatter; no inventory/serve/registry,
 no provenance, Reel, acceptance chord
 invariant: docs/plans/core-kb.md#рамки — the skill reports only what the engine returns
 """
@@ -102,7 +102,7 @@ def _contract_errors(text: str) -> list[str]:
 
 
 def test_skill_is_a_discoverable_directory_bundle():
-    """spec: docs/plans/core-kb.md#рамки — skills/kb-search/SKILL.md."""
+    """spec: docs/plans/core-kb.md#Г5 — skills/kb-search/SKILL.md."""
     assert SKILL.is_file(), "the user-facing skill is missing"
     fields, _ = _parse(SKILL.read_text("utf-8"))
     assert fields["name"] == "kb-search"
@@ -120,7 +120,7 @@ def test_description_with_a_colon_stays_valid_yaml():
 
 
 def test_skill_names_the_kb_search_commands_and_json_contract():
-    """spec: docs/plans/core-kb.md#цель — index/search/map/stat/version, --json."""
+    """spec: docs/plans/core-kb.md#Г2 — index/search/map/stat/version, --json."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     for command in COMMANDS:
         assert f"gitmark.py {command}" in body, f"{command} is not runnable from the body"
@@ -131,7 +131,7 @@ def test_skill_names_the_kb_search_commands_and_json_contract():
 
 @pytest.mark.parametrize("root", (".dsh", ".zcode", ".qoder"))
 def test_skill_names_no_harness_root(root: str):
-    """spec: docs/plans/harness-agnostic.md#готово — the universal root only;
+    """spec: docs/plans/harness-agnostic.md#Г3 — the universal root only;
     .zcode/skills is back on the ban list: the marketplace-plugin channel
     left the project with the ZCode purge."""
     text = SKILL.read_text("utf-8")
@@ -142,7 +142,7 @@ def test_skill_names_no_harness_root(root: str):
 
 @pytest.mark.parametrize("term", FORBIDDEN)
 def test_skill_omits_a_forbidden_entity(term: str):
-    """spec: docs/plans/core-kb.md#ограничения — no registry/inventory/serve/provenance."""
+    """spec: docs/plans/core-kb.md#Г4 — no registry/inventory/serve/provenance."""
     text = SKILL.read_text("utf-8")
     assert not re.search(rf"\b{re.escape(term)}\b", text, re.IGNORECASE), \
         f"SKILL.md mentions the out-of-scope entity {term!r}"
@@ -256,7 +256,7 @@ def _scope_contract_errors(text: str) -> list[str]:
 
 
 def test_skill_carries_the_full_scope_rule():
-    """spec: docs/plans/kb-scope.md#готово-8 — the full corpus/scope rule lives
+    """spec: docs/plans/kb-scope.md#Г8 — the full corpus/scope rule lives
     in skills/kb-search/SKILL.md (decision 13), including decisions 18–19."""
     assert _scope_contract_errors(SKILL.read_text("utf-8")) == []
 
@@ -294,7 +294,7 @@ def _reindex_errors(text: str) -> list[str]:
 
 
 def test_reindex_after_scope_edit_is_obliged_by_both_carriers():
-    """spec: docs/plans/kb-scope.md#готово-8 — AGENTS.md «Сопровождение» and the
+    """spec: docs/plans/kb-scope.md#Г8 — AGENTS.md «Сопровождение» and the
     skill both oblige `index` after a gitmark.scope.json edit (panel finding,
     operator decision 2026-11-10)."""
     agents = (REPO / "AGENTS.md").read_text("utf-8")
@@ -332,7 +332,7 @@ def _stat_caveat_errors(text: str) -> list[str]:
 
 
 def test_stat_json_is_honest_about_the_scope_refusal():
-    """spec: docs/plans/core-kb.md#рамки — the skill reports only what the
+    """spec: docs/plans/core-kb.md#Г2 — the skill reports only what the
     engine returns: an invalid scope is refused before any corpus work, so
     `stat --json` prints nothing (exit 2, empty stdout)."""
     text = SKILL.read_text("utf-8")
