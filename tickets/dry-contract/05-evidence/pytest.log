@@ -29,13 +29,13 @@ ________________________ test_batch_a_has_no_chronicle _________________________
                 f"{slug}: раздел «Тикеты» вернулся"
 >           assert ISO_DATE_RE.findall(body) == [], \
                 f"{slug}: даты в прозе: {ISO_DATE_RE.findall(body)}"
-E           AssertionError: review-output: даты в прозе: ['2026-11-25', '2026-11-25', '2026-11-25', '2026-11-26']
-E           assert ['2026-11-25'... '2026-11-26'] == []
+E           AssertionError: review-output: даты в прозе: ['2026-11-25']
+E           assert ['2026-11-25'] == []
 E             
-E             Left contains 4 more items, first extra item: '2026-11-25'
+E             Left contains one more item: '2026-11-25'
 E             Use -v to get more diff
 
 tests/test_assertion_diff.py:256: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_assertion_diff.py::test_batch_a_has_no_chronicle - Assertio...
-1 failed, 1039 passed in 14.39s
+1 failed, 1039 passed in 14.53s

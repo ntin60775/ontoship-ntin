@@ -24,30 +24,43 @@ import re
 from pathlib import Path
 ISO = re.compile(r"\b20\d{2}-\d{2}-\d{2}\b")
 QUOTED = re.compile(r"«[^»]*»")
-STATE = re.compile(r"\bпринят[аоы]?\b|исполнение (?:впереди|в работе)|"
-                   r"включается после|следующий шаг|"
-                   r"нарезка (?:пройдена|впереди|позади)|гейт пройден", re.I)
-SPECS = "review-output deliver harness-agnostic review-config " \
-        "standards-autoship dsh-adaptation formal-convergence " \
-        "evidence-verification critic-canon continue-removal review-loose-ends".split()
+STATE = re.compile(
+    r"\bпринят[аоы]?\b|исполнение (?:впереди|в работе)|включается после|"
+    r"следующий шаг|нарезка (?:пройдена|впереди|позади)|гейт пройден",
+    re.IGNORECASE)
+def body(text):
+    return text.split("---", 2)[2] if text.startswith("---") else text
+def section(b, title):
+    m = re.search(rf"^## {title}\n(.*?)(?=^## )", b, re.M | re.S)
+    return m.group(1) if m else ""
+SPECS = ("review-output deliver harness-agnostic review-config "
+         "standards-autoship dsh-adaptation formal-convergence "
+         "evidence-verification critic-canon continue-removal "
+         "review-loose-ends").split()
+total = 0
 for slug in SPECS:
-    text = Path(f"docs/plans/{slug}.md").read_text("utf-8")
-    body = text.split("---", 2)[2] if text.startswith("---") else text
-    gotovo = re.search(r"^## Готово\n(.*?)(?=^## )", body, re.M | re.S)
-    states = STATE.findall(QUOTED.sub("", gotovo.group(1) if gotovo else ""))
-    print(slug, len(ISO.findall(body)), len(re.findall(r"^##\s+Ревизия", body, re.M)),
-          len(re.findall(r"^##\s+Тикеты", body, re.M)), len(states))
+    b = body(Path(f"docs/plans/{slug}.md").read_text("utf-8"))
+    dates = ISO.findall(b)
+    rev = re.findall(r"^##\s+Ревизия.*$", b, re.M)
+    tik = re.findall(r"^##\s+Тикеты.*$", b, re.M)
+    states = STATE.findall(QUOTED.sub("", section(b, "Готово")))
+    verdict = "чисто" if not (dates or rev or tik or states) else "НЕ ЧИСТО"
+    total += verdict != "чисто"
+    print(f"{slug:22} даты={len(dates)} ^##Ревизия={len(rev)} ^##Тикеты={len(tik)} "
+          f"процессных_в_Готово={len(states)} -> {verdict}")
+    for d in dates:
+        print(f"    дата: {d}")
+    for s in states:
+        print(f"    состояние: {s}")
+print(f"\nспек партии A: {len(SPECS)}; нечистых: {total}")
 PY
 ```
 
 ## Прогон
 
 ```
-review-output          даты=4 ^##Ревизия=0 ^##Тикеты=0 процессных_в_Готово=2 -> НЕ ЧИСТО
+review-output          даты=1 ^##Ревизия=0 ^##Тикеты=0 процессных_в_Готово=2 -> НЕ ЧИСТО
     дата: 2026-11-25
-    дата: 2026-11-25
-    дата: 2026-11-25
-    дата: 2026-11-26
     состояние: приняты
     состояние: исполнение впереди
 deliver                даты=0 ^##Ревизия=0 ^##Тикеты=0 процессных_в_Готово=0 -> чисто
@@ -71,13 +84,14 @@ review-loose-ends      даты=0 ^##Ревизия=0 ^##Тикеты=0 проц
 а не дефекты вычистки (классификация —
 [basis-exclusions.md](basis-exclusions.md)):
 
-1. **`harness-agnostic`, приписка 2026-11-02** (строка 8 таблицы): канал
+1. **`harness-agnostic`, приписка 2026-11-02** (строка 1 таблицы
+   «Что требует решения»): канал
    плагина `.zcode/skills`, шесть строк `.gitignore`, плейсхолдер
    «навыковый корень». Канал выведен с ZCode-рельсами, `init` запрещает
    `.zcode` (тест `FORBIDDEN`), `init` пишет пять строк. Рекомендация —
    вывести приписку из базиса и снять; без решения оператора текст
    остаётся, и дата в нём держит скан красным.
-2. **`review-output`, пункт «Готово» Г7** (строка 7 таблицы): пункт
+2. **`review-output`, пункт «Готово» Г7** (строка 2 той же таблицы): пункт
    требует, чтобы `docs/ops/continue.md` и `docs/plans/README.md` несли
    состояние на дату («план-гейт, гейт проекций и нарезка пройдены
    2026-11-25, тикеты 01–02 приняты, исполнение впереди»). Это
