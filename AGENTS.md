@@ -17,6 +17,8 @@ tracer-bullet тикетами и гейтированным ship-потоком
 - **Канон** → [docs/decisions/ontoship-core.md](docs/decisions/ontoship-core.md)
 - **Источники** → [docs/reference/sources.md](docs/reference/sources.md)
 - **KB** → [docs/README.md](docs/README.md)
+- **Ишью** → [issues/README.md](issues/README.md): локальный трекер ишью
+  (не KB; платформа — опциональная проекция).
 
 ## Раскладка
 

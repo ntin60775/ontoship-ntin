@@ -1,4 +1,4 @@
-# Ишью 21 — harnesses.md: датированная пометка о ревизии legacy-архива
+# Ишью 12 — harnesses.md: датированная пометка о ревизии legacy-архива
 
 Статус: open
 Метки: documentation

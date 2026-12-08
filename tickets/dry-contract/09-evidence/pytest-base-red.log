@@ -1,5 +1,5 @@
 # База-краснота якорей К9.1/К9.2 и зелёный охранник К9.5
-# Стенд: git archive 00bed34 | tar -x -C base-tree; поверх — tests/ среза.
+# Стенд: git archive 00bed34 | tar -x -C base-tree; поверх — tests/ среза (28169cd).
 
 $ pytest tests/test_skill_ship.py::test_issue_filed_locally tests/test_scope.py::test_issues_excluded_from_corpus -q
 E   AssertionError: the «Ишью» section is missing
@@ -14,6 +14,13 @@ $ pytest tests/test_skill_ship.py::test_no_remote_invariant_guard -q   # ожи�
 .                                                                        [100%]
 1 passed in 0.02s
 
-$ python3 -c '... _no_remote_errors на базовом тексте и мутации ...'
+$ cd tests && python3 - <<'EOF'
+import test_skill_ship as t
+from pathlib import Path
+base = Path('../skills/ship/SKILL.md').read_text('utf-8')
+print('base:', t._no_remote_errors(base))
+mut = base.replace('Готовность прохода от remote не зависит', 'Готовность зависит от remote', 1)
+print('mutation:', t._no_remote_errors(mut))
+EOF
 base: []
 mutation: ["no-remote clause is missing: 'готовность прохода от remote не зависит'"]

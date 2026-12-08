@@ -6,13 +6,13 @@
 
 ## Открытые
 
-- [17 — человечная читаемость ask-вопросов](../../issues/17-ask-question-readability.md)
+- [08 — человечная читаемость ask-вопросов](../../issues/08-ask-question-readability.md)
   — вне юнита, отдельный заход; источник: GitHub #17.
-- [18 — закрытые спеки зовут удалённый `docs/ops/continue.md`](../../issues/18-dead-continue-md-pointers.md)
-  — 11 живых указателей в 8 спеках; источник: отчёты панелей 05/06.
-- [19 — dsh-adaptation: раскладка маршрутов против живого реестра](../../issues/19-role-layout-divergence.md)
+- [09 — закрытые спеки зовут удалённый `docs/ops/continue.md`](../../issues/09-dead-continue-md-pointers.md)
+  — 11 живых указателей в 7 спеках; источник: отчёты панелей 05/06.
+- [10 — dsh-adaptation: раскладка маршрутов против живого реестра](../../issues/10-role-layout-divergence.md)
   — решение 5 спеки не обновлено; источник: assertion-diff партии A.
-- [20 — партия A: вне-канонические разделы остались секциями](../../issues/20-batch-a-extra-sections.md)
+- [11 — партия A: вне-канонические разделы остались секциями](../../issues/11-batch-a-extra-sections.md)
   — 8 разделов в 5 спеках; источник: extra-sections отчёта 06.
-- [21 — harnesses.md: датированная пометка о ревизии](../../issues/21-harnesses-dated-note.md)
+- [12 — harnesses.md: датированная пометка о ревизии](../../issues/12-harnesses-dated-note.md)
   — гигиена текста вне скоупа тикета 07; источник: carriers.md отчёта 07.

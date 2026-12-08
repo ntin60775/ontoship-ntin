@@ -1,7 +1,7 @@
 """Contract for the init skill and the managed block it writes.
 
 The skill is prose: its "code" is the text an agent follows. These checks pin
-the shipped artifact — the DSH frontmatter, the three files init owns
+the shipped artifact — the DSH frontmatter, the four files init owns
 (AGENTS.md, .gitignore and the role registry .agents/config.toml), the marker
 cases, the verbatim DSH block and the bootstrap contract — and prove the check
 can fail (mutation probe). ZCode rails and the marketplace channel left the project by
@@ -48,7 +48,7 @@ GITIGNORE = (".gitmark/", "*-map.html", ".scratch/", ".agents/skills/",
              ".agents/packs/")
 CORE_ROLES = ("reviewer-spec", "reviewer-tests", "reviewer-code", "reviewer-kb", "critic",
               "curator")
-# The ownership contract (continue-removal «Готово» Г5): the three files and
+# The ownership contract (continue-removal «Готово» Г5): the four files and
 # the count phrase. Single source: the needles, the list check and the
 # mutations all read these constants (panel dwfrun-dee2378e).
 OWNED_FILES = ("AGENTS.md", ".gitignore", ".agents/config.toml",

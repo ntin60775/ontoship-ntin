@@ -4,7 +4,7 @@ title: continue-removal — файл состояния уходит из мет
 service: _platform
 status: active
 unit: done
-updated: 2026-12-01
+updated: 2026-12-08
 tags: [plan, method, state, tracker, init, deliver]
 links:
   part_of: [README.md]

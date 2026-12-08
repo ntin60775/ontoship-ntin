@@ -1,4 +1,4 @@
-# Ишью 18 — закрытые спеки зовут удалённый `docs/ops/continue.md`
+# Ишью 09 — закрытые спеки зовут удалённый `docs/ops/continue.md`
 
 Статус: open
 Метки: documentation
@@ -17,7 +17,7 @@
 Замер: `grep -rn 'docs/ops/continue.md' docs/`; юниты удаления
 (continue-removal, entry-and-continuity) не считаются.
 
-Живые указатели — 11 строк в 8 спеках:
+Живые указатели — 11 строк в 7 спеках:
 
 - `deliver.md:228` — запись шага в `docs/ops/continue.md`;
 - `dsh-adaptation.md:226,241` — куда писать прогон и какой файл обновлять;

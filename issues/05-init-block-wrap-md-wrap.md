@@ -1,4 +1,4 @@
-# Ишью 14 — init: шаблоны блока AGENTS.md и скелета continue.md ломают verify-md-wrap в DSH-проектах
+# Ишью 05 — init: шаблоны блока AGENTS.md и скелета continue.md ломают verify-md-wrap в DSH-проектах
 
 Статус: closed
 Метки: bug

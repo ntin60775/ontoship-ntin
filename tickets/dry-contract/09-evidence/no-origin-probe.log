@@ -1,21 +1,30 @@
-=== 1. git remote -v
+### стенд
+$ git init -q -b main && git add -A && git commit -m 'probe base'
+
+### 1. remote
+$ git remote -v
 (пусто: origin нет)
 
-=== 2. заводим ишью локально по разделу «Ишью» скилла ship
-issues/22-no-origin-probe.md: создан
-index line: 1
+### 2. ишью заводится локально по разделу «Ишью» скилла ship
+$ cat > issues/13-no-origin-probe.md   # шапка: Статус/Метки/Источник/Проекция
+$ printf '%s\n' '- [13 — ...](13-no-origin-probe.md) — open; метки: —' >> issues/README.md
+файл: создан
+строка индекса: 1
 статус в файле: Статус: open
 
-=== 3. push не требуется и некуда
-    git push <имя>
+### 3. push не требуется и некуда
+$ git push
+fatal: Не настроена точка назначения для отправки.
+rc=128
 
-
-=== 4. sync-gap
-HEAD: 6a066e8 ишью 22: локальная заводка без origin
-коммитов не отправлено: 2
+### 4. sync-gap назван
+$ git log --oneline -1
+84566fc ишью 13: локальная заводка без origin
+коммитов в локальной ветке: 2
 sync: origin не настроен, 2 коммита не отправлено
 PR-путь и CI: недоступны (origin нет)
 
-=== 5. платформа не участвовала
+### 5. платформа не участвовала
+$ grep -c 'gh issue create' skills/ship/SKILL.md
 0
-gh не вызывался: ишью — файл issues/22-no-origin-probe.md, источник истины — локальный markdown
+gh не вызывался: источник истины — issues/13-no-origin-probe.md
