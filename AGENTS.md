@@ -23,6 +23,7 @@ tracer-bullet тикетами и гейтированным ship-потоком
 ```
 docs/          KB: канон, тестирование, источники, планы, ops
 tickets/       локальный трекер исполнения (не KB; закрытые тикеты хранят доказательства)
+issues/        локальный трекер ишью (не KB; платформа — опциональная проекция)
 vendor/        база движка ontoship-zcode (MIT); копия — skills/kb-search/
 skills/        скиллы-бандлы установщика; индекс — skills/README.md
 scripts/       project-local канал установки (link/copy/check)

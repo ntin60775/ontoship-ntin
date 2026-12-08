@@ -244,13 +244,13 @@ def test_document_is_linked_from_the_folder_index() -> None:
         "the folder index must link the baseline-standards document"
 
 
-def test_init_three_file_contract_is_untouched() -> None:
+def test_init_file_contract_is_untouched() -> None:
     """spec: docs/plans/continue-removal.md#Г5 — «Готово» Г5: init владеет
-    тремя файлами; базовые стандарты — шаг pack, не четвёртый файл init.
-    Полный текст контракта живёт в скилле init; pack называет его, не
-    пересказывая список файлов."""
+    четырьмя файлами (индекс трекера ишью — четвёртый, dry-contract Г9);
+    базовые стандарты — шаг pack, не файл init. Полный текст контракта
+    живёт в скилле init; pack называет его, не пересказывая список файлов."""
     text = INIT.read_text(encoding="utf-8")
     lowered = _normalized(text)
-    assert "пишет эти три файла и ничего больше" in lowered
+    assert "пишет эти четыре файла и ничего больше" in lowered
     assert "baseline-standards" not in lowered, \
         "init must not own the baseline-standards document"

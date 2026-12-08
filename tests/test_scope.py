@@ -665,3 +665,25 @@ def test_package_corpus_excludes_the_tracker(gm):
     rels = [p.relative_to(REPO).as_posix() for p in gm.iter_corpus(REPO)[0]]
     assert not any(rel.startswith("tickets/") for rel in rels)
     assert any(rel.startswith("docs/") for rel in rels), "KB itself stayed"
+
+
+# ── dry-contract 09: локальный трекер ишью вне KB-корпуса ──────────────────
+
+
+def test_issues_excluded_from_corpus(gm):
+    """spec: docs/plans/dry-contract.md#Г9 — ишью — локальный markdown, не
+    KB: `issues/` в exclude_prefixes, корпус пакета его не несёт.
+
+    Живой трекер обязан быть непустым: исключение пустого каталога ничего
+    не доказывает. Ожидание — литерал правила в gitmark.scope.json, а не
+    пересчёт движком.
+    """
+    scope = json.loads((REPO / "gitmark.scope.json").read_text("utf-8"))
+    assert "issues/" in scope["exclude_prefixes"]
+    issues = REPO / "issues"
+    assert (issues / "README.md").is_file(), "the local issue tracker is missing"
+    assert list(issues.glob("[0-9]*-*.md")), \
+        "the tracker carries no issue files: exclusion proves nothing"
+    rels = [p.relative_to(REPO).as_posix() for p in gm.iter_corpus(REPO)[0]]
+    assert not [rel for rel in rels if rel.startswith("issues/")]
+    assert any(rel.startswith("docs/") for rel in rels), "KB itself stayed"

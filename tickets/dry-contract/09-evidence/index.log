@@ -1,0 +1,2 @@
+$ python3 skills/kb-search/gitmark.py index
+✓ index: 66 файлов · 531 чанков · 155 ссылок · trigram=on → .gitmark/index.db

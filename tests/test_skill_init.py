@@ -51,8 +51,9 @@ CORE_ROLES = ("reviewer-spec", "reviewer-tests", "reviewer-code", "reviewer-kb",
 # The ownership contract (continue-removal «Готово» Г5): the three files and
 # the count phrase. Single source: the needles, the list check and the
 # mutations all read these constants (panel dwfrun-dee2378e).
-OWNED_FILES = ("AGENTS.md", ".gitignore", ".agents/config.toml")
-OWNERSHIP_COUNT = "Три файла, ничего больше"
+OWNED_FILES = ("AGENTS.md", ".gitignore", ".agents/config.toml",
+               "issues/README.md")
+OWNERSHIP_COUNT = "Четыре файла, ничего больше"
 # norm-fixes/01 (проба deliver/03, инцидент 6): новые файлы кончаются
 # переводом строки по шаблону; правило сохранения байтов — только для
 # существующих. Клауза запинена и мутации краснят.
@@ -450,7 +451,7 @@ def _contract_errors(text: str) -> list[str]:
         if needle not in flat_body:
             errors.append(f"bootstrap: missing {needle!r}")
 
-    layout = _branch(body, "## 4. Бутстрап ролей", "## 5. Проверь")
+    layout = _branch(body, "## 4. Бутстрап ролей", "## 5. Заведи индекс трекера ишью")
     if not layout:
         errors.append("layout: the bootstrap section is missing")
     else:
@@ -559,15 +560,15 @@ def _contract_errors(text: str) -> list[str]:
     # anchors name sentence openings): the prose wraps at 80 columns.
     flat_text = re.sub(r"\s+", " ", text)
     if OWNERSHIP_COUNT not in flat_text:
-        errors.append("ownership: missing the three-file count")
+        errors.append("ownership: missing the four-file count")
     if SEPARATOR_EXCEPTION not in flat_text:
         errors.append("ownership: the insertion-separator exception is missing")
 
-    # The ownership list itself: all three files as bullets between the section
+    # The ownership list itself: all four files as bullets between the section
     # anchor and the prohibition paragraph (panel dwfrun-dee2378e: dropping
     # a bullet must redden, not just the count phrase).
     own_start = body.find("**Чем владеет init.**")
-    own_end = body.find("Init пишет эти три файла")
+    own_end = body.find("Init пишет эти четыре файла")
     if own_start == -1 or own_end == -1 or own_start >= own_end:
         errors.append("ownership: the ownership section anchors are missing")
     else:
@@ -753,7 +754,7 @@ def test_bootstrap_carries_the_standard_layout():
     шести ролей: таблица с маршрутами и уровнями, запись без ask, когда
     маршруты живы, и названное отклонение в остальных случаях."""
     text = SKILL.read_text("utf-8")
-    layout = _branch(text, "## 4. Бутстрап ролей", "## 5. Проверь")
+    layout = _branch(text, "## 4. Бутстрап ролей", "## 5. Заведи индекс трекера ишью")
     assert layout, "the bootstrap section is missing"
     for needle in LAYOUT_NEEDLES:
         assert needle in layout, f"bootstrap section lost {needle!r}"
@@ -862,7 +863,7 @@ def test_bootstrap_writes_the_validation_pool():
     пула (три различных модели по model-части), ask из живого каталога и
     запись после ответа; пар пула в скилле нет."""
     text = SKILL.read_text("utf-8")
-    layout = _branch(text, "## 4. Бутстрап ролей", "## 5. Проверь")
+    layout = _branch(text, "## 4. Бутстрап ролей", "## 5. Заведи индекс трекера ишью")
     assert layout, "the bootstrap section is missing"
     flat_layout = re.sub(r"\s+", " ", layout)
     for needle in POOL_NEEDLES:
@@ -907,20 +908,56 @@ def test_pool_contract_can_fail():
             (old, _contract_errors(mutated))
 
 
-def test_init_owns_exactly_three_files():
+def test_init_owns_exactly_four_files():
     """spec: docs/plans/continue-removal.md#Г5 — «Готово» Г5: владение
-    сжато до трёх файлов (AGENTS.md, .gitignore, .agents/config.toml) и
-    счётной фразы «Три файла, ничего больше»; скелет файла состояния снят
-    и не возвращается."""
-    assert len(OWNED_FILES) == 3
+    сжато до четырёх файлов (AGENTS.md, .gitignore, .agents/config.toml,
+    issues/README.md) и счётной фразы «Четыре файла, ничего больше»;
+    скелет файла состояния снят и не возвращается.
+    spec: docs/plans/dry-contract.md#Г9 — индекс трекера ишью — четвёртый
+    файл init; сами ишью init не создаёт."""
+    assert len(OWNED_FILES) == 4
     text = SKILL.read_text("utf-8")
     assert _contract_errors(text) == []
     assert OWNERSHIP_COUNT in text
     for owned in OWNED_FILES:
         assert f"- `{owned}`" in text, f"the ownership list misses {owned}"
-    four = text.replace(OWNERSHIP_COUNT, "Четыре файла, ничего больше", 1)
-    assert four != text
-    assert any("three-file count" in error for error in _contract_errors(four))
+    three = text.replace(OWNERSHIP_COUNT, "Три файла, ничего больше", 1)
+    assert three != text
+    assert any("four-file count" in error for error in _contract_errors(three))
+
+
+def _issue_template(text: str) -> str:
+    """The issues/README.md template fence; empty when absent."""
+    opening = "````markdown\n# Ишью — локальный трекер\n"
+    start = text.find(opening)
+    if start == -1:
+        return ""
+    start += len("````markdown\n")
+    end = text.find("\n````\n", start)
+    return text[start:end + 1] if end != -1 else ""
+
+
+def _template_errors(skill_text: str, live: str) -> list[str]:
+    """Tracker-contract errors: the template is present and leads the index."""
+    template = _issue_template(skill_text)
+    if not template:
+        return ["the issues/README.md template fence is missing"]
+    if not live.startswith(template):
+        return ["the live issue tracker index drifted from the init template"]
+    return []
+
+
+def test_issue_tracker_template_matches_the_live_index():
+    """spec: docs/plans/dry-contract.md#Г9 — контракт трекера — один текст:
+    шаблон init и живой issues/README.md начинаются одинаково, разница —
+    только строки индекса. Дрейф шаблона или его пропажа краснят."""
+    text = SKILL.read_text("utf-8")
+    live = (REPO / "issues" / "README.md").read_text("utf-8")
+    assert _template_errors(text, live) == []
+    drifted = text.replace("## Индекс\n", "## Порядок\n", 1)
+    assert drifted != text
+    assert any("drifted" in error for error in _template_errors(drifted, live))
+    assert any("missing" in error for error in _template_errors("", live))
 
 
 def test_init_has_no_skeleton():
@@ -1180,7 +1217,7 @@ PACK_DISCOVERY_NEEDLES = (
 
 
 def _pack_discovery_missing(text: str) -> list[str]:
-    layout = _branch(text, "## 4. Бутстрап ролей", "## 5. Проверь")
+    layout = _branch(text, "## 4. Бутстрап ролей", "## 5. Заведи индекс трекера ишью")
     if not layout:
         return ["bootstrap section missing"]
     marker = "**Паки стандартов.**"
@@ -1256,7 +1293,7 @@ ROUTE_TOKENS = ("qwen", "deepseek", "xhigh", "/max", "/high")
 
 def _team_paragraph(text: str) -> str:
     """Блок «Роли команды» в §5: до блока конфига или до конца шага."""
-    layout = _branch(text, "## 4. Бутстрап ролей", "## 5. Проверь")
+    layout = _branch(text, "## 4. Бутстрап ролей", "## 5. Заведи индекс трекера ишью")
     marker = "**Роли команды.**"
     if marker not in layout:
         return ""
