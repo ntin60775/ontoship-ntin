@@ -313,7 +313,8 @@ followup «свежая сессия». deployed.json не заводится;
   строка 42). Update-семантика: link следует за поколением клона;
   copy при расхождении отказывает «copy differs: remove it to
   reinstall» (строки 307–308); выведенные бандлы — warning, не
-  удаление; legacy-записи install-режимы чистят сами; warning не считается drift'ом и не ломает `check: ok`.
+  удаление; legacy-записи install-режимы чистят сами; warning не
+  считается drift'ом и не ломает `check: ok`.
 - Блок входа — дословный шаблон
   [init/SKILL.md](../../skills/init/SKILL.md) (строки 73–107), строка
   «Команды» — 104–105; пины —
