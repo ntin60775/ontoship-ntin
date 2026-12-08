@@ -9,7 +9,7 @@
 | роль | маршрут / уровень | вердикт | находки |
 |---|---|---|---|
 | `reviewer-spec` | `qwen-token-plan-max/qwen4-max` / medium | вернуть | 2 P1, 1 P2, 3 P3 |
-| `reviewer-tests` | `qwen-token-plan-glm/glm-5.4` / max | принять с находками | 2 P2, 4 P3 |
+| `reviewer-tests` | `qwen-token-plan-glm/glm-5.4` / max | принять с находками | 3 P2, 4 P3 |
 | `reviewer-code` | `deepseek-account/deepseek-flash` / max | принять с находками | 1 P2, 9 P3 |
 | `reviewer-kb` | `qwen-token-plan/qwen3.8-flash` / xhigh | вернуть | 1 P1, 6 P2, 3 P3 |
 
