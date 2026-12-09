@@ -23,19 +23,11 @@ Named carrier sets share the anchor mechanics:
   bundle carrier (skills/ship/references/method-phases.md); the anchors carry
   the new flow (projection gate, slicing self-check, auto-acceptance, pack
   gates, standards priority), and the gate-shape test guards the manual gate
-  list and forbids the retired flow phrases and the retired team wordings
-  (core-team-boundaries ticket 01: the chain description, the team-role
-  paragraph and the methodContract check paragraph left the core);
-- ``boundaries`` — the canon-only «Границы» section (core-team-boundaries
-  ticket 01): the core/team purpose, the three connectors with directions
-  and absence behaviour, the team↔stack pin line, functional
-  self-sufficiency, the team-pack distinction and the bump rule with the
-  load-bearing-norm definition;
-- ``dsh-boundaries`` — the DSH anchors of harnesses.md (core-team-boundaries
-  ticket 01): the contract reference file and the pointer at the team repo
-  as the single full carrier of the chain norms; page-level presence by the
-  spec's placement, the section-scoped projection way and the retired
-  chain-mechanics absence live in test_kb_flow;
+  list and forbids the retired flow phrases;
+- ``boundaries`` — the canon-only «Границы» section: the core method,
+  functional self-sufficiency on DSH plus host requirements (DSH
+  primitives, the live model catalog) and the `logika` prerequisite as a
+  profile prerequisite, not a core bundle;
 - ``pack-contract`` — the pack contract API v1: the KB project carrier
   (docs/reference/pack-contract.md) and the bundle carrier
   (skills/pack/references/pack-contract.md);
@@ -66,9 +58,9 @@ spec: docs/plans/canon-section-in-bundles.md#Г1 — набор method-phases:
 spec: docs/plans/standards-autoship.md#Г10 — «Готово» 10, 13: новый поток
 в каноне и зеркале, форма ручных гейтов; справочник паков — проектный
 носитель контракта, якорный паритет с бандлом pack
-spec: docs/plans/core-team-boundaries.md#Г1 — «Готово» 1: секция
-«Границы» канона, снятые team-формулировки в gate-shape, canon-only набор
-«Границ», DSH-набор harnesses (эталон из файла, указатель на team)
+invariant: docs/decisions/ontoship-core.md#границы — самодостаточность
+ядра на DSH и хост-требованиях, пререквизит `logika`; canon-only набор
+«Границ»
 """
 from __future__ import annotations
 
@@ -197,11 +189,9 @@ TRIVIALITY_ANCHORS = (
 # pack mechanical gates and the standards priority. The retired anchors
 # («Гейты ручные: … команда ship», «вручную, то есть без автоматических
 # цепочек») left the tuple with the rule; the gate-shape test below forbids
-# their return. core-team-boundaries 01 («Готово» 1, триаж G1/G3): the chain
-# description, the team-role paragraph and the methodContract check paragraph
-# left the core for the team bundle — their anchors left the tuple with them;
-# the bump rule and the load-bearing-norm definition stay in the core as the
-# connector norm and moved to the canon-only BOUNDARIES_ANCHORS set.
+# their return. The chain description, the team-role paragraph and the
+# methodContract check left the core; the canon-only «Границы» section now
+# carries the self-sufficiency norm alone (BOUNDARIES_ANCHORS).
 METHOD_ANCHORS = (
     "Факты — работа агента; решения — работа оператора",
     "Никаких якорей `file:line` — они гниют",
@@ -246,70 +236,22 @@ RETIRED_FLOW_PHRASES = (
     "каждое решение идёт оператору",
 )
 
-# core-team-boundaries 01 («Готово» 1, триаж G3): the team wordings removed
-# from the canon and the mirror — the chain description, the team-role
-# paragraph and the methodContract check paragraph. The norms of vedenie live
-# in the chain SKILL.md of the team bundle; the core keeps the connector norm
-# in the «Границы» section (BOUNDARIES_ANCHORS). The tuple reddens on the base
-# commit, where the wordings are still present.
-RETIRED_TEAM_PHRASES = (
-    "Цепочку ведёт скилл `chain`",
-    "оркестратор в чистой сессии передаёт тикеты",
-    "одной продолжаемой сессии-исполнителю",
-    "`ship` вызывается моделью",
-    "автономная цепочка после принятой нарезки",
-    "Роли команды — носитель профиля, не проекта",
-    "DSH-пресеты поставляет team-бандл уровня профиля",
-    "`init` называет его ссылкой",
-    "`methodContract` (версия 2) в манифесте бандла",
-    "эталон — релиз метода",
-    "проверяет контракт через сервис плагина",
-    "останавливается с вопросом при mismatch или отсутствии",
-)
-
-# core-team-boundaries 01 («Готово» 1, критерий 1): the canon-only «Границы»
-# section. The mirror carries the «Три фазы» section alone, so these anchors
-# are required in the canon only; the bump rule and the load-bearing-norm
-# definition arrived here from the removed methodContract paragraph (G1).
+# The canon-only «Границы» section: the core method, functional
+# self-sufficiency on DSH plus host requirements and the `logika`
+# prerequisite. The mirror carries the «Три фазы» section alone, so these
+# anchors are required in the canon only.
 BOUNDARIES_CARRIERS = (
     REPO / "docs/decisions/ontoship-core.md",
 )
 BOUNDARIES_ANCHORS = (
     "## Границы",
     "OntoShip core — метод",
-    "OntoShip Team — ведение метода",
     "функциональная самодостаточность",
-    "ядро доводит тикет до main без team",
-    "Самодостаточность = DSH без team/stack-бандлов",
-    "примитивы DSH и живой каталог моделей — хост-требование",
-    "пак команды (стандарты, проект) ≠ OntoShip Team (ведение, профиль)",
+    "ядро доводит тикет до main без внешних бандлов ведения",
+    "Самодостаточность = DSH плюс хост-требования",
+    "примитивы DSH",
+    "живой каталог моделей — требование хоста",
     "пререквизит профиля, не бандл ядра",
-    "объявление team→core",
-    "method-contract.json",
-    "Без team читателя контракта нет",
-    "данные двусторонние, владелец формата — ядро",
-    "Без team ядро ведёт артефакты само",
-    "информационная core→team",
-    "Бандла нет — шаг молчит",
-    "Пин team↔стек — отдельный уровень",
-    "поднимается вместе с релизом метода",
-    "вход и выбор исполнителя цепочки",
-    "форма записей",
-    "READ-канал и стражи бюджета",
-)
-
-# core-team-boundaries 01 («Готово» 1, критерий 3, триаж G17): the DSH anchors
-# of harnesses.md — the contract reference is the core file, the chain norms
-# point at the team repo. Page-level presence by the spec's placement of the
-# set; the DSH-block projection way and the retired-mechanics absence are
-# guarded section-scoped by test_kb_flow (panel: no duplicate needles there).
-DSH_BOUNDARIES_CARRIERS = (
-    REPO / "docs/reference/harnesses.md",
-)
-DSH_BOUNDARIES_ANCHORS = (
-    "method-contract.json",
-    "ontoship-team",
-    "единственный полный носитель норм ведения",
 )
 
 # standards-autoship 07 («Готово» 13): the KB pack reference is the project
@@ -396,7 +338,6 @@ SETS = (
     ("method-phases", METHOD_CARRIERS, METHOD_ANCHORS),
     ("boundaries", BOUNDARIES_CARRIERS, BOUNDARIES_ANCHORS),
     ("readiness", READINESS_CARRIERS, READINESS_ANCHORS),
-    ("dsh-boundaries", DSH_BOUNDARIES_CARRIERS, DSH_BOUNDARIES_ANCHORS),
     ("pack-contract", PACK_CONTRACT_CARRIERS, PACK_CONTRACT_ANCHORS),
     ("guard", GUARD_CARRIERS, GUARD_ANCHORS),
 )
@@ -462,8 +403,6 @@ def _gate_shape_errors(text: str) -> list[str]:
               if _flat(phrase) not in flat]
     errors.extend(f"retired flow phrase {phrase!r} is back"
                   for phrase in RETIRED_FLOW_PHRASES if _flat(phrase) in flat)
-    errors.extend(f"retired team phrase {phrase!r} is back"
-                  for phrase in RETIRED_TEAM_PHRASES if _flat(phrase) in flat)
     return errors
 
 
@@ -501,7 +440,7 @@ def test_anchor_in_every_carrier(set_name: str, anchor: str,
             "carrier — if the rule was deliberately reworded, update the "
             "anchor tuples (QUALITY_ANCHORS / PANEL_ANCHORS / PANEL_RUN_"
             "ANCHORS / PANEL_INTRO_ANCHORS / ONTODOC_ANCHORS / METHOD_"
-            "ANCHORS / BOUNDARIES_ANCHORS / DSH_BOUNDARIES_ANCHORS / "
+            "ANCHORS / BOUNDARIES_ANCHORS / "
             "PACK_CONTRACT_ANCHORS / GUARD_ANCHORS / GENRE_ANCHORS) "
             "in this test"
         )
@@ -561,10 +500,7 @@ def test_manual_gates_shape(carrier: Path) -> None:
     план-гейт, нарезка и финишная приёмка — единственные ручные гейты; команда
     ship из перечня ручных гейтов ушла, автоприёмка тикета названа; снятый
     поток (критик после нарезки, «автоматических цепочек нет») не
-    возвращается.
-    spec: docs/plans/core-team-boundaries.md#Г1 — «Готово» 1, критерий 2:
-    снятые team-формулировки (chain-описание, абзац ролей команды, абзац
-    methodContract) не возвращаются в канон и зеркало."""
+    возвращается."""
     errors = _gate_shape_errors(carrier.read_text(encoding="utf-8"))
     assert errors == [], f"{_carrier_name(carrier)}: {errors}"
 
@@ -607,17 +543,6 @@ def test_gate_shape_can_fail() -> None:
     assert any("каждое решение идёт оператору" in error
                for error in _gate_shape_errors(absolute_back))
 
-    # core-team-boundaries 01: a returned team wording reddens the gate shape.
-    chain_back = canon + "\n\nЦепочку ведёт скилл `chain`.\n"
-    assert any("retired team phrase" in error and "Цепочку ведёт скилл" in error
-               for error in _gate_shape_errors(chain_back))
-    roles_back = canon + "\n\nРоли команды — носитель профиля, не проекта.\n"
-    assert any("Роли команды" in error
-               for error in _gate_shape_errors(roles_back))
-    contract_back = canon + "\n\n`methodContract` (версия 2) в манифесте бандла.\n"
-    assert any("methodContract" in error
-               for error in _gate_shape_errors(contract_back))
-
     # critic-consilium: the retired slice wording must not return.
     slices_back = canon + "\n\nСмысловые срезы на flash-пуле.\n"
     assert any("retired flow phrase" in error and "смысловые срезы" in error
@@ -629,24 +554,22 @@ def test_gate_shape_can_fail() -> None:
 
 def test_boundaries_anchors_can_fail() -> None:
     """invariant: docs/decisions/ontoship-core.md#границы — the canon-only
-    boundaries check reddens when the canon loses a connector direction, the
-    self-sufficiency definition, the reference file or the bump rule; probes
-    mutate the canon text in memory.
-    spec: docs/plans/core-team-boundaries.md#Г1 — «Готово» 1, критерий 5:
-    набор «Границ» умеет падать."""
+    boundaries check reddens when the canon loses the self-sufficiency
+    definition, a host requirement or the `logika` prerequisite; probes
+    mutate the canon text in memory."""
     canon = BOUNDARIES_CARRIERS[0].read_text(encoding="utf-8")
     flat = _flat(canon)
     assert all(_flat(anchor) in flat for anchor in BOUNDARIES_ANCHORS)
     for old, new in (
-        ("объявление team→core", "объявление без направления"),
-        ("ядро доводит тикет до main без team", "ядро работает вместе с team"),
-        ("method-contract.json", "литерал в скилле"),
-        ("поднимается вместе с релизом метода", "поднимается по вкусу агента"),
-        ("Пин team↔стек — отдельный уровень", "Пин team↔стек — часть канона"),
-        ("Без team читателя контракта нет", "Без team контракт проверяется"),
-        ("Бандла нет — шаг молчит", "Бандла нет — шаг пишет ссылку"),
-        ("примитивы DSH и живой каталог моделей — хост-требование",
-         "примитивы DSH — зависимость от team"),
+        ("функциональная самодостаточность", "самодостаточность по договору"),
+        ("ядро доводит тикет до main без внешних бандлов ведения",
+         "ядро работает вместе с бандлом ведения"),
+        ("Самодостаточность = DSH плюс хост-требования",
+         "Самодостаточность = DSH"),
+        ("живой каталог моделей — требование хоста",
+         "живой каталог моделей — зависимость"),
+        ("примитивы DSH", "механизмы хоста"),
+        ("пререквизит профиля, не бандл ядра", "бандл ядра"),
         ("## Границы", "## Пределы"),
     ):
         mutated = _mutate(canon, old, new)
@@ -655,30 +578,10 @@ def test_boundaries_anchors_can_fail() -> None:
         assert lost, (old, new)
 
 
-def test_dsh_boundaries_anchors_can_fail() -> None:
-    """invariant: docs/reference/harnesses.md#цепочка и проекции по харнессам —
-    the DSH anchors redden when harnesses loses the reference file or the team
-    pointer; probes mutate the page text in memory.
-    spec: docs/plans/core-team-boundaries.md#Г1 — «Готово» 1, критерий 3:
-    DSH-набор якорей умеет падать."""
-    page = DSH_BOUNDARIES_CARRIERS[0].read_text(encoding="utf-8")
-    flat = _flat(page)
-    assert all(_flat(needle) in flat for needle in DSH_BOUNDARIES_ANCHORS)
-    for old, new in (
-        ("method-contract.json", "релиз метода"),
-        ("ontoship-team", "неизвестный репозиторий"),
-        ("единственный полный носитель норм ведения", "один из носителей"),
-    ):
-        mutated = _mutate(page, old, new, count=0)
-        lost = [needle for needle in DSH_BOUNDARIES_ANCHORS
-                if _flat(needle) not in _flat(mutated)]
-        assert lost, (old, new)
-
-
 @pytest.mark.parametrize("carrier", METHOD_CARRIERS, ids=_carrier_name)
 def test_triviality_override_in_canon_and_mirror(carrier: Path) -> None:
-    """spec: docs/decisions/ontoship-core.md#три фазы — решение 23 (team-profiles 14;
-    спека перенесена в ontoship-team, носитель нормы — канон):
+    """spec: docs/decisions/ontoship-core.md#три фазы — решение 23
+    (юнит team-profiles, носитель нормы — канон):
     тривиальные обратимые решения при полных требованиях принимает агент;
     канон несёт дословную оговорку к принципу «решения — работа оператора»,
     зеркало бандла — ту же формулировку (паритет)."""

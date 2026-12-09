@@ -13,6 +13,9 @@ links:
 
 # core-team-boundaries — разделение метода и ведения
 
+**Заменено.** Предмет спеки исчез: Team нет, канон без Team. Дом нормы —
+раздел «Границы» в [ontoship-core.md](../decisions/ontoship-core.md).
+
 ## Цель
 
 OntoShip core — метод (KB + grilling → to-tickets → ship),

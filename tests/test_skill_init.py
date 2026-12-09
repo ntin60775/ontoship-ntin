@@ -71,7 +71,6 @@ BOOTSTRAP_NEEDLES = (
     OWNERSHIP_COUNT,
     ".agents/config.toml",
     "назови пробел и остановись",
-    "назови его в отчёте",
     "пропуск",
     "не дописывай",
     "не трогай",
@@ -239,8 +238,8 @@ BLOCK = """\
 # «Готово» 3, decision 3; deliver 01, «Готово» 2): one anchor per clause,
 # so a dropped clause reddens with its own name. The ship clause names
 # the manual `/ship` channel; the command bullet names the core commands
-# only — the chain launch and the entry-prompt regeneration left for the
-# team bundle; the deliver clause names the delivery/update command.
+# only — the chain launch and the entry-prompt regeneration are not core
+# commands; the deliver clause names the delivery/update command.
 ENTRY_RULES = (
     "свободные правки в обход тикета не",
     "Запрос плана открывает draft-спеку через скилл `grilling`",
@@ -257,7 +256,7 @@ ENTRY_RULES = (
 
 # core-team-boundaries 03 («Готово» 3, decision 3): the retired chain
 # vocabulary must not return into the managed block — the chain mechanism
-# and the entry-prompt rule live in the team bundle, the block carries the
+# and the entry-prompt rule are not core commands, the block carries the
 # core commands.
 BLOCK_RETIRED = (
     "в автономной цепочке",
@@ -672,7 +671,7 @@ def test_entry_section_rules_are_pinned_and_mutation_reddens():
 def test_block_carries_no_chain_vocabulary():
     """spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3, решение 3:
     блок init несёт команды ядра; словарь ведения снят — «цепочка»,
-    «орк-промт», модельный вызов в автономной цепочке живут в team-бандле.
+    «орк-промт», модельный вызов в автономной цепочке в блок не входят.
     Мутации: возврат команды цепочки, команды «орк-промт» и снятой
     user-only формулировки краснят контракт; паритет блока держит
     test_repo_managed_block_matches_the_init_block."""
@@ -1041,8 +1040,8 @@ def test_no_model_source_stops_with_a_named_gap():
 
 def test_bootstrap_contract_can_fail():
     """invariant: docs/decisions/ontoship-core.md#одно правило качества — the
-    bootstrap contract rejects a lost registry, a lost core role, a lost
-    warning and a lost gap rule."""
+    bootstrap contract rejects a lost registry, a lost core role and a lost
+    gap rule."""
     text = SKILL.read_text("utf-8")
     assert _contract_errors(text) == []
 
@@ -1054,11 +1053,6 @@ def test_bootstrap_contract_can_fail():
     no_critic = text.replace("critic", "kritic")
     assert no_critic != text
     assert any("critic" in error for error in _contract_errors(no_critic))
-
-    no_warning = text.replace("назови его в отчёте", "перевыбор")
-    assert no_warning != text
-    assert any("назови его в отчёте" in error
-               for error in _contract_errors(no_warning))
 
     no_gap = text.replace("назови пробел и остановись", "остановись")
     assert no_gap != text
@@ -1267,92 +1261,6 @@ def test_pack_discovery_contract_can_fail():
             f"the mutation must change the text: {needle!r}"
         mutated = head + marker + mutated_block
         assert needle in _pack_discovery_missing(mutated), needle
-
-
-# team-profiles 04 («Готово» 6, решение 15; спека перенесена в
-# ontoship-team, носитель нормы — core-team-boundaries «Готово» 3):
-# init называет team-бандл ссылкой в §5/отчёте — роли команды поставляет
-# DSH-бандл пресетов уровня профиля, не пак стандартов. Имени личного
-# репозитория и литералов маршрутов в навыке нет: init остаётся реестром
-# панели и куратора, а канал поставки бандла — профиль, не проект.
-TEAM_REFERENCE_NEEDLES = (
-    "**Роли команды.**",
-    "DSH-бандл пресетов уровня профиля, не пак стандартов",
-    "init бандл не устанавливает",
-    "Установку сверь перечнем бандлов профиля (`plugin_manager`)",
-    "назови его в отчёте ссылкой на установленный бандл профиля",
-    "без имени личного репозитория и без литералов маршрутов",
-    "инструмента нет — назови пробел",
-)
-TEAM_REPORT_NEEDLE = (
-    "Для ролей команды назови team-бандл ссылкой на установленный бандл"
-)
-PERSONAL_REPO_NAME = "ontoship-team"
-ROUTE_TOKENS = ("qwen", "deepseek", "xhigh", "/max", "/high")
-
-
-def _team_paragraph(text: str) -> str:
-    """Блок «Роли команды» в §5: до блока конфига или до конца шага."""
-    layout = _branch(text, "## 4. Бутстрап ролей", "## 5. Заведи индекс трекера ишью")
-    marker = "**Роли команды.**"
-    if marker not in layout:
-        return ""
-    block = layout.split(marker, 1)[1]
-    return marker + block.split("**Конфиг существует.**", 1)[0]
-
-
-def _team_reference_missing(text: str) -> list[str]:
-    """Нарушения ссылки init на team-бандл; пусто — навык звучит верно."""
-    paragraph = _team_paragraph(text)
-    if not paragraph:
-        return ["team-bundle reference block missing"]
-    flat = re.sub(r"\s+", " ", paragraph)
-    missing = [needle for needle in TEAM_REFERENCE_NEEDLES if needle not in flat]
-    if PERSONAL_REPO_NAME in text.lower():
-        missing.append("personal repo name is named")
-    missing.extend(f"route literal {token!r}" for token in ROUTE_TOKENS
-                   if token in flat.lower())
-    report = re.sub(r"\s+", " ", text.split("## 7. Отчёт", 1)[-1])
-    if TEAM_REPORT_NEEDLE not in report:
-        missing.append("report line names the bundle by reference")
-    return missing
-
-
-def test_team_bundle_is_named_by_reference():
-    """spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3 (перенос
-    team-profiles 05; бывш. «Готово» 6 team-profiles, решение 15):
-    init называет team-бандл ссылкой в §5 и отчёте; роли команды — DSH-бандл
-    пресетов уровня профиля, не пак; имени личного репозитория и литералов
-    маршрутов нет. Красная проба — на базе team-profiles 04 (секции не было)."""
-    text = SKILL.read_text("utf-8")
-    assert _team_reference_missing(text) == []
-
-
-def test_team_reference_contract_can_fail():
-    """spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3 (перенос
-    team-profiles 05; бывш. «Готово» 6 team-profiles, решение 15):
-    проверка ссылки init умеет падать — потеря каждого якоря, возврат имени
-    личного репозитория, литерала маршрута и потеря строки отчёта краснят
-    её. Ожидаемые значения — из «Готово» 3 и решения 3 спеки границ
-    (решение 15 team-profiles инкорпорировано решением 3; носитель после
-    переноса — ontoship-team/docs/plans/team-profiles.md), не из текста
-    навыка."""
-    text = SKILL.read_text("utf-8")
-    assert _team_reference_missing(text) == []
-
-    for needle in TEAM_REFERENCE_NEEDLES:
-        pattern = re.escape(needle).replace("\\ ", r"\s+")
-        mutated = re.sub(pattern, "", text, count=1, flags=re.IGNORECASE)
-        assert mutated != text, f"the mutation must change the text: {needle!r}"
-        assert _team_reference_missing(mutated), needle
-
-    assert _team_reference_missing(
-        text.replace("**Роли команды.**", f"**Роли команды** `{PERSONAL_REPO_NAME}`.", 1))
-    assert _team_reference_missing(
-        text.replace("пакет и версия", "пакет, версия и маршрут "
-                     "`qwen-token-plan-deepseek/deepseek-v4.1-flash-1017`/`max`", 1))
-    assert _team_reference_missing(
-        text.replace(TEAM_REPORT_NEEDLE, "Для ролей команды назови бандл пакетом.", 1))
 
 
 def test_new_file_newline_rule_is_pinned_and_mutation_reddens():

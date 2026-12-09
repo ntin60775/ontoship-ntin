@@ -1,13 +1,9 @@
 """KB carriers of the new flow (standards-autoship ticket 07).
 
-``docs/reference/harnesses.md`` carries the chain and projection ways per
-harness: the DSH block keeps the projection way (the ``[validation]`` pool
-of the registry, the spawn way, the live catalog check); the chain pointer
-anchors (the team repo, the contract reference file) live in the canon_sync
-dsh-boundaries set, and the retired chain mechanics — the clean root session,
-the continuable executor, the plugin-service contract read, the dictated
-records — are forbidden in the flow section (core-team-boundaries ticket 01:
-the norms left the core for the team bundle); zcode is named retired, Qoder
+``docs/reference/harnesses.md`` carries the projection ways per harness: the
+DSH block keeps the projection way (the ``[validation]`` pool of the
+registry, the spawn way, the live catalog check); the retired projection
+wording is forbidden in the flow section; zcode is named retired, Qoder
 stays a named gap.
 The pack reference ``docs/reference/pack-contract.md`` exists with sound
 frontmatter, is linked from the folder index and names the ``--pack``
@@ -17,12 +13,11 @@ must not return.
 
 spec: docs/plans/standards-autoship.md#Г13 — «Готово» 13: справочник
 паков в docs/reference/ (проектный носитель контракта), harnesses.md несёт
-цепочку и проекции, индексы обновлены
-spec: docs/plans/core-team-boundaries.md#Г1 — «Готово» 1, критерий 3:
-chain-часть harnesses — указатель на team, проекции остаются, DSH-блок —
-эталон из method-contract.json
+проекции, индексы обновлены
+invariant: docs/decisions/ontoship-core.md#границы — проекции живут на DSH,
+zcode снят, Qoder — названный пробел; подмены нет
 invariant: docs/decisions/ontoship-core.md#одно правило качества — the
-contract check can fail
+flow checks can fail
 """
 from __future__ import annotations
 
@@ -35,12 +30,10 @@ PACK_REFERENCE = REPO / "docs" / "reference" / "pack-contract.md"
 REFERENCE_INDEX = REPO / "docs" / "reference" / "README.md"
 SKILLS_INDEX = REPO / "skills" / "README.md"
 
-FLOW_HEADING = "## Цепочка и проекции по харнессам"
+FLOW_HEADING = "## Проекции по харнессам"
 DSH_FLOW_NEEDLES = (
     # The projection way stays in the core (critic): the pool, the spawn way,
-    # the live catalog check. The chain pointer anchors (method-contract.json,
-    # ontoship-team) live in the canon_sync dsh-boundaries set — the spec
-    # places that set there; no duplicate needles here (panel).
+    # the live catalog check.
     "[validation]",
     "[agents.critic]",
     "subagent",
@@ -53,22 +46,10 @@ DSH_FLOW_NEEDLES = (
     # `[agents.critic]` before the consilium.
     "первый проход",
 )
-# core-team-boundaries 01 («Готово» 1, триаж G3/G17; panel P2): the former
-# presence needles of the DSH chain mechanics inverted into an absence guard —
-# the norms left for the team bundle, their wording must not return into the
-# flow section. «methodcontract» does not match the reference file name
-# «method-contract.json» (the hyphen), «ontoshipteam» — the repo «ontoship-team».
+# The retired projection wording must not return into the flow section.
 RETIRED_DSH_PROJECTION_NEEDLES = (
     "срезы",
     "модель под срез",
-)
-RETIRED_DSH_CHAIN_NEEDLES = (
-    "чистой корневой сессии",
-    "send_message",
-    "по диктовке",
-    "ontoshipteam",
-    "methodcontract",
-    "team-бандла уровня профиля",
 )
 RETIRED_CRITIC_DESCRIPTION = "критика плана до первого ship"
 CRITIC_DESCRIPTION = "проекционная валидация спеки до нарезки"
@@ -112,16 +93,16 @@ def _h3_blocks(section: str) -> dict[str, str]:
 
 
 def _flow_errors(harnesses: str) -> list[str]:
-    """Every violated chain/projection carrier fact; empty is sound."""
+    """Every violated projection carrier fact; empty is sound."""
     section = _section(harnesses, FLOW_HEADING)
     if section is None:
-        return ["harnesses.md has no chain-and-projections section"]
+        return ["harnesses.md has no projections section"]
     errors: list[str] = []
     blocks = _h3_blocks(section)
     dsh_blocks = [block for heading, block in blocks.items()
                   if "dsh" in heading]
     if not dsh_blocks:
-        errors.append("the DSH chain/projection way has no subsection")
+        errors.append("the DSH projection way has no subsection")
     else:
         dsh_block = dsh_blocks[0]
         for needle in DSH_FLOW_NEEDLES:
@@ -133,18 +114,14 @@ def _flow_errors(harnesses: str) -> list[str]:
         errors.extend(f"the retired projection wording is back: {needle!r}"
                       for needle in RETIRED_DSH_PROJECTION_NEEDLES
                       if needle in dsh_block)
-    lowered_section = _normalized_lower(section)
-    errors.extend(f"the retired chain mechanics are back: {needle!r}"
-                  for needle in RETIRED_DSH_CHAIN_NEEDLES
-                  if needle in lowered_section)
     zcode_retired = any("zcode" in heading and "снят" in block
                         for heading, block in blocks.items())
     if not zcode_retired:
-        errors.append("the zcode chain/projection way is not named retired")
+        errors.append("the zcode projection way is not named retired")
     qoder_gap = any("qoder" in heading and "пробел" in block
                     for heading, block in blocks.items())
     if not qoder_gap:
-        errors.append("the Qoder chain/projection way is not named a gap")
+        errors.append("the Qoder projection way is not named a gap")
     return errors
 
 
@@ -192,13 +169,12 @@ def _skills_index_errors(text: str) -> list[str]:
     return errors
 
 
-def test_harnesses_carry_the_chain_and_projections():
+def test_harnesses_carry_the_projection_ways():
     """spec: docs/plans/standards-autoship.md#Г13 — «Готово» 13:
-    harnesses.md несёт цепочку и проекции; zcode снят, Qoder — названный
-    пробел.
-    spec: docs/plans/core-team-boundaries.md#Г1 — «Готово» 1, критерий 3:
-    DSH-блок — проекции с пулом валидации; снятая chain-механика не
-    возвращается в секцию (указатель на team и эталон сторожит canon_sync)."""
+    harnesses.md несёт проекции; zcode снят, Qoder — названный пробел.
+    invariant: docs/decisions/ontoship-core.md#границы — DSH-блок несёт
+    проекции с пулом валидации; снятая проекционная формулировка не
+    возвращается в секцию."""
     assert _flow_errors(HARNESSES.read_text("utf-8")) == []
 
 
@@ -229,7 +205,7 @@ def test_dsh_first_pass_block():
     blocks = _h3_blocks(section)
     dsh = next((block for heading, block in blocks.items() if "dsh" in heading),
                "")
-    assert dsh, "the DSH chain/projection way has no subsection"
+    assert dsh, "the DSH projection way has no subsection"
     # Panel P3-6: pin the launch detail itself, not the first mention of
     # «первый проход» (the section's opening phrase). Moving the detail
     # after the consilium or dropping it reddens both checks.
@@ -248,21 +224,10 @@ def test_kb_flow_checks_can_fail():
     harnesses = HARNESSES.read_text("utf-8")
     assert _flow_errors(harnesses) == []
 
-    no_section = harnesses.replace(FLOW_HEADING, "## Цепочка вне плана", 1)
+    no_section = harnesses.replace(FLOW_HEADING, "## Проекции вне плана", 1)
     assert no_section != harnesses
-    assert any("no chain-and-projections section" in error
+    assert any("no projections section" in error
                for error in _flow_errors(no_section))
-
-    # core-team-boundaries 01 (panel P2): the retired DSH chain mechanics
-    # inserted back into the flow section redden the absence guard — the
-    # pointer-only presence check stayed green on such a return.
-    mechanics_back = harnesses.replace(
-        "### DSH — цепочка и проекции",
-        "### DSH — цепочка и проекции\n\nЦепочку ведёт оркестратор в чистой "
-        "корневой сессии; записи chain пишет исполнитель по диктовке.", 1)
-    assert mechanics_back != harnesses
-    assert any("retired chain mechanics" in error
-               for error in _flow_errors(mechanics_back))
 
     no_pool = harnesses.replace("[validation]", "[agents.critic]", 1)
     assert no_pool != harnesses
@@ -281,15 +246,15 @@ def test_kb_flow_checks_can_fail():
     assert any("retired projection wording" in error
                for error in _flow_errors(slices_back))
 
-    unretired = harnesses.replace("### zcode — цепочка и проекции сняты",
-                                  "### zcode — цепочка и проекции", 1)
+    unretired = harnesses.replace("### zcode — проекции сняты",
+                                  "### zcode — проекции", 1)
     assert unretired != harnesses
     assert any("not named retired" in error
                for error in _flow_errors(unretired))
 
     no_gap = harnesses.replace(
-        "### Qoder — цепочка и проекции — пробел окружения",
-        "### Qoder — цепочка и проекции — рабочий способ", 1)
+        "### Qoder — проекции — пробел окружения",
+        "### Qoder — проекции — рабочий способ", 1)
     assert no_gap != harnesses
     assert any("not named a gap" in error for error in _flow_errors(no_gap))
 

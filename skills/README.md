@@ -18,8 +18,7 @@ links:
 `testing`; проекционная валидация спеки — `critic`; док-часть —
 `onto-doc`; контракт паков стандартов — `pack`; поставка и обновление
 ядра в проекте — `deliver`; миграция KB потребителя на dry-contract —
-`migrate`. Ведение метода (автономная цепочка) — поставка team-бандла
-`ontoship-team`, не ядра.
+`migrate`.
 
 - [kb-search/](kb-search/SKILL.md) — движок GitMark и поиск по KB.
 - [kb-curate/](kb-curate/SKILL.md) — CREATE, UPDATE, DEPRECATE, LINK,

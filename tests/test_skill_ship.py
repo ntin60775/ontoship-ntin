@@ -17,9 +17,8 @@ anywhere in the skill file, frontmatter included.
 standards-autoship ticket 05 (decisions 10, 11, 15) flips the executor:
 the frontmatter drops ``disable-model-invocation`` — model invocation
 stays open; core-team-boundaries ticket 03 (decision 3) removes the
-driver context lines: the chain mechanism lives in the team bundle and
-drives the model invocation from there, the core names the manual
-``/ship`` channel; ticket
+driver context lines: the core names the manual ``/ship`` channel and
+keeps model invocation open; ticket
 acceptance is automatic on the fully green contour (criteria proven, panel
 after one fix pass without open P1/P2, dev/prod passed, pack gates green,
 stop points passed), P3 is triaged in the same pass, anything open or a stop
@@ -123,9 +122,8 @@ FORBIDDEN_PHRASES = (
     "приёмка тикета идёт отдельным ask-вопросом",
     "критик-гейт",
     # core-team-boundaries 03 («Готово» 3, decision 3): the driver context
-    # lines left the core — the chain mechanism lives in the team bundle;
-    # ship names the manual channel, model invocation stays open via the
-    # absent disable-model-invocation flag.
+    # lines left the core; ship names the manual channel, model invocation
+    # stays open via the absent disable-model-invocation flag.
     "в автономной цепочке",
     "оркестратор передаёт тикет",
     "оркестратор ведёт тикеты",
@@ -407,9 +405,8 @@ def _contract_errors(text: str) -> list[str]:
         errors.append("frontmatter: description contains ': ' and must be quoted")
     if "disable-model-invocation" in fields:
         errors.append("frontmatter: disable-model-invocation must be absent — "
-                      "ship stays model-invocable (the team chain drives it) "
-                      "alongside the manual /ship channel "
-                      "(core-team-boundaries decision 3)")
+                      "ship stays model-invocable alongside the manual "
+                      "/ship channel (core-team-boundaries decision 3)")
 
     lowered = _normalized_lower(body)
     for phrase in REQUIRED_PHRASES:
@@ -496,10 +493,10 @@ def test_skill_is_a_discoverable_directory_bundle():
 
 def test_manual_ship_is_the_core_channel():
     """spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3, решение 3:
-    контекстные строки о драйвере сняты — цепочку ведёт team-бандл, ядро
-    называет ручной канал `/ship` на один тикет; frontmatter без
-    disable-model-invocation (модельный вызов остаётся открытым), скилл
-    зовёт модельные скиллы, но не другой пользовательский."""
+    контекстные строки о драйвере сняты — ядро называет ручной канал
+    `/ship` на один тикет; frontmatter без disable-model-invocation
+    (модельный вызов остаётся открытым), скилл зовёт модельные скиллы,
+    но не другой пользовательский."""
     text = SKILL.read_text("utf-8")
     fields, body = _parse(text)
     assert "disable-model-invocation" not in fields

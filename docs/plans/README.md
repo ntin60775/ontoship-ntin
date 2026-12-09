@@ -17,6 +17,7 @@ links:
 - [core-team-boundaries.md](core-team-boundaries.md)
 - [critic-canon.md](critic-canon.md)
 - [critic-consilium.md](critic-consilium.md)
+- [delegation-presets.md](delegation-presets.md)
 - [deliver.md](deliver.md)
 - [dry-contract.md](dry-contract.md)
 - [dsh-adaptation.md](dsh-adaptation.md)

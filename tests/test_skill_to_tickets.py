@@ -31,8 +31,8 @@ retired quiz wording stays out of the skill and the runbook, and inside
 this test lives only in mutation probes and the contract ban (решения 1–5)
 spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3, решение 3,
 триаж G4: to-tickets заканчивается приёмкой нарезки и самопроверкой; шаг
-«Передача в цепочку» и команда «орк-промт» сняты — правило генерации
-стартового промпта несёт chain team-бандла, актор — сессия планирования;
+«Передача в цепочку» и команда «орк-промт» сняты, актор — сессия
+планирования;
 снятый словарь передачи под запретом в теле, description и «Когда
 использовать», самопроверка замыкает «Порядок»
 spec: docs/plans/critic-canon.md#Г3 — Г3: шаг 1 проверяет не только
@@ -124,9 +124,8 @@ GATE_CONTRADICTIONS = (
     "— только пример имени",
 )
 # core-team-boundaries 03 («Готово» 3, decision 3, triage G4): the handoff
-# step and the «орк-промт» command left the core — the entry-prompt
-# generation rule lives in the chain SKILL.md of the team bundle, the actor
-# is the planning session. The retired vocabulary is banned across the
+# step and the «орк-промт» command left the core — the actor is the planning
+# session. The retired vocabulary is banned across the
 # skill: body, description and «Когда использовать»; the self-check closes
 # «Порядок». «после приёмки нарезки и самопроверки» stays out of the ban:
 # the self-check step legitimately names the slicing acceptance.
@@ -659,8 +658,8 @@ def test_every_slicing_decision_phrase_has_a_failing_probe(phrase: str) -> None:
 def test_slicing_ends_with_the_self_check():
     """spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3, решение 3,
     триаж G4: to-tickets заканчивается приёмкой нарезки и самопроверкой;
-    шаг «Передача в цепочку» и команда «орк-промт» сняты — правило генерации
-    стартового промпта несёт chain team-бандла, актор — сессия планирования.
+    шаг «Передача в цепочку» и команда «орк-промт» сняты, актор — сессия
+    планирования.
     Снятый словарь отсутствует в теле, description и «Когда использовать»;
     самопроверка — финальный шаг «Порядка»."""
     text = SKILL.read_text("utf-8")

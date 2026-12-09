@@ -13,6 +13,11 @@ links:
 
 # registry-source — config единственный источник маршрутов, тесты-потребители
 
+**Заменено.** Решения 1 и 4 и «Готово» Г1–Г3 сняты: маршруты и пул живут
+в активной раскладке хоста, паритет с `.agents/config.toml`,
+`sync_config.py`, `ROLE_ROUTES` и `POOL_ROUTES` упразднён. Новый дом
+нормы — [delegation-presets.md](delegation-presets.md).
+
 ## Цель
 
 `.agents/config.toml` — единственный источник значений маршрутов

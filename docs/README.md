@@ -26,7 +26,7 @@ links:
   [sources.md](reference/sources.md) — три источника и что из каждого взято;
   [testing.md](reference/testing.md) — spec-, инвариантные и target-тесты;
   [harnesses.md](reference/harnesses.md) — совместимость zcode, DSH и Qoder;
-  панель, онто-док, цепочка и проекции на DSH-рельсах, ZCode-канал снят;
+  панель, онто-док и проекции на DSH-рельсах, ZCode-канал снят;
   [review-roles.md](reference/review-roles.md) — контракты ревью-ролей и регламент паков;
   [pack-contract.md](reference/pack-contract.md) — контракт паков стандартов,
   проектный носитель;
