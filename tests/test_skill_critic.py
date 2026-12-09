@@ -1,15 +1,20 @@
 """Contract for the critic skill — the projection consilium.
 
-The bundle keeps the name ``critic`` and becomes a consilium: three members
-on three distinct ``[validation]`` routes read the whole spec and a full
-checklist, each with a primary focus; members are isolated; the chairman on
-``[agents.critic]`` merges their raw reports without adding findings or
-verdicts; the main session triages and writes the gate report. One run per
-unit; quorum is two of three; no model fallback. The retired slice wording
-stays banned.
+The bundle keeps the name ``critic`` and becomes a consilium: every declared
+projection is its own subagent with its own brief; routes are dealt round the
+``[validation]`` pool — the first projection on the first route, the second on
+the second, and so on, so neighbouring projections never share a model family
+while the pool allows it. The pool is at least two distinct model families, not
+three distinct routes: a single-route pool and a duplicate family are preflight
+errors. A dead route drops the projection — no substitution. Quorum is at least
+two live projections; fewer stops the run and asks the operator. Members are
+isolated; the chairman on ``[agents.critic]`` merges their raw reports without
+adding findings or verdicts; the main session triages and writes the gate
+report. One run per unit. The retired slice wording stays banned.
 
-spec: docs/plans/critic-consilium.md#Г1 — пункты 1, 7, 9:
-      контракт консилиума, отчёт гейта, тесты
+spec: docs/plans/delegation-presets.md#Г2 —
+      проекция = субагент, раздача маршрутов по кругу, пул из двух семейств,
+      мёртвый маршрут выбивает проекцию, кворум двух живых проекций
 invariant: docs/decisions/ontoship-core.md#одно правило качества —
       the contract check can fail
 invariant: docs/plans/harness-agnostic.md#готово — skill texts name no
@@ -108,48 +113,66 @@ FIRST_PASS_PHRASES = (
 )
 
 FOCUS_PHRASES = (
-    "три брифа",
+    "Семя консилиума — чек-лист критика и проекции валидации плана",
+    "Основная сессия объявляет проекции под спеку",
+    "генерирует по брифу на каждую объявленную проекцию",
+    "чек-лист: покрытость «Готово», связность, рёбра, демо-пути, честность "
+    "критериев, цена доказательства",
+    "проекции: покрытие, порядок, доказательства, власть, время, окружение, "
+    "термины, риск",
+    "Каждый бриф — весь спек целиком и одна проекция",
+    "не часть спеки и не группа проекций",
+    "число брифов равно числу объявленных проекций",
     "консилиум читает весь спек и фокус",
-    "каждый член получает весь спек целиком",
-    "чек-лист критика и восемь проекций",
-    "покрытость «Готово», связность, рёбра, демо-пути, честность критериев, "
-    "цена доказательства",
-    "покрытие, порядок, доказательства, власть, время, окружение, термины, риск",
-    "Основная сессия назначает",
-    "Фокусы — 3/3/2",
-    "ровно один основной фокус",
-    "объединение фокусов = восемь",
-    "причину выбора маршрута и фокуса в отчёт гейта",
-    "Находки вне фокуса принимаются",
+    "каждый член получает весь спек целиком и свою проекцию",
+    "Группировать проекции на одного члена запрещено",
+    "Находки вне проекции принимаются",
 )
 MEMBER_PHRASES = (
-    "`subagent` (spawn, не `subagent_fork`)",
+    "Член консилиума — `subagent` (spawn, не `subagent_fork`) одной "
+    "объявленной проекции",
+    "своя проекция — свой бриф и сырой отчёт",
+    "Двух проекций на одного члена не бывает",
+    "явные `provider`, `model` и `reasoning_effort`",
+    "маршрута, который назван раздачей по кругу",
     "Все живые члены стартуют в одном сообщении",
-    "Маршруты различны по модели",
+    "Вход члена — только спека, названные документы, чек-лист и его проекция",
     "отчёты других членов и сводка председателя не передаются",
     "`tickets/<slug>/00-consilium/<member>.md`",
-    "маршрут, уровень, фокус, статус, находки или «находок нет»",
+    "маршрут, уровень, проекция, статус, находки или «находок нет»",
     "проекция, приоритет P1/P2/P3, место, утверждение, доказательство, "
     "что править",
 )
 POOL_PHRASES = (
-    "Пул валидации — три различных маршрута",
+    "Пул валидации — минимум два различных семейства моделей",
     "секция `[validation]`",
-    "Стандартная раскладка — три различных модели по model-части",
-    "конкретные маршруты в скилле не хардкодятся",
+    "Семейство — идентификатор модели без провайдера",
+    "Пул из одного маршрута и дубль семейства — ошибка предполётной сверки",
+    "Конкретные маршруты в скилле не хардкодятся",
+    "Раздача маршрутов — по кругу",
+    "первая объявленная проекция берёт первый маршрут пула, вторая — второй",
+    "после последнего маршрута счёт идёт сначала",
+    "Соседние проекции не должны оказаться на одном семействе моделей, "
+    "пока пул это позволяет",
+    "Порядок объявленных проекций фиксируется до спавна",
+    "раздача и причина выбора маршрута записываются в отчёт гейта",
+    "Сверь маршрут и уровень каждой проекции с живым",
     "`list_subagent_models`",
-    "слот члена выпадает",
+    "Реестр без секции пула или пул, не прошедший предполётную сверку",
+    "маршруты не угадываются",
+    "Мёртвый маршрут на предполётной сверке — проекция этого слота выпадает",
     "подмены нет",
-    "Живых различных моделей меньше двух — остановка",
-    "Пул без трёх живых моделей — два члена, кворум",
 )
 FAILURE_PHRASES = (
-    "Одна повторная проба на члена и на председателя",
-    "Живой член — вернул пригодный сырой отчёт",
-    "пустой или битый отчёт — выпавший для кворума",
-    "Кворум — не меньше двух живых членов",
-    "председатель называет выпавшего и его фокус-проекции",
+    "Одна повторная проба на проекцию и на председателя",
+    "Живая проекция — субагент вернул пригодный сырой отчёт",
+    "пустой или битый отчёт — выпавшая для кворума проекция",
+    "Кворум — не меньше двух живых проекций",
+    "председатель называет выпавшие проекции",
+    "Меньше двух — стоп и вопрос оператору",
     "Кворумный пробел принимает оператор до нарезки",
+    "Выпавшая проекция не подменяется: ни другим маршрутом, ни другой "
+    "проекцией",
     "Падение или битая сводка председателя — одна повторная проба, затем стоп",
     "отчёт гейта не пишется",
     "Подмены маршрута, модели сессии или «ревью исполнителем» нет",
@@ -184,10 +207,10 @@ REPORT_PHRASES = (
     # verdict line; the raw report stays a raw report, not a gate record.
     "первый проход: маршрут, уровень, статус, находки и ссылка на сырой",
     "строку вердикта «инварианты сохранены» или «инварианты задеты»",
-    "состав: члены (маршрут, уровень, фокус, статус, идентификатор)",
+    "состав: члены (маршрут, уровень, проекция, статус, идентификатор)",
     "председатель (маршрут, уровень, статус, идентификатор)",
     "ссылки на сырые отчёты и сводку",
-    "причина выбора маршрута и фокуса по каждому члену",
+    "причина выбора маршрута и проекции по каждому члену",
     "триаж находок — подтверждена или отвергнута, причина",
     "расхождения и пробелы покрытия, включая кворумный",
     "решения оператора и запись гейта",
@@ -227,7 +250,7 @@ REQUIRED_PHRASES = (
     "один прогон на юнит",
     "весь спек и полный чек-лист",
     "Вход — спека `docs/plans/<slug>.md`",
-    "три члена консилиума",
+    "каждая объявленная проекция — отдельный субагент",
     "председатель сводит",
     "основная сессия триажит",
     "Независимый взгляд на спеку",
@@ -269,22 +292,74 @@ RETIRED_PHRASES = (
 )
 
 
+# The retired consilium shape: projection groups per member (3/3/2) and a
+# fixed three-member pool. A return reddens; the skill carries none of these.
+RETIRED_CONSILIUM_PHRASES = (
+    "3/3/2",
+    "три члена консилиума",
+    "три брифа",
+    "Пул валидации — три различных маршрута",
+    "Стандартная раскладка — три различных модели",
+    "Пул без трёх живых моделей",
+)
+
+
 def _pool_models() -> tuple[str, ...]:
     """The pool routes: the config is the single source of values."""
     return tuple(test_role_registry._pool_models(CONFIG.read_text("utf-8")))
 
 
+def _family(model: str) -> str:
+    """The model family: the model id without the provider (spec terms)."""
+    return model.split("/", 1)[-1]
+
+
 def _pool_errors(models: tuple[str, ...]) -> list[str]:
-    """The pool invariant: three distinct models by model part (spec)."""
+    """The pool invariant: at least two distinct families, no family twice.
+
+    The spec counts families, not routes: two wallets of one model are one
+    family, so a duplicate reddens even when two families remain.
+    """
     if not models:
         return ["pool: no routes"]
     errors = []
-    if len(models) != 3:
-        errors.append(f"pool: {len(models)} routes, want three")
-    parts = [model.split("/", 1)[-1] for model in models]
-    if len(parts) != len(set(parts)):
-        errors.append("pool: the same model twice")
+    if len(models) < 2:
+        errors.append(f"pool: {len(models)} route, want at least two")
+    families = [_family(model) for model in models]
+    if len(families) != len(set(families)):
+        errors.append("pool: the same model family twice")
+    if len(set(families)) < 2:
+        errors.append("pool: fewer than two distinct families")
     return errors
+
+
+def _route_assignment(projections: int, models: tuple[str, ...]) -> tuple[str, ...]:
+    """Routes go round the pool: projection i takes route i modulo the pool."""
+    return tuple(models[index % len(models)] for index in range(projections))
+
+
+def _neighbour_family_errors(routes: tuple[str, ...]) -> list[str]:
+    """Neighbouring projections must not sit on one model family."""
+    return [f"routes {index} and {index + 1} share family "
+            f"{_family(routes[index])!r}"
+            for index in range(len(routes) - 1)
+            if _family(routes[index]) == _family(routes[index + 1])]
+
+
+def _live_quorum_errors(projections: int, dead: int) -> list[str]:
+    """Quorum: at least two live projections; a dead route drops its slot."""
+    live = projections - dead
+    if live >= 2:
+        return []
+    return [f"quorum: {live} live projections, want at least two"]
+
+
+def _mutate(text: str, old: str, new: str) -> str:
+    """Replace one wrapped phrase; the mutation target must be present."""
+    pattern = re.escape(old).replace(r"\ ", r"\s+")
+    mutated, hits = re.subn(pattern, new, text, count=1)
+    assert hits == 1, f"the mutation target is not in the skill: {old!r}"
+    return mutated
 
 
 def _hardcoded_pool_errors(text: str, models: tuple[str, ...]) -> list[str]:
@@ -415,6 +490,9 @@ def _contract_errors(text: str) -> list[str]:
     for phrase in RETIRED_ADDENDA_PHRASES:
         if phrase.lower() in lowered:
             errors.append(f"body: addenda mechanism phrase {phrase!r} is back")
+    for phrase in RETIRED_CONSILIUM_PHRASES:
+        if phrase.lower() in lowered:
+            errors.append(f"body: retired consilium phrase {phrase!r} is back")
 
     for heading, phrases, label in SECTIONS:
         section = _normalized_lower(_section(body, heading))
@@ -455,15 +533,28 @@ def test_skill_is_model_invoked_before_slicing():
     assert "один прогон на юнит" in lowered
 
 
-def test_members_read_the_whole_spec_with_three_two_three_focuses():
-    """spec: docs/plans/critic-consilium.md#Г1 — пункт 1, решение 1:
-    три члена, весь спек, фокусы 3/3/2, покрытие восьми, находки вне
-    фокуса принимаются."""
-    body = _parse(SKILL.read_text("utf-8"))[1]
+def test_each_projection_has_its_own_member():
+    """spec: docs/plans/delegation-presets.md#Г2 — К001.1: каждая
+    объявленная проекция — отдельный субагент со своим брифом; число брифов
+    равно числу проекций; группировки проекций по членам нет. Проба
+    «проекции делятся по членам» краснит."""
+    text = SKILL.read_text("utf-8")
+    body = _parse(text)[1]
     section = _normalized_lower(_section(body, "семя и фокусы"))
     assert section, "section «Семя и фокусы» is missing"
     for phrase in FOCUS_PHRASES:
         assert phrase.lower() in section, f"the focus contract lost {phrase!r}"
+
+    grouped = _mutate(text, "Группировать проекции на одного члена запрещено",
+                      "Проекции делятся по членам")
+    assert any("Группировать проекции на одного члена запрещено" in error
+               for error in _contract_errors(grouped)), \
+        "grouping projections per member must redden the contract"
+
+    planted = text + "\nФокусы — 3/3/2, каждая проекция ровно у одного.\n"
+    assert any("retired consilium phrase" in error
+               for error in _contract_errors(planted)), \
+        "a returned 3/3/2 layout must redden the contract"
 
 
 def test_members_are_isolated_and_write_raw_reports():
@@ -476,24 +567,62 @@ def test_members_are_isolated_and_write_raw_reports():
         assert phrase.lower() in section, f"the member contract lost {phrase!r}"
 
 
-def test_pool_routes_are_distinct_and_dead_routes_do_not_substitute():
-    """spec: docs/plans/critic-consilium.md#Г2 — пункт 2, решения 2,
-    6, 9: три различных маршрута, мёртвый слот выпадает."""
+def test_routes_cycle_through_pool():
+    """spec: docs/plans/delegation-presets.md#Г2 — К001.2: маршрут
+    берётся из пула по кругу — первая проекция на первом маршруте, вторая на
+    втором, после последнего счёт идёт сначала; соседние проекции не на одном
+    семействе, пока пул это позволяет."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     section = _normalized_lower(_section(body, "пул и маршруты"))
     assert section, "section «Пул и маршруты» is missing"
     for phrase in POOL_PHRASES:
         assert phrase.lower() in section, f"the pool contract lost {phrase!r}"
 
+    models = _pool_models()
+    for pool in (models[:2], models):
+        for declared in (4, 8):
+            routes = _route_assignment(declared, pool)
+            assert routes[0] == pool[0]
+            assert routes[1] == pool[1]
+            assert routes[len(pool)] == pool[0], "the deal must wrap around"
+            assert _neighbour_family_errors(routes) == [], routes
 
-def test_quorum_and_chairman_failure_stop_the_pass():
-    """spec: docs/plans/critic-consilium.md#Г1 — решения 3, 9, 10:
-    кворум 2 из 3, выпавший и его фокус, стоп председателя."""
-    body = _parse(SKILL.read_text("utf-8"))[1]
+    duplicate = (models[0], f"other-provider/{_family(models[0])}", models[1])
+    assert _neighbour_family_errors(_route_assignment(4, duplicate)), \
+        "a duplicate family must break the neighbour rule"
+
+
+def test_quorum_counts_live_projections():
+    """spec: docs/plans/delegation-presets.md#Г2 — К001.4: кворум —
+    не меньше двух живых проекций; мёртвый маршрут выбивает проекцию без
+    подмены; меньше двух — остановка и вопрос оператору."""
+    text = SKILL.read_text("utf-8")
+    body = _parse(text)[1]
     section = _normalized_lower(_section(body, "отказы и кворум"))
     assert section, "section «Отказы и кворум» is missing"
     for phrase in FAILURE_PHRASES:
         assert phrase.lower() in section, f"the failure contract lost {phrase!r}"
+
+    assert _live_quorum_errors(4, 2) == []
+    assert _live_quorum_errors(2, 0) == []
+    assert _live_quorum_errors(4, 3), "one live projection is below quorum"
+    assert _live_quorum_errors(2, 1), "one live projection is below quorum"
+
+    no_quorum = _mutate(text, "Кворум — не меньше двух живых проекций",
+                        "Кворум — не меньше одной живой проекции")
+    assert any("Кворум — не меньше двух живых проекций" in error
+               for error in _contract_errors(no_quorum)), \
+        "a lowered quorum must redden the contract"
+
+    substituted = _mutate(
+        text,
+        "Мёртвый маршрут на предполётной сверке — проекция этого слота "
+        "выпадает, подмены нет",
+        "Мёртвый маршрут на предполётной сверке — проекция этого слота "
+        "заменяется следующей")
+    assert any("Мёртвый маршрут" in error or "подмены нет" in error
+               for error in _contract_errors(substituted)), \
+        "a substituted dead projection must redden the contract"
 
 
 def test_chairman_merges_without_findings_or_verdicts():
@@ -602,16 +731,47 @@ def test_first_pass_norm():
             f"the first-pass contract lost {phrase!r}")
 
 
-def test_pool_routes_come_from_config_and_are_distinct():
-    """spec: docs/plans/registry-source.md#Г3 — значения пула читаются
-    из конфига, инвариант — три различных модели по model-части; пустой пул
-    и дубль красные, одна модель на двух провайдерах не различна."""
+def test_pool_needs_two_families():
+    """spec: docs/plans/delegation-presets.md#Г2 — К001.3: пул —
+    минимум два различных семейства моделей, не «три различных маршрута»;
+    пул из одного маршрута и дубль семейства — ошибка предполётной сверки.
+    Два разных семейства проходят, три — тоже."""
     models = _pool_models()
-    _provider, _separator, model_part = models[0].partition("/")
     assert _pool_errors(models) == []
-    assert _pool_errors(())
-    assert _pool_errors((models[0], models[0], models[1]))
-    assert _pool_errors((models[0], f"other-provider/{model_part}", models[2]))
+    # two distinct families are enough: the pool is not pinned to three
+    assert _pool_errors((models[0], models[1])) == []
+    assert _pool_errors((models[0], models[2])) == []
+
+    assert _pool_errors(()) == ["pool: no routes"]
+    assert _pool_errors((models[0],)), "a single-route pool must redden"
+    assert _pool_errors((models[0], models[0])), "the same route twice"
+    duplicate = (models[0], f"other-provider/{_family(models[0])}")
+    assert _pool_errors(duplicate), "one model on two providers is one family"
+    assert _pool_errors((*duplicate, models[1])), \
+        "a duplicate family reddens even when two families remain"
+
+
+def test_scope_phrase_probes_go_red():
+    """spec: docs/plans/delegation-presets.md#Г2 — К001.5: пробы
+    краснят группировку проекций, пул из одного маршрута, дубль семейства и
+    подмену мёртвой проекции."""
+    text = SKILL.read_text("utf-8")
+    assert _contract_errors(text) == []
+
+    grouping = _mutate(text, "число брифов равно числу объявленных проекций",
+                       "число брифов равно числу маршрутов в пуле")
+    assert _contract_errors(grouping), "grouping projections must redden"
+
+    models = _pool_models()
+    assert _pool_errors((models[0],)), "a pool of one route must redden"
+    assert _pool_errors((models[0],
+                         f"other-provider/{_family(models[0])}")), \
+        "a duplicate family must redden"
+
+    substitution = _mutate(text, "Выпавшая проекция не подменяется",
+                           "Выпавшая проекция подменяется")
+    assert _contract_errors(substitution), \
+        "substituting a dead projection must redden"
 
 
 def test_retired_slice_and_plan_critic_wording_is_banned():
@@ -624,6 +784,19 @@ def test_retired_slice_and_plan_critic_wording_is_banned():
         errors = _contract_errors(planted)
         assert any(f"retired phrase {phrase!r}" in error for error in errors), \
             (phrase, errors)
+
+
+def test_retired_consilium_shape_is_banned():
+    """spec: docs/plans/delegation-presets.md#Г2 — возврат старой
+    формы консилиума — фокусов 3/3/2, трёх членов и пула из трёх маршрутов —
+    краснит контракт."""
+    text = SKILL.read_text("utf-8")
+    assert _contract_errors(text) == []
+    for phrase in RETIRED_CONSILIUM_PHRASES:
+        planted = text + f"\n{phrase.capitalize()}.\n"
+        assert any(f"retired consilium phrase {phrase!r}" in error
+                   for error in _contract_errors(planted)), \
+            f"returning {phrase!r} must redden the consilium contract"
 
 
 def test_contract_check_can_fail():
@@ -642,8 +815,8 @@ def test_contract_check_can_fail():
     assert any("00-projection-report.md" in error
                for error in _contract_errors(no_gate))
 
-    no_quorum = text.replace("Кворум — не меньше двух живых членов",
-                             "Кворум — не меньше одного", 1)
+    no_quorum = _mutate(text, "Кворум — не меньше двух живых проекций",
+                        "Кворум — не меньше одной живой проекции")
     assert any("Кворум — не меньше двух" in error
                for error in _contract_errors(no_quorum))
 
