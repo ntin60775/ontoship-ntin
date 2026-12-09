@@ -69,7 +69,7 @@ links:
 
 - `skills/{grilling,to-tickets,ship,testing}/SKILL.md`, их контрактные тесты.
 - `scripts/install.sh`, `tests/test_install.py` — расширение канала установки.
-- `docs/plans/README.md`, `docs/README.md`, `docs/ops/continue.md`,
+- `docs/plans/README.md`, `docs/README.md`,
   `tickets/README.md` — состояние и индексы.
 - Скиллы ядра `kb-search`, `kb-curate`, `init` не меняются; управляемый блок
   `AGENTS.md` остаётся про KB-ядро.

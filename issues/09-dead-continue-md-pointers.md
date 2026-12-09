@@ -1,6 +1,6 @@
 # Ишью 09 — закрытые спеки зовут удалённый `docs/ops/continue.md`
 
-Статус: open
+Статус: closed
 Метки: documentation
 Источник: tickets/dry-contract/05-evidence/review-panel.md, tickets/dry-contract/06-evidence/review-panel.md
 Проекция: —
@@ -48,3 +48,18 @@
   потерявшее носитель (правка закрытой спеки — решением оператора);
 - пометки вытеснения сохранить, архивную `review-slices` не трогать;
 - после правки — повторный `grep`: живых указателей ноль.
+
+## Решение
+
+11 живых указателей переписаны на действующий носитель:
+
+- состояние юнита — поле `unit:` спеки и `tickets/<slug>/` (deliver Г8,
+  formal-convergence Г8, harness-agnostic, workflow-skills, ship-isolation);
+- чек-лист фазовых переходов — `skills/ship/references/method-phases.md`
+  (formal-convergence, evidence-verification);
+- правило стартового промпта — текст скиллов метода и их контрактные
+  тесты (evidence-verification).
+
+Пометки вытеснения (`understanding-check`, `critic-consilium`), негативная
+проверка `onto-doc` и архивная `review-slices` не тронуты. Повторный
+`grep -rn 'docs/ops/continue.md' docs/` живых указателей не находит.

@@ -17,31 +17,6 @@ links:
 находят одни и те же три скилла. Глобальной установки нет, копий под каждый харнесс
 нет, путей конкретного харнесса нет ни в скиллах, ни в управляемом блоке `AGENTS.md`.
 
-## Факты
-
-Durable-запись — `docs/reference/harnesses.md`; у каждого утверждения
-ниже есть путь в коде или живая настройка, а не догадка.
-
-- **DSH** читает `<project>/.dsh/skills` (ранг 100) и `<project>/.agents/skills`
-  (ранг 200). Источник:
-  `deepseek-harness/packages/skill/skill-filesystem/src/index.ts`. Старая запись в
-  `.dsh` имеет ранг выше `.agents`, поэтому её нужно удалить, а не дублировать.
-- **zcode 3.16.2** сканирует каждый корень workspace вверх по дереву на
-  `.zcode/skills` и `.agents/skills`; оба варианта — кандидаты workspace. Доказательство:
-  `app.asar`, `resolveAncestorWorkspaceRoots` → `getWorkspaceZcodeSkillRoot` /
-  `getWorkspaceAgentsSkillRoot`, их потребляет сканирование workspace в `T3`.
-- **Qoder 0.4.8** загружает `<cwd>/.agents/skills`, когда
-  `skills.loadFromAgentsDirectory` равен true; в живом манифесте запуска стоит
-  `true`. Пользовательский `~/.agents/skills` уже виден в этой сессии.
-  Доказательство: `qoder-worker-runtime.obf.mjs`,
-  `buildProjectSkillDirectorySet` / `resolveAgentSkillsDir`.
-- Все три читают `AGENTS.md` в корне проекта: Qoder загружает `AGENTS.md` и файлы
-  предков; `NodeContextSourceAdapter` в zcode разрешает `AGENTS.md` от рабочего
-  каталога вверх; DSH загружает его из корня проекта.
-
-**Следствие:** одного project-local корня `<project>/.agents/skills` достаточно. Слой
-адаптеров для этих трёх харнессов не нужен.
-
 ## Готово
 
 - **Г1.** `scripts/install.sh <project>` ставит `kb-search`, `kb-curate` и `init` в
@@ -96,7 +71,7 @@ Durable-запись — `docs/reference/harnesses.md`; у каждого утв
 - `AGENTS.md` — перегенерируется через `init`, не правится руками внутри маркеров.
 - `docs/reference/harnesses.md`, `docs/reference/README.md`, `docs/README.md` —
   матрица и её доказательства.
-- `docs/ops/continue.md`, `docs/plans/README.md`, `tickets/README.md` — состояние и
+- `docs/plans/README.md`, `tickets/README.md` — индекс планов и состояние
   индекс.
 - `.gitignore` — `.agents/skills/` (собственная установка проекта; для проектов её
   пишет `init`).
@@ -133,3 +108,28 @@ Durable-запись — `docs/reference/harnesses.md`; у каждого утв
 `harnesses` — durable-запись для трёх проверенных версий, и он должен называть
 точные пути исходников и запасной вариант, когда настройка выключена (Qoder
 `loadFromAgentsDirectory`).
+
+### Факты
+
+Durable-запись — `docs/reference/harnesses.md`; у каждого утверждения
+ниже есть путь в коде или живая настройка, а не догадка.
+
+- **DSH** читает `<project>/.dsh/skills` (ранг 100) и `<project>/.agents/skills`
+  (ранг 200). Источник:
+  `deepseek-harness/packages/skill/skill-filesystem/src/index.ts`. Старая запись в
+  `.dsh` имеет ранг выше `.agents`, поэтому её нужно удалить, а не дублировать.
+- **zcode 3.16.2** сканирует каждый корень workspace вверх по дереву на
+  `.zcode/skills` и `.agents/skills`; оба варианта — кандидаты workspace. Доказательство:
+  `app.asar`, `resolveAncestorWorkspaceRoots` → `getWorkspaceZcodeSkillRoot` /
+  `getWorkspaceAgentsSkillRoot`, их потребляет сканирование workspace в `T3`.
+- **Qoder 0.4.8** загружает `<cwd>/.agents/skills`, когда
+  `skills.loadFromAgentsDirectory` равен true; в живом манифесте запуска стоит
+  `true`. Пользовательский `~/.agents/skills` уже виден в этой сессии.
+  Доказательство: `qoder-worker-runtime.obf.mjs`,
+  `buildProjectSkillDirectorySet` / `resolveAgentSkillsDir`.
+- Все три читают `AGENTS.md` в корне проекта: Qoder загружает `AGENTS.md` и файлы
+  предков; `NodeContextSourceAdapter` в zcode разрешает `AGENTS.md` от рабочего
+  каталога вверх; DSH загружает его из корня проекта.
+
+**Следствие:** одного project-local корня `<project>/.agents/skills` достаточно. Слой
+адаптеров для этих трёх харнессов не нужен.

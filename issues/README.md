@@ -26,8 +26,8 @@
 - [06 — continue.md разрастается в хронику: скелет init предписывает закрытые юниты, у файла нет владельца](06-continue-runbook-chronicle.md) — closed; метки: bug, documentation
 - [07 — Матрица ролей: перевести GLM-маршрут на glm-5.4](07-role-matrix-glm-5-4.md) — closed; метки: enhancement
 - [08 — Человечная читаемость вопросов на подтверждение (ask-инструмент)](08-ask-question-readability.md) — open; метки: enhancement
-- [09 — закрытые спеки зовут удалённый `docs/ops/continue.md`](09-dead-continue-md-pointers.md) — open; метки: documentation
-- [10 — dsh-adaptation: «стандартная раскладка» маршрутов против живого реестра](10-role-layout-divergence.md) — open; метки: bug, documentation
-- [11 — партия A: вне-канонические разделы остались секциями](11-batch-a-extra-sections.md) — open; метки: documentation
-- [12 — harnesses.md: датированная пометка о ревизии legacy-архива](12-harnesses-dated-note.md) — open; метки: documentation
-- [13 — спека dry-contract: вне-канонические разделы «Термины» и «Цена доказательства»](13-unit-spec-extra-section.md) — open; метки: documentation
+- [09 — закрытые спеки зовут удалённый `docs/ops/continue.md`](09-dead-continue-md-pointers.md) — closed; метки: documentation
+- [10 — dsh-adaptation: «стандартная раскладка» маршрутов против живого реестра](10-role-layout-divergence.md) — closed; метки: bug, documentation
+- [11 — партия A: вне-канонические разделы](11-batch-a-extra-sections.md) — closed; метки: documentation
+- [12 — harnesses.md: датированная пометка о ревизии legacy-архива](12-harnesses-dated-note.md) — closed; метки: documentation
+- [13 — спека dry-contract: вне-канонические разделы «Термины» и «Цена доказательства»](13-unit-spec-extra-section.md) — closed; метки: documentation
