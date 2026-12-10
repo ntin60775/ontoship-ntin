@@ -3,8 +3,8 @@ node_type: plan
 title: delegation-presets — раскладки маршрутов в хост-плагине вместо реестра в репозитории
 service: _platform
 status: active
-unit: open
-updated: 2026-12-09
+unit: done
+updated: 2026-12-10
 tags: [plan, roles, routes, layouts, plugin, dsh, critic, migration]
 links:
   relates_to: [role-registry.md, registry-source.md, critic-consilium.md, dsh-adaptation.md, ../reference/review-roles.md, ../decisions/ontoship-core.md]

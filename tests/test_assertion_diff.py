@@ -79,6 +79,9 @@ DISPLACED = ("entry-and-continuity", "review-slices")
 # Спека самого юнита: закрывается вместе с юнитом и с этого момента входит
 # в корпус нулевого скана — иначе закрытая спека жила бы вне правила Г7.
 SELF_UNIT = "dry-contract"
+# Юниты, закрытые после партий A и B: их спеки входят в корпус
+# нулевого скана тем же правилом.
+LATER_CLOSED = ("delegation-presets",)
 DISPLACEMENT_MARKS = ("> **Заменено.**", "> Superseded:")
 
 BEFORE = """---
@@ -373,7 +376,7 @@ def test_cleanable_specs_have_no_chronicle():
     corpus = _cleanable_specs(REPO)
     # Корпус — ровно обе партии плюс спека закрытого юнита: вытесненные в
     # него не попадают по build.
-    assert set(corpus) == set(BATCH_A) | set(BATCH_B) | {SELF_UNIT}, corpus
+    assert set(corpus) == set(BATCH_A) | set(BATCH_B) | {SELF_UNIT} | set(LATER_CLOSED), corpus
     bad = {slug: _chronicle_violations(
                (REPO / "docs" / "plans" / f"{slug}.md").read_text("utf-8"))
            for slug in corpus}
