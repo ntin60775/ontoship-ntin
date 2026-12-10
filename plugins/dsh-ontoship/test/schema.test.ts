@@ -206,3 +206,21 @@ test('a document that is not a mapping is explained for the panel too', () => {
     },
   )
 })
+
+test('a rejected name repeats the name the operator typed', () => {
+  const layout = refusal((document) => {
+    layouts(document)[0]!.name = 'Моя раскладка'
+  })
+  assert.ok(
+    (layout.details.problems as string[]).some(problem => problem.includes('«Моя раскладка»')),
+    `layout problem must name the typed layout: ${String(layout.details.problems)}`,
+  )
+
+  const route = refusal((document) => {
+    ;(routes(document)[0] as Record<string, unknown>).name = 'Q_38'
+  })
+  assert.ok(
+    (route.details.problems as string[]).some(problem => problem.includes('«Q_38»')),
+    `route problem must name the typed route: ${String(route.details.problems)}`,
+  )
+})

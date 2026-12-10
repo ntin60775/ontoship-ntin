@@ -25,20 +25,26 @@ export const PANEL_CSS = `
   border-bottom: 1px solid var(--dsw-alias-border-l1); display: flex; align-items: center; gap: 8px; }
 .ont-card h2 .cnt { margin-left: auto; text-transform: none; letter-spacing: 0;
   color: var(--dsw-alias-label-tertiary); font-weight: 400; font-size: 11px; }
+.ont-layout-note { padding: 0 13px 10px; color: var(--dsw-alias-label-secondary); font-size: 11.5px;
+  line-height: 1.4; }
 .ont-presets { padding: 6px; display: flex; flex-direction: column; gap: 2px; }
 .ont-preset { padding: 8px 9px; border-radius: 7px; }
 .ont-preset:hover { background: var(--dsw-alias-interactive-bg-hover); }
 .ont-preset.active { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent);
   box-shadow: inset 2px 0 0 var(--dsw-alias-brand-primary); }
-.ont-preset-head { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left;
-  font: inherit; color: inherit; background: transparent; border: 0; padding: 0; cursor: pointer; }
-.ont-preset-head:disabled { cursor: default; }
+.ont-preset-row { display: flex; align-items: center; gap: 8px; }
+.ont-preset-mark { flex: none; display: flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; padding: 0; background: transparent; border: 0; cursor: pointer; }
+.ont-preset-mark:disabled { cursor: default; }
+.ont-preset-mark:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: 1px; border-radius: 50%; }
 .ont-preset .mark { width: 14px; height: 14px; border-radius: 50%;
   border: 1px solid var(--dsw-alias-label-tertiary); flex: none; }
+.ont-preset:hover .ont-preset-mark:not(:disabled) .mark { border-color: var(--dsw-alias-brand-primary); }
 .ont-preset.active .mark { border-color: var(--dsw-alias-brand-primary);
   background: var(--dsw-alias-brand-primary); box-shadow: inset 0 0 0 3px var(--dsw-alias-bg-layer-1); }
-.ont-preset .name { font-weight: 500; }
-.ont-preset .tag { margin-left: auto; font-size: 10.5px; color: var(--dsw-alias-brand-primary); }
+.ont-preset .tag { margin-left: auto; font-size: 10.5px; color: var(--dsw-alias-brand-primary);
+  white-space: nowrap; }
 .ont-purpose { display: block; width: 100%; margin-top: 4px; font: inherit; font-size: 11.5px;
   line-height: 1.45; text-align: left; color: var(--dsw-alias-label-secondary);
   background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 3px 5px; }
@@ -57,7 +63,8 @@ textarea.ont-purpose { resize: vertical; min-height: 46px; color: var(--dsw-alia
 .ont-help-pop { position: absolute; top: 22px; left: 0; z-index: 30; width: 330px; padding: 9px 11px;
   background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l2);
   border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / .35);
-  color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 1.5; }
+  color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 1.5;
+  text-transform: none; letter-spacing: normal; font-weight: 400; }
 .ont-right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .ont-table { width: 100%; border-collapse: collapse; }
 .ont-table th { font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase;
@@ -107,17 +114,21 @@ textarea.ont-purpose { resize: vertical; min-height: 46px; color: var(--dsw-alia
   padding: 3px 10px; }
 .ont-dd.add .ont-dd-btn:hover:not(:disabled) { color: var(--dsw-alias-label-primary);
   border-color: var(--dsw-alias-brand-primary); }
-.ont-rnamebox { display: block; min-width: 110px; }
-.ont-rename { width: 100%; min-width: 90px; font-family: ui-monospace, "JetBrains Mono", monospace;
-  font-size: 11.5px; font-weight: 500; color: var(--dsw-alias-label-primary); background: transparent;
-  border: 1px solid transparent; border-bottom: 1px dashed var(--dsw-alias-border-l2);
-  border-radius: 5px; padding: 1px 4px; }
-.ont-rename:hover:not(:disabled) { border-color: var(--dsw-alias-border-l1);
+.ont-namebox { display: block; min-width: 0; }
+.ont-namebox.ont-rename { min-width: 110px; }
+.ont-namebox.ont-lrename { flex: 1; min-width: 70px; }
+.ont-namefield { width: 100%; font: inherit; color: var(--dsw-alias-label-primary);
+  background: transparent; border: 1px solid transparent;
+  border-bottom: 1px dashed var(--dsw-alias-border-l2); border-radius: 5px; padding: 1px 4px; }
+.ont-namebox.ont-rename .ont-namefield { min-width: 90px;
+  font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 500; }
+.ont-namebox.ont-lrename .ont-namefield { font-size: 13px; font-weight: 500; }
+.ont-namefield:hover:not(:disabled) { border-color: var(--dsw-alias-border-l1);
   border-bottom-style: solid; }
-.ont-rename:focus-visible { outline: none; border-color: var(--dsw-alias-brand-primary);
+.ont-namefield:focus-visible { outline: none; border-color: var(--dsw-alias-brand-primary);
   background: var(--dsw-alias-bg-layer-2); }
-.ont-rename:disabled { opacity: .7; cursor: default; }
-.ont-rename[aria-invalid="true"] { border-color: var(--dsw-alias-state-error-primary); }
+.ont-namefield:disabled { opacity: .7; cursor: default; }
+.ont-namefield[aria-invalid="true"] { border-color: var(--dsw-alias-state-error-primary); }
 .ont-rused { display: block; color: var(--dsw-alias-label-tertiary); font-size: 10.5px;
   margin: 2px 0 0 5px; }
 .ont-name-error { display: block; color: var(--dsw-alias-state-error-primary); font-size: 10.5px;

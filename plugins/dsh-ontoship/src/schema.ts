@@ -172,7 +172,8 @@ function normalizeRoutes(raw: unknown, v: Violations): Route[] {
       return
     }
     checkKeys(entry, ['name', 'provider', 'model', 'effort', 'family', 'peak', 'peak_target'], path, v, at)
-    const name = requiredString(entry.name, `${path}.name`, v, `${at}, имя`, NAME, NAME_RULE)
+    const entered = typeof entry.name === 'string' && entry.name !== '' ? ` («${entry.name}»)` : ''
+    const name = requiredString(entry.name, `${path}.name`, v, `${at}${entered}, имя`, NAME, NAME_RULE)
     const where = name === '' ? at : `Маршрут «${name}»`
     if (name !== '') {
       if (seen.has(name)) {
@@ -235,8 +236,8 @@ function normalizeLayouts(raw: unknown, v: Violations): Layout[] {
       )
       return
     }
-    checkKeys(entry, ['name', 'active', 'purpose', 'pool', 'roles'], path, v, at)
-    const name = requiredString(entry.name, `${path}.name`, v, `${at}, имя`, NAME, NAME_RULE)
+    const entered = typeof entry.name === 'string' && entry.name !== '' ? ` («${entry.name}»)` : ''
+    const name = requiredString(entry.name, `${path}.name`, v, `${at}${entered}, имя`, NAME, NAME_RULE)
     const where = name === '' ? at : `Раскладка «${name}»`
     if (name !== '') {
       if (seen.has(name)) {

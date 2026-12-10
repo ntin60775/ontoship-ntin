@@ -17,9 +17,11 @@ import { PANEL_READ, PANEL_WRITE } from '../src/protocol.ts'
 import { resolveRole } from '../src/resolve.ts'
 import { activeLayout, validateLayouts } from '../src/schema.ts'
 import type { LayoutsState } from '../src/types.ts'
+import { addLayout, removeLayout, renameLayout, type EditableLayoutRow } from '../src/layout-edit.ts'
 import {
   addRoute,
   removeRoute,
+  renameRoute,
   routeEditProblem,
   routeEditsProblem,
   type RoutedDocument,
@@ -702,4 +704,52 @@ test('a renamed route is still checked against its own last-read fields', () => 
   assert.deepEqual(problems, [
     'маршрут «q38-new»: смена провайдера или модели требует указать семейство: оно не выводится из идентификатора модели',
   ])
+})
+
+test('a layout added and another removed through the panel land in the file', (t) => {
+  const { loader, state } = commentedLoader(t)
+  const document = mutableDocument(state) as unknown as { layouts: EditableLayoutRow[] }
+
+  const name = addLayout(document)
+  assert.equal(name, 'layout-1')
+  removeLayout(document, 'crisis-dry')
+
+  writeLayouts(loader, document, state.hash)
+  const after = readFileSync(loader.layoutsPath, 'utf8')
+
+  assert.match(after, /- name: layout-1/)
+  assert.doesNotMatch(after, /- name: crisis-dry/)
+  for (const comment of [
+    '# Раскладки Онтошип: файл с комментариями оператора',
+    '# председатель ниже',
+    '# председатель',
+  ]) {
+    assert.ok(after.includes(comment), `comment lost: ${comment}`)
+  }
+
+  const reloaded = validateLayouts(parse(after))
+  assert.deepEqual(reloaded.layouts.map(layout => layout.name), ['fresh', 'crisis', 'layout-1'])
+  assert.equal(reloaded.layouts.filter(layout => layout.active).length, 1)
+  assert.equal(activeLayout(reloaded).name, 'layout-1')
+  assert.deepEqual(activeLayout(reloaded).pool, reloaded.layouts[0]!.pool)
+  assert.deepEqual(activeLayout(reloaded).roles, reloaded.layouts[0]!.roles)
+})
+
+test('a renamed route and layout keep the comments inside their blocks', (t) => {
+  const { loader, state } = commentedLoader(t)
+  const document = mutableDocument(state) as unknown as RoutedDocument & { layouts: EditableLayoutRow[] }
+
+  assert.equal(renameRoute(document, 'q38', 'q38-new'), true)
+  assert.equal(renameLayout(document, 'fresh', 'fresh-2'), true)
+  writeLayouts(loader, document, state.hash)
+  const after = readFileSync(loader.layoutsPath, 'utf8')
+
+  for (const comment of ['# провайдер q38', '# председатель ниже', '# председатель']) {
+    assert.ok(after.includes(comment), `comment lost on rename: ${comment}`)
+  }
+  const reloaded = validateLayouts(parse(after))
+  assert.equal(reloaded.routes.some(route => route.name === 'q38-new'), true)
+  assert.equal(reloaded.layouts.some(layout => layout.name === 'fresh-2'), true)
+  assert.equal(reloaded.routes.some(route => route.name === 'q38'), false)
+  assert.equal(reloaded.layouts.some(layout => layout.name === 'fresh'), false)
 })

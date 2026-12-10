@@ -104,6 +104,41 @@ function panelProblems(details) {
   return raw.filter((item) => typeof item === "string" && item.length > 0);
 }
 
+// src/layout-edit.ts
+function nextLayoutName(taken) {
+  for (let index = 1; ; index++) {
+    const name = `layout-${index}`;
+    if (!taken.includes(name)) return name;
+  }
+}
+function addLayout(document2) {
+  const source = document2.layouts.find((layout) => layout.active) ?? document2.layouts[0];
+  const name = nextLayoutName(document2.layouts.map((layout) => layout.name));
+  for (const layout of document2.layouts) layout.active = false;
+  document2.layouts.push({
+    name,
+    active: true,
+    pool: source === void 0 ? [] : [...source.pool],
+    roles: source === void 0 ? {} : { ...source.roles }
+  });
+  return name;
+}
+function renameLayout(document2, from, to) {
+  const layout = document2.layouts.find((candidate) => candidate.name === from);
+  if (layout === void 0 || from === to) return false;
+  if (document2.layouts.some((candidate) => candidate.name === to)) return false;
+  layout.name = to;
+  return true;
+}
+function removeLayout(document2, name) {
+  if (document2.layouts.length === 1) return false;
+  const index = document2.layouts.findIndex((layout) => layout.name === name);
+  if (index < 0) return false;
+  const [removed] = document2.layouts.splice(index, 1);
+  if (removed?.active === true) document2.layouts[0].active = true;
+  return true;
+}
+
 // src/route-edit.ts
 var FIELD_LABEL = {
   provider: "\u041F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440",
@@ -204,20 +239,26 @@ var PANEL_CSS = `
   border-bottom: 1px solid var(--dsw-alias-border-l1); display: flex; align-items: center; gap: 8px; }
 .ont-card h2 .cnt { margin-left: auto; text-transform: none; letter-spacing: 0;
   color: var(--dsw-alias-label-tertiary); font-weight: 400; font-size: 11px; }
+.ont-layout-note { padding: 0 13px 10px; color: var(--dsw-alias-label-secondary); font-size: 11.5px;
+  line-height: 1.4; }
 .ont-presets { padding: 6px; display: flex; flex-direction: column; gap: 2px; }
 .ont-preset { padding: 8px 9px; border-radius: 7px; }
 .ont-preset:hover { background: var(--dsw-alias-interactive-bg-hover); }
 .ont-preset.active { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent);
   box-shadow: inset 2px 0 0 var(--dsw-alias-brand-primary); }
-.ont-preset-head { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left;
-  font: inherit; color: inherit; background: transparent; border: 0; padding: 0; cursor: pointer; }
-.ont-preset-head:disabled { cursor: default; }
+.ont-preset-row { display: flex; align-items: center; gap: 8px; }
+.ont-preset-mark { flex: none; display: flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; padding: 0; background: transparent; border: 0; cursor: pointer; }
+.ont-preset-mark:disabled { cursor: default; }
+.ont-preset-mark:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: 1px; border-radius: 50%; }
 .ont-preset .mark { width: 14px; height: 14px; border-radius: 50%;
   border: 1px solid var(--dsw-alias-label-tertiary); flex: none; }
+.ont-preset:hover .ont-preset-mark:not(:disabled) .mark { border-color: var(--dsw-alias-brand-primary); }
 .ont-preset.active .mark { border-color: var(--dsw-alias-brand-primary);
   background: var(--dsw-alias-brand-primary); box-shadow: inset 0 0 0 3px var(--dsw-alias-bg-layer-1); }
-.ont-preset .name { font-weight: 500; }
-.ont-preset .tag { margin-left: auto; font-size: 10.5px; color: var(--dsw-alias-brand-primary); }
+.ont-preset .tag { margin-left: auto; font-size: 10.5px; color: var(--dsw-alias-brand-primary);
+  white-space: nowrap; }
 .ont-purpose { display: block; width: 100%; margin-top: 4px; font: inherit; font-size: 11.5px;
   line-height: 1.45; text-align: left; color: var(--dsw-alias-label-secondary);
   background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 3px 5px; }
@@ -236,7 +277,8 @@ textarea.ont-purpose { resize: vertical; min-height: 46px; color: var(--dsw-alia
 .ont-help-pop { position: absolute; top: 22px; left: 0; z-index: 30; width: 330px; padding: 9px 11px;
   background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l2);
   border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / .35);
-  color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 1.5; }
+  color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 1.5;
+  text-transform: none; letter-spacing: normal; font-weight: 400; }
 .ont-right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .ont-table { width: 100%; border-collapse: collapse; }
 .ont-table th { font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase;
@@ -286,17 +328,21 @@ textarea.ont-purpose { resize: vertical; min-height: 46px; color: var(--dsw-alia
   padding: 3px 10px; }
 .ont-dd.add .ont-dd-btn:hover:not(:disabled) { color: var(--dsw-alias-label-primary);
   border-color: var(--dsw-alias-brand-primary); }
-.ont-rnamebox { display: block; min-width: 110px; }
-.ont-rename { width: 100%; min-width: 90px; font-family: ui-monospace, "JetBrains Mono", monospace;
-  font-size: 11.5px; font-weight: 500; color: var(--dsw-alias-label-primary); background: transparent;
-  border: 1px solid transparent; border-bottom: 1px dashed var(--dsw-alias-border-l2);
-  border-radius: 5px; padding: 1px 4px; }
-.ont-rename:hover:not(:disabled) { border-color: var(--dsw-alias-border-l1);
+.ont-namebox { display: block; min-width: 0; }
+.ont-namebox.ont-rename { min-width: 110px; }
+.ont-namebox.ont-lrename { flex: 1; min-width: 70px; }
+.ont-namefield { width: 100%; font: inherit; color: var(--dsw-alias-label-primary);
+  background: transparent; border: 1px solid transparent;
+  border-bottom: 1px dashed var(--dsw-alias-border-l2); border-radius: 5px; padding: 1px 4px; }
+.ont-namebox.ont-rename .ont-namefield { min-width: 90px;
+  font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 500; }
+.ont-namebox.ont-lrename .ont-namefield { font-size: 13px; font-weight: 500; }
+.ont-namefield:hover:not(:disabled) { border-color: var(--dsw-alias-border-l1);
   border-bottom-style: solid; }
-.ont-rename:focus-visible { outline: none; border-color: var(--dsw-alias-brand-primary);
+.ont-namefield:focus-visible { outline: none; border-color: var(--dsw-alias-brand-primary);
   background: var(--dsw-alias-bg-layer-2); }
-.ont-rename:disabled { opacity: .7; cursor: default; }
-.ont-rename[aria-invalid="true"] { border-color: var(--dsw-alias-state-error-primary); }
+.ont-namefield:disabled { opacity: .7; cursor: default; }
+.ont-namefield[aria-invalid="true"] { border-color: var(--dsw-alias-state-error-primary); }
 .ont-rused { display: block; color: var(--dsw-alias-label-tertiary); font-size: 10.5px;
   margin: 2px 0 0 5px; }
 .ont-name-error { display: block; color: var(--dsw-alias-state-error-primary); font-size: 10.5px;
@@ -471,11 +517,22 @@ function Dropdown({ label, value, choices, placeholder, disabled, title, classNa
     }
   );
 }
-function RouteName({ name, usedBy: usedBy2, editable, focus, onRename }) {
+function NameField({ label, name, className, editable, focus, hint, title, duplicate, onRename }) {
   const [value, setValue] = (0, import_react.useState)(name);
   const [problem, setProblem] = (0, import_react.useState)(void 0);
   const cancelled = (0, import_react.useRef)(false);
-  (0, import_react.useEffect)(() => setValue(name), [name]);
+  const input = (0, import_react.useRef)(null);
+  (0, import_react.useEffect)(() => {
+    setValue(name);
+    setProblem(void 0);
+    cancelled.current = false;
+  }, [name]);
+  (0, import_react.useEffect)(() => {
+    const node = input.current;
+    if (focus === void 0 || node === null) return;
+    node.focus();
+    if (focus === "select") node.select();
+  }, [focus]);
   function commit() {
     const next = value.trim();
     if (cancelled.current) {
@@ -491,23 +548,23 @@ function RouteName({ name, usedBy: usedBy2, editable, focus, onRename }) {
     }
     if (!onRename(name, next)) {
       setValue(name);
-      setProblem("\u0438\u043C\u044F \u0443\u0436\u0435 \u0437\u0430\u043D\u044F\u0442\u043E \u0434\u0440\u0443\u0433\u0438\u043C \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u043E\u043C");
+      setProblem(`\u0438\u043C\u044F \u0443\u0436\u0435 \u0437\u0430\u043D\u044F\u0442\u043E ${duplicate}`);
       return;
     }
     setValue(next);
     setProblem(void 0);
   }
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ont-rnamebox", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: `ont-namebox ${className}`, children: [
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
       "input",
       {
-        className: "ont-rename",
+        ref: input,
+        className: "ont-namefield",
         value,
         disabled: !editable,
-        autoFocus: focus,
-        "aria-label": `\u0438\u043C\u044F \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430 ${name}`,
+        "aria-label": `${label} ${name}`,
         "aria-invalid": problem !== void 0,
-        title: "\u0438\u043C\u044F \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430 \u2014 \u0438\u0434\u0435\u043D\u0442\u0438\u0444\u0438\u043A\u0430\u0442\u043E\u0440: \u043F\u0443\u043B, \u0440\u043E\u043B\u0438 \u0438 \u043F\u0438\u043A\u043E\u0432\u044B\u0439 \u0434\u0432\u043E\u0439\u043D\u0438\u043A \u0441\u0441\u044B\u043B\u0430\u044E\u0442\u0441\u044F \u043D\u0430 \u043D\u0435\u0433\u043E; \u043F\u0435\u0440\u0435\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u0438\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u0438\u0442 \u0441\u0441\u044B\u043B\u043A\u0438",
+        title,
         onChange: (event) => {
           setValue(event.target.value);
           setProblem(void 0);
@@ -515,7 +572,7 @@ function RouteName({ name, usedBy: usedBy2, editable, focus, onRename }) {
         onBlur: commit,
         onKeyDown: (event) => {
           if (event.key === "Enter") {
-            event.currentTarget.blur();
+            commit();
           } else if (event.key === "Escape") {
             cancelled.current = true;
             setValue(name);
@@ -524,7 +581,7 @@ function RouteName({ name, usedBy: usedBy2, editable, focus, onRename }) {
         }
       }
     ),
-    problem === void 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ont-rused", children: usedBy2 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ont-name-error", role: "alert", children: problem })
+    problem !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ont-name-error", role: "alert", children: problem }) : hint === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ont-rused", children: hint })
   ] });
 }
 function clone(value) {
@@ -633,6 +690,8 @@ function LayoutsPage({ api }) {
   const [savedAt, setSavedAt] = (0, import_react.useState)(void 0);
   const [purposeEdit, setPurposeEdit] = (0, import_react.useState)(void 0);
   const [focusRoute, setFocusRoute] = (0, import_react.useState)(void 0);
+  const [focusLayout, setFocusLayout] = (0, import_react.useState)(void 0);
+  const [layoutNote, setLayoutNote] = (0, import_react.useState)(void 0);
   const busyRef = (0, import_react.useRef)(false);
   const mounted = (0, import_react.useRef)(true);
   const lastWrite = (0, import_react.useRef)(0);
@@ -693,6 +752,7 @@ function LayoutsPage({ api }) {
       setEditor(editorOf(written));
       setReadError(void 0);
       setSavedAt(currentClock(written.now, written.displayZone));
+      setLayoutNote(void 0);
     } catch (cause) {
       if (!mounted.current) return;
       setSaveError(noticeOf(cause, "save"));
@@ -722,6 +782,7 @@ function LayoutsPage({ api }) {
     setSaveError(void 0);
     setSavedAt(void 0);
     setPurposeEdit(void 0);
+    setLayoutNote(void 0);
   }
   const doc = editor?.draft;
   const active = doc?.layouts.find((layout) => layout.active);
@@ -744,11 +805,62 @@ function LayoutsPage({ api }) {
     if (focusRoute === void 0) return;
     setFocusRoute(void 0);
   }, [focusRoute]);
+  (0, import_react.useEffect)(() => {
+    if (focusLayout === void 0) return;
+    setFocusLayout(void 0);
+  }, [focusLayout]);
   function activateLayout(name) {
     if (active?.name === name) return;
     change((document2) => {
       for (const layout of document2.layouts) layout.active = layout.name === name;
     });
+    setLayoutNote(void 0);
+  }
+  function addLayoutRow() {
+    if (editor === void 0) return;
+    const name = nextLayoutName(editor.draft.layouts.map((layout) => layout.name));
+    change((document2) => {
+      addLayout(document2);
+    });
+    setFocusLayout({ name, mode: "select" });
+    setLayoutNote(void 0);
+  }
+  function renameLayoutName(from, to) {
+    if (editor === void 0 || editor.draft.layouts.some((layout) => layout.name === to)) return false;
+    setEditor((current) => {
+      if (current === void 0) return current;
+      const draft = clone(current.draft);
+      if (!renameLayout(draft, from, to)) return current;
+      return { ...current, draft };
+    });
+    if (purposeEdit === from) setPurposeEdit(to);
+    setSaveError(void 0);
+    setSavedAt(void 0);
+    setLayoutNote(void 0);
+    return true;
+  }
+  function removeLayoutRow(name) {
+    if (editor === void 0) return;
+    const layouts = editor.draft.layouts;
+    const index = layouts.findIndex((layout) => layout.name === name);
+    const removed = layouts[index];
+    const remaining = layouts.filter((layout) => layout.name !== name);
+    if (removed === void 0 || remaining.length === 0) return;
+    setEditor((current) => {
+      if (current === void 0) return current;
+      const draft = clone(current.draft);
+      if (!removeLayout(draft, name)) return current;
+      return { ...current, draft };
+    });
+    if (purposeEdit === name) setPurposeEdit(void 0);
+    setSaveError(void 0);
+    setSavedAt(void 0);
+    const nowActive = removed.active ? remaining[0] : void 0;
+    setLayoutNote(
+      `\u0420\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0430 \xAB${name}\xBB \u0443\u0434\u0430\u043B\u0435\u043D\u0430 \u0438\u0437 \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A\u0430${nowActive === void 0 ? "" : ` \xB7 \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0439 \u0441\u0442\u0430\u043B\u0430 \xAB${nowActive.name}\xBB`}.`
+    );
+    const neighbour = remaining[Math.min(index, remaining.length - 1)];
+    if (neighbour !== void 0) setFocusLayout({ name: neighbour.name, mode: "caret" });
   }
   function setRoleRoute(role, value) {
     change((document2) => {
@@ -874,27 +986,69 @@ function LayoutsPage({ api }) {
       doc === void 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ont-empty", children: readError === void 0 ? "\u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043E\u043A\u2026" : "\u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438 \u043D\u0435 \u043E\u0442\u043A\u0440\u044B\u0442\u044B \u2014 \u0441\u043C. \u043E\u0448\u0438\u0431\u043A\u0443 \u0432\u044B\u0448\u0435" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-grid", children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-card", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "\u0420\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438 \u041E\u043D\u0442\u043E\u0448\u0438\u043F" }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ont-presets", children: doc.layouts.map((layout) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", { children: [
+              "\u0420\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438 \u041E\u043D\u0442\u043E\u0448\u0438\u043F",
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Hint, { label: "\u0447\u0442\u043E \u0434\u0435\u043B\u0430\u0435\u0442 \xAB+ \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0430\xBB \u0438 \u043A\u0430\u043A \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0430\u043A\u0442\u0438\u0432\u043D\u0443\u044E", children: "\u041D\u043E\u0432\u0430\u044F \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0430 \u2014 \u043A\u043E\u043F\u0438\u044F \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0439: \u043F\u0443\u043B \u0438 \u0442\u0430\u0431\u043B\u0438\u0446\u0430 \u0440\u043E\u043B\u0435\u0439 \u043D\u0430\u0441\u043B\u0435\u0434\u0443\u044E\u0442\u0441\u044F, \u0438\u043C\u044F \u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E layout-1, layout-2, \u2026, \u043A\u043E\u043F\u0438\u044F \u0441\u0440\u0430\u0437\u0443 \u0430\u043A\u0442\u0438\u0432\u043D\u0430 \u0432 \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A\u0435. \u0421\u0434\u0435\u043B\u0430\u0442\u044C \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0439 \u2014 \u043A\u0440\u0443\u0436\u043E\u043A \u0441\u043B\u0435\u0432\u0430 \u043E\u0442 \u0438\u043C\u0435\u043D\u0438; \u043F\u043E\u0441\u043B\u0435 \xAB\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C\xBB \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0430\u044F \u0441\u0431\u043E\u0440\u043A\u0430 \u0431\u0435\u0440\u0451\u0442 \u043F\u0443\u043B \u0438 \u0440\u043E\u043B\u0438 \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0439 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438. \u0414\u0430\u043B\u044C\u0448\u0435 \u043F\u0440\u0430\u0432\u044C\u0442\u0435 \u0438\u043C\u044F, \u043F\u0443\u043B, \u0440\u043E\u043B\u0438 \u0438 \u043D\u0430\u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435; \u0444\u0430\u0439\u043B \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u043E \xAB\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C\xBB. \u0415\u0434\u0438\u043D\u0441\u0442\u0432\u0435\u043D\u043D\u0443\u044E \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0443 \u0443\u0434\u0430\u043B\u0438\u0442\u044C \u043D\u0435\u043B\u044C\u0437\u044F, \u0443 \u0443\u0434\u0430\u043B\u0451\u043D\u043D\u043E\u0439 \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0439 \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0441\u0442\u044C \u043F\u0435\u0440\u0435\u0445\u043E\u0434\u0438\u0442 \u043F\u0435\u0440\u0432\u043E\u0439 \u043E\u0441\u0442\u0430\u0432\u0448\u0435\u0439\u0441\u044F." }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "cnt", children: doc.layouts.length }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                "button",
+                {
+                  type: "button",
+                  className: "ont-addroute",
+                  disabled: !editable,
+                  "aria-label": "\u0434\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0443 \u2014 \u043A\u043E\u043F\u0438\u044E \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0439",
+                  title: "\u043A\u043E\u043F\u0438\u044F \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0439 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438: \u043F\u0443\u043B \u0438 \u0440\u043E\u043B\u0438 \u043D\u0430\u0441\u043B\u0435\u0434\u0443\u044E\u0442\u0441\u044F, \u043A\u043E\u043F\u0438\u044F \u0441\u0440\u0430\u0437\u0443 \u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0441\u044F \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0439",
+                  onClick: addLayoutRow,
+                  children: "+ \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0430"
+                }
+              )
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ont-presets", children: doc.layouts.map((layout, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
               "div",
               {
                 className: `ont-preset${layout.active ? " active" : ""}`,
                 children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
-                    "button",
-                    {
-                      type: "button",
-                      className: "ont-preset-head",
-                      "aria-pressed": layout.active,
-                      disabled: !editable,
-                      onClick: () => activateLayout(layout.name),
-                      children: [
-                        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "mark" }),
-                        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "name", children: layout.name }),
-                        layout.active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "tag", children: "\u0430\u043A\u0442\u0438\u0432\u0435\u043D" })
-                      ]
-                    }
-                  ),
+                  /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-preset-row", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                      "button",
+                      {
+                        type: "button",
+                        className: "ont-preset-mark",
+                        "aria-pressed": layout.active,
+                        "aria-label": layout.active ? `\u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0430 ${layout.name} \u0443\u0436\u0435 \u0430\u043A\u0442\u0438\u0432\u043D\u0430` : `\u0441\u0434\u0435\u043B\u0430\u0442\u044C \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0439 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0443 ${layout.name}`,
+                        title: layout.active ? "\u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0430 \u0443\u0436\u0435 \u0430\u043A\u0442\u0438\u0432\u043D\u0430" : "\u0441\u0434\u0435\u043B\u0430\u0442\u044C \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0439: \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0430\u044F \u0441\u0431\u043E\u0440\u043A\u0430 \u0432\u043E\u0437\u044C\u043C\u0451\u0442 \u043F\u0443\u043B \u0438 \u0440\u043E\u043B\u0438 \u044D\u0442\u043E\u0439 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438",
+                        disabled: !editable || layout.active,
+                        onClick: () => activateLayout(layout.name),
+                        children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "mark" })
+                      }
+                    ),
+                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                      NameField,
+                      {
+                        label: "\u0438\u043C\u044F \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438",
+                        name: layout.name,
+                        className: "ont-lrename",
+                        editable,
+                        focus: focusLayout?.name === layout.name ? focusLayout.mode : void 0,
+                        duplicate: "\u0434\u0440\u0443\u0433\u043E\u0439 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u043E\u0439",
+                        title: "\u0438\u043C\u044F \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438 \u043F\u0440\u0430\u0432\u0438\u0442\u0441\u044F \u0437\u0434\u0435\u0441\u044C: Enter \u0438\u043B\u0438 \u0443\u0445\u043E\u0434 \u0438\u0437 \u043F\u043E\u043B\u044F \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u044E\u0442 \u0435\u0433\u043E \u0432 \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A\u0435, Escape \u043E\u0442\u043C\u0435\u043D\u044F\u0435\u0442",
+                        onRename: renameLayoutName
+                      }
+                    ),
+                    layout.active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "tag", children: "\u0430\u043A\u0442\u0438\u0432\u0435\u043D" }),
+                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                      "button",
+                      {
+                        type: "button",
+                        className: "ont-del",
+                        disabled: !editable || doc.layouts.length === 1,
+                        "aria-label": `\u0443\u0434\u0430\u043B\u0438\u0442\u044C \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0443 ${layout.name}`,
+                        title: doc.layouts.length === 1 ? "\u0435\u0434\u0438\u043D\u0441\u0442\u0432\u0435\u043D\u043D\u0443\u044E \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0443 \u0443\u0434\u0430\u043B\u0438\u0442\u044C \u043D\u0435\u043B\u044C\u0437\u044F" : "\u0443\u0434\u0430\u043B\u0438\u0442\u044C \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0443 \u0438\u0437 \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A\u0430; \u0444\u0430\u0439\u043B \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u043E \xAB\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C\xBB",
+                        onClick: () => removeLayoutRow(layout.name),
+                        children: "\xD7"
+                      }
+                    )
+                  ] }),
                   purposeEdit === layout.name ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
                     "textarea",
                     {
@@ -928,8 +1082,9 @@ function LayoutsPage({ api }) {
                   )
                 ]
               },
-              layout.name
-            )) })
+              index
+            )) }),
+            layoutNote !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ont-layout-note", role: "status", children: layoutNote })
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ont-right", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-card", children: [
             /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", { children: [
@@ -1030,12 +1185,16 @@ function LayoutsPage({ api }) {
               const twins = twinNames(route, routes);
               return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
                 /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-                  RouteName,
+                  NameField,
                   {
+                    label: "\u0438\u043C\u044F \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430",
                     name: route.name,
-                    usedBy: usedBy(route.name, doc.layouts, routes),
+                    className: "ont-rename",
                     editable,
-                    focus: route.name === focusRoute,
+                    focus: route.name === focusRoute ? "select" : void 0,
+                    hint: usedBy(route.name, doc.layouts, routes),
+                    duplicate: "\u0434\u0440\u0443\u0433\u0438\u043C \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u043E\u043C",
+                    title: "\u0438\u043C\u044F \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430 \u2014 \u0438\u0434\u0435\u043D\u0442\u0438\u0444\u0438\u043A\u0430\u0442\u043E\u0440: \u043F\u0443\u043B, \u0440\u043E\u043B\u0438 \u0438 \u043F\u0438\u043A\u043E\u0432\u044B\u0439 \u0434\u0432\u043E\u0439\u043D\u0438\u043A \u0441\u0441\u044B\u043B\u0430\u044E\u0442\u0441\u044F \u043D\u0430 \u043D\u0435\u0433\u043E; \u043F\u0435\u0440\u0435\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u0438\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u0438\u0442 \u0441\u0441\u044B\u043B\u043A\u0438",
                     onRename: renameRouteName
                   }
                 ) }),

@@ -11,6 +11,12 @@ import type { ReactElement, ReactNode } from 'react'
 import type { PanelSnapshot } from '../src/panel.ts'
 import { panelErrorTitle, panelProblems, type PanelAction } from '../src/panel-messages.ts'
 import {
+  addLayout as addLayoutToDocument,
+  nextLayoutName,
+  removeLayout as removeLayoutFromDocument,
+  renameLayout as renameLayoutInDocument,
+} from '../src/layout-edit.ts'
+import {
   addRoute as addRouteToDocument,
   nextRouteName,
   removeRoute as removeRouteFromDocument,
@@ -215,22 +221,40 @@ function Dropdown({ label, value, choices, placeholder, disabled, title, classNa
 }
 
 /**
- * A route's name as an editable identifier: the pools, roles and peak targets
- * reference it, so the rename is committed on Enter or blur and the parent
- * carries every reference with it. Escape puts the file's name back.
+ * An editable name for a route or a layout. Enter or leaving the field commits,
+ * Escape cancels; a taken name is refused here because two rows with one name
+ * would make the next edit land in the wrong row. The route variant shows where
+ * the route is used under the field. `focus` lets a caller put the caret into a
+ * freshly added row (selecting the generated name) or into the row that took a
+ * deleted one's place (keeping the text unselected).
  */
-function RouteName({ name, usedBy, editable, focus, onRename }: {
+function NameField({ label, name, className, editable, focus, hint, title, duplicate, onRename }: {
+  readonly label: string
   readonly name: string
-  readonly usedBy: string
+  readonly className: string
   readonly editable: boolean
-  readonly focus: boolean
+  readonly focus?: 'select' | 'caret'
+  readonly hint?: string
+  readonly title: string
+  readonly duplicate: string
   readonly onRename: (from: string, to: string) => boolean
 }): ReactElement {
   const [value, setValue] = useState(name)
   const [problem, setProblem] = useState<string | undefined>(undefined)
   /** Escape asks the commit that follows the blur to do nothing. */
   const cancelled = useRef(false)
-  useEffect(() => setValue(name), [name])
+  const input = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    setValue(name)
+    setProblem(undefined)
+    cancelled.current = false
+  }, [name])
+  useEffect(() => {
+    const node = input.current
+    if (focus === undefined || node === null) return
+    node.focus()
+    if (focus === 'select') node.select()
+  }, [focus])
 
   function commit(): void {
     const next = value.trim()
@@ -247,7 +271,7 @@ function RouteName({ name, usedBy, editable, focus, onRename }: {
     }
     if (!onRename(name, next)) {
       setValue(name)
-      setProblem('имя уже занято другим маршрутом')
+      setProblem(`имя уже занято ${duplicate}`)
       return
     }
     setValue(next)
@@ -255,15 +279,15 @@ function RouteName({ name, usedBy, editable, focus, onRename }: {
   }
 
   return (
-    <span className="ont-rnamebox">
+    <span className={`ont-namebox ${className}`}>
       <input
-        className="ont-rename"
+        ref={input}
+        className="ont-namefield"
         value={value}
         disabled={!editable}
-        autoFocus={focus}
-        aria-label={`имя маршрута ${name}`}
+        aria-label={`${label} ${name}`}
         aria-invalid={problem !== undefined}
-        title="имя маршрута — идентификатор: пул, роли и пиковый двойник ссылаются на него; переименование переносит ссылки"
+        title={title}
         onChange={(event) => {
           setValue(event.target.value)
           setProblem(undefined)
@@ -271,7 +295,7 @@ function RouteName({ name, usedBy, editable, focus, onRename }: {
         onBlur={commit}
         onKeyDown={(event) => {
           if (event.key === 'Enter') {
-            event.currentTarget.blur()
+            commit()
           } else if (event.key === 'Escape') {
             cancelled.current = true
             setValue(name)
@@ -279,9 +303,9 @@ function RouteName({ name, usedBy, editable, focus, onRename }: {
           }
         }}
       />
-      {problem === undefined
-        ? <span className="ont-rused">{usedBy}</span>
-        : <span className="ont-name-error" role="alert">{problem}</span>}
+      {problem !== undefined
+        ? <span className="ont-name-error" role="alert">{problem}</span>
+        : hint === undefined ? null : <span className="ont-rused">{hint}</span>}
     </span>
   )
 }
@@ -437,13 +461,20 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
   const [savedAt, setSavedAt] = useState<string | undefined>(undefined)
   /** The layout whose purpose line is open for editing. */
   const [purposeEdit, setPurposeEdit] = useState<string | undefined>(undefined)
-  /** The just-added route whose name input takes focus. */
+  /** The just-added route whose name input takes focus, selecting the generated name. */
   const [focusRoute, setFocusRoute] = useState<string | undefined>(undefined)
+  /** Where the caret goes after a layout is added (select the name) or removed (keep it). */
+  const [focusLayout, setFocusLayout] = useState<{
+    readonly name: string
+    readonly mode: 'select' | 'caret'
+  } | undefined>(undefined)
+  /** What the last layout removal did, said inside the card. */
+  const [layoutNote, setLayoutNote] = useState<string | undefined>(undefined)
   const busyRef = useRef(false)
   const mounted = useRef(true)
   /** When the last accepted write landed; a read that began before it is stale. */
   const lastWrite = useRef(0)
-  /** The add control that takes focus after a route is removed. */
+  /** The add controls that take focus after a row is removed. */
   const addRouteButton = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -508,6 +539,7 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
       setEditor(editorOf(written))
       setReadError(undefined)
       setSavedAt(currentClock(written.now, written.displayZone))
+      setLayoutNote(undefined)
     } catch (cause) {
       if (!mounted.current) return
       setSaveError(noticeOf(cause, 'save'))
@@ -543,6 +575,7 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
     setSaveError(undefined)
     setSavedAt(undefined)
     setPurposeEdit(undefined)
+    setLayoutNote(undefined)
   }
 
   const doc = editor?.draft
@@ -570,12 +603,70 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
     if (focusRoute === undefined) return
     setFocusRoute(undefined)
   }, [focusRoute])
+  useEffect(() => {
+    if (focusLayout === undefined) return
+    setFocusLayout(undefined)
+  }, [focusLayout])
 
   function activateLayout(name: string): void {
     if (active?.name === name) return
     change((document) => {
       for (const layout of document.layouts) layout.active = layout.name === name
     })
+    setLayoutNote(undefined)
+  }
+
+  function addLayoutRow(): void {
+    if (editor === undefined) return
+    const name = nextLayoutName(editor.draft.layouts.map(layout => layout.name))
+    change((document) => {
+      addLayoutToDocument(document)
+    })
+    setFocusLayout({ name, mode: 'select' })
+    setLayoutNote(undefined)
+  }
+
+  function renameLayoutName(from: string, to: string): boolean {
+    if (editor === undefined || editor.draft.layouts.some(layout => layout.name === to)) return false
+    setEditor((current) => {
+      if (current === undefined) return current
+      const draft = clone(current.draft)
+      if (!renameLayoutInDocument(draft, from, to)) return current
+      return { ...current, draft }
+    })
+    if (purposeEdit === from) setPurposeEdit(to)
+    setSaveError(undefined)
+    setSavedAt(undefined)
+    setLayoutNote(undefined)
+    return true
+  }
+
+  function removeLayoutRow(name: string): void {
+    if (editor === undefined) return
+    const layouts = editor.draft.layouts
+    const index = layouts.findIndex(layout => layout.name === name)
+    const removed = layouts[index]
+    const remaining = layouts.filter(layout => layout.name !== name)
+    // The last layout stays: the delete control is disabled and the pure edit refuses it.
+    if (removed === undefined || remaining.length === 0) return
+    setEditor((current) => {
+      if (current === undefined) return current
+      const draft = clone(current.draft)
+      if (!removeLayoutFromDocument(draft, name)) return current
+      return { ...current, draft }
+    })
+    if (purposeEdit === name) setPurposeEdit(undefined)
+    setSaveError(undefined)
+    setSavedAt(undefined)
+    const nowActive = removed.active ? remaining[0] : undefined
+    setLayoutNote(
+      `Раскладка «${name}» удалена из черновика`
+      + `${nowActive === undefined ? '' : ` · активной стала «${nowActive.name}»`}.`,
+    )
+    // The focused "×" is reused by the next row; the name field is a safe place
+    // to land, and the row that took the removed one's place is the neighbour.
+    const neighbour = remaining[Math.min(index, remaining.length - 1)]
+    if (neighbour !== undefined) setFocusLayout({ name: neighbour.name, mode: 'caret' })
   }
 
   function setRoleRoute(role: string, value: string): void {
@@ -737,24 +828,74 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
             <>
               <div className="ont-grid">
                 <div className="ont-card">
-                  <h2>Раскладки Онтошип</h2>
+                  <h2>
+                    Раскладки Онтошип
+                    <Hint label="что делает «+ раскладка» и как переключить активную">
+                      Новая раскладка — копия активной: пул и таблица ролей наследуются,
+                      имя по умолчанию layout-1, layout-2, …, копия сразу активна в черновике.
+                      Сделать активной — кружок слева от имени; после «Сохранить» следующая
+                      сборка берёт пул и роли активной раскладки. Дальше правьте имя, пул, роли
+                      и назначение; файл меняется только по «Сохранить». Единственную раскладку
+                      удалить нельзя, у удалённой активной активность переходит первой оставшейся.
+                    </Hint>
+                    <span className="cnt">{doc.layouts.length}</span>
+                    <button
+                      type="button"
+                      className="ont-addroute"
+                      disabled={!editable}
+                      aria-label="добавить раскладку — копию активной"
+                      title="копия активной раскладки: пул и роли наследуются, копия сразу становится активной"
+                      onClick={addLayoutRow}
+                    >
+                      + раскладка
+                    </button>
+                  </h2>
                   <div className="ont-presets">
-                    {doc.layouts.map(layout => (
+                    {doc.layouts.map((layout, index) => (
                       <div
-                        key={layout.name}
+                        key={index}
                         className={`ont-preset${layout.active ? ' active' : ''}`}
                       >
-                        <button
-                          type="button"
-                          className="ont-preset-head"
-                          aria-pressed={layout.active}
-                          disabled={!editable}
-                          onClick={() => activateLayout(layout.name)}
-                        >
-                          <span className="mark" />
-                          <span className="name">{layout.name}</span>
+                        <div className="ont-preset-row">
+                          <button
+                            type="button"
+                            className="ont-preset-mark"
+                            aria-pressed={layout.active}
+                            aria-label={layout.active
+                              ? `раскладка ${layout.name} уже активна`
+                              : `сделать активной раскладку ${layout.name}`}
+                            title={layout.active
+                              ? 'раскладка уже активна'
+                              : 'сделать активной: следующая сборка возьмёт пул и роли этой раскладки'}
+                            disabled={!editable || layout.active}
+                            onClick={() => activateLayout(layout.name)}
+                          >
+                            <span className="mark" />
+                          </button>
+                          <NameField
+                            label="имя раскладки"
+                            name={layout.name}
+                            className="ont-lrename"
+                            editable={editable}
+                            focus={focusLayout?.name === layout.name ? focusLayout.mode : undefined}
+                            duplicate="другой раскладкой"
+                            title="имя раскладки правится здесь: Enter или уход из поля сохраняют его в черновике, Escape отменяет"
+                            onRename={renameLayoutName}
+                          />
                           {layout.active && <span className="tag">активен</span>}
-                        </button>
+                          <button
+                            type="button"
+                            className="ont-del"
+                            disabled={!editable || doc.layouts.length === 1}
+                            aria-label={`удалить раскладку ${layout.name}`}
+                            title={doc.layouts.length === 1
+                              ? 'единственную раскладку удалить нельзя'
+                              : 'удалить раскладку из черновика; файл меняется только по «Сохранить»'}
+                            onClick={() => removeLayoutRow(layout.name)}
+                          >
+                            ×
+                          </button>
+                        </div>
                         {purposeEdit === layout.name
                           ? (
                             <textarea
@@ -790,6 +931,9 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                       </div>
                     ))}
                   </div>
+                  {layoutNote !== undefined && (
+                    <div className="ont-layout-note" role="status">{layoutNote}</div>
+                  )}
                 </div>
 
                 <div className="ont-right">
@@ -898,11 +1042,15 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                       return (
                         <tr key={index}>
                           <td>
-                            <RouteName
+                            <NameField
+                              label="имя маршрута"
                               name={route.name}
-                              usedBy={usedBy(route.name, doc.layouts, routes)}
+                              className="ont-rename"
                               editable={editable}
-                              focus={route.name === focusRoute}
+                              focus={route.name === focusRoute ? 'select' : undefined}
+                              hint={usedBy(route.name, doc.layouts, routes)}
+                              duplicate="другим маршрутом"
+                              title="имя маршрута — идентификатор: пул, роли и пиковый двойник ссылаются на него; переименование переносит ссылки"
                               onRename={renameRouteName}
                             />
                           </td>

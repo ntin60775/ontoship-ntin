@@ -252,16 +252,35 @@ function syncSeq(doc: Document, seq: YAMLSeq, current: readonly unknown[], next:
       const value = current.find(item => isNamedObject(item) && item.name === name)
       if (value !== undefined) existing.set(name, { node, value })
     }
+    // A renamed entry has no name to match, but its comments hang on the node
+    // at the same position: reuse that node when its old name left the list,
+    // so a rename carries the operator's comments instead of dropping them.
+    const nextNames = new Set(next.map(item => (item as { readonly name: string }).name))
+    const used = new Set<unknown>()
     const ordered: unknown[] = []
-    for (const item of next) {
+    for (const [index, item] of next.entries()) {
       const name = (item as { readonly name: string }).name
       const found = existing.get(name)
-      if (found === undefined) {
-        ordered.push(doc.createNode(item))
+      if (found !== undefined) {
+        used.add(found.node)
+        ordered.push(syncChild(doc, found.node, found.value, item))
+        existing.delete(name)
         continue
       }
-      ordered.push(syncChild(doc, found.node, found.value, item))
-      existing.delete(name)
+      const positionedNode = seq.items[index]
+      const positionedValue = current[index]
+      if (
+        positionedNode !== undefined
+        && !used.has(positionedNode)
+        && isNamedObject(positionedValue)
+        && nodeName(positionedNode) === positionedValue.name
+        && !nextNames.has(positionedValue.name)
+      ) {
+        used.add(positionedNode)
+        ordered.push(syncChild(doc, positionedNode, positionedValue, item))
+        continue
+      }
+      ordered.push(doc.createNode(item))
     }
     seq.items = ordered as YAMLSeq['items']
     return
