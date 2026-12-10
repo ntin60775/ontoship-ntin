@@ -9,7 +9,7 @@
 
 ## Демо-путь
 
-Открыть сайдбар — пункт «Раскладки Онтошип»; на 1920×1080 и 2560×1440
+Открыть сайдбар — пункт «Раскладки Онтошип»; на 1920×1080, 2560×1440 и 3840×2160
 таблица растянута по ширине содержимого, правые списки не обрезаны,
 горизонтальной прокрутки нет; в панели сменить
 провайдера и модель роли, семейство правится там же и не остаётся
@@ -26,7 +26,7 @@
 | К6.3 | Г6 | `tickets/delegation-presets/06-evidence/comments.log` | `probe tickets/delegation-presets/06-evidence/comments.log` | запись из панели сохраняет комментарии и форматирование файла, меняя только изменённые значения; round-trip файла с комментариями даёт побайтово тот же текст при отсутствии правок |
 | К6.4 | Г6 | `tickets/delegation-presets/06-evidence/lock.log` | `probe tickets/delegation-presets/06-evidence/lock.log` | запись держит файловую блокировку от проверки хеша до переименования; параллельная запись отвергается внятной ошибкой, файл не портится |
 | К6.5 | Г4 | `tickets/delegation-presets/06-evidence/validator.log` | `probe tickets/delegation-presets/06-evidence/validator.log` | `validate_criteria.py --check` отвергает два тикета с одним номером; в этом юните дублей нет — 001 и 01 сведены в один тикет 01 с одним evidence-каталогом |
-| К6.7 | Г6 | `tickets/delegation-presets/06-evidence/width.log` | `probe tickets/delegation-presets/06-evidence/width.log` | контент растягивается по ширине содержимого; на 1920×1080 и на 2560×1440 все элементы таблиц и форм видны целиком, правый список пикового двойника не обрезан, горизонтальной прокрутки нет; разрешения ниже 1920 не рассматриваются |
+| К6.7 | Г6 | `tickets/delegation-presets/06-evidence/width.log` | `probe tickets/delegation-presets/06-evidence/width.log` | контент растягивается по ширине содержимого без верхнего предела: на 1920×1080, 2560×1440 и 3840×2160 все элементы таблиц и форм видны целиком, правый список пикового двойника не обрезан, горизонтальной прокрутки нет, на широком экране контент не сжат в узкую колонку; разрешения ниже 1920 не рассматриваются |
 | К6.6 | Г10 | `tickets/delegation-presets/06-evidence/full-suite.log` | `probe tickets/delegation-presets/06-evidence/full-suite.log` | `npm --prefix plugins/dsh-ontoship test`, `python3 -m pytest -q` и `gitmark lint --strict` зелёные |
 
 ## Что не входит
