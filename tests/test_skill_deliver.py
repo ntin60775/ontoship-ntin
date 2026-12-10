@@ -24,6 +24,9 @@ spec: docs/plans/deliver.md#Г1 — поля акта, followups,
       журнал приёмок не ведётся, deployed.json не заводится
 spec: docs/plans/deliver.md#Г1 — решения 1, 7: носитель интента —
       скилл + строка блока; коннектор начинает ведение при отсутствующем файле
+spec: docs/plans/delegation-presets.md#Г7 — K4.3: на акте поставки deliver
+      проверяет плагин раскладок и покрытие ролей активной раскладкой и
+      называет активный профиль
 invariant: docs/reference/text-style.md#смысловое-направление — проектных
       фактов в бандле нет: абсолютные пути, имена сессий, порты, дисплеи
 invariant: docs/decisions/ontoship-core.md#одно правило качества — the
@@ -114,6 +117,22 @@ CLEANUP_NEEDLES = (
     "`removed`, путь архива, перенесённые состояния и остаточные упоминания",
 )
 
+# The plugin and coverage gate (delegation-presets ticket 04, K4.3): deliver
+# checks the layout plugin and the role coverage of the active layout, names
+# the active profile in the act, and stops before the act on a gap.
+PLUGIN_NEEDLES = (
+    "плагин раскладок",
+    "`spawn_role`",
+    "`spawn_batch_begin`",
+    "`spawn_batch_end`",
+    "`roles_check`",
+    "активный профиль",
+    "активную раскладку",
+    "покрытие ролей",
+    "непокрытые роли",
+    "`note` потребителя называет активный профиль",
+)
+
 # The act contract («Контракт акта», triage G-6/G-7): every field rule.
 CONTRACT_NEEDLES = (
     "`action` = `rollout` (свежая поставка) | `update` (обновление)",
@@ -143,6 +162,12 @@ PROJECT_FACT_RE = re.compile(
     r"|127\.0\.0\.1|localhost"
     r"|:\d{1,5}\b"
     r"|\bDISPLAY=")
+
+
+def _drop_phrase(text: str, phrase: str) -> str:
+    """Remove one wrapped phrase; the prose wraps at 80 columns."""
+    pattern = re.escape(phrase).replace("\\ ", r"\s+")
+    return re.sub(pattern, "", text, flags=re.IGNORECASE)
 
 
 def _frontmatter(text: str) -> dict[str, str]:
@@ -190,6 +215,9 @@ def _contract_errors(text: str) -> list[str]:
     for needle in PROTOCOL_NEEDLES:
         if needle not in flat:
             errors.append(f"protocol: missing {needle!r}")
+    for needle in PLUGIN_NEEDLES:
+        if needle not in flat:
+            errors.append(f"plugin: missing {needle!r}")
     for needle in CONTRACT_NEEDLES:
         if needle not in flat:
             errors.append(f"act contract: missing {needle!r}")
@@ -213,6 +241,26 @@ def test_bundle_carries_the_protocol_and_the_act_contract():
     assert SKILL.is_file(), "the deliver bundle is missing"
     assert SKILL.parent.name == "deliver", "bundle directory must match the skill name"
     assert _contract_errors(SKILL.read_text("utf-8")) == []
+
+
+def test_deliver_checks_the_plugin_and_names_the_profile():
+    """spec: docs/plans/delegation-presets.md#Г7 — K4.3: на акте поставки
+    deliver проверяет плагин раскладок и покрытие ролей активной раскладкой,
+    называет активный профиль и раскладку в акте; пробел останавливает
+    поставку до записи акта. Мутация каждого носителя краснит контракт."""
+    text = SKILL.read_text("utf-8")
+    assert _contract_errors(text) == []
+    flat = re.sub(r"\s+", " ", text)
+    for needle in PLUGIN_NEEDLES:
+        assert needle in flat, f"deliver lost {needle!r}"
+    assert "Нет хотя бы одного — громкий отказ" in flat
+    assert "останови поставку до записи акта" in flat
+
+    for needle in PLUGIN_NEEDLES:
+        mutated = _drop_phrase(text, needle)
+        assert mutated != text, f"the mutation must remove {needle!r}"
+        assert any("plugin: missing" in error
+                   for error in _contract_errors(mutated)), needle
 
 
 def test_description_carries_intent_without_paraphrase_literals():

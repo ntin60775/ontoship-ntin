@@ -86,18 +86,20 @@ REQUIRED_PHRASES = (
     "перегенерируется",
     "не дублируй",
     "не спорили за файлы",
-    # launch procedure — decision 4 and the run contract; the config-section
-    # branch stops with a question (logika onto-doc hook б)
-    "[agents.curator]",
-    ".agents/config.toml",
-    "сверь модель и уровень",
-    "каталогом моделей",
-    "расхождение — стоп",
+    # launch procedure — the active layout owns the route (delegation-presets
+    # ticket 04): `roles_check` names the profile and the coverage, `spawn_role`
+    # hands the route out; a missing plugin or an uncovered role stops.
+    "сверь роль куратора",
+    "`roles_check`",
+    "активный профиль",
+    "активную раскладку",
+    "покрытие ролей",
+    "пробел или отказ `roles_gaps` — стоп",
     "названный пробел и стоп",
-    "каталога моделей нет",
-    "секции `[agents.curator]` нет — стоп и вопрос оператору",
-    "не угадывание",
-    "fan-out `subagent`",
+    "маршрут не угадывается",
+    "fan-out `spawn_role`",
+    "провайдер, модель и",
+    "уровень отдаёт активная раскладка",
     "`workflow` не используется",
     "пишет только внутри",
     "строку на область — куратор, файлы, отказ",
@@ -138,10 +140,11 @@ FORBIDDEN_ROOTS = (".dsh", ".zcode", ".qoder")
 RUN_REFERENCE = REPO / "skills" / "onto-doc" / "references" / "ontodoc-run.md"
 DSH_RUN_HEADING = "## dsh — прогон онто-дока"
 DSH_SKILL_PHRASES = (
-    "fan-out `subagent`",
+    "fan-out `spawn_role`",
     "spawn, не `subagent_fork`",
     "в одном сообщении",
-    "`provider`, `model` и `reasoning_effort` из `[agents.curator]`",
+    "провайдер, модель и",
+    "уровень отдаёт активная раскладка",
     "`workflow` не используется",
     "только json-строку с полями `path`, `curator`, `files` и `refusal`",
     "не по схеме",
@@ -152,12 +155,16 @@ DSH_SKILL_PHRASES = (
     "лишний `files`",
 )
 DSH_RUN_PHRASES = (
-    "`<provider>/<model>`, ключ `level` — `reasoning_effort`",
-    "с явными `provider`, `model` и `reasoning_effort`",
-    "`subagent` (spawn, не `subagent_fork`)",
+    "маршрут куратора отдаёт `spawn_role` роли `curator`",
+    "провайдер, модель и",
+    "уровень приходят из активной раскладки",
+    "`spawn_role` (spawn, не `subagent_fork`)",
     "в одном сообщении",
     "`workflow` не используется",
-    "`list_subagent_models`",
+    "`roles_check`",
+    "активный профиль",
+    "активную раскладку",
+    "покрытие ролей",
     "`path` — относительный путь от корня kb",
     "корень kb — корень репозитория",
     "одна папка — одна область",
@@ -371,21 +378,21 @@ def test_dsh_run_contract_can_fail():
     assert no_heading != text
     assert any("missing section" in error for error in _dsh_run_errors(no_heading))
 
-    no_spawn = _drop_phrase(text, "`subagent` (spawn, не `subagent_fork`)")
+    no_spawn = _drop_phrase(text, "`spawn_role` (spawn, не `subagent_fork`)")
     assert no_spawn != text
     assert any("spawn, не `subagent_fork`" in error
                for error in _dsh_run_errors(no_spawn))
 
     no_route = _drop_phrase(
-        text, "`<provider>/<model>`, ключ `level` — `reasoning_effort`")
+        text, "маршрут куратора отдаёт `spawn_role` роли `curator`")
     assert no_route != text
-    assert any("`<provider>/<model>`, ключ `level`" in error
+    assert any("маршрут куратора отдаёт" in error
                for error in _dsh_run_errors(no_route))
 
     no_args = _drop_phrase(
-        text, "с явными `provider`, `model` и `reasoning_effort`")
+        text, "уровень приходят из активной раскладки")
     assert no_args != text
-    assert any("с явными `provider`, `model` и `reasoning_effort`" in error
+    assert any("уровень приходят из активной раскладки" in error
                for error in _dsh_run_errors(no_args))
 
     no_single = _drop_phrase(text, "в одном сообщении")
@@ -476,9 +483,9 @@ def test_dsh_skill_branch_can_fail():
     text = SKILL.read_text("utf-8")
     assert _dsh_skill_errors(text) == []
 
-    no_fanout = _drop_phrase(text, "fan-out `subagent`")
+    no_fanout = _drop_phrase(text, "fan-out `spawn_role`")
     assert no_fanout != text
-    assert any("fan-out `subagent`" in error
+    assert any("fan-out `spawn_role`" in error
                for error in _dsh_skill_errors(no_fanout))
 
     no_spawn = _drop_phrase(text, "spawn, не `subagent_fork`")
@@ -490,9 +497,9 @@ def test_dsh_skill_branch_can_fail():
     assert no_single != text
     assert any("в одном сообщении" in error for error in _dsh_skill_errors(no_single))
 
-    no_route = _drop_phrase(text, "`reasoning_effort` из `[agents.curator]`")
+    no_route = _drop_phrase(text, "уровень отдаёт активная раскладка")
     assert no_route != text
-    assert any("`reasoning_effort` из `[agents.curator]`" in error
+    assert any("уровень отдаёт активная раскладка" in error
                for error in _dsh_skill_errors(no_route))
 
     no_reason = _drop_phrase(text, "`workflow` не используется")
@@ -647,11 +654,15 @@ def test_launch_procedure_verifies_model_and_level():
     (решения 4 и 8; транспорт ZCode снят с чисткой рельсов)."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)
-    assert "сверь модель и уровень" in lowered
-    assert "расхождение — стоп" in lowered
+    assert "сверь роль куратора" in lowered
+    assert "`roles_check`" in lowered
+    assert "активный профиль" in lowered
+    assert "активную раскладку" in lowered
+    assert "покрытие ролей" in lowered
+    assert "пробел или отказ `roles_gaps` — стоп" in lowered
+    assert "маршрут не угадывается" in lowered
     assert "названный пробел и стоп" in lowered
-    assert "не угадывание" in lowered
-    assert "fan-out `subagent`" in lowered
+    assert "fan-out `spawn_role`" in lowered
     assert "`workflow` не используется" in lowered
     assert "строку на область — куратор, файлы, отказ" in lowered
     assert "python3 skills/kb-search/gitmark.py lint" in lowered
@@ -704,14 +715,14 @@ def test_launch_contract_can_fail():
     text = SKILL.read_text("utf-8")
     assert _contract_errors(text) == []
 
-    no_verify = text.replace("Сверь модель и уровень", "Сверь модель", 1)
+    no_verify = text.replace("Сверь роль куратора", "Сверь роль", 1)
     assert no_verify != text
-    assert any("сверь модель и уровень" in error
+    assert any("сверь роль куратора" in error
                for error in _contract_errors(no_verify))
 
-    no_stop = text.replace("Расхождение — стоп.", "Расхождение — предупреждение.", 1)
+    no_stop = text.replace("`ROLES_GAPS` — стоп", "`ROLES_GAPS` — предупреждение", 1)
     assert no_stop != text
-    assert any("расхождение — стоп" in error
+    assert any("пробел или отказ" in error
                for error in _contract_errors(no_stop))
 
     no_gap = text.replace("названный пробел и стоп", "пробел назви и продолжай", 1)
@@ -779,17 +790,22 @@ def test_principle_is_word_for_word():
         "одна папка — одна область",
         "общий `.gitmark/index.db`",
         "`reindex` из `kb-curate` в прогоне выполняет она",
-        "секции `[agents.curator]` нет — стоп и вопрос оператору",
-        "каталога моделей нет",
+        "сверь роль куратора",
+        "`roles_check`",
+        "активный профиль",
+        "покрытие ролей",
+        "пробел или отказ `roles_gaps` — стоп",
+        "маршрут не угадывается",
         "implemented_by",
         "запускай независимые области параллельно",
         "проверь, что",
         "главный индекс",
         "итог проверки — в отчёт",
         "покрытие kb до→после",
-        "расхождение — стоп",
         "названный пробел и стоп",
-        "fan-out `subagent`",
+        "fan-out `spawn_role`",
+        "провайдер, модель и",
+        "уровень отдаёт активная раскладка",
         "`workflow` не используется",
         "строку на область — куратор, файлы, отказ",
         "сверь карточку с фактом",

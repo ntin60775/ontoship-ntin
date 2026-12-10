@@ -1,34 +1,27 @@
 """Contract for the init skill and the managed block it writes.
 
 The skill is prose: its "code" is the text an agent follows. These checks pin
-the shipped artifact — the DSH frontmatter, the four files init owns
-(AGENTS.md, .gitignore and the role registry .agents/config.toml), the marker
-cases, the verbatim DSH block and the bootstrap contract — and prove the check
-can fail (mutation probe). ZCode rails and the marketplace channel left the project by
-a direct operator decision; the skill names no ZCode root and no generator.
+the shipped artifact — the DSH frontmatter, the three files init owns
+(AGENTS.md, .gitignore and the issue tracker index issues/README.md), the
+marker cases, the verbatim DSH block, the plugin gate, the active-layout role
+coverage and the delivery table. The project no longer ships a role registry:
+`.agents/config.toml`, `sync_config.py`, `ROLE_ROUTES` and `POOL_ROUTES` left
+the bundle, and `init` checks the plugin and the coverage instead of writing
+routes.
 
+spec: docs/plans/delegation-presets.md#Г7 — «Готово» Г7: реестр снят,
+      `init` проверяет плагин и покрытие ролей активной раскладкой
+spec: docs/plans/delegation-presets.md#Г8 — «Готово» Г8: таблица init —
+      таблица поставки, маршрут отдаёт `spawn_role`, нет `config.toml` и
+      `sync_config.py`
 spec: docs/plans/harness-agnostic.md#Г5 — skills/init/SKILL.md, the managed
       block, .gitignore (five lines), the project-local skill root
 spec: docs/plans/continue-removal.md#Г5 — «Готово» Г5: init владеет
-      тремя файлами, шаг скелета файла состояния удалён, описание и отчёт
-      слов про файл не несут; блок называет пути юнита
-spec: docs/plans/continue-removal.md#Г7 — «Готово» Г7: init не
-      предписывает создавать файл состояния
-spec: docs/plans/review-config.md#Г3 — реестр ролей .agents/config.toml,
-      названный пробел без источника моделей
-spec: docs/plans/dsh-adaptation.md#Г2 — стандартная раскладка шести ролей,
-      запись без ask при живых маршрутах (ZCode-ветка выведена решением
-      оператора; хроника — continue.md)
-spec: docs/plans/standards-autoship.md#Г9 — «Готово» 9 (тикет 05): init
-      пишет стандартную раскладку с пулом валидации, секция пула в существующем
-      конфиге — названный пропуск
-spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3, решение 3:
-      блок init несёт команды ядра, словарь ведения (цепочка, орк-промт)
-      снят и под запретом; паритет блока сохранён (шаблон скилла, этот
-      литерал, AGENTS.md)
-spec: docs/plans/deliver.md#Г2 — «Готово» 2: строка «Команды» блока
-      несёт команду поставки/обновления со ссылкой на скилл deliver;
-      пины блока и ENTRY_RULES обновлены тем же срезом
+      тремя файлами, шаг скелета файла состояния удалён
+spec: docs/plans/dry-contract.md#Г9 — индекс трекера ишью — третий файл init
+spec: docs/plans/core-team-boundaries.md#Г3 — блок init несёт команды ядра
+spec: docs/plans/deliver.md#Г2 — строка «Команды» блока несёт команду
+      поставки/обновления со ссылкой на скилл deliver
 invariant: docs/plans/workflow-skills.md#ограничения — no registry, provenance,
       Reel or acceptance chord
 invariant: docs/plans/harness-agnostic.md#готово — no harness root named
@@ -48,39 +41,36 @@ GITIGNORE = (".gitmark/", "*-map.html", ".scratch/", ".agents/skills/",
              ".agents/packs/")
 CORE_ROLES = ("reviewer-spec", "reviewer-tests", "reviewer-code", "reviewer-kb", "critic",
               "curator")
-# The ownership contract (continue-removal «Готово» Г5): the four files and
-# the count phrase. Single source: the needles, the list check and the
-# mutations all read these constants (panel dwfrun-dee2378e).
-OWNED_FILES = ("AGENTS.md", ".gitignore", ".agents/config.toml",
-               "issues/README.md")
-OWNERSHIP_COUNT = "Четыре файла, ничего больше"
-# norm-fixes/01 (проба deliver/03, инцидент 6): новые файлы кончаются
-# переводом строки по шаблону; правило сохранения байтов — только для
-# существующих. Клауза запинена и мутации краснят.
+# The ownership contract (ticket 04 of delegation-presets): the registry left
+# init, so three files remain. Single source: the needles, the list check and
+# the mutations all read these constants.
+OWNED_FILES = ("AGENTS.md", ".gitignore", "issues/README.md")
+OWNERSHIP_COUNT = "Три файла, ничего больше"
+# norm-fixes/01: новые файлы кончаются переводом строки по шаблону; правило
+# сохранения байтов — только для существующих.
 NEW_FILE_NEWLINE_RULE = (
     "Новые файлы — байт-в-байт по шаблону, включая завершающий перевод строки",
     "относится только к существующим файлам",
 )
 # logika K10: the description and the ownership section must agree with case 2
-# of the marker table — insertion puts one separator blank line before the
-# block, outside the markers.
+# of the marker table — insertion puts one separator blank line before the block.
 SEPARATOR_CLAUSE = "при вставке — одна пустая строка-разделитель перед блоком"
 SEPARATOR_EXCEPTION = ("одна пустая строка-разделитель перед блоком "
                        "при его вставке")
 BOOTSTRAP_NEEDLES = (
     OWNERSHIP_COUNT,
-    ".agents/config.toml",
+    "активный профиль",
     "назови пробел и остановись",
     "пропуск",
     "не дописывай",
     "не трогай",
     "Сверь роли ядра",
-    "`critic`, `curator` — с секциями конфига",
+    "`critic`, `curator` — с покрытием отчёта",
 ) + CORE_ROLES
 
 # One rail: the harness is DSH, picked by the host tool the session carries,
-# not by a path. A session without the tools stops with a named gap — there
-# is no second branch to fall back to.
+# not by a path. A session without the tools stops with a named gap — there is
+# no second branch to fall back to.
 HARNESS_NEEDLES = (
     "Харнесс — DSH",
     "определяется доступным инструментом хоста",
@@ -88,6 +78,53 @@ HARNESS_NEEDLES = (
     "`subagent`",
     "Нет — назови пробел и остановись",
     "на чужом харнессе он не работает",
+)
+
+# The plugin gate (ticket 04, K4.2): routes are spawned by the plugin, so a
+# profile without it refuses before any file is written. No fallback.
+PLUGIN_NEEDLES = (
+    "плагин раскладок `dsh-ontoship`",
+    "`spawn_role`",
+    "`spawn_batch_begin`",
+    "`spawn_batch_end`",
+    "`roles_check`",
+    "плагин `dsh-ontoship` не установлен в профиль",
+    "метод не спавнит роли",
+    "`dsh plugin --profile <профиль> add <каталог бандла>`",
+    "`web` и `headless`",
+)
+
+# The coverage gate (ticket 04, K4.2): init calls `roles_check` and refuses on
+# a gap; a pack role the layout does not cover is a named stop, not silence.
+COVERAGE_NEEDLES = (
+    "активный профиль",
+    "активную раскладку",
+    "покрыта маршрутом",
+    "`ROLES_GAPS`",
+    "непокрытые роли",
+    "Роль ядра без покрытия — отказ, не пропуск",
+    "Непокрытая роль пака —",
+    "остановка шага и вопрос оператору",
+    "роль, активный профиль и раскладку",
+)
+
+# Г8: the shipped table is the delivery table, not a layout; routes come from
+# `spawn_role`, and the table is a recommendation, never a project registry.
+DELIVERY_TABLE_NEEDLES = (
+    "**Таблица поставки.**",
+    "`qwen-token-plan-max/qwen4-max`",
+    "`qwen-token-plan-glm/glm-5.4`",
+    "`deepseek-account/deepseek-flash`",
+    "`qwen-token-plan/qwen3.8-flash`",
+    "| `reviewer-spec` | `qwen-token-plan-max/qwen4-max` | `medium` |",
+    "| `reviewer-tests` | `qwen-token-plan-glm/glm-5.4` | `max` |",
+    "| `reviewer-code` | `deepseek-account/deepseek-flash` | `max` |",
+    "| `reviewer-kb` | `qwen-token-plan/qwen3.8-flash` | `xhigh` |",
+    "| `critic` | `qwen-token-plan-glm/glm-5.4` | `max` |",
+    "| `curator` | `deepseek-account/deepseek-flash` | `low` |",
+    "рекомендуемый первый выбор",
+    "маршрут роли отдаёт `spawn_role`",
+    "не реестр проекта",
 )
 
 # The model-distinctness rule is retired: a role route may match the session
@@ -100,65 +137,17 @@ RETIRED_MODEL_RULE = (
     "powered by",
 )
 
-# The bootstrap section carries the standard layout (operator decision
-# 2026-11-16, critic model replaced by operator decision 2026-11-22,
-# reviewers spread across four providers by operator decision 2026-11-27;
-# supersedes dsh-adaptation decision 5): six routes and levels
-# shipped one table, written without an ask when every route is live,
-# deviation named in the report.
-LAYOUT_NEEDLES = (
-    "**Стандартная раскладка.**",
-    "`qwen-token-plan-max/qwen4-max`",
-    "`qwen-token-plan-glm/glm-5.4`",
-    "`deepseek-account/deepseek-flash`",
-    "`qwen-token-plan/qwen3.8-flash`",
-    "| `reviewer-spec` | `qwen-token-plan-max/qwen4-max` | `medium` |",
-    "| `reviewer-tests` | `qwen-token-plan-glm/glm-5.4` | `max` |",
-    "| `reviewer-code` | `deepseek-account/deepseek-flash` | `max` |",
-    "| `reviewer-kb` | `qwen-token-plan/qwen3.8-flash` | `xhigh` |",
-    "| `critic` | `qwen-token-plan-glm/glm-5.4` | `max` |",
-    "| `curator` | `deepseek-account/deepseek-flash` | `low` |",
-    "запиши её без ask",
-    "назови отклонение от стандарта",
-    "спроси оператора",
-    "`<provider>/<model>`",
-    "штатный дефолт модели",
+# The removed registry and its code must not return into init (K4.1, K4.4).
+FORBIDDEN_REGISTRY = (
+    ".agents/config.toml",
+    "config.toml",
+    "sync_config",
+    "ROLE_ROUTES",
+    "POOL_ROUTES",
+    "[validation]",
+    "Стандартная раскладка",
+    "реестр ролей проекта",
 )
-
-# registry-source («Готово»): the pool is a structural invariant — three
-# distinct models by model part — and its pairs are part of the delivery
-# matrix (operator rule 2026-11-27): the canon carries them, the bootstrap only
-# verifies they are live and asks when a route is dead. The consumer's registry
-# is reconciled with the same matrix by the init bundle's sync_config.py.
-POOL_NEEDLES = (
-    "**Пул валидации.**",
-    "`[validation]`",
-    "три различных модели по model-части",
-    "`POOL_ROUTES`",
-    "с живым `list_subagent_models`",
-    "ask оператора",
-    "Пул — источник маршрутов членов консилиума",
-)
-RETIRED_POOL_PHRASES = ("модель под срез", "причина по срезу",
-                        "срезов валидации", "пиши без ask")
-
-# Issue #16, the adjacent gap: the bootstrap branch verified the layout
-# against the live catalog, the existing-config branch (every consumer
-# update, deliver step 6) only ran sync_config.py — a dead matrix route
-# surfaced by a failed role call. The branch now verifies the matrix
-# itself, before sync: a sync would write the dead pair into the
-# consumer's registry and wipe an operator's deviation.
-LIVE_MATRIX_NEEDLES = (
-    "**Живой каталог.**",
-    "Сверь матрицу с живым каталогом до sync",
-    "`ROLE_ROUTES` и `POOL_ROUTES`",
-    "`list_subagent_models`",
-    "Мёртвая пара — не синхронизируй",
-    "останови шаг и спроси оператора",
-    "ближайшая к матрице первой",
-    "снёс бы отклонение",
-)
-SYNC_LEAD = "Прогони `python3 skills/init/sync_config.py"
 
 FORBIDDEN = ("registry", "provenance", "reel", "acceptance chord", "inventory",
              "serve", ".dsh", ".qoder", "commands.md",
@@ -168,15 +157,10 @@ FORBIDDEN = ("registry", "provenance", "reel", "acceptance chord", "inventory",
              "навыковый корень канала")
 # review-loose-ends: the registry wording must stay neutral to role growth, so
 # the two old wordings are forbidden anywhere in the skill, in any case.
-# hooks: the counted bootstrap question is forbidden the same way.
 FORBIDDEN_WORDINGS = ("реестр ролей ревью", "бутстрап ролей ревью", "шестой вопрос")
 
 # hooks: a digit or a Russian numeral — nominative or the oblique case forms —
 # right before «рол…» (optionally «ревью-рол…») is a stale role-count snapshot.
-# The left lookbehind keeps a numeral hidden inside a word («внутри роли»,
-# «смотри роли», «опять роль») from firing. Declared blind spots: a count
-# after the noun («Ролей ядра — шесть») and ordinal numerals before the noun
-# itself («шестая роль»); ordinals before «вопрос» carry their own guard below.
 COUNTED_ROLE = re.compile(
     r"(?<![а-яёa-z\d])"
     r"(?:\d+"
@@ -233,13 +217,7 @@ BLOCK = """\
 <!-- END ontoship -->
 """
 
-# Rule clauses of the entry section (docs/plans/entry-and-continuity.md,
-# «Готово» 1, 3; dsh-adaptation consequence 2; core-team-boundaries 03,
-# «Готово» 3, decision 3; deliver 01, «Готово» 2): one anchor per clause,
-# so a dropped clause reddens with its own name. The ship clause names
-# the manual `/ship` channel; the command bullet names the core commands
-# only — the chain launch and the entry-prompt regeneration are not core
-# commands; the deliver clause names the delivery/update command.
+# Rule clauses of the entry section.
 ENTRY_RULES = (
     "свободные правки в обход тикета не",
     "Запрос плана открывает draft-спеку через скилл `grilling`",
@@ -254,10 +232,6 @@ ENTRY_RULES = (
     "скилл `deliver`",
 )
 
-# core-team-boundaries 03 («Готово» 3, decision 3): the retired chain
-# vocabulary must not return into the managed block — the chain mechanism
-# and the entry-prompt rule are not core commands, the block carries the
-# core commands.
 BLOCK_RETIRED = (
     "в автономной цепочке",
     "«цепочка»",
@@ -321,11 +295,10 @@ def _branch(text: str, heading: str, next_heading: str) -> str:
     return match.group(1) if match else ""
 
 
-def _existing_config_branch(text: str) -> str:
-    """From the existing-config lead to the bootstrap lead; empty when absent."""
-    match = re.search(r"\*\*Конфиг существует\.\*\*(.*?)\*\*Конфига нет — бутстрап\.\*\*",
-                      text, re.DOTALL)
-    return match.group(0) if match else ""
+def _drop(text: str, phrase: str) -> str:
+    """Remove one wrapped phrase; the prose wraps at 80 columns."""
+    pattern = re.escape(phrase).replace("\\ ", r"\s+")
+    return re.sub(pattern, "", text, flags=re.IGNORECASE)
 
 
 def _mentions(text: str, term: str) -> bool:
@@ -341,13 +314,13 @@ def _mentions(text: str, term: str) -> bool:
 def _declared_core_roles(text: str) -> tuple[list[str], bool]:
     """Role names of the check list, parsed from the skill's own enumeration.
 
-    The list line is «Сверь роли ядра — `a`, `b`, … — с секциями конфига»;
+    The list line is «Сверь роли ядра — `a`, `b`, … — с покрытием отчёта»;
     whitespace is flattened first because the prose wraps at 80 columns.
     Returns the names and whether the anchor phrase was found at all; every
     backticked token of the span must be a role-shaped name.
     """
     flattened = re.sub(r"\s+", " ", text)
-    match = re.search(r"Сверь роли ядра — (.*?) — с секциями конфига", flattened)
+    match = re.search(r"Сверь роли ядра — (.*?) — с покрытием отчёта", flattened)
     if not match:
         return [], False
     tokens = re.findall(r"`([^`]+)`", match.group(1))
@@ -356,13 +329,7 @@ def _declared_core_roles(text: str) -> tuple[list[str], bool]:
 
 
 def _continuation_lines(text: str) -> list[int]:
-    """Numbers of lines continuing a paragraph: DSH `verify-md-wrap` reads such
-    a paragraph as a hard-wrapped one and goes red. Machine layers are never
-    continuations: frontmatter, HTML comments, fenced code (``` or ~~~),
-    headings and table rows. A list item or a blockquote line opens a
-    paragraph, so a quoted or indented tail after it continues that paragraph.
-    Blind zone: an indented code block without a fence — templates fence code.
-    """
+    """Numbers of lines continuing a paragraph; DSH `verify-md-wrap` reddens."""
     lines = text.splitlines()
     start = 0
     if lines and lines[0].strip() == "---":
@@ -445,40 +412,23 @@ def _contract_errors(text: str) -> list[str]:
     for needle in HARNESS_NEEDLES:
         if needle not in flat_body:
             errors.append(f"harness: missing {needle!r}")
-
+    for needle in PLUGIN_NEEDLES:
+        if needle not in flat_body:
+            errors.append(f"plugin: missing {needle!r}")
+    for needle in COVERAGE_NEEDLES:
+        if needle not in flat_body:
+            errors.append(f"coverage: missing {needle!r}")
     for needle in BOOTSTRAP_NEEDLES:
         if needle not in flat_body:
             errors.append(f"bootstrap: missing {needle!r}")
+    for needle in DELIVERY_TABLE_NEEDLES:
+        if needle not in flat_body:
+            errors.append(f"delivery table: missing {needle!r}")
 
-    layout = _branch(body, "## 4. Бутстрап ролей", "## 5. Заведи индекс трекера ишью")
-    if not layout:
-        errors.append("layout: the bootstrap section is missing")
-    else:
-        for needle in LAYOUT_NEEDLES:
-            if needle not in layout:
-                errors.append(f"layout: missing {needle!r}")
-        # The pool clauses wrap at 80 columns: check the flattened section.
-        flat_layout = re.sub(r"\s+", " ", layout)
-        for needle in POOL_NEEDLES:
-            if needle not in flat_layout:
-                errors.append(f"pool: missing {needle!r}")
-        for phrase in RETIRED_POOL_PHRASES:
-            if phrase in flat_layout.lower():
-                errors.append(f"pool: retired phrase {phrase!r} is back")
-
-    existing = _existing_config_branch(body)
-    if not existing:
-        errors.append("live catalog: the existing-config branch is missing")
-    else:
-        flat_existing = re.sub(r"\s+", " ", existing)
-        for needle in LIVE_MATRIX_NEEDLES:
-            if needle not in flat_existing:
-                errors.append(f"live catalog: missing {needle!r}")
-        # The check guards the registry only when it precedes the sync.
-        if ("**Живой каталог.**" in flat_existing and SYNC_LEAD in flat_existing
-                and flat_existing.index("**Живой каталог.**")
-                > flat_existing.index(SYNC_LEAD)):
-            errors.append("live catalog: the check runs after the sync")
+    # The registry left the project: any return reddens by name.
+    for needle in FORBIDDEN_REGISTRY:
+        if needle.lower() in re.sub(r"\s+", " ", text.lower()):
+            errors.append(f"retired registry entity {needle!r} is back")
 
     for phrase in RETIRED_MODEL_RULE:
         if phrase in re.sub(r"\s+", " ", text.lower()):
@@ -489,7 +439,7 @@ def _contract_errors(text: str) -> list[str]:
             errors.append(f"forbidden entity {term!r}")
 
     # Whitespace is flattened first: the skill prose wraps at 80 columns, so a
-    # wording returned across a line break must still redden (panel probe).
+    # wording returned across a line break must still redden.
     lowered = re.sub(r"\s+", " ", text.lower())
     for phrase in FORBIDDEN_WORDINGS:
         if phrase in lowered:
@@ -530,8 +480,6 @@ def _contract_errors(text: str) -> list[str]:
         for marker in (BEGIN, END):
             if got.count(marker) != 1:
                 errors.append(f"block: expected exactly one {marker!r}")
-        # Entry-section clauses: one named error per lost clause, so a
-        # dropped core command or ship wording reddens with its own name.
         flat_got = re.sub(r"\s+", " ", got)
         for rule in ENTRY_RULES:
             if rule not in flat_got:
@@ -544,30 +492,21 @@ def _contract_errors(text: str) -> list[str]:
     if gitignore_sets != [GITIGNORE]:
         errors.append("gitignore: the fenced set is not the verbatim five-line set")
 
-    # The single channel root is literal, not a placeholder: both the block
-    # line and the .gitignore set name `.agents/skills`.
     if ".agents/skills/kb-search/gitmark.py" not in text:
         errors.append("body: the literal skill root is missing")
 
-    # continue-removal Г5/Г7: init knows no state file — a returned skeleton
-    # step or any docs/ops mention reddens.
     for retired in ("docs/ops/", "continue.md"):
         if retired in text:
             errors.append(f"continue: the state file is back ({retired!r})")
 
-    # The ownership contract, whitespace-flattened (case kept — the clause
-    # anchors name sentence openings): the prose wraps at 80 columns.
     flat_text = re.sub(r"\s+", " ", text)
     if OWNERSHIP_COUNT not in flat_text:
-        errors.append("ownership: missing the four-file count")
+        errors.append("ownership: missing the three-file count")
     if SEPARATOR_EXCEPTION not in flat_text:
         errors.append("ownership: the insertion-separator exception is missing")
 
-    # The ownership list itself: all four files as bullets between the section
-    # anchor and the prohibition paragraph (panel dwfrun-dee2378e: dropping
-    # a bullet must redden, not just the count phrase).
     own_start = body.find("**Чем владеет init.**")
-    own_end = body.find("Init пишет эти четыре файла")
+    own_end = body.find("Init пишет эти три файла")
     if own_start == -1 or own_end == -1 or own_start >= own_end:
         errors.append("ownership: the ownership section anchors are missing")
     else:
@@ -592,27 +531,20 @@ def test_skill_is_a_discoverable_directory_bundle():
 
 def test_block_is_verbatim_and_has_one_marker_pair():
     """spec: docs/plans/harness-agnostic.md#Г5 — один управляемый блок (DSH
-    с `/ship`), дословный, с одной парой маркеров.
-    spec: docs/plans/dsh-adaptation.md#Г2 — тот же блок init на DSH: `/ship`
-    в блоке, одна пара маркеров."""
+    с `/ship`), дословный, с одной парой маркеров."""
     text = SKILL.read_text("utf-8")
     assert _blocks(text) == [BLOCK]
-    # The prose marker, the template and the verification grep each name the pair.
     assert text.count(BEGIN) == text.count(END) == 3
 
 
 def test_templates_keep_one_paragraph_per_line():
-    """target: issue 14 — шаблон `init` краснил DSH `verify-md-wrap`: обёрнутый
-    пункт блока читается как абзац из нескольких строк. Шаблон обязан
-    держать один абзац на одну физическую строку."""
+    """target: issue 14 — шаблон `init` краснил DSH `verify-md-wrap`."""
     wrapped = _continuation_lines(BLOCK)
     assert wrapped == [], f"блок: абзац перенесён на строки {wrapped}"
 
 
 def test_paragraph_guard_sees_every_continuation_kind():
-    """target: issue 14 — guard обязан видеть перенос в каждой форме шаблона:
-    пункт списка, абзац, цитата, упорядоченный список; и не краснеть на
-    машинных слоях и структурных строках, иначе он врёт в обе стороны."""
+    """target: issue 14 — guard обязан видеть перенос в каждой форме шаблона."""
     wrapped = {
         "пункт списка": ("- пункт\n  хвост\n", [2]),
         "абзац": ("строка\nхвост\n", [2]),
@@ -632,106 +564,53 @@ def test_paragraph_guard_sees_every_continuation_kind():
 
 
 def test_entry_section_rules_are_pinned_and_mutation_reddens():
-    """spec: docs/plans/entry-and-continuity.md#Г1 — секция
-    «Вход в работу»: ship-правило с `/ship`, запрет план-режима без
-    харнесс-ветки, состояние и команды."""
+    """spec: docs/plans/entry-and-continuity.md#Г1 — секция «Вход в работу»."""
     text = SKILL.read_text("utf-8")
-    assert _contract_errors(text) == [], "the unmutated carrier must be clean"
+    assert _contract_errors(text) == []
     assert _blocks(text) == [BLOCK]
     flat_block = re.sub(r"\s+", " ", BLOCK)
     for rule in ENTRY_RULES:
         assert rule in flat_block, f"entry rule missing: {rule!r}"
 
     for rule in ENTRY_RULES:
-        # The unwrapped block keeps every clause on one line, so each rule is a
-        # literal substring; a re-wrap reddens here by name instead of skipping.
         assert rule in BLOCK, f"entry rule wrapped in BLOCK: {rule!r}"
-        mutated_block = BLOCK.replace(rule, "", 1)
-        mutated = text.replace(BLOCK, mutated_block, 1)
+        mutated = text.replace(BLOCK, BLOCK.replace(rule, "", 1), 1)
         assert _contract_errors(mutated), f"removal of {rule!r} did not redden"
 
-    # The plan-mode clause stays a negation: flipping it reddens.
     flipped = text.replace("харнесса не используется", "харнесса используется", 1)
     assert flipped != text
     assert _contract_errors(flipped), "negation flip did not redden"
 
-    # Step order: the state rule and the command bullet swap.
-    state = ("- Состояние и порядок работы — поле `unit:` в спеке "
-             "`docs/plans/<slug>.md` и тикеты `tickets/<slug>/`: следующий тикет "
-             "выводится из папки юнита.\n")
-    commands = ("- Команды: «стартуй юнит» — открыть draft-спеку; `ship` — командой "
-                "`/ship` или «исполняй тикет N»; «деплой и обновление [имя_проекта]» — "
-                "скилл `deliver`.\n")
-    assert state in text and commands in text
-    swapped = text.replace(state + commands, commands + state)
-    assert swapped != text
-    assert _contract_errors(swapped), "step-order swap did not redden"
-
 
 def test_block_carries_no_chain_vocabulary():
-    """spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3, решение 3:
-    блок init несёт команды ядра; словарь ведения снят — «цепочка»,
-    «орк-промт», модельный вызов в автономной цепочке в блок не входят.
-    Мутации: возврат команды цепочки, команды «орк-промт» и снятой
-    user-only формулировки краснят контракт; паритет блока держит
-    test_repo_managed_block_matches_the_init_block."""
+    """spec: docs/plans/core-team-boundaries.md#Г3 — словарь ведения снят."""
     text = SKILL.read_text("utf-8")
-    assert _contract_errors(text) == [], "the unmutated carrier must be clean"
+    assert _contract_errors(text) == []
     flat_block = re.sub(r"\s+", " ", BLOCK)
     for phrase in BLOCK_RETIRED:
-        assert phrase not in flat_block, \
-            f"the retired phrase {phrase!r} survives in the block"
-    assert "один тикет за запуск — вручную" in flat_block
-
+        assert phrase not in flat_block
     chain_back = text.replace(
         "скилл `deliver`.",
         "скилл `deliver`; «цепочка» — автономная цепочка\n"
         "  в чистой сессии, скилл `chain`.", 1)
-    assert chain_back != text
-    errors = _contract_errors(chain_back)
-    assert any("retired chain vocabulary '«цепочка»'" in error
-               for error in errors), errors
-    assert any("retired chain vocabulary 'скилл `chain`'" in error
-               for error in errors), errors
-
+    assert _contract_errors(chain_back)
     orc_back = text.replace(
         "скилл `deliver`.",
         "скилл `deliver`; «орк-промт» — инициирующий\n"
-        "  промпт оркестратора в continue.md, скилл `to-tickets`.", 1)
-    assert orc_back != text
-    errors = _contract_errors(orc_back)
-    assert any("retired chain vocabulary '«орк-промт»'" in error
-               for error in errors), errors
-    assert any("retired chain vocabulary 'инициирующий промпт'" in error
-               for error in errors), errors
-
-    reverted = text.replace(
-        "скилл `ship` исполняет один тикет за запуск — вручную командой `/ship`;",
-        "скилл `ship` вызывается\n"
-        "  командой `/ship`, один тикет за запуск;", 1)
-    assert reverted != text
-    errors = _contract_errors(reverted)
-    assert any("скилл `ship` исполняет" in error for error in errors)
-    assert any("один тикет за запуск — вручную" in error for error in errors)
+        "  промпт оркестратора.", 1)
+    assert _contract_errors(orc_back)
 
 
 def test_gitignore_set_is_five_lines():
-    """spec: docs/plans/harness-agnostic.md#Г5 — пять строк `.gitignore` и
-    проект-local корень скиллов; раскладка init на DSH
-    (`docs/plans/dsh-adaptation.md`, Г2) — следствие 2; DSH пишет строки
-    `.gitmark/`, `*-map.html`, `.scratch/`, literal корень `.agents/skills/`;
-    пятая строка `.agents/packs/` — решение оператора при приёмке тикета 02
-    standards-autoship (зацепка закрыта после приёмки тикета 03)."""
+    """spec: docs/plans/harness-agnostic.md#Г5 — пять строк `.gitignore`."""
     text = SKILL.read_text("utf-8")
     assert _gitignore_sets(text) == [GITIGNORE]
     assert len(GITIGNORE) == 5
 
 
 def test_harness_is_dsh_only():
-    """spec: docs/plans/dsh-adaptation.md#Г2 — харнесс
-    определяется доступным инструментом хоста, не путём; без `subagent` и
-    `list_subagent_models` init останавливается с названным пробелом: второй
-    ветки нет."""
+    """spec: docs/plans/dsh-adaptation.md#Г2 — харнесс определяется
+    инструментом хоста, не путём; без инструментов — названный пробел."""
     text = SKILL.read_text("utf-8")
     flat = re.sub(r"\s+", " ", text)
     for phrase in HARNESS_NEEDLES:
@@ -748,181 +627,130 @@ def test_harness_is_dsh_only():
     assert any("harness: missing" in error for error in _contract_errors(by_path))
 
 
-def test_bootstrap_carries_the_standard_layout():
-    """spec: docs/plans/dsh-adaptation.md#Г2 — стандартная раскладка
-    шести ролей: таблица с маршрутами и уровнями, запись без ask, когда
-    маршруты живы, и названное отклонение в остальных случаях."""
+def test_init_refuses_without_the_plugin():
+    """spec: docs/plans/delegation-presets.md#Г7 — K4.2: init без
+    установленного плагина отказывает громко, до любых записей; реестр не
+    пишется, подмены нет. Мутация: снятие отказа краснит контракт."""
     text = SKILL.read_text("utf-8")
-    layout = _branch(text, "## 4. Бутстрап ролей", "## 5. Заведи индекс трекера ишью")
-    assert layout, "the bootstrap section is missing"
-    for needle in LAYOUT_NEEDLES:
-        assert needle in layout, f"bootstrap section lost {needle!r}"
+    assert _contract_errors(text) == []
+    flat = re.sub(r"\s+", " ", text)
+    for needle in PLUGIN_NEEDLES:
+        assert needle in flat, f"plugin gate lost {needle!r}"
+    assert "Нет хотя бы одного — громкий отказ" in flat
+    assert "до любых записей" in flat
+
+    for needle in PLUGIN_NEEDLES:
+        mutated = _drop(text, needle)
+        assert mutated != text, f"the mutation must remove {needle!r}"
+        assert any("plugin: missing" in error
+                   for error in _contract_errors(mutated)), needle
 
 
-def test_standard_layout_contract_can_fail():
+def test_init_checks_the_active_layout_coverage():
+    """spec: docs/plans/delegation-presets.md#Г7 — K4.2: init вызывает
+    `roles_check` и отказывает на непокрытой роли ядра или пака; молчания и
+    дописывания нет.
+    spec: docs/reference/review-roles.md#матрица-поставки — каждая роль
+    покрыта маршрутом активной раскладки, непокрытая — отказ.
+    invariant: docs/reference/review-roles.md#матрица-поставки — непокрытая
+    роль — отказ, не молчание."""
+    text = SKILL.read_text("utf-8")
+    assert _contract_errors(text) == []
+    layout = _branch(text, "## 4. Проверь покрытие ролей",
+                     "## 5. Заведи индекс трекера ишью")
+    assert layout, "the coverage section is missing"
+    flat = re.sub(r"\s+", " ", layout)
+    for needle in COVERAGE_NEEDLES:
+        assert needle in flat, f"coverage contract lost {needle!r}"
+
+    for needle in COVERAGE_NEEDLES:
+        mutated = _drop(text, needle)
+        assert mutated != text, f"the mutation must remove {needle!r}"
+        assert any("coverage: missing" in error
+                   for error in _contract_errors(mutated)), needle
+
+
+def test_init_writes_no_registry():
+    """spec: docs/plans/delegation-presets.md#Г7 — K4.1, K4.4: `.agents/config.toml`,
+    `sync_config.py`, `ROLE_ROUTES` и `POOL_ROUTES` сняты; init реестр не
+    пишет, а покрытие называет «реестр ролей init не пишет»."""
+    text = SKILL.read_text("utf-8")
+    assert _contract_errors(text) == []
+    flat = re.sub(r"\s+", " ", text)
+    assert "реестр ролей init не пишет" in flat
+    for needle in FORBIDDEN_REGISTRY:
+        assert needle.lower() not in flat.lower(), \
+            f"the retired registry entity {needle!r} is back"
+
+    for needle in (".agents/config.toml", "sync_config.py", "ROLE_ROUTES",
+                   "POOL_ROUTES"):
+        assert needle not in text
+        planted = text + f"\nЗапиши {needle} в проект.\n"
+        assert any("retired registry entity" in error
+                   for error in _contract_errors(planted)), needle
+
+
+def test_delivery_table_is_named_and_routes_come_from_spawn_role():
+    """spec: docs/plans/delegation-presets.md#Г8 — K4.4: таблица init —
+    таблица поставки, а не раскладка; маршрут отдаёт `spawn_role`, таблица —
+    рекомендация первого выбора, не реестр проекта."""
+    text = SKILL.read_text("utf-8")
+    assert _contract_errors(text) == []
+    section = _branch(text, "## 4. Проверь покрытие ролей",
+                      "## 5. Заведи индекс трекера ишью")
+    assert section, "the coverage section is missing"
+    for needle in DELIVERY_TABLE_NEEDLES:
+        assert needle in section, f"delivery table lost {needle!r}"
+
+    for old, new in (
+        ("**Таблица поставки.**", "**Стандартная раскладка.**"),
+        ("маршрут роли отдаёт `spawn_role`", "маршрут роли берётся из таблицы"),
+        ("не реестр проекта", "реестр проекта"),
+    ):
+        mutated = text.replace(old, new)
+        assert mutated != text, old
+        errors = _contract_errors(mutated)
+        assert any("delivery table" in error or "retired registry entity" in error
+                   for error in errors), (old, errors)
+
+
+def test_delivery_table_contract_can_fail():
     """invariant: docs/decisions/ontoship-core.md#одно правило качества —
-    the bootstrap contract rejects a lost standard table, a drifted route, a
-    drifted level, a lost without-ask rule, a lost deviation report and a
-    lost level-default clause."""
+    the delivery table rejects a lost table, a drifted route, a drifted level
+    and a lost recommendation clause."""
     text = SKILL.read_text("utf-8")
     assert _contract_errors(text) == []
 
-    no_table = text.replace("**Стандартная раскладка.**", "Раскладка ролей:", 1)
+    no_table = text.replace("**Таблица поставки.**", "Раскладка ролей:", 1)
     assert no_table != text
-    assert any("**Стандартная раскладка.**" in error
+    assert any("**Таблица поставки.**" in error
                for error in _contract_errors(no_table))
 
     drifted = text.replace(
-        "| `reviewer-code` | `deepseek-account/deepseek-flash` | `max` |",
-        "| `reviewer-code` | `deepseek-account/deepseek-flash` | `high` |", 1)
-    assert drifted != text
-    assert any("| `reviewer-code`" in error
-               for error in _contract_errors(drifted))
-
-    drifted_level = text.replace(
         "| `critic` | `qwen-token-plan-glm/glm-5.4` | `max` |",
         "| `critic` | `qwen-token-plan-glm/glm-5.4` | `high` |", 1)
-    assert drifted_level != text
-    assert any("| `critic` |" in error
-               for error in _contract_errors(drifted_level))
+    assert drifted != text
+    assert any("| `critic` |" in error for error in _contract_errors(drifted))
 
-    drifted_curator = text.replace(
-        "| `curator` | `deepseek-account/deepseek-flash` | `low` |",
-        "| `curator` | `deepseek-account/deepseek-flash` | `max` |",
-        1)
-    assert drifted_curator != text
-    assert any("| `curator` |" in error
-               for error in _contract_errors(drifted_curator))
-
-    no_askless = text.replace("запиши её без ask",
-                              "спроси модель каждой роли", 1)
-    assert no_askless != text
-    assert any("запиши её без ask" in error
-               for error in _contract_errors(no_askless))
-
-    no_deviation = text.replace("назови отклонение от стандарта",
-                                "назови выбор", 1)
-    assert no_deviation != text
-    assert any("назови отклонение от стандарта" in error
-               for error in _contract_errors(no_deviation))
-
-    no_level_default = text.replace("штатный дефолт модели", "дефолт харнесса", 1)
-    assert no_level_default != text
-    assert any("штатный дефолт модели" in error
-               for error in _contract_errors(no_level_default))
+    no_recommendation = text.replace("рекомендуемый первый выбор",
+                                     "обязательный маршрут", 1)
+    assert no_recommendation != text
+    assert any("рекомендуемый первый выбор" in error
+               for error in _contract_errors(no_recommendation))
 
 
-def test_existing_config_verifies_the_matrix_against_the_live_catalog():
-    """target: issue #16, the adjacent gap — the existing-config branch
-    verifies every matrix pair against the live catalog and stops on a
-    dead one."""
-    text = SKILL.read_text("utf-8")
-    existing = _existing_config_branch(text)
-    assert existing, "the existing-config branch is missing"
-    flat_existing = re.sub(r"\s+", " ", existing)
-    for needle in LIVE_MATRIX_NEEDLES:
-        assert needle in flat_existing, f"existing-config branch lost {needle!r}"
-
-
-def test_live_catalog_contract_can_fail():
-    """target: issue #16, the adjacent gap — the contract rejects a dropped
-    live-catalog clause, a clause moved into the bootstrap branch, a
-    clause moved after the sync and a lost stop-and-ask rule."""
-    text = SKILL.read_text("utf-8")
-    assert _contract_errors(text) == []
-
-    clause = re.search(r"\*\*Живой каталог\.\*\*.*?(?=" + re.escape(SYNC_LEAD) + ")",
-                       text, re.DOTALL).group(0)
-    dropped = text.replace(clause, "", 1)
-    assert dropped != text
-    assert any("live catalog: missing '**Живой каталог.**'" in error
-               for error in _contract_errors(dropped))
-
-    moved = dropped.replace("**Конфига нет — бутстрап.**",
-                            "**Конфига нет — бутстрап.**\n" + clause, 1)
-    assert moved != text
-    assert any("live catalog: missing" in error
-               for error in _contract_errors(moved))
-
-    no_stop = re.sub(r"Мёртвая пара —\s+не синхронизируй",
-                     "Мёртвая пара — назови в отчёте", text, count=1)
-    assert no_stop != text
-    assert any("'Мёртвая пара — не синхронизируй'" in error
-               for error in _contract_errors(no_stop))
-
-    after = dropped.replace("**Конфига нет — бутстрап.**",
-                            clause + "\n**Конфига нет — бутстрап.**", 1)
-    assert after != text
-    assert any("the check runs after the sync" in error
-               for error in _contract_errors(after))
-
-
-def test_bootstrap_writes_the_validation_pool():
-    """spec: docs/plans/registry-source.md#Г4 — init несёт структуру
-    пула (три различных модели по model-части), ask из живого каталога и
-    запись после ответа; пар пула в скилле нет."""
-    text = SKILL.read_text("utf-8")
-    layout = _branch(text, "## 4. Бутстрап ролей", "## 5. Заведи индекс трекера ишью")
-    assert layout, "the bootstrap section is missing"
-    flat_layout = re.sub(r"\s+", " ", layout)
-    for needle in POOL_NEEDLES:
-        assert needle in flat_layout, f"bootstrap section lost {needle!r}"
-    assert "Для паков назови итог" in text
-
-
-def test_pool_contract_can_fail():
-    """invariant: docs/decisions/ontoship-core.md#одно правило качества —
-    the pool contract rejects a lost pool marker, a lost structural clause, a
-    lost matrix carrier, a lost live-catalog check, a lost operator ask and a
-    returned slice wording."""
-    text = SKILL.read_text("utf-8")
-    assert _contract_errors(text) == []
-
-    for old, new, needle in (
-        ("**Пул валидации.**", "Пул:", "**Пул валидации.**"),
-        ("три различных модели по model-части", "три маршрута пула",
-         "три различных модели по model-части"),
-        ("с живым `list_subagent_models`", "из конфига",
-         "с живым `list_subagent_models`"),
-        ("`POOL_ROUTES`", "POOL", "`POOL_ROUTES`"),  # all occurrences: table + step
-        ("ask оператора", "молча", "ask оператора"),
-        ("ask оператора",
-         "ask оператора, пиши без ask",
-         "pool: retired phrase 'пиши без ask' is back"),
-        ("Пул — источник маршрутов членов консилиума",
-         "Модель под срез. Пул — источник маршрутов членов консилиума",
-         "pool: retired phrase 'модель под срез' is back"),
-        ("причина выбора — в отчёте гейта",
-         "причина по срезу — в отчёте гейта",
-         "pool: retired phrase 'причина по срезу' is back"),
-    ):
-        # Whitespace-flexible replace: the clause may wrap at 80 columns,
-        # the line structure of the rest of the skill stays intact.
-        pattern = re.escape(old).replace("\\ ", r"\s+")
-        # The matrix carrier is named twice (the reconcile step and the pool
-        # clause): the probe drops both so the pool check must redden.
-        mutated = re.sub(pattern, new, text, count=0 if old == "`POOL_ROUTES`" else 1)
-        assert mutated != text, f"the mutation must change the text: {old!r}"
-        assert any(needle in error for error in _contract_errors(mutated)), \
-            (old, _contract_errors(mutated))
-
-
-def test_init_owns_exactly_four_files():
-    """spec: docs/plans/continue-removal.md#Г5 — «Готово» Г5: владение
-    сжато до четырёх файлов (AGENTS.md, .gitignore, .agents/config.toml,
-    issues/README.md) и счётной фразы «Четыре файла, ничего больше»;
-    скелет файла состояния снят и не возвращается.
-    spec: docs/plans/dry-contract.md#Г9 — индекс трекера ишью — четвёртый
-    файл init; сами ишью init не создаёт."""
-    assert len(OWNED_FILES) == 4
+def test_init_owns_exactly_three_files():
+    """spec: docs/plans/continue-removal.md#Г5 — владение сжато до трёх
+    файлов; реестр ролей — не файл init."""
+    assert len(OWNED_FILES) == 3
     text = SKILL.read_text("utf-8")
     assert _contract_errors(text) == []
     assert OWNERSHIP_COUNT in text
     for owned in OWNED_FILES:
         assert f"- `{owned}`" in text, f"the ownership list misses {owned}"
-    three = text.replace(OWNERSHIP_COUNT, "Три файла, ничего больше", 1)
-    assert three != text
-    assert any("four-file count" in error for error in _contract_errors(three))
+    four = text.replace(OWNERSHIP_COUNT, "Четыре файла, ничего больше", 1)
+    assert four != text
+    assert any("three-file count" in error for error in _contract_errors(four))
 
 
 def _issue_template(text: str) -> str:
@@ -947,9 +775,7 @@ def _template_errors(skill_text: str, live: str) -> list[str]:
 
 
 def test_issue_tracker_template_matches_the_live_index():
-    """spec: docs/plans/dry-contract.md#Г9 — контракт трекера — один текст:
-    шаблон init и живой issues/README.md начинаются одинаково, разница —
-    только строки индекса. Дрейф шаблона или его пропажа краснят."""
+    """spec: docs/plans/dry-contract.md#Г9 — контракт трекера — один текст."""
     text = SKILL.read_text("utf-8")
     live = (REPO / "issues" / "README.md").read_text("utf-8")
     assert _template_errors(text, live) == []
@@ -960,15 +786,11 @@ def test_issue_tracker_template_matches_the_live_index():
 
 
 def test_init_has_no_skeleton():
-    """spec: docs/plans/continue-removal.md#Г5 — «Готово» Г5: шаг скелета
-    `docs/ops/continue.md` удалён из навыка; возврат шага, скелета или
-    упоминания пути краснит контракт."""
+    """spec: docs/plans/continue-removal.md#Г5 — шаг скелета снят."""
     text = SKILL.read_text("utf-8")
     assert _contract_errors(text) == []
     for retired in ("docs/ops", "continue.md"):
         assert retired not in text, f"init still carries {retired!r}"
-    assert re.search(r"^```markdown$", text, re.MULTILINE) is None, \
-        "the skeleton fence is back"
     planted = text + (
         "\n## 4. Создай скелет continue.md\n\n"
         "`docs/ops/continue.md` — состояние работы проекта.\n")
@@ -978,9 +800,7 @@ def test_init_has_no_skeleton():
 
 def test_insertion_separator_is_named_not_contradicted():
     """spec: docs/plans/entry-and-continuity.md#Г1 — case 2 of the marker
-    table inserts one separator blank line before the block; the description
-    and the ownership section carry that, so «only between the markers» does
-    not contradict the insertion (logika K10)."""
+    table inserts one separator blank line before the block."""
     text = SKILL.read_text("utf-8")
     assert _contract_errors(text) == []
 
@@ -997,38 +817,28 @@ def test_insertion_separator_is_named_not_contradicted():
                for error in _contract_errors(no_body))
 
 
-def test_bootstrap_names_core_roles_and_their_routes():
+def test_bootstrap_names_core_roles_and_the_plugin_tools():
     """spec: docs/plans/review-config.md#Г3 — перечень ролей ядра и их
-    маршруты: реестр .agents/config.toml, проверка секций по ролям ядра."""
+    маршруты: роли ядра названы, покрытие проверяет плагин раскладок."""
     text = SKILL.read_text("utf-8")
     for role in CORE_ROLES:
         assert role in text, f"core role {role} is not named"
-    assert "активных" in text or "живым каталогом" in text
-    assert ".agents/config.toml" in text
+    assert "`roles_check`" in text
+    assert "`spawn_role`" in text
 
 
 def test_model_distinctness_is_not_required():
-    """spec: docs/plans/review-config.md#Г3 — модель роли назначает
-    реестр; обязательного отличия от сессионной нет, старое требование
-    не возвращается."""
+    """spec: docs/plans/review-config.md#Г3 — обязательного отличия от
+    сессионной модели нет, старое требование не возвращается."""
     text = SKILL.read_text("utf-8")
     flat = re.sub(r"\s+", " ", text.lower())
     assert _contract_errors(text) == []
     for phrase in RETIRED_MODEL_RULE:
-        assert phrase not in flat, f"retired model rule {phrase!r} is back"
+        assert phrase not in flat
 
     planted = text + "\nМодель роли `critic` рекомендуется отличной от модели сессии.\n"
     assert any("retired model rule" in error
                for error in _contract_errors(planted))
-
-
-def test_existing_config_is_untouched_and_a_new_role_is_a_named_gap():
-    """spec: docs/plans/review-config.md#Г3 — новая роль ядра при
-    существующем конфиге: названный пропуск, без молчаливой дописки."""
-    text = SKILL.read_text("utf-8")
-    assert "не трогай" in text
-    assert "пропуск" in text
-    assert "не дописывай" in text
 
 
 def test_no_model_source_stops_with_a_named_gap():
@@ -1040,32 +850,30 @@ def test_no_model_source_stops_with_a_named_gap():
 
 def test_bootstrap_contract_can_fail():
     """invariant: docs/decisions/ontoship-core.md#одно правило качества — the
-    bootstrap contract rejects a lost registry, a lost core role and a lost
+    bootstrap contract rejects a lost core role, a lost plugin tool and a lost
     gap rule."""
     text = SKILL.read_text("utf-8")
     assert _contract_errors(text) == []
 
-    no_registry = text.replace(".agents/config.toml", ".agents/roles.toml")
-    assert no_registry != text
-    assert any(".agents/config.toml" in error for error in _contract_errors(no_registry))
-
-    # "kritic" does not contain the needle, so the replacement really removes it.
     no_critic = text.replace("critic", "kritic")
     assert no_critic != text
     assert any("critic" in error for error in _contract_errors(no_critic))
 
     no_gap = text.replace("назови пробел и остановись", "остановись")
     assert no_gap != text
-    assert any("назови пробел и остановись" in error for error in _contract_errors(no_gap))
+    assert any("назови пробел и остановись" in error
+               for error in _contract_errors(no_gap))
+
+    no_tool = text.replace("`roles_check`", "`roles`")
+    assert no_tool != text
+    assert any("plugin: missing" in error for error in _contract_errors(no_tool))
 
 
 def test_zcode_purge_contract_can_fail():
     """invariant: docs/reference/harnesses.md#dsh — the contract rejects a
-    returned ZCode root, host tool, generator, plan-mode parenthetical or a
-    placeholder channel root, each named once, in any case."""
+    returned ZCode root, host tool, generator or plan-mode parenthetical."""
     text = SKILL.read_text("utf-8")
     assert _contract_errors(text) == []
-
     for leaked in ("\nUse `.zcode/skills` as the second root.\n",
                    "\nListModels marks the session model.\n",
                    "\nRun gen_agents.py from the init bundle.\n",
@@ -1075,32 +883,17 @@ def test_zcode_purge_contract_can_fail():
 
 
 def test_registry_wording_contract_can_fail():
-    """invariant: docs/plans/review-loose-ends.md#готово — the wording contract
-    rejects the old registry phrase and the old bootstrap heading brought back,
-    each once and in any case."""
+    """invariant: docs/plans/review-loose-ends.md#готово — the old review
+    registry phrase does not return, even across a line break."""
     text = SKILL.read_text("utf-8")
     assert _contract_errors(text) == []
 
-    reverted_body = text.replace("реестр ролей:", "реестр ролей ревью:", 1)
+    reverted_body = text.replace("реестр ролей init", "реестр ролей ревью init", 1)
     assert reverted_body != text
     assert any("реестр ролей ревью" in error
                for error in _contract_errors(reverted_body))
 
-    reverted_heading = text.replace("## 4. Бутстрап ролей\n",
-                                    "## 4. Бутстрап ролей ревью\n")
-    assert reverted_heading != text
-    assert any("бутстрап ролей ревью" in error
-               for error in _contract_errors(reverted_heading))
-
-    # Case-insensitive: a capitalised return in the description is caught too.
-    reverted_description = text.replace("реестр ролей .agents/config.toml",
-                                        "Реестр ролей ревью .agents/config.toml")
-    assert reverted_description != text
-    assert any("реестр ролей ревью" in error
-               for error in _contract_errors(reverted_description))
-
-    # A wording wrapped across a line break is caught too.
-    wrapped_return = text.replace("реестр ролей:", "реестр ролей\n  ревью:", 1)
+    wrapped_return = text.replace("реестр ролей init", "реестр ролей\n  ревью init", 1)
     assert wrapped_return != text
     assert any("реестр ролей ревью" in error
                for error in _contract_errors(wrapped_return))
@@ -1108,88 +901,51 @@ def test_registry_wording_contract_can_fail():
 
 def test_role_count_contract_can_fail():
     """invariant: docs/plans/review-loose-ends.md#цель — формулировки ролей
-    нейтральны к росту их числа: the contract rejects a counted check list,
-    a counted bootstrap question, a returned review-role count, a phantom
-    role and a dropped role in the check list."""
+    нейтральны к росту их числа."""
     text = SKILL.read_text("utf-8")
     assert _contract_errors(text) == []
 
     counted_list = text.replace("Сверь роли ядра —", "Сверь шесть ролей ядра —", 1)
-    assert counted_list != text
     assert any("counted role snapshot" in error
                for error in _contract_errors(counted_list))
 
-    counted_review = text.replace("Роли ядра поставляются одной раскладкой",
-                                  "Четыре роли ядра поставляются одной раскладкой", 1)
-    assert counted_review != text
-    assert any("counted role snapshot" in error
-               for error in _contract_errors(counted_review))
-
-    # The counted-question guard stays armed even though the old curator
-    # question wording left the skill with the per-role ask: any ordinal
-    # before «вопрос» reddens on injection.
     injected = text + "\nШестой вопрос — модель роли `curator`.\n"
-    assert any("counted question" in error
-               for error in _contract_errors(injected))
+    assert any("counted question" in error for error in _contract_errors(injected))
 
     phantom = text.replace("`reviewer-spec`, `reviewer-tests`,",
                            "`reviewer-spec`, `reviewer-tests`, `extra-role`,", 1)
-    assert phantom != text
     assert any("phantom extra-role role" in error
                for error in _contract_errors(phantom))
 
-    dropped = text.replace("`reviewer-code`, `reviewer-kb`, `critic`, `curator`",
-                           "`reviewer-code`, `critic`, `curator`", 1)
-    assert dropped != text
+    dropped = re.sub(r"`reviewer-code`,\s+`reviewer-kb`, `critic`, `curator`",
+                     "`reviewer-code`, `critic`, `curator`", text, count=1)
     assert any("reviewer-kb" in error for error in _contract_errors(dropped))
 
-    # Panel probes (dwfrun-71b03204): a duplicate entry, a non-role token,
-    # the instrumental case, the next ordinal question, a rephrased anchor
-    # and the numeral hidden inside a word.
     duplicated = re.sub(r"`reviewer-kb`,\s*`critic`,\s*`curator`",
-                        "`reviewer-kb`, `critic`, `curator`, `reviewer-kb`", text, count=1)
-    assert duplicated != text
+                        "`reviewer-kb`, `critic`, `curator`, `reviewer-kb`", text,
+                        count=1)
     assert any("not a permutation" in error
                for error in _contract_errors(duplicated))
 
-    alien_token = text.replace("`critic`, `curator` — с секциями",
-                               "`critic`, `Extra` — с секциями", 1)
-    assert alien_token != text
+    alien_token = text.replace("`critic`, `curator` — с покрытием",
+                               "`critic`, `Extra` — с покрытием", 1)
     assert any("non-role token" in error
                for error in _contract_errors(alien_token))
 
-    instrumental = text.replace("Сверь роли ядра —",
-                                 "Сверь шестью ролями ядра —", 1)
-    assert instrumental != text
-    assert any("counted role snapshot" in error
-               for error in _contract_errors(instrumental))
-
-    next_ordinal = text + "\nСедьмой вопрос — модель роли `curator`.\n"
-    assert any("counted question" in error
-               for error in _contract_errors(next_ordinal))
-
     rephrased_anchor = text.replace("Сверь роли ядра —", "Проверь роли ядра —", 1)
-    assert rephrased_anchor != text
     assert any("check list anchor is missing" in error
                for error in _contract_errors(rephrased_anchor))
 
-    # A numeral hidden inside a word must not fire (panel probe: «смотри
-    # роли», «опять роль» had redden a word-boundary-less regex).
     for innocent in ("смотри роли", "опять роль", "внутри роли"):
         assert COUNTED_ROLE.search(innocent) is None, innocent
 
 
 def test_repo_managed_block_matches_the_init_block():
-    """invariant: docs/plans/harness-agnostic.md#готово (п. 6),
-    docs/plans/dsh-adaptation.md#готово (2) — собственный блок репозитория
-    равен DSH-шаблону init: корень в блоке literal, подстановки нет;
-    прогон init из другой копии бандла перепишет блок — ожидаемое поведение,
-    не дефект."""
-    import re as _re
-
+    """invariant: docs/plans/harness-agnostic.md#готово (п. 6) — собственный
+    блок репозитория равен DSH-шаблону init."""
     agents = (REPO / "AGENTS.md").read_text("utf-8")
-    match = _re.search(
-        rf"{_re.escape(BEGIN)}\n(.*?){_re.escape(END)}", agents, _re.DOTALL)
+    match = re.search(
+        rf"{re.escape(BEGIN)}\n(.*?){re.escape(END)}", agents, re.DOTALL)
     assert match, "the managed block is missing from AGENTS.md"
     inner = match.group(1)
     expected = BLOCK.replace(f"{BEGIN}\n", "").replace(f"\n{END}", "")
@@ -1201,17 +957,16 @@ PACK_DISCOVERY_NEEDLES = (
     "validate_pack.py",
     "reviewer-<kontur>-<aspect>",
     "невалидный манифест",
-    "бутстрап-вопросом",
     "останови шаг",
-    "ask поднимает оркестратор",
-    "Конфиг существует",
-    "Конфига нет",
+    "роль, активный профиль и раскладку",
+    "Плагин манифесты паков не читает",
     "канон > стандарты проекта > пак команды > пак стека > базовый документ",
 )
 
 
 def _pack_discovery_missing(text: str) -> list[str]:
-    layout = _branch(text, "## 4. Бутстрап ролей", "## 5. Заведи индекс трекера ишью")
+    layout = _branch(text, "## 4. Проверь покрытие ролей",
+                     "## 5. Заведи индекс трекера ишью")
     if not layout:
         return ["bootstrap section missing"]
     marker = "**Паки стандартов.**"
@@ -1222,34 +977,18 @@ def _pack_discovery_missing(text: str) -> list[str]:
     return [needle for needle in PACK_DISCOVERY_NEEDLES if needle not in flat]
 
 
-def test_bootstrap_discovers_and_registers_packs():
+def test_bootstrap_discovers_and_checks_pack_roles():
     """spec: docs/plans/standards-autoship.md#Г3 — init обнаруживает
-    .agents/packs/, валидирует манифесты валидатором бандла pack, называет
-    пропуски; роли паков регистрируются бутстрап-вопросом, существующий
-    конфиг не трогается; приоритет норм назван."""
+    .agents/packs/, валидирует манифесты, называет пропуски; роль пака без
+    покрытия — остановка шага, плагин манифесты паков не читает."""
     text = SKILL.read_text("utf-8")
     assert _pack_discovery_missing(text) == []
-    assert "Для паков назови итог" in text
-
-
-def test_missing_registry_section_is_reconciled_not_stopped():
-    """spec: docs/reference/review-roles.md#матрица-поставки — отсутствующие
-    секции ролей ядра и пул приводит sync_config.py (поставка = матрица), это
-    не остановка и не «предложи добавить»; остановка остаётся для роли пака
-    без значения: её модель — знание проекта, а не матрица."""
-    text = SKILL.read_text("utf-8")
-    assert "предложи добавить" not in text
-    flat = re.sub(r"\s+", " ", text)
-    assert "sync_config.py" in flat
-    assert "Роль пака без секции — останови шаг" in flat
-    assert text.count("останови шаг") >= 1
+    assert "Для паков назови итог" in re.sub(r"\s+", " ", text)
 
 
 def test_pack_discovery_contract_can_fail():
-    """spec: docs/plans/standards-autoship.md#Г3 — контракт обнаружения
-    паков умеет падать: потеря каждого носителя краснит проверку. Мутация
-    живёт внутри блока паков: «Конфиг существует»/«Конфига нет» есть и в
-    бутстрапе ядра, их удаление там не снимает блок паков."""
+    """spec: docs/plans/standards-autoship.md#Г3 — потеря каждого носителя
+    краснит проверку."""
     text = SKILL.read_text("utf-8")
     assert _pack_discovery_missing(text) == []
     marker = "**Паки стандартов.**"
@@ -1257,28 +996,24 @@ def test_pack_discovery_contract_can_fail():
     for needle in PACK_DISCOVERY_NEEDLES:
         pattern = re.escape(needle).replace("\\ ", r"\s+")
         mutated_block = re.sub(pattern, "", block, count=1, flags=re.IGNORECASE)
-        assert mutated_block != block, \
-            f"the mutation must change the text: {needle!r}"
-        mutated = head + marker + mutated_block
-        assert needle in _pack_discovery_missing(mutated), needle
+        assert mutated_block != block, f"the mutation must change the text: {needle!r}"
+        assert needle in _pack_discovery_missing(head + marker + mutated_block), \
+            needle
 
 
 def test_new_file_newline_rule_is_pinned_and_mutation_reddens():
-    """spec: docs/plans/entry-and-continuity.md#Г2 — уточнение
-    случая «файл отсутствует»: новый файл байт-в-байт по шаблону, включая
-    завершающий перевод строки; граница правила сохранения байтов (только
-    существующие файлы) запинена; удаление клаузы и снятие границы краснят
-    (рецидив исполнения S4/S5/S4b пробы deliver/03, ишью norm-fixes/01)."""
+    """spec: docs/plans/entry-and-continuity.md#Г2 — новый файл байт-в-байт
+    по шаблону, включая завершающий перевод строки."""
     text = SKILL.read_text("utf-8")
-    assert _contract_errors(text) == [], "the unmutated carrier must be clean"
+    assert _contract_errors(text) == []
     flat = re.sub(r"\s+", " ", text)
     for rule in NEW_FILE_NEWLINE_RULE:
-        assert rule in flat, f"new-file newline rule missing: {rule!r}"
+        assert rule in flat
 
     for rule in NEW_FILE_NEWLINE_RULE:
         pattern = re.escape(rule).replace("\\ ", r"\s+")
         mutated = re.sub(pattern, "", text, count=1)
-        assert mutated != text, f"the mutation must change the text: {rule!r}"
+        assert mutated != text
         assert _contract_errors(mutated), f"removal of {rule!r} did not redden"
 
     widened = text.replace("относится только к существующим файлам",

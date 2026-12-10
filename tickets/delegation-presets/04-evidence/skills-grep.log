@@ -1,0 +1,26 @@
+$ for f in skills/ship/SKILL.md skills/ship/references/review-panel.md skills/critic/SKILL.md skills/onto-doc/SKILL.md skills/onto-doc/references/ontodoc-run.md skills/init/SKILL.md docs/reference/harnesses.md; do printf "%-55s " "$f"; grep -ci "маршрут.*отдаёт.*spawn_role" "$f"; done
+skills/ship/SKILL.md                                    1
+skills/ship/references/review-panel.md                  1
+skills/critic/SKILL.md                                  2
+skills/onto-doc/SKILL.md                                1
+skills/onto-doc/references/ontodoc-run.md               2
+skills/init/SKILL.md                                    2
+docs/reference/harnesses.md                             1
+
+$ for f in skills/ship/SKILL.md skills/ship/references/review-panel.md skills/critic/SKILL.md skills/onto-doc/SKILL.md skills/onto-doc/references/ontodoc-run.md skills/init/SKILL.md docs/reference/harnesses.md; do printf "%-55s " "$f"; grep -ci "проекц" "$f"; done
+skills/ship/SKILL.md                                    6
+skills/ship/references/review-panel.md                  1
+skills/critic/SKILL.md                                  35
+skills/onto-doc/SKILL.md                                1
+skills/onto-doc/references/ontodoc-run.md               1
+skills/init/SKILL.md                                    3
+docs/reference/harnesses.md                             11
+
+$ grep -n "config\.toml\|sync_config\.py\|трёх членов\|три члена" <seven carriers>; echo "exit=$?"
+exit=1
+
+$ grep -n "линз" <seven carriers>; echo "exit=$?"
+exit=1
+
+$ grep -n "Таблица поставки\|Стандартная раскладка" skills/init/SKILL.md
+166:**Таблица поставки.** Рекомендуемая раскладка ролей ядра — первый выбор

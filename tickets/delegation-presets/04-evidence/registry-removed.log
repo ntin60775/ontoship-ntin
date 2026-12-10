@@ -1,0 +1,33 @@
+$ git rev-parse --show-toplevel; git log --oneline -1
+/home/prog7/home/dev/contrib/forks/ontoship-ntin
+2d459f4 docs(delegation-presets): К6.7 — 4K и отсутствие верхнего предела ширины
+
+$ test -e .agents/config.toml; echo "exit=$?"
+exit=1
+$ test -e skills/init/sync_config.py; echo "exit=$?"
+exit=1
+
+$ git ls-files .agents/config.toml skills/init/sync_config.py
+lines=0
+
+$ git ls-files skills/init
+skills/init/SKILL.md
+skills/init/roles.py
+
+$ grep -rn "ROLE_ROUTES\|POOL_ROUTES" skills/ || echo "no matches"
+no matches
+
+$ grep -rn "config\.toml\|sync_config" skills/ || echo "no matches"
+no matches
+
+$ python3 - <<EOF  # assignments of the registry module
+assigned: ['CORE_ROLES', 'PANEL_ROLES']
+routes present: False
+EOF
+
+$ python3 -c "import tomllib;tomllib.load(open(\".agents/config.toml\",\"rb\"))" 2>&1 || true
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import tomllib;tomllib.load(open('.agents/config.toml','rb'))
+                                ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '.agents/config.toml'

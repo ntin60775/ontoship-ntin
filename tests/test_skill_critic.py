@@ -27,11 +27,11 @@ from pathlib import Path
 
 import pytest
 
-import test_role_registry  # reuse: the config pool reader, not duplicated
-
 REPO = Path(__file__).resolve().parent.parent
 SKILL = REPO / "skills" / "critic" / "SKILL.md"
-CONFIG = REPO / ".agents" / "config.toml"
+# The active layout is the pool source now: routes carry the declared
+# `family` field, and the pool lists route names.
+LAYOUTS = REPO / "plugins" / "dsh-ontoship" / "layouts.example.yaml"
 ONTOLOGY = REPO / "docs" / "ontology.md"
 NAME_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 DESCRIPTION_MAX = 500
@@ -43,8 +43,8 @@ FIRST_PASS_PHRASES = (
     "фокуса у него нет",
     "контракт входа по ролям",
     "к первому проходу не применяется",
-    "исполнитель первого прохода — отдельный `subagent` на",
-    "`[agents.critic]`, последовательно до членов",
+    "исполнитель первого прохода — отдельный `spawn_role` роли",
+    "`critic` из активной раскладки, последовательно до членов",
     "члены стартуют после его отчёта",
     "`tickets/<slug>/00-consilium/first-pass.md`",
     "каталог `00-consilium/` создаёт первый проход",
@@ -99,8 +99,9 @@ FIRST_PASS_PHRASES = (
     "Расхождение корпуса",
     "канон — арбитр приоритета",
     "не P1 спеки",
-    "Предполётная сверка `[agents.critic]`",
-    "`list_subagent_models`",
+    "Предполётная сверка",
+    "`roles_check`",
+    "маршрут роли `critic` отдаёт `spawn_role`",
     "одна повторная проба",
     "статус «первый проход выпал»",
     "вердикт не пишется",
@@ -157,12 +158,12 @@ FOCUS_PHRASES = (
     "Находки вне проекции принимаются",
 )
 MEMBER_PHRASES = (
-    "Член консилиума — `subagent` (spawn, не `subagent_fork`) одной "
+    "Член консилиума — `spawn_role` (spawn, не `subagent_fork`) одной "
     "объявленной проекции",
     "своя проекция — свой бриф и сырой отчёт",
     "Двух проекций на одного члена не бывает",
-    "явные `provider`, `model` и `reasoning_effort`",
-    "маршрута, который назван раздачей по кругу",
+    "Маршрут члена отдаёт `spawn_role` со слотом `pool`",
+    "провайдер, модель и уровень приходят из активной",
     "Все живые члены стартуют в одном сообщении",
     "Вход члена — только спека, названные документы, чек-лист и его проекция",
     "отчёты других членов и сводка председателя не передаются",
@@ -173,22 +174,24 @@ MEMBER_PHRASES = (
 )
 POOL_PHRASES = (
     "Пул валидации — минимум два различных семейства моделей",
-    "секция `[validation]`",
-    "Семейство — идентификатор модели без провайдера",
-    "Пул из одного маршрута и дубль семейства — ошибка предполётной сверки",
+    "Пул и его маршруты несёт активная раскладка хоста",
+    "Семейство — объявленное поле маршрута",
+    "`family`, а не идентификатор модели",
+    "несут одно семейство",
+    "отвергает схема",
     "Конкретные маршруты в скилле не хардкодятся",
-    "Раздача маршрутов — по кругу",
-    "первая объявленная проекция берёт первый маршрут пула, вторая — второй",
+    "Раздача маршрутов — по кругу на стороне плагина",
+    "`spawn_role` со слотом",
+    "первой объявленной проекции первый маршрут пула, второй —",
     "после последнего маршрута счёт идёт сначала",
     "Соседние проекции не должны оказаться на одном семействе моделей, "
     "пока пул это позволяет",
     "Порядок объявленных проекций фиксируется до спавна",
-    "раздача и причина выбора маршрута записываются в отчёт гейта",
-    "Сверь маршрут и уровень каждой проекции с живым",
-    "`list_subagent_models`",
-    "Реестр без секции пула или пул, не прошедший предполётную сверку",
+    "раздача, активная раскладка, профиль и причина выбора маршрута",
+    "Сверь покрытие до спавна",
+    "Пробел, пул без двух семейств",
     "маршруты не угадываются",
-    "Мёртвый маршрут на предполётной сверке — проекция этого слота выпадает",
+    "Мёртвый маршрут: `spawn_role` отказывает на предполётной проверке",
     "подмены нет",
 )
 FAILURE_PHRASES = (
@@ -206,7 +209,7 @@ FAILURE_PHRASES = (
     "Подмены маршрута, модели сессии или «ревью исполнителем» нет",
 )
 CHAIRMAN_PHRASES = (
-    "отдельный `subagent` на `[agents.critic]`",
+    "отдельный `spawn_role` роли `critic`",
     "Вход: спека, состав",
     "и сырые отчёты",
     "`tickets/<slug>/00-consilium/chairman.md`",
@@ -345,31 +348,67 @@ RETIRED_CONSILIUM_PHRASES = (
 OLD_LENS_NAMES = ("порядок", "власть", "время", "риск")
 
 
+def _active_pool() -> tuple[str, ...]:
+    """The pool route names of the active example layout."""
+    text = LAYOUTS.read_text("utf-8")
+    block = "\n" + text.split("\nlayouts:\n", 1)[1]
+    for chunk in re.split(r"\n  - name: ", block)[1:]:
+        if "active: true" not in chunk:
+            continue
+        match = re.search(r"pool:\s*\[([^\]]*)\]", chunk)
+        assert match, "the active layout carries no pool"
+        return tuple(part.strip() for part in match.group(1).split(",")
+                     if part.strip())
+    raise AssertionError("the example layout has no active layout")
+
+
+def _route_families() -> dict[str, str]:
+    """route name -> declared `family` of the example layout."""
+    text = LAYOUTS.read_text("utf-8")
+    block = text.split("\nroutes:\n", 1)[1].split("\nlayouts:\n", 1)[0]
+    families: dict[str, str] = {}
+    current: str | None = None
+    for line in block.splitlines():
+        name = re.match(r"\s*-\s+name:\s*(\S+)", line)
+        if name:
+            current = name.group(1)
+            continue
+        family = re.match(r"\s+family:\s*(\S+)", line)
+        if family and current:
+            families[current] = family.group(1)
+    assert families, "the example layout carries no route families"
+    return families
+
+
 def _pool_models() -> tuple[str, ...]:
-    """The pool routes: the config is the single source of values."""
-    return tuple(test_role_registry._pool_models(CONFIG.read_text("utf-8")))
+    """The pool routes: the active layout is the single source of values."""
+    return _active_pool()
 
 
-def _family(model: str) -> str:
-    """The model family: the model id without the provider (spec terms)."""
-    return model.split("/", 1)[-1]
+def _family(route: str, families: dict[str, str] | None = None) -> str:
+    """The declared `family` field of a route, never the model id."""
+    table = _route_families() if families is None else families
+    return table[route]
 
 
-def _pool_errors(models: tuple[str, ...]) -> list[str]:
+def _pool_errors(models: tuple[str, ...],
+                 families: dict[str, str] | None = None) -> list[str]:
     """The pool invariant: at least two distinct families, no family twice.
 
     The spec counts families, not routes: two wallets of one model are one
-    family, so a duplicate reddens even when two families remain.
+    family, so a duplicate reddens even when two families remain. The family
+    is the declared field; two model ids with one family are one family.
     """
     if not models:
         return ["pool: no routes"]
     errors = []
     if len(models) < 2:
         errors.append(f"pool: {len(models)} route, want at least two")
-    families = [_family(model) for model in models]
-    if len(families) != len(set(families)):
+    table = _route_families() if families is None else families
+    declared = [_family(model, table) for model in models]
+    if len(declared) != len(set(declared)):
         errors.append("pool: the same model family twice")
-    if len(set(families)) < 2:
+    if len(set(declared)) < 2:
         errors.append("pool: fewer than two distinct families")
     return errors
 
@@ -379,12 +418,14 @@ def _route_assignment(projections: int, models: tuple[str, ...]) -> tuple[str, .
     return tuple(models[index % len(models)] for index in range(projections))
 
 
-def _neighbour_family_errors(routes: tuple[str, ...]) -> list[str]:
-    """Neighbouring projections must not sit on one model family."""
+def _neighbour_family_errors(routes: tuple[str, ...],
+                             families: dict[str, str] | None = None) -> list[str]:
+    """Neighbouring projections must not sit on one declared family."""
+    table = _route_families() if families is None else families
     return [f"routes {index} and {index + 1} share family "
-            f"{_family(routes[index])!r}"
+            f"{_family(routes[index], table)!r}"
             for index in range(len(routes) - 1)
-            if _family(routes[index]) == _family(routes[index + 1])]
+            if _family(routes[index], table) == _family(routes[index + 1], table)]
 
 
 def _live_quorum_errors(projections: int, dead: int) -> list[str]:
@@ -691,7 +732,9 @@ def test_routes_cycle_through_pool():
             assert routes[len(pool)] == pool[0], "the deal must wrap around"
             assert _neighbour_family_errors(routes) == [], routes
 
-    duplicate = (models[0], f"other-provider/{_family(models[0])}", models[1])
+    # Two route names of one declared family (`cash` and `cash-plan`) are one
+    # family, whatever their model ids.
+    duplicate = ("cash", "cash-plan", models[0])
     assert _neighbour_family_errors(_route_assignment(4, duplicate)), \
         "a duplicate family must break the neighbour rule"
 
@@ -720,10 +763,10 @@ def test_quorum_counts_live_projections():
 
     substituted = _mutate(
         text,
-        "Мёртвый маршрут на предполётной сверке — проекция этого слота "
-        "выпадает, подмены нет",
-        "Мёртвый маршрут на предполётной сверке — проекция этого слота "
-        "заменяется следующей")
+        "Мёртвый маршрут: `spawn_role` отказывает на предполётной проверке — "
+        "проекция этого слота выпадает, подмены нет",
+        "Мёртвый маршрут: `spawn_role` отказывает на предполётной проверке — "
+        "проекция этого слота заменяется следующей")
     assert any("Мёртвый маршрут" in error or "подмены нет" in error
                for error in _contract_errors(substituted)), \
         "a substituted dead projection must redden the contract"
@@ -836,10 +879,10 @@ def test_first_pass_norm():
 
 
 def test_pool_needs_two_families():
-    """spec: docs/plans/delegation-presets.md#Г2 — К001.3: пул —
-    минимум два различных семейства моделей, не «три различных маршрута»;
-    пул из одного маршрута и дубль семейства — ошибка предполётной сверки.
-    Два разных семейства проходят, три — тоже."""
+    """spec: docs/plans/delegation-presets.md#Г2 — К001.3, К4.6: пул —
+    минимум два различных семейства; семейство — объявленное поле маршрута
+    `family`, не идентификатор модели. Два разных id одной модели — одно
+    семейство; `glm-5.3` и `glm-5.4` — разные."""
     models = _pool_models()
     assert _pool_errors(models) == []
     # two distinct families are enough: the pool is not pinned to three
@@ -849,10 +892,19 @@ def test_pool_needs_two_families():
     assert _pool_errors(()) == ["pool: no routes"]
     assert _pool_errors((models[0],)), "a single-route pool must redden"
     assert _pool_errors((models[0], models[0])), "the same route twice"
-    duplicate = (models[0], f"other-provider/{_family(models[0])}")
-    assert _pool_errors(duplicate), "one model on two providers is one family"
-    assert _pool_errors((*duplicate, models[1])), \
+
+    # K4.6: two model ids of one model carry one family; the declared field
+    # decides, not the id.
+    families = _route_families()
+    assert families["cash"] == families["cash-plan"] == "deepseek-flash"
+    duplicate = ("cash", "cash-plan")
+    assert _pool_errors(duplicate), "two ids of one model are one family"
+    assert _pool_errors((*duplicate, models[0])), \
         "a duplicate family reddens even when two families remain"
+
+    # K4.6: two ids of different models are different families.
+    distinct = {"glm-5.3-probe": "glm-5.3", "glm-5.4-probe": "glm-5.4"}
+    assert _pool_errors(("glm-5.3-probe", "glm-5.4-probe"), distinct) == []
 
 
 def test_scope_phrase_probes_go_red():
@@ -868,8 +920,7 @@ def test_scope_phrase_probes_go_red():
 
     models = _pool_models()
     assert _pool_errors((models[0],)), "a pool of one route must redden"
-    assert _pool_errors((models[0],
-                         f"other-provider/{_family(models[0])}")), \
+    assert _pool_errors(("cash", "cash-plan")), \
         "a duplicate family must redden"
 
     substitution = _mutate(text, "Выпавшая проекция не подменяется",

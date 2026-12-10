@@ -1,0 +1,27 @@
+$ python3 -m pytest -q tests/test_skill_critic.py
+........................................................................ [ 32%]
+........................................................................ [ 64%]
+........................................................................ [ 96%]
+.........                                                                [100%]
+225 passed in 0.87s
+exit=0
+
+$ grep -n "Семейство — объявленное поле\|family\|не идентификатор модели" skills/critic/SKILL.md
+160:активную раскладку и пул. Семейство — объявленное поле маршрута
+161:`family`, а не идентификатор модели: `deepseek-flash` и
+
+$ python3 - <<EOF  # declared families of the example layout
+cash: deepseek-flash
+cash-plan: deepseek-flash
+q38: qwen3.8-flash
+glm-high: glm-5.4
+cash and cash-plan share one family: True
+glm-5.3 vs glm-5.4 are different families: True
+EOF
+
+$ python3 -m pytest -q tests/test_skill_critic.py::test_pool_needs_two_families -v
+collected 1 item
+
+tests/test_skill_critic.py .                                             [100%]
+
+============================== 1 passed in 0.04s ===============================

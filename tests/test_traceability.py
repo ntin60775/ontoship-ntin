@@ -190,8 +190,8 @@ CANON_SPEC_COUNT = 18
 # 223 — замер базы; +2 — переклассификация решением оператора 2026-12-08;
 # −3 — снятие team-тестов вместе с их предметом (делегирование пресетов,
 # тикет 00: Team нет, method-contract.json удалён).
-INVARIANT_FLOOR = 222
-TARGET_FLOOR = 28
+INVARIANT_FLOOR = 217
+TARGET_FLOOR = 26
 
 
 def _gotovo_section(text: str) -> str | None:
@@ -324,10 +324,10 @@ def test_spec_markers_use_gotovo_id():
 
 def test_invariant_target_canon_markers_unchanged():
     """spec: docs/plans/dry-contract.md#Г3 — формы invariant:/target: целы
-    (222 и 28 на срезе: 223 конверсии + 2 переклассифицированных решением
-    оператора − 3 маркера снятых team-тестов; счёт не убыл) и не
-    переадресованы на пункты; 18 маркеров на канон/reference остаются
-    секционными. Мутации: пунктовый адрес у
+    (217 и 26 на срезе: 222 после конверсии минус шесть маркеров матричных
+    парити-тестов, снятых delegation-presets 04 вместе с реестром; счёт не
+    убыл) и не переадресованы на пункты; 18 маркеров на канон/reference
+    остаются секционными. Мутации: пунктовый адрес у
     формы invariant:, `#Г<n>` у канон-маркера, пропавший канон-адрес
     краснят."""
     _, markers = _plans_and_markers()
@@ -337,7 +337,7 @@ def test_invariant_target_canon_markers_unchanged():
         [("invariant", "docs/plans/x.md#Г1 — y")]))
     assert any("stays sectional" in error for error in _frozen_marker_errors(
         [("spec", "docs/decisions/ontoship-core.md#Г1 — y")]))
-    assert any("floor 28" in error for error in _frozen_marker_errors(
+    assert any("floor 26" in error for error in _frozen_marker_errors(
         [("invariant", "I2 — x")] * INVARIANT_FLOOR))
     canon = [("spec", f"{path}#{word} — x")
              for path, word in sorted(CANON_CARRIERS)]

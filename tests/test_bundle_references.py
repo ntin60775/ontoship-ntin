@@ -47,7 +47,7 @@ POINTS = (
     ("ship", "Процедура запуска ролей — в том же", "references/review-panel.md",
      "docs/reference/review-panel.md",
      "процедура запуска ролей — в том же `references/review-panel.md`"),
-    ("onto-doc", "2. Запусти fan-out `subagent`", "references/ontodoc-run.md",
+    ("onto-doc", "2. Запусти fan-out `spawn_role`", "references/ontodoc-run.md",
      "docs/reference/ontodoc-run.md", "references/ontodoc-run.md"),
     ("onto-doc", "3. Прочитай отчёт прогона",
      "../testing/references/quality-rule.md", "docs/reference/quality-rule.md",
@@ -349,7 +349,7 @@ def _dsh_run_section_errors(root: Path = SKILLS) -> list[str]:
     section = text.split(DSH_RUN_HEADING, 1)[1].split(" ## ", 1)[0]
     if not section.strip():
         errors.append("onto-doc: DSH procedure section is empty")
-    for phrase in ("`subagent` (spawn, не `subagent_fork`)",
+    for phrase in ("`spawn_role` (spawn, не `subagent_fork`)",
                    "в одном сообщении",
                    "git diff --cached --name-only"):
         if phrase not in section:
@@ -395,7 +395,7 @@ def test_run_reference_dsh_section_can_fail(tmp_path: Path):
                for error in _dsh_run_section_errors(
                    _write_tree(tmp_path, empty)))
 
-    no_spawn = _drop_phrase(text, "`subagent` (spawn, не `subagent_fork`)")
+    no_spawn = _drop_phrase(text, "`spawn_role` (spawn, не `subagent_fork`)")
     assert no_spawn != text
     assert any("spawn, не `subagent_fork`" in error
                for error in _dsh_run_section_errors(

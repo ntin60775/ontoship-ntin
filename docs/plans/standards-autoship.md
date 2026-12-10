@@ -243,9 +243,10 @@ links:
   проекциями (покрытие, порядок, доказательства, власть, время,
   окружение, термины, риск) — evidence юнита.
 - Роли сегодня: шесть ролей ядра, машинный источник
-  [roles.py](../../skills/init/roles.py), реестр
-  [.agents/config.toml](../../.agents/config.toml), стандартная раскладка
-  init; «независимость ревью — отдельный контекст субагента, не отдельная
+  [roles.py](../../skills/init/roles.py), маршруты активной раскладки хоста
+  [layouts.example.yaml](../../plugins/dsh-ontoship/layouts.example.yaml),
+  таблица поставки init; «независимость ревью — отдельный контекст
+  субагента, не отдельная
   модель» — [skills/init/SKILL.md](../../skills/init/SKILL.md), «Бутстрап
   ролей».
 - Канал поставки ядра — project-local `scripts/install.sh` (link/copy/

@@ -30,13 +30,13 @@ gate becomes the projection gate (decision 16): the unit's first ship needs
 the triage-report record.
 
 The review pass runs as a specialists panel (review-config ticket 04): roles
-from ``.agents/config.toml`` run in parallel in one pass, the executor
+from the active host layout run in parallel in one pass, the executor
 deduplicates findings into one report; a role's input is its scope and
 checklist, its output a verdict and findings with priorities and leads;
-independence is artifacts, never the run's story. Routes and levels are
-checked against the live host listing before launch; a base-set or pack
-role missing from the config is a named gap in the report, not a silent
-skip.
+independence is artifacts, never the run's story. `spawn_role` hands out the
+route; `roles_check` names the profile, the layout and a base-set or pack
+role without a route before launch; that gap is named in the report, never a
+silent skip.
 
 spec: docs/plans/workflow-skills.md#Г3 — skills/ship/SKILL.md
 spec: docs/plans/standards-autoship.md#Г3 — «Готово» 3 (часть ship), 8, 9:
@@ -145,8 +145,10 @@ PANEL_PHRASES = (
     "зацепк",
     "артефакты",
     "не ход исполнения",
-    ".agents/config.toml",
-    "маршрут и уровень каждой роли",
+    "активная раскладка",
+    "`spawn_role`",
+    "`roles_check`",
+    "маршрут отдаёт",
     "повторная проба",
     "затем остановка",
     "базового набора",
@@ -197,8 +199,8 @@ ASSEMBLY_PHRASES = (
     "панель собирается из ролей ядра и ролей паков",
     ".agents/packs/",
     "чек-лист роли пака берётся из файла её манифеста",
-    "модель роли назначает реестр, не пак",
-    "без секции в конфиге не запускается",
+    "маршрут роли назначает раскладка, не пак",
+    "без маршрута в активной раскладке не запускается",
     "молчаливая подмена не делается",
 )
 # standards-autoship 05, decision 10: the green contour of auto-acceptance.
@@ -273,15 +275,15 @@ PROJECTION_GATE_PHRASES = (
 # `/ship`; the worktree is `enter_worktree` — no `git worktree` fallback, an
 # absent tool is a named environment gap.
 DSH_COMMON_PHRASES = (
-    "`subagent`",
+    "`spawn_role`",
     "spawn, не `subagent_fork`",
-    "`provider`",
-    "`model`",
-    "`reasoning_effort`",
-    "`list_subagent_models`",
+    "`spawn_batch_begin`",
+    "`spawn_batch_end`",
+    "`roles_check`",
     "в одном сообщении",
 )
 DSH_SKILL_PHRASES = DSH_COMMON_PHRASES + (
+    "активная раскладка",
     "`/ship`",
     "`enter_worktree`",
     "`exit_worktree`",
@@ -296,7 +298,8 @@ DSH_SKILL_PHRASES = DSH_COMMON_PHRASES + (
     "сгенерированные определения ролей не нужны",
 )
 DSH_PANEL_PHRASES = DSH_COMMON_PHRASES + (
-    "`.agents/config.toml`",
+    "активной раскладки",
+    "активный профиль",
     "дедуплицируется",
     "недоступная пара — остановка прохода и вопрос оператору",
     "одна повторная проба, затем остановка прохода",
@@ -1043,13 +1046,16 @@ def test_projection_gate_contract_can_fail():
                for error in _contract_errors(silent))
 
 
-def test_panel_runs_roles_from_config_in_one_pass():
-    """spec: docs/plans/review-config.md#Г4 — роли из конфига параллельно
-    в одном прогоне, исполнитель дедуплицирует находки в один отчёт."""
+def test_panel_runs_roles_from_the_active_layout_in_one_pass():
+    """spec: docs/plans/review-config.md#Г4 — роли активной раскладки
+    параллельно в одном прогоне; маршрут отдаёт `spawn_role`, исполнитель
+    дедуплицирует находки в один отчёт."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)
     assert "ревью-панель" in lowered
-    assert ".agents/config.toml" in lowered
+    assert "активная раскладка" in lowered
+    assert "`spawn_role`" in lowered
+    assert "`roles_check`" in lowered
     assert "параллельно в одном прогоне" in lowered
     assert "один отчёт" in lowered
     assert "дедуплицируй" in lowered
@@ -1185,7 +1191,9 @@ def test_panel_checks_routes_and_levels_before_launch():
     модели и уровня (решение 4)."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)
-    assert "маршрут и уровень каждой роли" in lowered
+    assert "`roles_check`" in lowered
+    assert "активный профиль" in lowered
+    assert "пробел" in lowered
     assert "references/review-panel.md" in lowered
     assert "бери её оттуда" in lowered
 
@@ -1199,7 +1207,7 @@ def test_panel_names_missing_roles():
     lowered = _normalized_lower(body)
     assert "базового набора" in lowered
     assert "пропуск в отчёте" in lowered
-    assert "без секции в конфиге не запускается" in lowered
+    assert "без маршрута в активной раскладке не запускается" in lowered
     assert "молчаливая подмена не делается" in lowered
 
 
@@ -1211,11 +1219,9 @@ def test_panel_check_can_fail():
     text = SKILL.read_text("utf-8")
     assert _contract_errors(text) == []
 
-    no_level = text.replace("маршрут и уровень каждой роли",
-                            "маршрут каждой роли", 1)
-    assert no_level != text
-    assert any("маршрут и уровень каждой роли" in error
-               for error in _contract_errors(no_level))
+    no_check = text.replace("`roles_check`", "`roles`", 1)
+    assert no_check != text
+    assert any("`roles_check`" in error for error in _contract_errors(no_check))
 
     no_dedup = text.replace("Дедуплицируй повторяющиеся находки — ",
                             "Собери находки подряд — ", 1)
@@ -1226,8 +1232,8 @@ def test_panel_check_can_fail():
     assert no_stop != text
     assert any("затем остановка" in error for error in _contract_errors(no_stop))
 
-    silent_skip = text.replace("назови её пропуск в отчёте",
-                               "запусти её молча", 1)
+    silent_skip = _body_mutated(text, "назови её пропуск в отчёте",
+                                "запусти её молча")
     assert silent_skip != text
     assert any("пропуск в отчёте" in error
                for error in _contract_errors(silent_skip))
@@ -1397,12 +1403,12 @@ def test_dsh_panel_contract_can_fail():
     assert any("spawn, не `subagent_fork`" in error
                for error in _panel_errors(no_spawn))
 
-    no_routes = text.replace("`list_subagent_models`", "`models`", 1)
+    no_routes = text.replace("`roles_check`", "`roles`", 1)
     assert no_routes != text
-    assert any("`list_subagent_models`" in error for error in _panel_errors(no_routes))
+    assert any("`roles_check`" in error for error in _panel_errors(no_routes))
 
-    no_stop = text.replace("Недоступная пара — остановка прохода и вопрос оператору",
-                           "Недоступная пара — выбор другой модели", 1)
+    no_stop = text.replace("недоступная пара — остановка прохода и вопрос оператору",
+                           "недоступная пара — выбор другой модели", 1)
     assert no_stop != text
     assert any("lost panel-run anchor" in error for error in _panel_errors(no_stop))
 
@@ -1414,10 +1420,10 @@ def test_dsh_panel_contract_can_fail():
     assert no_dedup != text
     assert any("дедуплицируется" in error for error in _panel_errors(no_dedup))
 
-    no_config = text.replace("берётся из `.agents/config.toml`",
-                              "берётся из конфига", 1)
-    assert no_config != text
-    assert any("`.agents/config.toml`" in error for error in _panel_errors(no_config))
+    no_profile = text.replace("активный профиль", "профиль", 1)
+    assert no_profile != text
+    assert any("активный профиль" in error
+               for error in _panel_errors(no_profile))
 
     no_heading = text.replace(f"{DSH_PANEL_HEADING}\n\n", "", 1)
     assert no_heading != text
@@ -1472,13 +1478,13 @@ def test_dsh_ship_contract_can_fail():
     assert any("каталог скиллов проекта" in error
                for error in _contract_errors(no_mirror))
 
-    no_live = text.replace("`list_subagent_models`", "`models`", 1)
+    no_live = text.replace("`roles_check`", "`roles`", 1)
     assert no_live != text
-    assert any("`list_subagent_models`" in error
+    assert any("`roles_check`" in error
                for error in _contract_errors(no_live))
 
-    generator = text.replace("Сгенерированные определения ролей не нужны",
-                             "Сгенерированные определения ролей обязательны", 1)
+    generator = _body_mutated(text, "Сгенерированные определения ролей не нужны",
+                              "Сгенерированные определения ролей обязательны")
     assert generator != text
     assert any("сгенерированные определения ролей не нужны" in error
                for error in _contract_errors(generator))

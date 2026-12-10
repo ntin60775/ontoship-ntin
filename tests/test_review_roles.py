@@ -151,10 +151,11 @@ ZCODE_RETIRE_FORBIDDEN = ("gen_agents", "subagent_model`", "[current]",
 # DSH first class (dsh-adaptation ticket 05): the review row names the native
 # panel way instead of a gap; Qoder keeps its named gap.
 DSH_WAY = (
-    "subagent",
-    "provider",
-    "reasoning_effort",
-    "list_subagent_models",
+    "`spawn_role`",
+    "`spawn_batch_begin`",
+    "`spawn_batch_end`",
+    "`roles_check`",
+    "активный профиль",
 )
 RETIRED_DSH_PHRASES = (
     "dsh — пробел окружения",
@@ -381,7 +382,7 @@ def _harness_errors(harnesses: str, index: str) -> list[str]:
         for token in DSH_WAY:
             if token not in dsh_block:
                 errors.append(f"dsh review way is missing {token!r}")
-        for phrase in ("пробел", "вне плана"):
+        for phrase in ("пробел окружения", "вне плана"):
             if phrase in dsh_block:
                 errors.append(f"dsh review way is still named {phrase!r}")
         if ROUTE_STOP not in dsh_block:
@@ -601,7 +602,7 @@ def test_reference_names_the_core_pack_assembly_and_route_stop():
         assert mutated != text, f"the mutation must change the text: {phrase!r}"
         assert any("panel assembly" in error
                    for error in _reference_errors(mutated)), phrase
-    no_stop = re.sub(re.escape(ROUTE_STOP),
+    no_stop = re.sub(re.escape(ROUTE_STOP).replace("\\ ", r"\s+"),
                      "недоступная пара — выбор другой модели", harnesses,
                      count=1, flags=re.IGNORECASE)
     assert no_stop != harnesses
@@ -646,15 +647,15 @@ def test_dsh_first_class_can_fail():
     index = INDEX.read_text("utf-8")
     assert _harness_errors(harnesses, index) == []
 
-    no_route = harnesses.replace("list_subagent_models", "каталог моделей", 1)
+    no_route = harnesses.replace("`roles_check`", "`roles`", 1)
     assert no_route != harnesses
-    assert any("list_subagent_models" in error
+    assert any("`roles_check`" in error
                for error in _harness_errors(no_route, index))
 
     regressed = harnesses.replace("### DSH — рабочий способ",
                                   "### DSH — пробел окружения", 1)
     assert regressed != harnesses
-    assert any("still named 'пробел'" in error
+    assert any("still named 'пробел окружения'" in error
                for error in _harness_errors(regressed, index))
 
     unconditional = harnesses.replace(
@@ -664,8 +665,8 @@ def test_dsh_first_class_can_fail():
     assert any("unconditional generator" in error
                for error in _harness_errors(unconditional, index))
 
-    lost_rule = harnesses.replace("генератора определений в проекте нет",
-                                  "определения не нужны", 1)
+    lost_rule = re.sub(r"Генератора\s+определений в проекте нет",
+                       "определения не нужны", harnesses, count=1)
     assert lost_rule != harnesses
     assert any("DSH generator rule" in error
                for error in _harness_errors(lost_rule, index))

@@ -1,0 +1,106 @@
+$ python3 -m pytest -q
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 26%]
+........................................................................ [ 33%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 53%]
+........................................................................ [ 60%]
+........................................................................ [ 67%]
+........................................................................ [ 73%]
+........................................................................ [ 80%]
+........................................................................ [ 87%]
+........................................................................ [ 93%]
+..................................................................       [100%]
+1074 passed in 16.08s
+
+$ python3 skills/kb-search/gitmark.py lint --strict
+
+scope: 457 файлов исключено по 2 префиксам
+[32m✓ чисто[0m  (70 файлов · —)
+exit=0
+
+$ npm --prefix plugins/dsh-ontoship test
+
+> dsh-ontoship@0.1.0 test
+> node test/run.ts
+
+✔ a batch records the layout identifier and the file hash (53.118682ms)
+✔ begin over an open batch, end without one and spawn without one refuse (8.733443ms)
+✔ an edit between begin and end changes neither the route nor the pool slot (21.867041ms)
+✔ the next batch restarts the pool counter (6.062846ms)
+✔ a broken file cannot open a batch (0.692272ms)
+✔ a spawn record is one JSONL line with role, route, time and session (3.425858ms)
+✔ the journal is append-only across writes (1.790476ms)
+✔ the first start seeds layouts.yaml from the example and journals it (35.026604ms)
+✔ a second load does not seed again or add a journal line (12.546147ms)
+✔ broken YAML is a loud refusal (1.750953ms)
+✔ zero active layouts is a loud refusal (13.414977ms)
+✔ two active layouts is a loud refusal (7.556323ms)
+✔ a disappeared file is refused instead of silently re-seeded (5.014797ms)
+✔ an external edit is picked up by the watcher (69.456744ms)
+✔ an edit that breaks the file leaves the loader in a loud failure state (64.198265ms)
+✔ an external edit is picked up by the watcher and appears in the panel snapshot (127.84546ms)
+✔ a broken external edit is a loud refusal, not the previous document (131.503552ms)
+✔ the panel peak row translates the document windows into the local belt (3.360503ms)
+✔ a panel write is re-read through the same observation point (78.438055ms)
+✔ a panel write replaces the whole file through a sibling temporary file (80.405046ms)
+✔ an invalid document is refused with named violations and writes no byte (5.5356ms)
+✔ a failure before the rename leaves the original file and removes the staging file (10.700565ms)
+✔ a stale expected hash is refused instead of overwriting an external edit (13.335229ms)
+✔ an external edit between validation and rename is refused, not clobbered (7.635086ms)
+✔ a panel write during an open batch does not change the pinned batch (8.916595ms)
+✔ a panel write round-trips every field of the validated document (5.109293ms)
+✔ the host channel reads, validates, writes and refuses on its own terms (20.874739ms)
+✔ the pool is dealt round-robin inside one batch and restarts after the last route (29.324561ms)
+✔ a new batch restarts the count (1.008125ms)
+✔ the slot route replaces the role route and the peak twin applies to the slot (1.93349ms)
+✔ a dead pool slot refuses without substituting the next route (1.098777ms)
+✔ a pool spawn still needs a described role (0.906647ms)
+✔ the skill names the role and the slot, never a provider or a model (0.240688ms)
+✔ the peak boundaries of the Beijing windows are 08:59/09:00, 11:59/12:00, 13:59/14:00, 17:59/18:00 (5.735242ms)
+✔ a weekend outside the data windows is not peak (1.110643ms)
+✔ a window outside the price list is peak because the data says so (1.40213ms)
+✔ replacing the window data moves the peak, so windows are not a constant (0.62095ms)
+✔ a route without a twin keeps its base route through peak (0.736869ms)
+✔ a route with a twin switches to it inside the window and returns outside (1.406673ms)
+✔ wait refuses immediately with the window opening time and never sleeps (2.952673ms)
+✔ a wait route outside its window spawns on the base route (0.513928ms)
+✔ the peak windows do not cross the local midnight in Europe/Kaliningrad (2.894278ms)
+✔ the next peak window follows the data across the weekend (3.470992ms)
+✔ an undescribed role is refused (5.086672ms)
+✔ a role declared without a route is refused (0.58721ms)
+✔ a dead route is refused (0.675968ms)
+✔ the dead check applies to the effective peak twin (0.543214ms)
+✔ a document without an active layout is refused (0.631541ms)
+✔ a broken file refuses with its loader error (0.177502ms)
+✔ the report names the profile, the active layout, the roles and their routes (31.463233ms)
+✔ a declared role without a route is reported as a gap (1.28581ms)
+✔ a clean report succeeds and a report with gaps fails while printing it (2.212442ms)
+✔ a broken layouts state refuses instead of printing a partial report (0.586252ms)
+✔ a valid document passes and names its active layout and chairman route (29.269712ms)
+✔ an omitted peak value normalizes to normal (0.933187ms)
+✔ a pool of one route is refused (1.138995ms)
+✔ a pool that repeats a family is refused (1.258543ms)
+✔ a pool route that waits out peak is refused (0.895393ms)
+✔ a peak window that collapses the pool onto one family is refused (0.824487ms)
+✔ a peak twin must carry the family of its base route (0.8996ms)
+✔ a peak twin that waits out peak is refused (0.814915ms)
+✔ the chairman role critic is required (0.743344ms)
+✔ the chairman role cannot be left without a route (0.685486ms)
+✔ zero active layouts is refused (0.53684ms)
+✔ two active layouts are refused (0.567518ms)
+✔ an unknown role route is refused (0.615625ms)
+✔ an unknown peak target is refused (0.612252ms)
+✔ a window that ends before it starts is refused (0.454164ms)
+✔ an unknown time zone and an unknown key are refused (0.80751ms)
+ℹ tests 69
+ℹ suites 0
+ℹ pass 69
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 526.228314

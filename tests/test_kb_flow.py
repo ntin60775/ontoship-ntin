@@ -32,18 +32,18 @@ SKILLS_INDEX = REPO / "skills" / "README.md"
 
 FLOW_HEADING = "## Проекции по харнессам"
 DSH_FLOW_NEEDLES = (
-    # The projection way stays in the core (critic): the pool, the spawn way,
-    # the live catalog check.
-    "[validation]",
-    "[agents.critic]",
-    "subagent",
+    # The projection way stays in the core (critic): the active layout pool,
+    # the spawn way, the coverage check, the declared family field.
+    "активной раскладки",
+    "`spawn_role`",
+    "`spawn_batch_begin`",
     "spawn, не `subagent_fork`",
-    "list_subagent_models",
-    "три члена",
-    "различных маршрутах",
+    "`roles_check`",
+    "каждая объявленная проекция",
+    "`family`",
     "председатель",
-    # critic-canon Г2: the DSH way opens with the first pass on
-    # `[agents.critic]` before the consilium.
+    # critic-canon Г2: the DSH way opens with the first pass before the
+    # consilium.
     "первый проход",
 )
 # The retired projection wording must not return into the flow section.
@@ -108,9 +108,8 @@ def _flow_errors(harnesses: str) -> list[str]:
         for needle in DSH_FLOW_NEEDLES:
             if needle.lower() not in dsh_block:
                 errors.append(f"the DSH way lost {needle!r}")
-        if dsh_block.count("[validation]") != 1:
-            errors.append("the DSH way names '[validation]' "
-                          f"{dsh_block.count('[validation]')} times, want once")
+        if dsh_block.count("`spawn_role`") < 1:
+            errors.append("the DSH way does not name `spawn_role`")
         errors.extend(f"the retired projection wording is back: {needle!r}"
                       for needle in RETIRED_DSH_PROJECTION_NEEDLES
                       if needle in dsh_block)
@@ -209,10 +208,10 @@ def test_dsh_first_pass_block():
     # Panel P3-6: pin the launch detail itself, not the first mention of
     # «первый проход» (the section's opening phrase). Moving the detail
     # after the consilium or dropping it reddens both checks.
-    detail = ("первый проход — отдельный `subagent` на `[agents.critic]` "
+    detail = ("первый проход — отдельный `spawn_role` роли `critic` "
               "последовательно до членов")
     assert detail in dsh, "the DSH way lost the first-pass launch detail"
-    assert dsh.index(detail) < dsh.index("три члена"), (
+    assert dsh.index(detail) < dsh.index("затем консилиум"), (
         "the first-pass launch detail must stand before the consilium")
 
 
@@ -229,19 +228,16 @@ def test_kb_flow_checks_can_fail():
     assert any("no projections section" in error
                for error in _flow_errors(no_section))
 
-    no_pool = harnesses.replace("[validation]", "[agents.critic]", 1)
+    no_pool = harnesses.replace("активной раскладки", "конфиг")
     assert no_pool != harnesses
-    assert any("[validation]" in error for error in _flow_errors(no_pool))
+    assert any("активной раскладки" in error for error in _flow_errors(no_pool))
 
-    double_pool = harnesses.replace(
-        "маршрутах пула `[validation]` реестра",
-        "маршрутах пула `[validation]` и `[validation]` реестра", 1)
-    assert double_pool != harnesses
-    assert any("2 times, want once" in error
-               for error in _flow_errors(double_pool))
+    no_pool_name = harnesses.replace("`spawn_role`", "`subagent`")
+    assert no_pool_name != harnesses
+    assert any("`spawn_role`" in error for error in _flow_errors(no_pool_name))
 
     slices_back = harnesses.replace(
-        "Каждый член — `subagent`", "смысловые срезы. Каждый член — `subagent`", 1)
+        "затем консилиум:", "смысловые срезы. затем консилиум:", 1)
     assert slices_back != harnesses
     assert any("retired projection wording" in error
                for error in _flow_errors(slices_back))

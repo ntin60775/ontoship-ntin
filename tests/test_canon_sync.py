@@ -94,7 +94,7 @@ PANEL_CARRIERS = (
 # The panel carries a single route rule: the role runs on the route from the
 # registry; an unavailable route stops the pass instead of a model fallback.
 PANEL_ANCHORS = (
-    "без секции в конфиге не запускается",
+    "без маршрута в активной раскладке не запускается",
     "молчаливая подмена не делается",
     "недоступная пара — остановка прохода и вопрос оператору",
     "одна повторная проба, затем остановка прохода",
@@ -150,7 +150,7 @@ ONTODOC_CARRIERS = (
     REPO / "skills/onto-doc/references/ontodoc-run.md",
 )
 ONTODOC_ANCHORS = (
-    "fan-out `subagent` (spawn, не `subagent_fork`)",
+    "fan-out `spawn_role` (spawn, не `subagent_fork`)",
     "`git diff --cached --name-only`",
     "`git add -A`",
 )
@@ -649,8 +649,8 @@ def test_parity_mutations_can_fail(tmp_path: Path) -> None:
     assert missing == [bundle.as_posix()], missing
 
     # The ship skill reworded without its bundle carrier (panel-rules pair).
-    panel_rule = ("Роль без секции в конфиге не запускается —\nмолчаливая "
-                  "подмена не делается.")
+    panel_rule = ("Роль без маршрута в активной раскладке не запускается —\n"
+                  "молчаливая подмена не делается.")
     ship = seed("ship.md", panel_rule)
     panel = seed("panel.md", panel_rule)
     mutated_text = ship.read_text("utf-8").replace(
