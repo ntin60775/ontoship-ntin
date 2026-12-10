@@ -428,6 +428,14 @@ function checkTwinFamilies(routes: readonly Route[], map: Map<string, Route>, v:
       )
       continue
     }
+    if (target.name === route.name) {
+      v.add(
+        `routes.${route.name}.peak_target`,
+        'a peak twin must be a different route',
+        `Маршрут «${route.name}», пиковый двойник: нельзя указать сам маршрут — в пик он остался бы тем же.`,
+      )
+      continue
+    }
     if (target.family !== route.family) {
       v.add(
         `routes.${route.name}.peak_target`,

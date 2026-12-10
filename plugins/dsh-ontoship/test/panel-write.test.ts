@@ -753,3 +753,119 @@ test('a renamed route and layout keep the comments inside their blocks', (t) => 
   assert.equal(reloaded.routes.some(route => route.name === 'q38'), false)
   assert.equal(reloaded.layouts.some(layout => layout.name === 'fresh'), false)
 })
+
+type InvalidDocument = {
+  version: number
+  peak_windows: Array<Record<string, unknown>>
+  routes: Array<Record<string, unknown>>
+  layouts: Array<Record<string, unknown>>
+}
+
+test('the save path refuses every invalid document and writes no byte', (t) => {
+  const { loader, state } = loaderIn(t)
+  const target = loader.layoutsPath
+  const before = readFileSync(target, 'utf8')
+  const base = mutableDocument(state) as unknown as InvalidDocument
+  const layout = (document: InvalidDocument, index = 0): Record<string, unknown> => document.layouts[index]!
+  const route = (document: InvalidDocument, index = 0): Record<string, unknown> => document.routes[index]!
+  const roles = (document: InvalidDocument, index = 0): Record<string, string | null> =>
+    layout(document, index).roles as Record<string, string | null>
+  const pool = (document: InvalidDocument, index = 0): string[] =>
+    layout(document, index).pool as string[]
+
+  const mutations: Array<[string, (document: InvalidDocument) => void]> = [
+    ['version 2', (document) => { document.version = 2 }],
+    ['unknown top-level key', (document) => { (document as Record<string, unknown>).extra = true }],
+    ['unknown route key', (document) => { route(document).speed = 'fast' }],
+    ['empty provider', (document) => { route(document).provider = '' }],
+    ['uppercase route name', (document) => { route(document).name = 'Q38' }],
+    ['duplicate route name', (document) => { route(document, 1).name = route(document, 0).name }],
+    ['duplicate layout name', (document) => { layout(document, 1).name = layout(document, 0).name }],
+    ['no critic', (document) => { delete roles(document).critic }],
+    ['critic without a route', (document) => { roles(document).critic = null }],
+    ['unknown role route', (document) => { roles(document).curator = 'ghost' }],
+    ['unknown pool route', (document) => { pool(document).push('ghost') }],
+    ['pool of one', (document) => { layout(document).pool = ['q38'] }],
+    ['duplicate pool route', (document) => { pool(document).push('q38') }],
+    ['pool route waits', (document) => { pool(document).push('cash-wait') }],
+    ['pool repeats a family', (document) => { route(document, 1).family = route(document, 0).family }],
+    ['two active layouts', (document) => { layout(document, 1).active = true }],
+    ['no active layout', (document) => { layout(document).active = false }],
+    ['empty layout purpose', (document) => { layout(document).purpose = '' }],
+    ['peak without a twin', (document) => {
+      route(document).peak = 'route'
+      delete route(document).peak_target
+    }],
+    ['twin without a peak rule', (document) => { route(document).peak_target = 'qmax' }],
+    ['unknown twin', (document) => {
+      route(document).peak = 'route'
+      route(document).peak_target = 'ghost'
+    }],
+    ['a route as its own twin', (document) => {
+      route(document).peak = 'route'
+      route(document).peak_target = route(document).name
+    }],
+    ['twin of another family', (document) => {
+      const wait = route(document).name
+      const other = document.routes.find(candidate => candidate.name === 'cash-wait')!
+      other.peak = 'route'
+      other.peak_target = wait
+    }],
+    ['window ending before its start', (document) => { document.peak_windows[0]!.end = '08:00' }],
+    ['unknown weekday', (document) => { document.peak_windows[0]!.weekdays = ['mon', 'funday'] }],
+    ['unknown time zone', (document) => { document.peak_windows[0]!.timezone = 'Mars/Olympus' }],
+  ]
+
+  for (const [label, mutate] of mutations) {
+    const document = JSON.parse(JSON.stringify(base)) as InvalidDocument
+    mutate(document)
+    assert.throws(
+      () => writeLayouts(loader, document, state.hash),
+      (error: unknown) => (error as { code?: string }).code === 'LAYOUTS_INVALID',
+      `${label} must be refused by the schema`,
+    )
+    assert.equal(readFileSync(target, 'utf8'), before, `${label} must not touch the file`)
+  }
+})
+
+test('every accepted save leaves a file the same schema accepts', (t) => {
+  const { loader, state } = loaderIn(t)
+  let expected = state.hash
+  const edits: Array<[string, (document: RoutedDocument & { layouts: EditableLayoutRow[] }) => void]> = [
+    ['change a route effort', (document) => {
+      document.routes.find(route => route.name === 'q38')!.effort = 'high'
+    }],
+    ['add a route', (document) => {
+      const name = addRoute(document)
+      const route = document.routes.find(candidate => candidate.name === name)!
+      route.provider = 'qwen-token-plan'
+      route.model = 'qwen3.8-flash'
+      route.effort = 'high'
+      route.family = 'qwen3.8-flash'
+    }],
+    ['remove an unused route', (document) => {
+      assert.equal(removeRoute(document, 'cash-wait'), true)
+    }],
+    ['add a layout copy', (document) => {
+      addLayout(document)
+    }],
+    ['rename a route', (document) => {
+      assert.equal(renameRoute(document, 'q38', 'q38-new'), true)
+    }],
+    ['rename a layout', (document) => {
+      assert.equal(renameLayout(document, 'fresh', 'fresh-new'), true)
+    }],
+  ]
+
+  for (const [label, edit] of edits) {
+    const document = mutableDocument(loader.requireState()) as unknown as RoutedDocument & {
+      layouts: EditableLayoutRow[]
+    }
+    edit(document)
+    const outcome = writeLayouts(loader, document, expected)
+    const after = readFileSync(loader.layoutsPath, 'utf8')
+    assert.doesNotThrow(() => validateLayouts(parse(after)), `written file is invalid after ${label}`)
+    assert.equal(outcome.hash, sha256(after))
+    expected = outcome.hash
+  }
+})

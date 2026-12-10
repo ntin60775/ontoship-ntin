@@ -224,3 +224,12 @@ test('a rejected name repeats the name the operator typed', () => {
     `route problem must name the typed route: ${String(route.details.problems)}`,
   )
 })
+
+test('a route cannot be its own peak twin', () => {
+  const error = refusal((document) => {
+    const q38 = routes(document)[0]!
+    q38.peak = 'route'
+    q38.peak_target = 'q38'
+  })
+  assert.match(error.message, /a peak twin must be a different route/)
+})
