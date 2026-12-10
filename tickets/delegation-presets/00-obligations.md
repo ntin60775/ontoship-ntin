@@ -10,7 +10,7 @@
 ## Отложенные тест-иды
 
 отложено: К4.2 → pytest tests/test_skill_init.py::test_init_refuses_without_the_plugin
-отложено: К4.3 → pytest tests/test_skill_ship.py::test_deliver_checks_the_plugin_and_names_the_profile
+отложено: К4.3 → pytest tests/test_skill_deliver.py::test_deliver_checks_the_plugin_and_names_the_profile
 
 ## Покрытие
 
@@ -18,9 +18,9 @@
 |---|---|
 | Г1 | К1.1, К1.2, К1.5 |
 | Г2 | К001.1, К001.2, К001.3, К001.4, К001.5, К1.5 |
-| Г3 | К2.1 |
-| Г4 | К2.2, К2.3 |
-| Г5 | К2.4, К2.5, К2.6, К2.7, К2.8 |
+| Г3 | К2.1, К2.10, К4.6 |
+| Г4 | К2.2, К2.3, К2.11 |
+| Г5 | К2.4, К2.5, К2.6, К2.7, К2.8, К2.10 |
 | Г6 | К3.1, К3.2, К3.3, К3.4 |
 | Г7 | К4.1, К4.2, К4.3 |
 | Г8 | К4.4 |
