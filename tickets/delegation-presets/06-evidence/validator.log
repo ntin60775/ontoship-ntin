@@ -1,0 +1,35 @@
+$ pwd
+/home/prog7/home/dev/contrib/forks/ontoship-ntin
+
+$ python3 -m pytest -q tests/test_ticket_criteria.py::test_duplicate_ticket_numbers_are_refused
+.                                                                        [100%]
+1 passed in 0.10s
+exit=0
+
+$ DUP=$(mktemp -d)
+DUP=/tmp/tmp.Xe4eyq3dGC
+
+$ mkdir -p "$DUP/tickets/delegation-presets" "$DUP/docs/plans"
+exit=0
+
+$ cp docs/plans/delegation-presets.md "$DUP/docs/plans/"
+exit=0
+
+$ cp tickets/delegation-presets/*.md "$DUP/tickets/delegation-presets/"
+exit=0
+
+$ git show HEAD:tickets/delegation-presets/001-lens-per-agent.md > "$DUP/tickets/delegation-presets/001-lens-per-agent.md"
+exit=0
+
+$ python3 skills/to-tickets/validate_criteria.py --check --spec "$DUP/docs/plans/delegation-presets.md" --tickets "$DUP/tickets/delegation-presets" --root "$DUP"
+✗ форма | тикет 01 | дубль номера тикета: 001-lens-per-agent.md, 01-lenses-and-n.md
+нарушений: 1
+exit=1
+
+$ python3 skills/to-tickets/validate_criteria.py --check --spec docs/plans/delegation-presets.md --tickets tickets/delegation-presets --root .
+нарушений нет
+запись: tickets/delegation-presets/00-obligations.md
+exit=0
+
+$ rm -rf "$DUP"
+exit=0

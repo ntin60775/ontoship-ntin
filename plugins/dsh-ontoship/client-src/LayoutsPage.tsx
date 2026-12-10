@@ -4,8 +4,9 @@
  * the file itself and re-reads the Host's answer, so a refused or conflicting
  * edit leaves the file untouched.
  */
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { PanelSnapshot } from '../src/panel.ts'
+import { routeEditProblem, type RouteFields } from '../src/route-edit.ts'
 import type { PanelApi } from './api.ts'
 import { PanelError } from './api.ts'
 import { PANEL_CSS } from './styles.ts'
@@ -112,6 +113,108 @@ function usedBy(routeName: string, layouts: readonly DocLayout[]): string {
     .join(' · ')
 }
 
+function fieldsOf(route: DocRoute): RouteFields {
+  return { provider: route.provider, model: route.model, effort: route.effort, family: route.family }
+}
+
+/** A route row's identity fields: edited as one draft and written together. */
+function RouteIdentity({ route, editable, onSave }: {
+  readonly route: DocRoute
+  readonly editable: boolean
+  readonly onSave: (name: string, fields: RouteFields) => void
+}) {
+  const [draft, setDraft] = useState<RouteFields>(() => fieldsOf(route))
+  const [familyTouched, setFamilyTouched] = useState(false)
+  const [problem, setProblem] = useState<string | undefined>(undefined)
+
+  useEffect(() => {
+    setDraft(fieldsOf(route))
+    setFamilyTouched(false)
+    setProblem(undefined)
+  }, [route.name, route.provider, route.model, route.effort, route.family])
+
+  const dirty = (['provider', 'model', 'effort', 'family'] as const)
+    .some(field => draft[field] !== route[field])
+
+  function edit(field: keyof RouteFields, value: string): void {
+    setDraft(current => ({ ...current, [field]: value }))
+    if (field === 'family') setFamilyTouched(true)
+    setProblem(undefined)
+  }
+
+  function save(): void {
+    const refusal = routeEditProblem(fieldsOf(route), draft, familyTouched)
+    if (refusal !== undefined) {
+      setProblem(refusal)
+      return
+    }
+    onSave(route.name, {
+      provider: draft.provider.trim(),
+      model: draft.model.trim(),
+      effort: draft.effort.trim(),
+      family: draft.family.trim(),
+    })
+  }
+
+  return (
+    <>
+      <td>
+        <input
+          className="ont-input wide"
+          size={Math.max(18, draft.provider.length + 2)}
+          value={draft.provider}
+          disabled={!editable}
+          aria-label={`провайдер маршрута ${route.name}`}
+          onChange={event => edit('provider', event.target.value)}
+        />
+      </td>
+      <td>
+        <input
+          className="ont-input wide"
+          size={Math.max(18, draft.model.length + 2)}
+          value={draft.model}
+          disabled={!editable}
+          aria-label={`модель маршрута ${route.name}`}
+          onChange={event => edit('model', event.target.value)}
+        />
+      </td>
+      <td>
+        <input
+          className="ont-input wide"
+          size={Math.max(14, draft.family.length + 2)}
+          value={draft.family}
+          disabled={!editable}
+          aria-label={`семейство маршрута ${route.name}`}
+          title="семейство не выводится из идентификатора модели: правь его вместе с провайдером и моделью"
+          onChange={event => edit('family', event.target.value)}
+        />
+      </td>
+      <td>
+        <input
+          className="ont-input sm"
+          size={Math.max(8, draft.effort.length + 2)}
+          value={draft.effort}
+          disabled={!editable}
+          aria-label={`уровень маршрута ${route.name}`}
+          onChange={event => edit('effort', event.target.value)}
+        />
+      </td>
+      <td className="ont-savecell">
+        <button
+          type="button"
+          className="ont-save"
+          disabled={!editable || !dirty}
+          aria-label={`сохранить маршрут ${route.name}`}
+          onClick={save}
+        >
+          сохранить
+        </button>
+        {problem !== undefined && <span className="ont-problem" role="alert">{problem}</span>}
+      </td>
+    </>
+  )
+}
+
 /**
  * Render the layouts panel.
  * @param props - injected Host API.
@@ -206,13 +309,17 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
     }, `маршрут роли «${role}» сохранён`)
   }
 
-  function setRouteText(routeName: string, field: 'provider' | 'model' | 'effort', value: string): void {
-    if (value.length === 0) return
+  function saveRoute(routeName: string, fields: RouteFields): void {
     const route = routes.find(candidate => candidate.name === routeName)
-    if (route === undefined || route[field] === value) return
+    if (route === undefined) return
+    if ((['provider', 'model', 'effort', 'family'] as const).every(field => route[field] === fields[field])) return
     mutate((document) => {
       const target = document.routes.find(candidate => candidate.name === routeName)
-      if (target !== undefined) target[field] = value
+      if (target === undefined) return
+      target.provider = fields.provider
+      target.model = fields.model
+      target.effort = fields.effort
+      target.family = fields.family
     }, `маршрут «${routeName}» сохранён`)
   }
 
@@ -254,17 +361,6 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
     }, 'маршрут убран из пула')
   }
 
-  function cancelEdit(event: KeyboardEvent<HTMLInputElement>, original: string): void {
-    if (event.key === 'Enter') {
-      event.currentTarget.blur()
-      return
-    }
-    if (event.key === 'Escape') {
-      event.currentTarget.value = original
-      event.currentTarget.blur()
-    }
-  }
-
   const poolFamilies = new Set((active?.pool ?? [])
     .map(name => routes.find(route => route.name === name)?.family)
     .filter((family): family is string => family !== undefined))
@@ -280,7 +376,7 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
       <style>{PANEL_CSS}</style>
       <div className="ont-shell">
         <div className="ont-head">
-          <h1>Раскладки</h1>
+          <h1>Раскладки Онтошип</h1>
           <span className="ont-crumb">OntoShip · машинные настройки</span>
           <span className="ont-clock">
             {snapshot === undefined
@@ -313,7 +409,7 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
             <>
               <div className="ont-grid">
                 <div className="ont-card">
-                  <h2>Раскладки</h2>
+                  <h2>Раскладки Онтошип</h2>
                   <div className="ont-presets">
                     {snapshot.document.layouts.map(layout => (
                       <button
@@ -412,7 +508,10 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                 </h2>
                 <table className="ont-table">
                   <thead>
-                    <tr><th>Имя</th><th>Провайдер</th><th>Модель</th><th>Уровень</th><th>В пик</th><th /></tr>
+                    <tr>
+                      <th>Имя</th><th>Провайдер</th><th>Модель</th><th>Семейство</th>
+                      <th>Уровень</th><th /><th>В пик</th><th />
+                    </tr>
                   </thead>
                   <tbody>
                     {routes.map(route => (
@@ -421,39 +520,7 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                           <span className="ont-mono ont-rname">{route.name}</span>
                           <span className="ont-rused">{usedBy(route.name, doc?.layouts ?? [])}</span>
                         </td>
-                        <td>
-                          <input
-                            className="ont-input wide"
-                            key={`${snapshot.hash}:${tick}:${route.name}:provider`}
-                            defaultValue={route.provider}
-                            disabled={!editable}
-                            aria-label={`провайдер маршрута ${route.name}`}
-                            onBlur={event => setRouteText(route.name, 'provider', event.target.value.trim())}
-                            onKeyDown={event => cancelEdit(event, route.provider)}
-                          />
-                        </td>
-                        <td>
-                          <input
-                            className="ont-input wide"
-                            key={`${snapshot.hash}:${tick}:${route.name}:model`}
-                            defaultValue={route.model}
-                            disabled={!editable}
-                            aria-label={`модель маршрута ${route.name}`}
-                            onBlur={event => setRouteText(route.name, 'model', event.target.value.trim())}
-                            onKeyDown={event => cancelEdit(event, route.model)}
-                          />
-                        </td>
-                        <td>
-                          <input
-                            className="ont-input sm"
-                            key={`${snapshot.hash}:${tick}:${route.name}:effort`}
-                            defaultValue={route.effort}
-                            disabled={!editable}
-                            aria-label={`уровень маршрута ${route.name}`}
-                            onBlur={event => setRouteText(route.name, 'effort', event.target.value.trim())}
-                            onKeyDown={event => cancelEdit(event, route.effort)}
-                          />
-                        </td>
+                        <RouteIdentity route={route} editable={editable} onSave={saveRoute} />
                         <td>
                           <select
                             className="ont-select sm"

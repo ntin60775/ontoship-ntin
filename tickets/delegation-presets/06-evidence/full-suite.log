@@ -1,0 +1,117 @@
+$ pwd
+/home/prog7/home/dev/contrib/forks/ontoship-ntin
+
+$ npm --prefix plugins/dsh-ontoship test
+
+> dsh-ontoship@0.1.0 test
+> node test/run.ts
+
+✔ a batch records the layout identifier and the file hash (33.851405ms)
+✔ begin over an open batch, end without one and spawn without one refuse (6.028464ms)
+✔ an edit between begin and end changes neither the route nor the pool slot (19.848346ms)
+✔ the next batch restarts the pool counter (4.05069ms)
+✔ a broken file cannot open a batch (0.53261ms)
+✔ a spawn record is one JSONL line with role, route, time and session (3.35993ms)
+✔ the journal is append-only across writes (0.897909ms)
+✔ the first start seeds layouts.yaml from the example and journals it (48.086455ms)
+✔ a second load does not seed again or add a journal line (7.863765ms)
+✔ broken YAML is a loud refusal (1.176788ms)
+✔ zero active layouts is a loud refusal (9.208917ms)
+✔ two active layouts is a loud refusal (5.476885ms)
+✔ a disappeared file is refused instead of silently re-seeded (3.24111ms)
+✔ an external edit is picked up by the watcher (66.243396ms)
+✔ an edit that breaks the file leaves the loader in a loud failure state (63.933599ms)
+✔ an external edit is picked up by the watcher and appears in the panel snapshot (128.857166ms)
+✔ a broken external edit is a loud refusal, not the previous document (127.96892ms)
+✔ the panel peak row translates the document windows into the local belt (3.236693ms)
+✔ a panel write is re-read through the same observation point (99.855314ms)
+✔ a panel write replaces the whole file through a sibling temporary file (80.056416ms)
+✔ an invalid document is refused with named violations and writes no byte (4.005491ms)
+✔ a failure before the rename leaves the original file and removes the staging file (11.057333ms)
+✔ a stale expected hash is refused instead of overwriting an external edit (8.643673ms)
+✔ an external edit between validation and rename is refused, not clobbered (20.62036ms)
+✔ a panel write during an open batch does not change the pinned batch (13.266241ms)
+✔ a panel write round-trips every field of the validated document (5.250023ms)
+✔ the host channel reads, validates, writes and refuses on its own terms (28.699689ms)
+✔ a write keeps top, route and layout comments and only edits the changed values (19.658844ms)
+✔ family is a required route field and the pool check sees its new value (12.325106ms)
+✔ the write holds the sibling lock from the hash check to the rename (13.363704ms)
+✔ a live lock refuses the write loudly and leaves the file untouched (3.404918ms)
+✔ a stale lock is removed by age and the write proceeds (11.03853ms)
+✔ pool and peak-target edits keep the inline and top comments (28.699666ms)
+✔ the pool is dealt round-robin inside one batch and restarts after the last route (26.620078ms)
+✔ a new batch restarts the count (0.715127ms)
+✔ the slot route replaces the role route and the peak twin applies to the slot (1.261297ms)
+✔ a dead pool slot refuses without substituting the next route (0.721351ms)
+✔ a pool spawn still needs a described role (0.619713ms)
+✔ the skill names the role and the slot, never a provider or a model (0.156156ms)
+✔ the peak boundaries of the Beijing windows are 08:59/09:00, 11:59/12:00, 13:59/14:00, 17:59/18:00 (7.602183ms)
+✔ a weekend outside the data windows is not peak (1.434935ms)
+✔ a window outside the price list is peak because the data says so (2.135516ms)
+✔ replacing the window data moves the peak, so windows are not a constant (0.753892ms)
+✔ a route without a twin keeps its base route through peak (1.096761ms)
+✔ a route with a twin switches to it inside the window and returns outside (1.512888ms)
+✔ wait refuses immediately with the window opening time and never sleeps (3.314142ms)
+✔ a wait route outside its window spawns on the base route (0.801253ms)
+✔ the peak windows do not cross the local midnight in Europe/Kaliningrad (3.371645ms)
+✔ the next peak window follows the data across the weekend (4.548191ms)
+✔ an undescribed role is refused (0.779102ms)
+✔ a role declared without a route is refused (0.664714ms)
+✔ a dead route is refused (0.782577ms)
+✔ the dead check applies to the effective peak twin (0.734892ms)
+✔ a document without an active layout is refused (0.709888ms)
+✔ a broken file refuses with its loader error (0.189585ms)
+✔ the report names the profile, the active layout, the roles and their routes (28.561162ms)
+✔ a declared role without a route is reported as a gap (1.097969ms)
+✔ a clean report succeeds and a report with gaps fails while printing it (1.683483ms)
+✔ a broken layouts state refuses instead of printing a partial report (0.606478ms)
+✔ a valid document passes and names its active layout and chairman route (22.487092ms)
+✔ an omitted peak value normalizes to normal (0.594644ms)
+✔ a pool of one route is refused (0.76303ms)
+✔ a pool that repeats a family is refused (0.548073ms)
+✔ a pool route that waits out peak is refused (0.531844ms)
+✔ a peak window that collapses the pool onto one family is refused (0.493639ms)
+✔ a peak twin must carry the family of its base route (0.514064ms)
+✔ a peak twin that waits out peak is refused (0.547215ms)
+✔ the chairman role critic is required (0.53346ms)
+✔ the chairman role cannot be left without a route (0.566292ms)
+✔ zero active layouts is refused (0.487103ms)
+✔ two active layouts are refused (0.518206ms)
+✔ an unknown role route is refused (0.62162ms)
+✔ an unknown peak target is refused (0.514482ms)
+✔ a window that ends before it starts is refused (0.410286ms)
+✔ an unknown time zone and an unknown key are refused (0.844552ms)
+ℹ tests 75
+ℹ suites 0
+ℹ pass 75
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 587.919234
+exit=0
+
+$ python3 -m pytest -q
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 26%]
+........................................................................ [ 33%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 53%]
+........................................................................ [ 60%]
+........................................................................ [ 66%]
+........................................................................ [ 73%]
+........................................................................ [ 80%]
+........................................................................ [ 87%]
+........................................................................ [ 93%]
+...................................................................      [100%]
+1075 passed in 15.88s
+exit=0
+
+$ python3 skills/kb-search/gitmark.py lint --strict
+
+scope: 460 файлов исключено по 2 префиксам
+[32m✓ чисто[0m  (71 файлов · —)
+exit=0

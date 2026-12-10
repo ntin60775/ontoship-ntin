@@ -1,0 +1,16 @@
+$ pwd
+/home/prog7/home/dev/contrib/forks/ontoship-ntin/plugins/dsh-ontoship
+
+$ node --test --test-reporter=spec --test-name-pattern "lock" test/panel-write.test.ts
+✔ the write holds the sibling lock from the hash check to the rename (47.275478ms)
+✔ a live lock refuses the write loudly and leaves the file untouched (3.084397ms)
+✔ a stale lock is removed by age and the write proceeds (12.058043ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 203.948225
+exit=0

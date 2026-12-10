@@ -1,0 +1,71 @@
+$ pwd
+/home/prog7/home/dev/contrib/forks/ontoship-ntin
+
+$ playwright page.setViewportSize({ width: 1920, height: 1080 })
+$ playwright page.evaluate(measure)
+{
+  "viewport": [1920, 1080],
+  "shell": { "left": 300, "right": 1920, "width": 1620, "maxWidth": "none" },
+  "panel": { "clientWidth": 1620, "scrollWidth": 1620, "clientHeight": 1080, "scrollHeight": 1080 },
+  "document": { "clientWidth": 1920, "scrollWidth": 1920 },
+  "tables": [
+    { "clientWidth": 1236, "scrollWidth": 1236, "right": 1895 },
+    { "clientWidth": 1570, "scrollWidth": 1570, "right": 1895 }
+  ],
+  "cards": [
+    { "clientWidth": 318, "scrollWidth": 318, "right": 644 },
+    { "clientWidth": 1236, "scrollWidth": 1236, "right": 1896 },
+    { "clientWidth": 1570, "scrollWidth": 1570, "right": 1896 }
+  ],
+  "horizontalOverflow": false,
+  "bodyHorizontalOverflow": false
+}
+screenshot: tickets/delegation-presets/06-evidence/width-1920.png
+
+$ playwright page.setViewportSize({ width: 2560, height: 1440 })
+$ playwright page.evaluate(measure)
+{
+  "viewport": [2560, 1440],
+  "shell": { "left": 300, "right": 2560, "width": 2260, "maxWidth": "none" },
+  "panel": { "clientWidth": 2260, "scrollWidth": 2260, "clientHeight": 1440, "scrollHeight": 1440 },
+  "document": { "clientWidth": 2560, "scrollWidth": 2560 },
+  "tables": [
+    { "clientWidth": 1876, "scrollWidth": 1876, "right": 2535 },
+    { "clientWidth": 2210, "scrollWidth": 2210, "right": 2535 }
+  ],
+  "cards": [
+    { "clientWidth": 318, "scrollWidth": 318, "right": 644 },
+    { "clientWidth": 1876, "scrollWidth": 1876, "right": 2536 },
+    { "clientWidth": 2210, "scrollWidth": 2210, "right": 2536 }
+  ],
+  "horizontalOverflow": false,
+  "bodyHorizontalOverflow": false
+}
+screenshot: tickets/delegation-presets/06-evidence/width-2560.png
+
+$ playwright page.setViewportSize({ width: 3840, height: 2160 })
+$ playwright page.evaluate(measure)
+{
+  "viewport": [3840, 2160],
+  "shell": { "left": 300, "right": 3840, "width": 3540, "maxWidth": "none" },
+  "panel": { "clientWidth": 3540, "scrollWidth": 3540, "clientHeight": 2160, "scrollHeight": 2160 },
+  "document": { "clientWidth": 3840, "scrollWidth": 3840 },
+  "tables": [
+    { "clientWidth": 3156, "scrollWidth": 3156, "right": 3815 },
+    { "clientWidth": 3490, "scrollWidth": 3490, "right": 3815 }
+  ],
+  "cards": [
+    { "clientWidth": 318, "scrollWidth": 318, "right": 644 },
+    { "clientWidth": 3156, "scrollWidth": 3156, "right": 3816 },
+    { "clientWidth": 3490, "scrollWidth": 3490, "right": 3816 }
+  ],
+  "horizontalOverflow": false,
+  "bodyHorizontalOverflow": false
+}
+screenshot: tickets/delegation-presets/06-evidence/width-3840.png
+
+Вердикт: на 1920×1080, 2560×1440 и 3840×2160 у панели scrollWidth == clientWidth,
+у документа scrollWidth == clientWidth, ни одна таблица или карточка не выходит за
+правую границу панели (right ≤ 1896 при панели 1920 и right ≤ 3816 при 3840).
+.ont-shell.maxWidth = none: контент растягивается по ширине панели (1620 / 2260 /
+3540 px), правые таблицы занимают 1570 / 2210 / 3490 px и не обрезаются.

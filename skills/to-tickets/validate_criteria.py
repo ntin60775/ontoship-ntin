@@ -210,6 +210,17 @@ def validate(spec_text: str, tickets_dir: Path, root: Path,
         if match and int(match.group(1)) > 0:
             tickets.append((int(match.group(1)), path))
     tickets.sort()
+    # The ticket number is what follows the leading digits: 001 and 01 are the
+    # same ticket. Two files with one number make the blocker edges and the
+    # evidence directory ambiguous, so the duplicate is a named violation, not
+    # a silent last-one-wins.
+    by_number: dict[int, list[str]] = {}
+    for number, path in tickets:
+        by_number.setdefault(number, []).append(path.name)
+    for number, names in sorted(by_number.items()):
+        if len(names) > 1:
+            violations.append(("форма", f"тикет {number:02d}",
+                               f"дубль номера тикета: {', '.join(names)}"))
     numbers = {number for number, _ in tickets}
     ticket_blockers: dict[int, list[int]] = {}
     seen_ids: set[str] = set()

@@ -1,0 +1,15 @@
+$ pwd
+/home/prog7/home/dev/contrib/forks/ontoship-ntin/plugins/dsh-ontoship
+
+$ node --test --test-reporter=spec --test-name-pattern "comment" test/panel-write.test.ts
+✔ a write keeps top, route and layout comments and only edits the changed values (50.649168ms)
+✔ pool and peak-target edits keep the inline and top comments (21.897637ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 213.370067
+exit=0

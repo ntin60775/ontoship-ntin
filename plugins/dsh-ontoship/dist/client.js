@@ -66,6 +66,17 @@ function createPanelApi(connection) {
 // client-src/LayoutsPage.tsx
 var import_react = require("react");
 
+// src/route-edit.ts
+function routeEditProblem(current, next, familyTouched) {
+  const empty = ["provider", "model", "effort", "family"].filter((field) => next[field].trim().length === 0);
+  if (empty.length > 0) return `\u0437\u0430\u043F\u043E\u043B\u043D\u0438 \u043F\u043E\u043B\u044F \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430: ${empty.join(", ")}`;
+  const identityChanged = next.provider !== current.provider || next.model !== current.model;
+  if (identityChanged && !familyTouched && next.family === current.family) {
+    return "\u0441\u043C\u0435\u043D\u0430 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430 \u0438\u043B\u0438 \u043C\u043E\u0434\u0435\u043B\u0438 \u0442\u0440\u0435\u0431\u0443\u0435\u0442 \u0443\u043A\u0430\u0437\u0430\u0442\u044C \u0441\u0435\u043C\u0435\u0439\u0441\u0442\u0432\u043E: \u043E\u043D\u043E \u043D\u0435 \u0432\u044B\u0432\u043E\u0434\u0438\u0442\u0441\u044F \u0438\u0437 \u0438\u0434\u0435\u043D\u0442\u0438\u0444\u0438\u043A\u0430\u0442\u043E\u0440\u0430 \u043C\u043E\u0434\u0435\u043B\u0438";
+  }
+  return void 0;
+}
+
 // client-src/styles.ts
 var PANEL_CSS = `
 .ont-panel {
@@ -76,7 +87,7 @@ var PANEL_CSS = `
   font: 13px/1.45 "Inter", "Segoe UI", system-ui, sans-serif;
 }
 .ont-panel * { box-sizing: border-box; }
-.ont-shell { max-width: 1180px; margin: 0 auto; padding: 20px 24px 28px; }
+.ont-shell { width: 100%; max-width: none; margin: 0; padding: 20px 24px 28px; }
 .ont-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 14px; }
 .ont-head h1 { font-size: 16px; font-weight: 600; margin: 0; letter-spacing: .2px; }
 .ont-crumb { color: var(--dsw-alias-label-tertiary); font-size: 12px; }
@@ -84,7 +95,7 @@ var PANEL_CSS = `
 .ont-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%;
   background: var(--dsw-alias-state-success-primary); margin-right: 6px; vertical-align: 1px; }
 .ont-dot.peak { background: var(--dsw-alias-state-warn-primary); }
-.ont-grid { display: grid; grid-template-columns: 258px minmax(0, 1fr); gap: 14px; }
+.ont-grid { display: grid; grid-template-columns: minmax(258px, 320px) minmax(0, 1fr); gap: 14px; }
 .ont-card { background: var(--dsw-alias-bg-layer-1); border: 1px solid var(--dsw-alias-border-l1);
   border-radius: 10px; overflow: hidden; }
 .ont-card h2 { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
@@ -112,7 +123,7 @@ var PANEL_CSS = `
 .ont-table th { font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase;
   color: var(--dsw-alias-label-tertiary); font-weight: 600; text-align: left;
   padding: 8px 13px; border-bottom: 1px solid var(--dsw-alias-border-l1); white-space: nowrap; }
-.ont-table td { padding: 6px 13px; border-bottom: 1px solid var(--dsw-alias-border-l1); vertical-align: middle; }
+.ont-table td { padding: 6px 10px; border-bottom: 1px solid var(--dsw-alias-border-l1); vertical-align: middle; }
 .ont-table tr:last-child td { border-bottom: none; }
 .ont-role { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 12px; white-space: nowrap; }
 .ont-lvl { color: var(--dsw-alias-label-secondary); font-size: 11.5px; white-space: nowrap; }
@@ -124,8 +135,8 @@ var PANEL_CSS = `
   border-radius: 6px; padding: 4px 7px; min-width: 110px; max-width: 100%; }
 .ont-select:focus-visible, .ont-input:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary);
   outline-offset: 1px; }
-.ont-input.sm, .ont-select.sm { min-width: 96px; }
-.ont-input.wide { min-width: 210px; }
+.ont-input.sm, .ont-select.sm { min-width: 80px; }
+.ont-input.wide { min-width: 140px; }
 .ont-pool { display: flex; align-items: center; gap: 8px; padding: 10px 13px;
   border-top: 1px solid var(--dsw-alias-border-l1); flex-wrap: wrap; }
 .ont-pool .lbl { color: var(--dsw-alias-label-secondary); font-size: 11.5px; margin-right: 2px; }
@@ -141,6 +152,14 @@ var PANEL_CSS = `
   padding: 3px 10px; cursor: pointer; }
 .ont-add:hover { color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-brand-primary); }
 .ont-hint { color: var(--dsw-alias-label-tertiary); font-size: 11.5px; margin-left: auto; }
+.ont-savecell { white-space: nowrap; }
+.ont-save { font: inherit; font-size: 11.5px; color: var(--dsw-alias-label-secondary);
+  background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+.ont-save:hover:not(:disabled) { color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-brand-primary); }
+.ont-save:disabled { opacity: .45; cursor: default; }
+.ont-problem { display: block; max-width: 230px; margin-top: 3px; white-space: normal;
+  color: var(--dsw-alias-state-error-primary); font-size: 10.5px; }
 .ont-mono { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 11.5px; }
 .ont-rname { font-weight: 500; white-space: nowrap; }
 .ont-rused { display: block; color: var(--dsw-alias-label-tertiary); font-size: 10.5px; margin-top: 2px; }
@@ -210,6 +229,99 @@ function routeLevel(routeName, routes) {
 }
 function usedBy(routeName, layouts) {
   return layouts.filter((layout) => layout.pool.includes(routeName) || Object.values(layout.roles).some((route) => route === routeName)).map((layout) => layout.name).join(" \xB7 ");
+}
+function fieldsOf(route) {
+  return { provider: route.provider, model: route.model, effort: route.effort, family: route.family };
+}
+function RouteIdentity({ route, editable, onSave }) {
+  const [draft, setDraft] = (0, import_react.useState)(() => fieldsOf(route));
+  const [familyTouched, setFamilyTouched] = (0, import_react.useState)(false);
+  const [problem, setProblem] = (0, import_react.useState)(void 0);
+  (0, import_react.useEffect)(() => {
+    setDraft(fieldsOf(route));
+    setFamilyTouched(false);
+    setProblem(void 0);
+  }, [route.name, route.provider, route.model, route.effort, route.family]);
+  const dirty = ["provider", "model", "effort", "family"].some((field) => draft[field] !== route[field]);
+  function edit(field, value) {
+    setDraft((current) => ({ ...current, [field]: value }));
+    if (field === "family") setFamilyTouched(true);
+    setProblem(void 0);
+  }
+  function save() {
+    const refusal = routeEditProblem(fieldsOf(route), draft, familyTouched);
+    if (refusal !== void 0) {
+      setProblem(refusal);
+      return;
+    }
+    onSave(route.name, {
+      provider: draft.provider.trim(),
+      model: draft.model.trim(),
+      effort: draft.effort.trim(),
+      family: draft.family.trim()
+    });
+  }
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+      "input",
+      {
+        className: "ont-input wide",
+        size: Math.max(18, draft.provider.length + 2),
+        value: draft.provider,
+        disabled: !editable,
+        "aria-label": `\u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440 \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430 ${route.name}`,
+        onChange: (event) => edit("provider", event.target.value)
+      }
+    ) }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+      "input",
+      {
+        className: "ont-input wide",
+        size: Math.max(18, draft.model.length + 2),
+        value: draft.model,
+        disabled: !editable,
+        "aria-label": `\u043C\u043E\u0434\u0435\u043B\u044C \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430 ${route.name}`,
+        onChange: (event) => edit("model", event.target.value)
+      }
+    ) }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+      "input",
+      {
+        className: "ont-input wide",
+        size: Math.max(14, draft.family.length + 2),
+        value: draft.family,
+        disabled: !editable,
+        "aria-label": `\u0441\u0435\u043C\u0435\u0439\u0441\u0442\u0432\u043E \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430 ${route.name}`,
+        title: "\u0441\u0435\u043C\u0435\u0439\u0441\u0442\u0432\u043E \u043D\u0435 \u0432\u044B\u0432\u043E\u0434\u0438\u0442\u0441\u044F \u0438\u0437 \u0438\u0434\u0435\u043D\u0442\u0438\u0444\u0438\u043A\u0430\u0442\u043E\u0440\u0430 \u043C\u043E\u0434\u0435\u043B\u0438: \u043F\u0440\u0430\u0432\u044C \u0435\u0433\u043E \u0432\u043C\u0435\u0441\u0442\u0435 \u0441 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u043C \u0438 \u043C\u043E\u0434\u0435\u043B\u044C\u044E",
+        onChange: (event) => edit("family", event.target.value)
+      }
+    ) }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+      "input",
+      {
+        className: "ont-input sm",
+        size: Math.max(8, draft.effort.length + 2),
+        value: draft.effort,
+        disabled: !editable,
+        "aria-label": `\u0443\u0440\u043E\u0432\u0435\u043D\u044C \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430 ${route.name}`,
+        onChange: (event) => edit("effort", event.target.value)
+      }
+    ) }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", { className: "ont-savecell", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        "button",
+        {
+          type: "button",
+          className: "ont-save",
+          disabled: !editable || !dirty,
+          "aria-label": `\u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043C\u0430\u0440\u0448\u0440\u0443\u0442 ${route.name}`,
+          onClick: save,
+          children: "\u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C"
+        }
+      ),
+      problem !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ont-problem", role: "alert", children: problem })
+    ] })
+  ] });
 }
 function LayoutsPage({ api }) {
   const [snapshot, setSnapshot] = (0, import_react.useState)(void 0);
@@ -292,13 +404,17 @@ function LayoutsPage({ api }) {
       layout.roles[role] = value === "__none__" ? null : value;
     }, `\u043C\u0430\u0440\u0448\u0440\u0443\u0442 \u0440\u043E\u043B\u0438 \xAB${role}\xBB \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D`);
   }
-  function setRouteText(routeName, field, value) {
-    if (value.length === 0) return;
+  function saveRoute(routeName, fields) {
     const route = routes.find((candidate) => candidate.name === routeName);
-    if (route === void 0 || route[field] === value) return;
+    if (route === void 0) return;
+    if (["provider", "model", "effort", "family"].every((field) => route[field] === fields[field])) return;
     mutate((document) => {
       const target = document.routes.find((candidate) => candidate.name === routeName);
-      if (target !== void 0) target[field] = value;
+      if (target === void 0) return;
+      target.provider = fields.provider;
+      target.model = fields.model;
+      target.effort = fields.effort;
+      target.family = fields.family;
     }, `\u043C\u0430\u0440\u0448\u0440\u0443\u0442 \xAB${routeName}\xBB \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D`);
   }
   function setPeak(routeName, value) {
@@ -332,23 +448,13 @@ function LayoutsPage({ api }) {
       layout.pool.splice(index, 1);
     }, "\u043C\u0430\u0440\u0448\u0440\u0443\u0442 \u0443\u0431\u0440\u0430\u043D \u0438\u0437 \u043F\u0443\u043B\u0430");
   }
-  function cancelEdit(event, original) {
-    if (event.key === "Enter") {
-      event.currentTarget.blur();
-      return;
-    }
-    if (event.key === "Escape") {
-      event.currentTarget.value = original;
-      event.currentTarget.blur();
-    }
-  }
   const poolFamilies = new Set((active?.pool ?? []).map((name) => routes.find((route) => route.name === name)?.family).filter((family) => family !== void 0));
   const poolCandidates = active === void 0 ? [] : routes.filter((route) => !active.pool.includes(route.name) && route.peak !== "wait" && !poolFamilies.has(route.family)).map((route) => route.name);
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-panel", children: [
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("style", { children: PANEL_CSS }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-shell", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-head", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "\u0420\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "\u0420\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438 \u041E\u043D\u0442\u043E\u0448\u0438\u043F" }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ont-crumb", children: "OntoShip \xB7 \u043C\u0430\u0448\u0438\u043D\u043D\u044B\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438" }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ont-clock", children: snapshot === void 0 ? "\u043D\u0435\u0442 \u0434\u0430\u043D\u043D\u044B\u0445" : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `ont-dot${snapshot.activePeak === null ? "" : " peak"}` }),
@@ -376,7 +482,7 @@ function LayoutsPage({ api }) {
       snapshot === void 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ont-empty", children: error === void 0 ? "\u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043E\u043A\u2026" : "\u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438 \u043D\u0435 \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u044B \u2014 \u0441\u043C. \u043E\u0448\u0438\u0431\u043A\u0443 \u0432\u044B\u0448\u0435" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-grid", children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-card", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "\u0420\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438" }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "\u0420\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438 \u041E\u043D\u0442\u043E\u0448\u0438\u043F" }),
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ont-presets", children: snapshot.document.layouts.map((layout) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
               "button",
               {
@@ -486,7 +592,9 @@ function LayoutsPage({ api }) {
               /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "\u0418\u043C\u044F" }),
               /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "\u041F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440" }),
               /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "\u041C\u043E\u0434\u0435\u043B\u044C" }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "\u0421\u0435\u043C\u0435\u0439\u0441\u0442\u0432\u043E" }),
               /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "\u0423\u0440\u043E\u0432\u0435\u043D\u044C" }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {}),
               /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "\u0412 \u043F\u0438\u043A" }),
               /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {})
             ] }) }),
@@ -495,42 +603,7 @@ function LayoutsPage({ api }) {
                 /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ont-mono ont-rname", children: route.name }),
                 /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ont-rused", children: usedBy(route.name, doc?.layouts ?? []) })
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-                "input",
-                {
-                  className: "ont-input wide",
-                  defaultValue: route.provider,
-                  disabled: !editable,
-                  "aria-label": `\u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440 \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430 ${route.name}`,
-                  onBlur: (event) => setRouteText(route.name, "provider", event.target.value.trim()),
-                  onKeyDown: (event) => cancelEdit(event, route.provider)
-                },
-                `${snapshot.hash}:${tick}:${route.name}:provider`
-              ) }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-                "input",
-                {
-                  className: "ont-input wide",
-                  defaultValue: route.model,
-                  disabled: !editable,
-                  "aria-label": `\u043C\u043E\u0434\u0435\u043B\u044C \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430 ${route.name}`,
-                  onBlur: (event) => setRouteText(route.name, "model", event.target.value.trim()),
-                  onKeyDown: (event) => cancelEdit(event, route.model)
-                },
-                `${snapshot.hash}:${tick}:${route.name}:model`
-              ) }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-                "input",
-                {
-                  className: "ont-input sm",
-                  defaultValue: route.effort,
-                  disabled: !editable,
-                  "aria-label": `\u0443\u0440\u043E\u0432\u0435\u043D\u044C \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430 ${route.name}`,
-                  onBlur: (event) => setRouteText(route.name, "effort", event.target.value.trim()),
-                  onKeyDown: (event) => cancelEdit(event, route.effort)
-                },
-                `${snapshot.hash}:${tick}:${route.name}:effort`
-              ) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RouteIdentity, { route, editable, onSave: saveRoute }),
               /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
                 "select",
                 {
@@ -599,7 +672,7 @@ function apply(ctx) {
     name: "sidebar.panellist",
     id: PANEL_ID,
     order: 30,
-    label: () => "\u0420\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438"
+    label: () => "\u0420\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438 \u041E\u043D\u0442\u043E\u0448\u0438\u043F"
   }, LayoutsIcon));
 }
 

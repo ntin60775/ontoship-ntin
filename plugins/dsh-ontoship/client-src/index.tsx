@@ -54,6 +54,6 @@ export function apply(ctx: ClientContext): void {
     name: 'sidebar.panellist',
     id: PANEL_ID,
     order: 30,
-    label: () => 'Раскладки',
+    label: () => 'Раскладки Онтошип',
   }, LayoutsIcon))
 }

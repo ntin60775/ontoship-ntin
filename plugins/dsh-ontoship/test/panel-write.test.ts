@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { parse } from 'yaml'
@@ -17,7 +17,14 @@ import { PANEL_READ, PANEL_WRITE } from '../src/protocol.ts'
 import { resolveRole } from '../src/resolve.ts'
 import { activeLayout, validateLayouts } from '../src/schema.ts'
 import type { LayoutsState } from '../src/types.ts'
-import { documentOf, serializeLayouts, writeLayouts } from '../src/writer.ts'
+import { routeEditProblem } from '../src/route-edit.ts'
+import {
+  LAYOUTS_LOCK_STALE_MS,
+  documentOf,
+  layoutsLockPath,
+  serializeLayouts,
+  writeLayouts,
+} from '../src/writer.ts'
 import { EXAMPLE, tempDir, writeLayouts as writeDocument } from './helpers.ts'
 
 function loaderIn(t: { after(callback: () => void): void }): { dir: string; loader: LayoutsLoader; state: LayoutsState } {
@@ -290,4 +297,257 @@ test('the host channel reads, validates, writes and refuses on its own terms', a
   const forbidden = await host.call(PANEL_READ, {}, 'viewer')
   assert.equal(forbidden.ok, false)
   assert.equal(forbidden.error?.code, 'PANEL_FORBIDDEN')
+})
+
+/**
+ * A layouts file whose comments sit at the top, inside a route entry and inside
+ * a layout's role table. The write path is expected to keep all of them.
+ */
+function commentedLayouts(): string {
+  return `# Раскладки Онтошип: файл с комментариями оператора\n${readFileSync(EXAMPLE, 'utf8')
+    .replace('routes:\n  - name: q38', 'routes:\n  # первый маршрут — дешёвый flash\n  - name: q38')
+    .replace('    provider: qwen-token-plan\n', '    provider: qwen-token-plan  # провайдер q38\n')
+    .replace('    roles:\n      reviewer-spec: qmax', '    roles:\n      # председатель ниже\n      reviewer-spec: qmax')
+    .replace('      critic: glm-high\n', '      critic: glm-high  # председатель\n')}`
+}
+
+function commentedLoader(t: { after(callback: () => void): void }): { dir: string; loader: LayoutsLoader; state: LayoutsState; text: string } {
+  const dir = tempDir(t)
+  const text = commentedLayouts()
+  writeFileSync(join(dir, 'layouts.yaml'), text, 'utf8')
+  const loader = new LayoutsLoader({ dataDir: dir, examplePath: EXAMPLE })
+  const state = loader.load()
+  assert.equal(state.ok, true)
+  return { dir, loader, state, text }
+}
+
+test('a write keeps top, route and layout comments and only edits the changed values', (t) => {
+  const { loader, state } = commentedLoader(t)
+  const target = loader.layoutsPath
+
+  // A semantically unchanged document is not rewritten at all.
+  const unchanged = writeLayouts(loader, mutableDocument(state), state.hash)
+  assert.equal(readFileSync(target, 'utf8'), commentedLayouts())
+  assert.equal(unchanged.hash, state.hash)
+
+  const document = mutableDocument(state)
+  const q38 = document.routes.find(route => route.name === 'q38')
+  assert.ok(q38 !== undefined)
+  q38.effort = 'high'
+  const fresh = document.layouts.find(layout => layout.name === 'fresh')
+  assert.ok(fresh !== undefined)
+  fresh.roles['critic'] = 'qmax'
+
+  const outcome = writeLayouts(loader, document, state.hash)
+  const after = readFileSync(target, 'utf8')
+
+  for (const comment of [
+    '# Раскладки Онтошип: файл с комментариями оператора',
+    '# первый маршрут — дешёвый flash',
+    'provider: qwen-token-plan  # провайдер q38',
+    '# председатель ниже',
+    'critic: qmax  # председатель',
+  ]) {
+    assert.ok(after.includes(comment), `comment lost: ${comment}`)
+  }
+  // Untouched lines keep their exact text.
+  for (const line of [
+    '    model: qwen3.8-flash',
+    '    family: qwen3.8-flash',
+    '    pool: [q38, glm-high, qmax]',
+    '      reviewer-spec: qmax',
+  ]) {
+    assert.ok(after.includes(line), `untouched line changed: ${line}`)
+  }
+  assert.ok(after.includes('    effort: high'))
+  assert.ok(!after.includes('    effort: xhigh'))
+  assert.ok(after.includes('      critic: qmax  # председатель'))
+  assert.equal(outcome.hash, sha256(after))
+  assert.equal(existsSync(layoutsLockPath(target)), false)
+
+  const reloaded = validateLayouts(parse(after))
+  assert.equal(reloaded.routes.find(route => route.name === 'q38')?.effort, 'high')
+  assert.equal(activeLayout(reloaded).roles['critic'], 'qmax')
+})
+
+test('family is a required route field and the pool check sees its new value', (t) => {
+  const { loader, state } = loaderIn(t)
+  const target = loader.layoutsPath
+  const before = readFileSync(target, 'utf8')
+
+  const current = {
+    provider: 'qwen-token-plan',
+    model: 'qwen3.8-flash',
+    effort: 'xhigh',
+    family: 'qwen3.8-flash',
+  }
+  // The panel refuses to save a provider/model change with an untouched family.
+  assert.match(
+    routeEditProblem(current, { ...current, model: 'qwen3.9-flash' }, false) ?? '',
+    /требует указать семейство/,
+  )
+  assert.equal(routeEditProblem(current, { ...current, model: 'qwen3.9-flash', family: 'qwen3.9-flash' }, true), undefined)
+  assert.equal(routeEditProblem(current, { ...current, effort: 'low' }, false), undefined)
+
+  // A document that changes the provider but drops the family is refused.
+  const dropped = mutableDocument(state)
+  const cash = dropped.routes.find(route => route.name === 'cash')
+  assert.ok(cash !== undefined)
+  cash.provider = 'qwen-token-plan-deepseek'
+  delete (cash as { family?: string }).family
+  assert.throws(
+    () => writeLayouts(loader, dropped, state.hash),
+    (error: unknown) => {
+      const refusal = error as { code?: string; message?: string }
+      assert.equal(refusal.code, 'LAYOUTS_INVALID')
+      assert.match(refusal.message ?? '', /routes\[\d+\]\.family: must be a non-empty string/)
+      return true
+    },
+  )
+  assert.equal(readFileSync(target, 'utf8'), before)
+
+  // The pool validation runs against the new family, not the old one.
+  const collided = mutableDocument(state)
+  const q38 = collided.routes.find(route => route.name === 'q38')
+  assert.ok(q38 !== undefined)
+  q38.provider = 'qwen-token-plan-glm'
+  q38.family = 'glm-5.4'
+  assert.throws(
+    () => writeLayouts(loader, collided, state.hash),
+    (error: unknown) => {
+      const refusal = error as { code?: string; message?: string }
+      assert.equal(refusal.code, 'LAYOUTS_INVALID')
+      assert.match(refusal.message ?? '', /repeats family "glm-5.4"/)
+      return true
+    },
+  )
+  assert.equal(readFileSync(target, 'utf8'), before)
+
+  // A provider and its family changed together are accepted and re-read.
+  const moved = mutableDocument(state)
+  const cashPlan = moved.routes.find(route => route.name === 'cash-plan')
+  assert.ok(cashPlan !== undefined)
+  cashPlan.provider = 'deepseek-account'
+  cashPlan.family = 'deepseek-flash'
+  const outcome = writeLayouts(loader, moved, state.hash)
+  const reloaded = validateLayouts(parse(readFileSync(target, 'utf8')))
+  assert.equal(reloaded.routes.find(route => route.name === 'cash-plan')?.provider, 'deepseek-account')
+  assert.equal(reloaded.routes.find(route => route.name === 'cash-plan')?.family, 'deepseek-flash')
+  assert.equal(outcome.hash, sha256(readFileSync(target, 'utf8')))
+})
+
+test('the write holds the sibling lock from the hash check to the rename', (t) => {
+  const { loader, state } = loaderIn(t)
+  const target = loader.layoutsPath
+  const before = readFileSync(target, 'utf8')
+  const lock = layoutsLockPath(target)
+
+  const document = mutableDocument(state)
+  const fresh = document.layouts.find(layout => layout.name === 'fresh')
+  assert.ok(fresh !== undefined)
+  fresh.roles['reviewer-code'] = 'qmax'
+
+  let nested: string | undefined
+  const outcome = writeLayouts(loader, document, state.hash, {
+    beforeRename() {
+      assert.equal(existsSync(lock), true, 'the lock must still exist before the rename')
+      try {
+        writeLayouts(loader, document, state.hash)
+      } catch (error) {
+        nested = (error as { code?: string }).code
+      }
+      assert.equal(readFileSync(target, 'utf8'), before, 'a parallel write must not touch the file')
+    },
+  })
+
+  assert.equal(nested, 'LAYOUTS_LOCKED')
+  assert.notEqual(outcome.hash, state.hash)
+  assert.equal(existsSync(lock), false, 'the lock is released after the rename')
+  assert.equal(activeLayout(validateLayouts(parse(readFileSync(target, 'utf8')))).roles['reviewer-code'], 'qmax')
+})
+
+test('a live lock refuses the write loudly and leaves the file untouched', (t) => {
+  const { loader, state } = loaderIn(t)
+  const target = loader.layoutsPath
+  const lock = layoutsLockPath(target)
+  const before = readFileSync(target, 'utf8')
+  writeFileSync(lock, `${JSON.stringify({ pid: 424242, at: new Date().toISOString() })}\n`, 'utf8')
+
+  const document = mutableDocument(state)
+  const fresh = document.layouts.find(layout => layout.name === 'fresh')
+  assert.ok(fresh !== undefined)
+  fresh.roles['reviewer-code'] = 'qmax'
+
+  assert.throws(
+    () => writeLayouts(loader, document, state.hash),
+    (error: unknown) => {
+      const refusal = error as { code?: string; message?: string }
+      assert.equal(refusal.code, 'LAYOUTS_LOCKED')
+      assert.match(refusal.message ?? '', /being written by another process/)
+      assert.match(refusal.message ?? '', /holder pid 424242/)
+      assert.match(refusal.message ?? '', /older than 30s is removed automatically/)
+      return true
+    },
+  )
+  assert.equal(readFileSync(target, 'utf8'), before)
+  assert.equal(existsSync(lock), true, 'a live lock is not removed by the refused writer')
+  unlinkSync(lock)
+})
+
+test('a stale lock is removed by age and the write proceeds', (t) => {
+  const { loader, state } = loaderIn(t)
+  const target = loader.layoutsPath
+  const lock = layoutsLockPath(target)
+  writeFileSync(lock, `${JSON.stringify({ pid: 424242, at: new Date().toISOString() })}\n`, 'utf8')
+  const stale = new Date(Date.now() - LAYOUTS_LOCK_STALE_MS - 5_000)
+  utimesSync(lock, stale, stale)
+
+  const document = mutableDocument(state)
+  const fresh = document.layouts.find(layout => layout.name === 'fresh')
+  assert.ok(fresh !== undefined)
+  fresh.roles['reviewer-code'] = 'qmax'
+  const outcome = writeLayouts(loader, document, state.hash)
+
+  assert.notEqual(outcome.hash, state.hash)
+  assert.equal(existsSync(lock), false)
+  assert.equal(activeLayout(validateLayouts(parse(readFileSync(target, 'utf8')))).roles['reviewer-code'], 'qmax')
+})
+
+test('pool and peak-target edits keep the inline and top comments', (t) => {
+  const dir = tempDir(t)
+  const text = commentedLayouts().replace(
+    '    pool: [q38, glm-high, qmax]\n',
+    '    pool: [q38, glm-high, qmax]  # пул консенсуса, не менять число без нужды\n',
+  )
+  writeFileSync(join(dir, 'layouts.yaml'), text, 'utf8')
+  const loader = new LayoutsLoader({ dataDir: dir, examplePath: EXAMPLE })
+  const state = loader.load()
+  assert.equal(state.ok, true)
+
+  const document = mutableDocument(state)
+  const fresh = document.layouts.find(layout => layout.name === 'fresh')
+  assert.ok(fresh !== undefined)
+  fresh.pool.push('cash')
+  const cash = document.routes.find(route => route.name === 'cash')
+  assert.ok(cash !== undefined)
+  cash.peak = 'normal'
+  delete cash.peak_target
+
+  writeLayouts(loader, document, state.hash)
+  const after = readFileSync(join(dir, 'layouts.yaml'), 'utf8')
+  assert.ok(after.includes('pool: [q38, glm-high, qmax, cash]  # пул консенсуса, не менять число без нужды'))
+  assert.ok(!after.includes('peak_target: cash-plan'))
+  assert.ok(after.startsWith('# Раскладки Онтошип: файл с комментариями оператора\n'))
+
+  const add = mutableDocument(loader.requireState())
+  const cashBack = add.routes.find(route => route.name === 'cash')
+  assert.ok(cashBack !== undefined)
+  cashBack.peak = 'route'
+  cashBack.peak_target = 'cash-plan'
+  writeLayouts(loader, add, loader.requireState().hash)
+  const restored = readFileSync(join(dir, 'layouts.yaml'), 'utf8')
+  assert.ok(restored.includes('peak: route\n    peak_target: cash-plan'))
+  assert.ok(restored.includes('# пул консенсуса, не менять число без нужды'))
+  const reloaded = validateLayouts(parse(restored))
+  assert.equal(reloaded.routes.find(route => route.name === 'cash')?.peakTarget, 'cash-plan')
 })

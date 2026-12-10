@@ -457,3 +457,19 @@ def test_malformed_criterion_id_reddens_form(tmp_path: Path):
     result = _run(_args(unit, "--check"))
     assert result.returncode == 1
     assert "| форма |" in _report(unit, "--check")
+
+
+def test_duplicate_ticket_numbers_are_refused(tmp_path: Path):
+    """spec: docs/plans/delegation-presets.md#Г4 — Г4: два файла с одним
+    номером тикета (001 и 01 — один номер) краснят форму, а не молча
+    схлопываются в один тикет."""
+    unit = _unit(tmp_path)
+    duplicate = TICKET_01.replace("# Тикет 01 — альфа", "# Тикет 001 — дубль альфы")
+    (unit["tickets"] / "001-alpha.md").write_text(duplicate, "utf-8")
+    result = _run(_args(unit, "--check"))
+    assert result.returncode == 1, result.stdout
+    report = _report(unit, "--check")
+    assert "| форма |" in report
+    assert "дубль номера тикета" in report
+    assert "001-alpha.md" in report
+    assert "01-alpha.md" in report
