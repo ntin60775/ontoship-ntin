@@ -20,6 +20,8 @@
 - **Файл раскладки и журнал:** первый старт создал
   `/tmp/ontoship-smoke/dsh-home/ontoship/layouts.yaml` из поставляемого
   `layouts.example.yaml` и записал это в журнал (строка ниже).
+- **Пачка:** явная — `spawn_batch_begin`, затем `spawn_role`, затем
+  `spawn_batch_end`; маршрут и хеш файла зафиксированы на начале пачки.
 
 ## Команда
 
@@ -28,9 +30,14 @@ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin
 env -u DSH_PROFILE DSH_HOME=/tmp/ontoship-smoke/dsh-home \
   node /home/prog7/home/dev/contrib/forks/deepseek-harness/apps/cli/lib/bin.js \
   --profile smoke --patch /tmp/ontoship-smoke/overlay.yml --json \
-  'First call the roles_check tool. Then call spawn_role with role "curator",
-   prompt "Reply with the single word: spawn-smoke-ok", and description
-   "smoke spawn". Do not call any other tool.'
+  'You are testing the OntoShip spawn tools. Do exactly this:
+   (1) call roles_check and keep its output;
+   (2) call spawn_batch_begin;
+   (3) call spawn_role with role "curator", slot "role",
+       prompt "Reply with the single word: spawn-smoke-ok",
+       description "smoke spawn";
+   (4) call spawn_batch_end.
+   Do not call any other tool. Report the four tool results.'
 ```
 
 `exit=0`.
@@ -51,24 +58,29 @@ roles:
 gaps: none
 ```
 
-## Вывод `spawn_role` (дословно, из события `tool_result`)
+Пробелов нет, поэтому вызов успешен (нулевой код).
+
+## Выводы пачки и `spawn_role` (дословно, из событий `tool_result`)
 
 ```text
-started agent-1 as curator on route q38
+opened spawn batch fresh@0d87ea4ebffa#1 on layout fresh
+started agent-1 as curator (role slot) on route q38
+closed spawn batch fresh@0d87ea4ebffa#1
 ```
 
 Ребёнок ответил ровно `spawn-smoke-ok`; финальный текст прогона:
 
 ```text
-Подтверждаю: agent-1 завершён, смоук-спавн выполнен полностью
-(запуск → ответ `spawn-smoke-ok` →finish). Дальше ничего не требуется.
+Smoke test fully green: `agent-1` (curator route q38) replied exactly
+`spawn-smoke-ok` and finished. Spawn → run → reply → finish chain works
+end to end.
 ```
 
 ## Строки журнала `routes.log` (дословно, JSONL)
 
 ```json
-{"event":"layouts_seeded","time":"2026-12-10T08:31:15.093Z","path":"/tmp/ontoship-smoke/dsh-home/ontoship/layouts.yaml","source":"/home/prog7/home/dev/contrib/forks/ontoship-ntin/plugins/dsh-ontoship/layouts.example.yaml"}
-{"role":"curator","route":"q38","time":"2026-12-10T08:31:22.382Z","session":"1cbb208c-561d-4268-80e4-4726fdda1ff6"}
+{"event":"layouts_seeded","time":"2026-12-10T08:42:07.544Z","path":"/tmp/ontoship-smoke/dsh-home/ontoship/layouts.yaml","source":"/home/prog7/home/dev/contrib/forks/ontoship-ntin/plugins/dsh-ontoship/layouts.example.yaml"}
+{"role":"curator","route":"q38","time":"2026-12-10T08:42:15.301Z","session":"1eb3c71d-e2ea-4a18-ac36-c4921a23eb4a"}
 ```
 
 Строка спавна несёт все четыре поля тикета: роль, маршрут, время,

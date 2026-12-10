@@ -1,0 +1,18 @@
+
+> dsh-ontoship@0.1.0 test
+> node test/run.ts pool-slots
+
+✔ the pool is dealt round-robin inside one batch and restarts after the last route (16.311135ms)
+✔ a new batch restarts the count (0.5687ms)
+✔ the slot route replaces the role route and the peak twin applies to the slot (1.331776ms)
+✔ a dead pool slot refuses without substituting the next route (0.763338ms)
+✔ a pool spawn still needs a described role (0.567274ms)
+✔ the skill names the role and the slot, never a provider or a model (0.158725ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 153.223617

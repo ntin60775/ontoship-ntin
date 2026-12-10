@@ -2,14 +2,15 @@
 > dsh-ontoship@0.1.0 test
 > node test/run.ts roles-check
 
-✔ the report names the profile, the active layout, the roles and their routes (16.47484ms)
-✔ a declared role without a route is reported as a gap (0.66181ms)
-✔ a broken layouts state refuses instead of printing a partial report (0.418685ms)
-ℹ tests 3
+✔ the report names the profile, the active layout, the roles and their routes (16.460746ms)
+✔ a declared role without a route is reported as a gap (0.702632ms)
+✔ a clean report succeeds and a report with gaps fails while printing it (1.04872ms)
+✔ a broken layouts state refuses instead of printing a partial report (0.367778ms)
+ℹ tests 4
 ℹ suites 0
-ℹ pass 3
+ℹ pass 4
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 135.607597
+ℹ duration_ms 135.362379

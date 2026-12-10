@@ -68,11 +68,39 @@ test('the peak boundaries of the Beijing windows are 08:59/09:00, 11:59/12:00, 1
   }
 })
 
-test('a weekend is outside every peak window', async () => {
+test('a weekend outside the data windows is not peak', async () => {
   const saturday = await resolve('curator', at('2026-12-12T10:00:00+08:00'))
   assert.equal(saturday.peak, undefined)
   const sunday = await resolve('curator', at('2026-12-13T15:00:00+08:00'))
   assert.equal(sunday.peak, undefined)
+})
+
+test('a window outside the price list is peak because the data says so', async () => {
+  // The fixture's `custom` window is Sunday 10:00-11:00 Asia/Shanghai; no
+  // DeepSeek price window covers Sunday. A hard-coded 09:00-12:00 / 14:00-18:00
+  // implementation would miss this peak.
+  const inside = await resolve('curator', at('2026-12-13T10:30:00+08:00'))
+  assert.equal(inside.peak?.window.name, 'custom')
+  assert.equal(inside.peak?.window.start, '10:00')
+  assert.equal(inside.peak?.window.end, '11:00')
+  const before = await resolve('curator', at('2026-12-13T09:59:00+08:00'))
+  assert.equal(before.peak, undefined)
+  const after = await resolve('curator', at('2026-12-13T11:00:00+08:00'))
+  assert.equal(after.peak, undefined)
+})
+
+test('replacing the window data moves the peak, so windows are not a constant', async () => {
+  const document = validLayouts()
+  document.peak_windows = [
+    { name: 'probe', timezone: 'Asia/Shanghai', weekdays: ['thu'], start: '10:00', end: '11:00' },
+  ]
+  const state = memoryState(document)
+  const before = await resolve('curator', at('2026-12-10T09:30:00+08:00'), state)
+  assert.equal(before.peak, undefined)
+  const inside = await resolve('curator', at('2026-12-10T10:30:00+08:00'), state)
+  assert.equal(inside.peak?.window.name, 'probe')
+  const after = await resolve('curator', at('2026-12-10T11:00:00+08:00'), state)
+  assert.equal(after.peak, undefined)
 })
 
 test('a route without a twin keeps its base route through peak', async () => {
@@ -134,9 +162,10 @@ test('the peak windows do not cross the local midnight in Europe/Kaliningrad', a
   assert.equal(eveningClose.day, 10)
 })
 
-test('the next peak window skips the weekend', () => {
+test('the next peak window follows the data across the weekend', () => {
   const fridayEvening = nextPeakWindow(WINDOWS, at('2026-12-11T18:30:00+08:00'))
-  assert.equal(fridayEvening?.opensAt.toISOString(), '2026-12-14T01:00:00.000Z')
+  assert.equal(fridayEvening?.window.name, 'custom')
+  assert.equal(fridayEvening?.opensAt.toISOString(), '2026-12-13T02:00:00.000Z')
   const thursdayEvening = nextPeakWindow(WINDOWS, at('2026-12-10T18:30:00+08:00'))
   assert.equal(thursdayEvening?.opensAt.toISOString(), '2026-12-11T01:00:00.000Z')
 })

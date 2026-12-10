@@ -2,25 +2,27 @@
 > dsh-ontoship@0.1.0 test
 > node test/run.ts resolve
 
-✔ the peak boundaries of the Beijing windows are 08:59/09:00, 11:59/12:00, 13:59/14:00, 17:59/18:00 (4.127355ms)
-✔ a weekend is outside every peak window (0.836926ms)
-✔ a route without a twin keeps its base route through peak (0.473977ms)
-✔ a route with a twin switches to it inside the window and returns outside (0.760601ms)
-✔ wait refuses immediately with the window opening time and never sleeps (1.963469ms)
-✔ a wait route outside its window spawns on the base route (0.396171ms)
-✔ the peak windows do not cross the local midnight in Europe/Kaliningrad (1.782501ms)
-✔ the next peak window skips the weekend (1.516367ms)
-✔ an undescribed role is refused (0.455889ms)
-✔ a role declared without a route is refused (0.488417ms)
-✔ a dead route is refused (0.462404ms)
-✔ the dead check applies to the effective peak twin (0.458337ms)
-✔ a document without an active layout is refused (0.431074ms)
-✔ a broken file refuses with its loader error (0.721067ms)
-ℹ tests 14
+✔ the peak boundaries of the Beijing windows are 08:59/09:00, 11:59/12:00, 13:59/14:00, 17:59/18:00 (4.939937ms)
+✔ a weekend outside the data windows is not peak (1.251299ms)
+✔ a window outside the price list is peak because the data says so (1.994254ms)
+✔ replacing the window data moves the peak, so windows are not a constant (0.549975ms)
+✔ a route without a twin keeps its base route through peak (0.537856ms)
+✔ a route with a twin switches to it inside the window and returns outside (0.879788ms)
+✔ wait refuses immediately with the window opening time and never sleeps (2.173654ms)
+✔ a wait route outside its window spawns on the base route (0.63622ms)
+✔ the peak windows do not cross the local midnight in Europe/Kaliningrad (2.828896ms)
+✔ the next peak window follows the data across the weekend (2.263932ms)
+✔ an undescribed role is refused (1.23573ms)
+✔ a role declared without a route is refused (0.511665ms)
+✔ a dead route is refused (0.523919ms)
+✔ the dead check applies to the effective peak twin (0.527731ms)
+✔ a document without an active layout is refused (0.604482ms)
+✔ a broken file refuses with its loader error (0.218406ms)
+ℹ tests 16
 ℹ suites 0
-ℹ pass 14
+ℹ pass 16
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 152.155194
+ℹ duration_ms 177.195684

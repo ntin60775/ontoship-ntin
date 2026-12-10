@@ -1,19 +1,13 @@
 /**
- * One spawn: active layout -> role route -> peak twin -> provider/model/effort.
- * Every refusal is immediate and carries its reason; `wait` never sleeps.
- *
- * TODO(delegation-presets#02, open — operator decision pending): the consilium
- * needs a pool slot dealt round-robin (first projection on the first pool
- * route, the next on the next). This resolver currently returns only the
- * role's own route; the pool is validated by the schema but not distributed.
- * The seam is this function's return value and {@link ResolvedRole.route}: the
- * slot allocation belongs here, and no other module needs to change.
+ * One spawn: active layout -> base route (the role's, or the pool slot the
+ * batch dealt) -> peak twin -> provider/model/effort. Every refusal is
+ * immediate and carries its reason; `wait` never sleeps.
  */
 import { OntoshipError } from './errors.ts'
 import { activePeakWindow, formatInZone, type PeakWindowMatch } from './peak.ts'
 import type { Layout, LayoutsState, Route } from './types.ts'
 
-/** A resolved role: the effective route and the reason it was chosen. */
+/** A resolved spawn: the effective route and the reason it was chosen. */
 export interface ResolvedRole {
   readonly role: string
   readonly layout: string
@@ -29,6 +23,11 @@ export interface ResolveRoleInput {
   readonly now: Date
   /** Catalog liveness of one route; the host adapter answers from `llm`. */
   readonly isAlive: (route: Route) => boolean | Promise<boolean>
+  /**
+   * Base route dealt from the batch's pool. When present it replaces the
+   * role's own route; the peak twin still applies to this slot.
+   */
+  readonly poolRoute?: string
 }
 
 function activeLayoutOf(state: LayoutsState): Layout {
@@ -50,14 +49,7 @@ function routeNamed(state: LayoutsState, name: string): Route {
   return route
 }
 
-/**
- * Resolve the route a role must spawn on right now.
- * @throws OntoshipError with a refusal code on every failure path.
- */
-export async function resolveRole(input: ResolveRoleInput): Promise<ResolvedRole> {
-  if (!input.state.ok) throw input.state.error
-  const state = input.state
-  const layout = activeLayoutOf(state)
+function baseRouteOf(layout: Layout, state: LayoutsState, input: ResolveRoleInput): Route {
   if (!Object.hasOwn(layout.roles, input.role)) {
     throw new OntoshipError(
       'ROLE_UNDEFINED',
@@ -65,6 +57,7 @@ export async function resolveRole(input: ResolveRoleInput): Promise<ResolvedRole
       { layout: layout.name, role: input.role },
     )
   }
+  if (input.poolRoute !== undefined) return routeNamed(state, input.poolRoute)
   const routeName = layout.roles[input.role]
   if (routeName === null || routeName === undefined) {
     throw new OntoshipError(
@@ -73,25 +66,34 @@ export async function resolveRole(input: ResolveRoleInput): Promise<ResolvedRole
       { layout: layout.name, role: input.role },
     )
   }
-  const baseRoute = routeNamed(state, routeName)
+  return routeNamed(state, routeName)
+}
+
+/**
+ * Resolve the route a role must spawn on right now.
+ * @throws OntoshipError with a refusal code on every failure path.
+ */
+export async function resolveRole(input: ResolveRoleInput): Promise<ResolvedRole> {
+  if (!input.state.ok) throw input.state.error
+  const state = input.state
+  const layout = activeLayoutOf(state)
+  const baseRoute = baseRouteOf(layout, state, input)
   const peak = activePeakWindow(state.layouts.peakWindows, input.now)
-  if (peak !== undefined) {
-    if (baseRoute.peak === 'wait') {
-      throw new OntoshipError(
-        'PEAK_WAIT',
-        `route "${baseRoute.name}" waits out peak: window "${peak.window.name}" `
-        + `(${peak.window.timezone}, ${peak.window.start}-${peak.window.end}) opened at `
-        + `${formatInZone(peak.opensAt, peak.window.timezone)} and closes at `
-        + `${formatInZone(peak.closesAt, peak.window.timezone)}; no automatic wait — stop and ask the operator`,
-        {
-          route: baseRoute.name,
-          window: peak.window.name,
-          timezone: peak.window.timezone,
-          opensAt: peak.opensAt.toISOString(),
-          closesAt: peak.closesAt.toISOString(),
-        },
-      )
-    }
+  if (peak !== undefined && baseRoute.peak === 'wait') {
+    throw new OntoshipError(
+      'PEAK_WAIT',
+      `route "${baseRoute.name}" waits out peak: window "${peak.window.name}" `
+      + `(${peak.window.timezone}, ${peak.window.start}-${peak.window.end}) opened at `
+      + `${formatInZone(peak.opensAt, peak.window.timezone)} and closes at `
+      + `${formatInZone(peak.closesAt, peak.window.timezone)}; no automatic wait — stop and ask the operator`,
+      {
+        route: baseRoute.name,
+        window: peak.window.name,
+        timezone: peak.window.timezone,
+        opensAt: peak.opensAt.toISOString(),
+        closesAt: peak.closesAt.toISOString(),
+      },
+    )
   }
   const effective = peak !== undefined && baseRoute.peak === 'route'
     ? routeNamed(state, baseRoute.peakTarget ?? '')
@@ -104,7 +106,6 @@ export async function resolveRole(input: ResolveRoleInput): Promise<ResolvedRole
       { route: effective.name, provider: effective.provider, model: effective.model },
     )
   }
-  // Provisional: `route` is the role's route, not a pool slot. See the module TODO.
   return { role: input.role, layout: layout.name, baseRoute, route: effective, peak }
 }
 

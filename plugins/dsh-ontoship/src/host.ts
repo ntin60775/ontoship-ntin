@@ -1,7 +1,7 @@
 /**
- * Host adapter: registers `roles_check` and `spawn_role` on the Cordis tool
- * registry and starts a child through the live `subagents` provider with the
- * route's explicit provider, model and effort. Every decision that can be
+ * Host adapter: registers the batch, spawn and coverage tools on the Cordis
+ * tool registry and starts a child through the live `subagents` provider with
+ * the route's explicit provider, model and effort. Every decision that can be
  * tested lives in the pure modules; this file only wires them to the host.
  */
 import { join } from 'node:path'
@@ -9,7 +9,7 @@ import { BatchStore } from './batch.ts'
 import { OntoshipError } from './errors.ts'
 import { LayoutsLoader, shippedExamplePath } from './loader.ts'
 import { catalogIsAlive, resolveRole } from './resolve.ts'
-import { checkRoles } from './roles-check.ts'
+import { checkRoles, rolesCheckResult } from './roles-check.ts'
 import type { LayoutsState, ModelCatalog, Route } from './types.ts'
 
 /** Plugin name, used by the bundle patch row. */
@@ -25,6 +25,57 @@ export interface Config {
   /** Registered `ctx.subagents` provider name; the in-process spawn backend. */
   readonly subagentProvider?: string
 }
+
+/** Model-facing parameters of `spawn_batch_begin`. */
+export const BATCH_BEGIN_PARAMETERS = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {},
+} as const
+
+/** Model-facing parameters of `spawn_batch_end`. */
+export const BATCH_END_PARAMETERS = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {},
+} as const
+
+/**
+ * Model-facing parameters of `spawn_role`. The skill names the role and the
+ * slot, never a provider, a model or an effort.
+ */
+export const SPAWN_ROLE_PARAMETERS = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    role: {
+      type: 'string',
+      description: 'Role name from the active layout, e.g. `critic` or `curator`.',
+    },
+    slot: {
+      type: 'string',
+      enum: ['role', 'pool'],
+      description: '`role` uses the role route; `pool` takes the next pool route round-robin within the batch.',
+    },
+    prompt: {
+      type: 'string',
+      description: 'The complete, self-contained task for the child; it does not see this conversation.',
+    },
+    description: {
+      type: 'string',
+      description: 'Short (3-5 word) task label for display.',
+    },
+    name: {
+      type: 'string',
+      description: 'Optional short child name: lower-case letters, digits, hyphens; at most 32 characters.',
+    },
+    cwd: {
+      type: 'string',
+      description: 'Working directory for the child; omit to inherit the parent directory.',
+    },
+  },
+  required: ['role', 'prompt'],
+} as const
 
 interface HostSession {
   readonly id: unknown
@@ -67,7 +118,6 @@ interface HostContext {
   }
   get(service: string): unknown
   effect(callback: () => (() => void) | void): () => void
-  on(event: string, listener: (...args: never[]) => void): () => void
   readonly logger: {
     info(message: string): void
     warn(message: string): void
@@ -93,6 +143,13 @@ function recordOf(value: unknown): Record<string, unknown> {
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
+}
+
+function sessionIdOf(exec: ToolExec): string {
+  if (exec.agent === undefined) {
+    throw new OntoshipError('NO_PARENT_AGENT', 'this tool requires a calling agent (exec.agent was undefined)')
+  }
+  return String(exec.agent.session.id)
 }
 
 /** The dsh-launched profile, with the scripted host's explicit no-profile label. */
@@ -142,28 +199,12 @@ export function apply(ctx: HostContext, config: Config = {}): void {
     error => ctx.logger.error(`ontoship: layouts watcher failed: ${errorMessage(error)}`),
   ))
 
-  // Provisional batch boundary: one batch per agent turn. A consilium run that
-  // spans several turns would re-pin between them; see the TODO in
-  // `src/batch.ts` — the operator decision belongs to `BatchStore`'s callers.
-  // One batch per agent turn: a turn opens with the document current at that
-  // moment, and an edit reaches the next turn, never the run in flight.
-  ctx.on('session/event', (session: HostSession, event: { type: string }) => {
-    if (event.type === 'turn/start') {
-      try {
-        batches.open(String(session.id), loader.requireState(), new Date())
-      } catch (error) {
-        ctx.logger.error(`ontoship: cannot pin the layout batch: ${errorMessage(error)}`)
-      }
-    } else if (event.type === 'turn/end') {
-      batches.close(String(session.id))
-    }
-  })
-
   const rolesCheck: HostToolDefinition = {
     name: 'roles_check',
     description:
       'Report the active OntoShip route layout: profile, layout name, pool, every role with its '
-      + 'route (provider/model/effort) and the roles the layout leaves uncovered. Calls no model.',
+      + 'route (provider/model/effort) and the roles the layout leaves uncovered. Calls no model. '
+      + 'Fails when the report names a gap, so a clean status means full coverage.',
     parameters: {
       type: 'object',
       additionalProperties: false,
@@ -179,46 +220,86 @@ export function apply(ctx: HostContext, config: Config = {}): void {
       render: (_args, value) => [{ type: 'text', text: (value as { report: string }).report }],
     },
     async execute() {
-      const report = checkRoles(loader.requireState(), profileName)
-      return { report: report.text }
+      return rolesCheckResult(checkRoles(loader.requireState(), profileName))
+    },
+  }
+
+  const batchBegin: HostToolDefinition = {
+    name: 'spawn_batch_begin',
+    description:
+      'Open one spawn run. Pins the active OntoShip layout and the layouts.yaml sha256 for the whole '
+      + 'run: an edit to the file between this call and spawn_batch_end changes neither a role route '
+      + 'nor a pool slot; the next batch applies it. Refuses while a batch is already open.',
+    parameters: BATCH_BEGIN_PARAMETERS,
+    output: {
+      schema: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          kind: { type: 'string', const: 'batch_begin' },
+          batch: { type: 'string' },
+          layout: { type: 'string' },
+          hash: { type: 'string' },
+          opened_at: { type: 'string' },
+        },
+        required: ['kind', 'batch', 'layout', 'hash', 'opened_at'],
+      },
+      render: (_args, value) => {
+        const started = value as { batch: string; layout: string }
+        return [{ type: 'text', text: `opened spawn batch ${started.batch} on layout ${started.layout}` }]
+      },
+    },
+    async execute(_args, exec) {
+      const sessionId = sessionIdOf(exec)
+      const batch = batches.open(sessionId, loader.requireState(), new Date())
+      return {
+        kind: 'batch_begin' as const,
+        batch: batch.id,
+        layout: batch.layout,
+        hash: batch.hash,
+        opened_at: batch.openedAt,
+      }
+    },
+  }
+
+  const batchEnd: HostToolDefinition = {
+    name: 'spawn_batch_end',
+    description:
+      'Close the current spawn run. After it, the next spawn_batch_begin pins the layouts.yaml as it '
+      + 'is then. Refuses when no batch is open.',
+    parameters: BATCH_END_PARAMETERS,
+    output: {
+      schema: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          kind: { type: 'string', const: 'batch_end' },
+          batch: { type: 'string' },
+          closed_at: { type: 'string' },
+        },
+        required: ['kind', 'batch', 'closed_at'],
+      },
+      render: (_args, value) => {
+        const closed = value as { batch: string }
+        return [{ type: 'text', text: `closed spawn batch ${closed.batch}` }]
+      },
+    },
+    async execute(_args, exec) {
+      const batch = batches.close(sessionIdOf(exec))
+      return { kind: 'batch_end' as const, batch: batch.id, closed_at: new Date().toISOString() }
     },
   }
 
   const spawnRole: HostToolDefinition = {
     name: 'spawn_role',
     description:
-      'Start a subagent on the route the active OntoShip layout assigns to `role`: the provider, '
-      + 'model and reasoning effort come from the layout, never from the parent session. The active '
-      + 'layout is pinned for the current turn, so a file edit applies to the next turn. Refuses '
-      + 'immediately when the role is not described, the route is dead, no layout is active, or the '
-      + 'route waits out a peak window; a wait is never performed automatically.',
-    parameters: {
-      type: 'object',
-      additionalProperties: false,
-      properties: {
-        role: {
-          type: 'string',
-          description: 'Role name from the active layout, e.g. `critic` or `curator`.',
-        },
-        prompt: {
-          type: 'string',
-          description: 'The complete, self-contained task for the child; it does not see this conversation.',
-        },
-        description: {
-          type: 'string',
-          description: 'Short (3-5 word) task label for display.',
-        },
-        name: {
-          type: 'string',
-          description: 'Optional short child name: lower-case letters, digits, hyphens; at most 32 characters.',
-        },
-        cwd: {
-          type: 'string',
-          description: 'Working directory for the child; omit to inherit the parent directory.',
-        },
-      },
-      required: ['role', 'prompt'],
-    },
+      'Start a subagent inside the open spawn batch on a route from the active OntoShip layout: the '
+      + 'provider, model and reasoning effort come from the layout, never from the parent session. '
+      + '`slot: "pool"` takes the next route of the layout pool round-robin within the batch; '
+      + '`slot: "role"` (default) uses the role route. A peak twin applies to the chosen base route. '
+      + 'Refuses immediately when the role is not described, the route is dead, no batch is open, or '
+      + 'the route waits out a peak window; a wait is never performed automatically.',
+    parameters: SPAWN_ROLE_PARAMETERS,
     output: {
       schema: {
         type: 'object',
@@ -227,16 +308,17 @@ export function apply(ctx: HostContext, config: Config = {}): void {
           kind: { type: 'string', const: 'activation' },
           name: { type: 'string' },
           role: { type: 'string' },
+          slot: { type: 'string', enum: ['role', 'pool'] },
           route: { type: 'string' },
           provider: { type: 'string' },
           model: { type: 'string' },
           effort: { type: 'string' },
         },
-        required: ['kind', 'name', 'role', 'route', 'provider', 'model', 'effort'],
+        required: ['kind', 'name', 'role', 'slot', 'route', 'provider', 'model', 'effort'],
       },
       render: (_args, value) => {
-        const started = value as { name: string; role: string; route: string }
-        return [{ type: 'text', text: `started ${started.name} as ${started.role} on route ${started.route}` }]
+        const started = value as { name: string; role: string; route: string; slot: string }
+        return [{ type: 'text', text: `started ${started.name} as ${started.role} (${started.slot} slot) on route ${started.route}` }]
       },
     },
     async execute(rawArgs, exec) {
@@ -245,23 +327,27 @@ export function apply(ctx: HostContext, config: Config = {}): void {
       const prompt = stringArgument(args, 'prompt')
       if (role === undefined) throw new OntoshipError('BAD_ARGUMENT', '"role" is required')
       if (prompt === undefined) throw new OntoshipError('BAD_ARGUMENT', '"prompt" is required')
+      const slot = args.slot ?? 'role'
+      if (slot !== 'role' && slot !== 'pool') {
+        throw new OntoshipError('BAD_ARGUMENT', '"slot" must be "role" or "pool"')
+      }
       const parent = exec.agent
       if (parent === undefined) {
-        throw new OntoshipError('NO_PARENT_AGENT', 'spawn_role requires a calling agent')
+        throw new OntoshipError('NO_PARENT_AGENT', 'spawn_role requires a calling agent (exec.agent was undefined)')
       }
+      const batch = batches.require(String(parent.session.id))
+      const poolRoute = slot === 'pool' ? batch.peekPoolRoute() : undefined
       const now = new Date()
-      const batch = batches.getOrOpen(String(parent.session.id), loader.requireState(), now)
       const llm = ctx.get('llm')
       if (llm === undefined || typeof (llm as ModelCatalog).listModels !== 'function') {
         throw new OntoshipError('LLM_UNAVAILABLE', 'the `llm` service is unavailable, so route liveness cannot be verified')
       }
-      // Provisional: resolves the role's route only; pool round-robin is the
-      // open seam named in `src/resolve.ts`.
       const resolved = await resolveRole({
         state: batch.state,
         role,
         now,
         isAlive: (route: Route) => catalogIsAlive(llm as ModelCatalog, route),
+        ...poolRoute === undefined ? {} : { poolRoute },
       })
       const label = stringArgument(args, 'description') ?? `spawn_role ${role}`
       const childName = stringArgument(args, 'name')
@@ -289,6 +375,7 @@ export function apply(ctx: HostContext, config: Config = {}): void {
           `subagent provider "${providerName}" refused the child on route "${resolved.route.name}": ${errorMessage(error)}`,
         )
       }
+      if (slot === 'pool') batch.commitPoolSlot()
       try {
         loader.journal.append({
           role,
@@ -307,6 +394,7 @@ export function apply(ctx: HostContext, config: Config = {}): void {
         kind: 'activation' as const,
         name: started.name,
         role,
+        slot,
         route: resolved.route.name,
         provider: resolved.route.provider,
         model: resolved.route.model,
@@ -316,6 +404,7 @@ export function apply(ctx: HostContext, config: Config = {}): void {
   }
 
   ctx.effect(() => ctx.tools.register(rolesCheck))
+  ctx.effect(() => ctx.tools.register(batchBegin))
+  ctx.effect(() => ctx.tools.register(batchEnd))
   ctx.effect(() => ctx.tools.register(spawnRole))
 }
-

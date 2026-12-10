@@ -2,22 +2,22 @@
 > dsh-ontoship@0.1.0 test
 > node test/run.ts schema
 
-✔ a valid document passes and names its active layout and chairman route (15.301979ms)
-✔ an omitted peak value normalizes to normal (0.457972ms)
-✔ a pool of one route is refused (0.609985ms)
-✔ a pool that repeats a family is refused (0.413018ms)
-✔ a pool route that waits out peak is refused (0.453915ms)
-✔ a peak window that collapses the pool onto one family is refused (0.405737ms)
-✔ a peak twin must carry the family of its base route (0.433088ms)
-✔ a peak twin that waits out peak is refused (0.422643ms)
-✔ the chairman role critic is required (0.425986ms)
-✔ the chairman role cannot be left without a route (0.483325ms)
-✔ zero active layouts is refused (0.371997ms)
-✔ two active layouts are refused (0.359143ms)
-✔ an unknown role route is refused (0.358069ms)
-✔ an unknown peak target is refused (0.363204ms)
-✔ a window that ends before it starts is refused (0.335321ms)
-✔ an unknown time zone and an unknown key are refused (0.574867ms)
+✔ a valid document passes and names its active layout and chairman route (16.201452ms)
+✔ an omitted peak value normalizes to normal (0.595389ms)
+✔ a pool of one route is refused (0.698866ms)
+✔ a pool that repeats a family is refused (0.523722ms)
+✔ a pool route that waits out peak is refused (0.460051ms)
+✔ a peak window that collapses the pool onto one family is refused (0.456574ms)
+✔ a peak twin must carry the family of its base route (0.513309ms)
+✔ a peak twin that waits out peak is refused (0.520094ms)
+✔ the chairman role critic is required (0.498614ms)
+✔ the chairman role cannot be left without a route (0.677122ms)
+✔ zero active layouts is refused (0.469754ms)
+✔ two active layouts are refused (0.443384ms)
+✔ an unknown role route is refused (0.434251ms)
+✔ an unknown peak target is refused (0.414045ms)
+✔ a window that ends before it starts is refused (0.391363ms)
+✔ an unknown time zone and an unknown key are refused (0.774044ms)
 ℹ tests 16
 ℹ suites 0
 ℹ pass 16
@@ -25,4 +25,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 148.19856
+ℹ duration_ms 154.093114

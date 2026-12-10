@@ -3,61 +3,71 @@ $ npm --prefix plugins/dsh-ontoship test
 > dsh-ontoship@0.1.0 test
 > node test/run.ts
 
-✔ a batch records the layout identifier and the file hash (30.046112ms)
-✔ an edit applies to the next batch, never to the pinned one (14.840804ms)
-✔ the store keeps a session batch until the turn closes it (8.178697ms)
-✔ a broken file cannot open a batch (0.445311ms)
-✔ a spawn record is one JSONL line with role, route, time and session (3.629933ms)
-✔ the journal is append-only across writes (0.610756ms)
-✔ the first start seeds layouts.yaml from the example and journals it (36.392305ms)
-✔ a second load does not seed again or add a journal line (8.862419ms)
-✔ broken YAML is a loud refusal (1.470165ms)
-✔ zero active layouts is a loud refusal (7.934134ms)
-✔ two active layouts is a loud refusal (4.128303ms)
-✔ a disappeared file is refused instead of silently re-seeded (3.549027ms)
-✔ an external edit is picked up by the watcher (66.985457ms)
-✔ an edit that breaks the file leaves the loader in a loud failure state (75.084387ms)
-✔ the peak boundaries of the Beijing windows are 08:59/09:00, 11:59/12:00, 13:59/14:00, 17:59/18:00 (5.328588ms)
-✔ a weekend is outside every peak window (0.860121ms)
-✔ a route without a twin keeps its base route through peak (0.449866ms)
-✔ a route with a twin switches to it inside the window and returns outside (0.784522ms)
-✔ wait refuses immediately with the window opening time and never sleeps (2.046021ms)
-✔ a wait route outside its window spawns on the base route (0.405086ms)
-✔ the peak windows do not cross the local midnight in Europe/Kaliningrad (1.910329ms)
-✔ the next peak window skips the weekend (1.632668ms)
-✔ an undescribed role is refused (0.471132ms)
-✔ a role declared without a route is refused (0.475496ms)
-✔ a dead route is refused (0.468697ms)
-✔ the dead check applies to the effective peak twin (0.476949ms)
-✔ a document without an active layout is refused (1.02999ms)
-✔ a broken file refuses with its loader error (0.21601ms)
-✔ the report names the profile, the active layout, the roles and their routes (19.88655ms)
-✔ a declared role without a route is reported as a gap (0.677416ms)
-✔ a broken layouts state refuses instead of printing a partial report (0.414405ms)
-✔ a valid document passes and names its active layout and chairman route (17.322729ms)
-✔ an omitted peak value normalizes to normal (0.509591ms)
-✔ a pool of one route is refused (0.620819ms)
-✔ a pool that repeats a family is refused (0.502435ms)
-✔ a pool route that waits out peak is refused (0.493373ms)
-✔ a peak window that collapses the pool onto one family is refused (0.396765ms)
-✔ a peak twin must carry the family of its base route (0.423948ms)
-✔ a peak twin that waits out peak is refused (0.390795ms)
-✔ the chairman role critic is required (0.423258ms)
-✔ the chairman role cannot be left without a route (3.66357ms)
-✔ zero active layouts is refused (0.434152ms)
-✔ two active layouts are refused (0.522151ms)
-✔ an unknown role route is refused (0.399596ms)
-✔ an unknown peak target is refused (0.362088ms)
-✔ a window that ends before it starts is refused (0.330521ms)
-✔ an unknown time zone and an unknown key are refused (0.625657ms)
-ℹ tests 47
+✔ a batch records the layout identifier and the file hash (49.533533ms)
+✔ begin over an open batch, end without one and spawn without one refuse (7.722479ms)
+✔ an edit between begin and end changes neither the route nor the pool slot (19.163518ms)
+✔ the next batch restarts the pool counter (5.362001ms)
+✔ a broken file cannot open a batch (0.616146ms)
+✔ a spawn record is one JSONL line with role, route, time and session (3.303368ms)
+✔ the journal is append-only across writes (4.177345ms)
+✔ the first start seeds layouts.yaml from the example and journals it (37.38378ms)
+✔ a second load does not seed again or add a journal line (10.36094ms)
+✔ broken YAML is a loud refusal (1.347035ms)
+✔ zero active layouts is a loud refusal (9.349514ms)
+✔ two active layouts is a loud refusal (5.154499ms)
+✔ a disappeared file is refused instead of silently re-seeded (3.510153ms)
+✔ an external edit is picked up by the watcher (76.967458ms)
+✔ an edit that breaks the file leaves the loader in a loud failure state (74.648824ms)
+✔ the pool is dealt round-robin inside one batch and restarts after the last route (18.953812ms)
+✔ a new batch restarts the count (0.657436ms)
+✔ the slot route replaces the role route and the peak twin applies to the slot (1.233447ms)
+✔ a dead pool slot refuses without substituting the next route (0.688758ms)
+✔ a pool spawn still needs a described role (0.589261ms)
+✔ the skill names the role and the slot, never a provider or a model (0.163537ms)
+✔ the peak boundaries of the Beijing windows are 08:59/09:00, 11:59/12:00, 13:59/14:00, 17:59/18:00 (6.27235ms)
+✔ a weekend outside the data windows is not peak (1.097488ms)
+✔ a window outside the price list is peak because the data says so (1.535768ms)
+✔ replacing the window data moves the peak, so windows are not a constant (0.628304ms)
+✔ a route without a twin keeps its base route through peak (0.6249ms)
+✔ a route with a twin switches to it inside the window and returns outside (0.881168ms)
+✔ wait refuses immediately with the window opening time and never sleeps (2.639441ms)
+✔ a wait route outside its window spawns on the base route (0.686161ms)
+✔ the peak windows do not cross the local midnight in Europe/Kaliningrad (2.511388ms)
+✔ the next peak window follows the data across the weekend (6.056569ms)
+✔ an undescribed role is refused (1.202011ms)
+✔ a role declared without a route is refused (0.520562ms)
+✔ a dead route is refused (0.554977ms)
+✔ the dead check applies to the effective peak twin (0.571821ms)
+✔ a document without an active layout is refused (0.519558ms)
+✔ a broken file refuses with its loader error (0.148747ms)
+✔ the report names the profile, the active layout, the roles and their routes (30.120437ms)
+✔ a declared role without a route is reported as a gap (1.127721ms)
+✔ a clean report succeeds and a report with gaps fails while printing it (1.788741ms)
+✔ a broken layouts state refuses instead of printing a partial report (0.641282ms)
+✔ a valid document passes and names its active layout and chairman route (15.867854ms)
+✔ an omitted peak value normalizes to normal (1.249842ms)
+✔ a pool of one route is refused (0.908769ms)
+✔ a pool that repeats a family is refused (0.792464ms)
+✔ a pool route that waits out peak is refused (0.68142ms)
+✔ a peak window that collapses the pool onto one family is refused (0.525178ms)
+✔ a peak twin must carry the family of its base route (0.575414ms)
+✔ a peak twin that waits out peak is refused (0.526895ms)
+✔ the chairman role critic is required (0.816225ms)
+✔ the chairman role cannot be left without a route (4.091459ms)
+✔ zero active layouts is refused (0.5948ms)
+✔ two active layouts are refused (0.506912ms)
+✔ an unknown role route is refused (0.530484ms)
+✔ an unknown peak target is refused (0.483085ms)
+✔ a window that ends before it starts is refused (0.410486ms)
+✔ an unknown time zone and an unknown key are refused (0.846043ms)
+ℹ tests 57
 ℹ suites 0
-ℹ pass 47
+ℹ pass 57
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 409.321232
+ℹ duration_ms 428.832628
 exit=0
 
 $ python3 -m pytest -q
@@ -76,11 +86,11 @@ $ python3 -m pytest -q
 ........................................................................ [ 86%]
 ........................................................................ [ 93%]
 .......................................................................  [100%]
-1079 passed in 15.33s
+1079 passed in 15.84s
 exit=0
 
 $ python3 .agents/skills/kb-search/gitmark.py lint --strict
 
-scope: 455 файлов исключено по 2 префиксам
+scope: 456 файлов исключено по 2 префиксам
 [32m✓ чисто[0m  (70 файлов · —)
 exit=0

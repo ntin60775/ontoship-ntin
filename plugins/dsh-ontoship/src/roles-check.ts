@@ -3,7 +3,7 @@
  * layout declares without a route is a named gap, never a silent omission.
  */
 import { OntoshipError } from './errors.ts'
-import type { LayoutsState, Route } from './types.ts'
+import type { LayoutsState } from './types.ts'
 
 /** One role row of the report. */
 export interface RoleRow {
@@ -22,6 +22,8 @@ export interface RolesCheckReport {
   readonly pool: readonly string[]
   readonly roles: readonly RoleRow[]
   readonly gaps: readonly string[]
+  /** Process-style status: 0 when the layout covers every declared role, else 1. */
+  readonly exitCode: 0 | 1
   readonly text: string
 }
 
@@ -67,8 +69,20 @@ export function checkRoles(state: LayoutsState, profile: string): RolesCheckRepo
     pool: [...layout.pool],
     roles,
     gaps,
+    exitCode: gaps.length === 0 ? 0 : 1,
     text: lines.join('\n'),
   }
+}
+
+/**
+ * Tool-facing outcome: a clean report returns its text; a report with gaps
+ * fails with the same text, so the caller sees the report either way.
+ */
+export function rolesCheckResult(report: RolesCheckReport): { report: string } {
+  if (report.exitCode !== 0) {
+    throw new OntoshipError('ROLES_GAPS', report.text, { gaps: report.gaps })
+  }
+  return { report: report.text }
 }
 
 function describeRow(row: RoleRow): string {

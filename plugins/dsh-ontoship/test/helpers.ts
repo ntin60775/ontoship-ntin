@@ -29,6 +29,15 @@ export function validLayouts(): Record<string, unknown> {
         start: '14:00',
         end: '18:00',
       },
+      {
+        // Deliberately outside the DeepSeek price list: a window is data, not
+        // a constant. Sunday 10:00-11:00 is peak only because this entry says so.
+        name: 'custom',
+        timezone: 'Asia/Shanghai',
+        weekdays: ['sun'],
+        start: '10:00',
+        end: '11:00',
+      },
     ],
     routes: [
       { name: 'q38', provider: 'qwen-token-plan', model: 'qwen3.8-flash', effort: 'xhigh', family: 'qwen3.8-flash', peak: 'normal' },
