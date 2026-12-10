@@ -39,4 +39,5 @@ links:
 - [standards-autoship.md](standards-autoship.md)
 - [to-tickets-agent.md](to-tickets-agent.md)
 - [understanding-check.md](understanding-check.md)
+- [upgrade-engine.md](upgrade-engine.md)
 - [workflow-skills.md](workflow-skills.md)
