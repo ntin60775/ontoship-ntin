@@ -1,0 +1,16 @@
+
+> dsh-ontoship@0.1.0 test
+> node test/run.ts batch
+
+✔ a batch records the layout identifier and the file hash (28.560254ms)
+✔ an edit applies to the next batch, never to the pinned one (12.02054ms)
+✔ the store keeps a session batch until the turn closes it (7.291666ms)
+✔ a broken file cannot open a batch (0.444791ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 178.854509

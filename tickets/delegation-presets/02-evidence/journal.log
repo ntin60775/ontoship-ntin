@@ -1,0 +1,14 @@
+
+> dsh-ontoship@0.1.0 test
+> node test/run.ts journal
+
+✔ a spawn record is one JSONL line with role, route, time and session (2.096373ms)
+✔ the journal is append-only across writes (0.431966ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 124.470731

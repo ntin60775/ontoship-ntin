@@ -1,0 +1,20 @@
+
+> dsh-ontoship@0.1.0 test
+> node test/run.ts loader
+
+✔ the first start seeds layouts.yaml from the example and journals it (27.690537ms)
+✔ a second load does not seed again or add a journal line (7.345858ms)
+✔ broken YAML is a loud refusal (1.443898ms)
+✔ zero active layouts is a loud refusal (7.050576ms)
+✔ two active layouts is a loud refusal (3.789697ms)
+✔ a disappeared file is refused instead of silently re-seeded (3.298052ms)
+✔ an external edit is picked up by the watcher (71.198746ms)
+✔ an edit that breaks the file leaves the loader in a loud failure state (75.218304ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 360.930584

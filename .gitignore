@@ -21,3 +21,4 @@ __pycache__/
 .zcode/deployed.json
 .agents/registry.local.json
 .agents/registry.local.json.lock
+plugins/dsh-ontoship/node_modules/

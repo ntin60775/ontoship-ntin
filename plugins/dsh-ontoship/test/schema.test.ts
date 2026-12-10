@@ -1,0 +1,156 @@
+/**
+ * К2.1 (Г3): the layout schema refuses a one-route pool, a duplicated family,
+ * a pool route that waits out peak and a peak window that collapses the pool
+ * onto one family; the chairman is the `critic` role.
+ */
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { OntoshipError } from '../src/errors.ts'
+import { activeLayout, validateLayouts } from '../src/schema.ts'
+import { validLayouts } from './helpers.ts'
+
+function refusal(mutate: (document: Record<string, unknown>) => void): OntoshipError {
+  const document = validLayouts()
+  mutate(document)
+  try {
+    validateLayouts(document)
+  } catch (error) {
+    assert.ok(error instanceof OntoshipError, `expected OntoshipError, got ${String(error)}`)
+    return error
+  }
+  assert.fail('expected the schema to refuse the document')
+}
+
+function layouts(document: Record<string, unknown>): Array<Record<string, unknown>> {
+  return document.layouts as Array<Record<string, unknown>>
+}
+
+function routes(document: Record<string, unknown>): Array<Record<string, unknown>> {
+  return document.routes as Array<Record<string, unknown>>
+}
+
+test('a valid document passes and names its active layout and chairman route', () => {
+  const document = validLayouts()
+  const parsed = validateLayouts(document)
+  assert.equal(activeLayout(parsed).name, 'fresh')
+  assert.equal(parsed.layouts[0]!.roles.critic, 'glm-high')
+  assert.deepEqual(parsed.layouts[0]!.pool, ['q38', 'glm-high', 'qmax'])
+})
+
+test('an omitted peak value normalizes to normal', () => {
+  const document = validLayouts()
+  delete routes(document)[0]!.peak
+  const parsed = validateLayouts(document)
+  assert.equal(parsed.routes[0]!.peak, 'normal')
+})
+
+test('a pool of one route is refused', () => {
+  const error = refusal(document => {
+    layouts(document)[0]!.pool = ['q38']
+  })
+  assert.match(error.message, /must list at least two routes/)
+})
+
+test('a pool that repeats a family is refused', () => {
+  const error = refusal(document => {
+    routes(document)[1]!.family = 'qwen3.8-flash'
+  })
+  assert.match(error.message, /repeats family "qwen3.8-flash"/)
+})
+
+test('a pool route that waits out peak is refused', () => {
+  const error = refusal(document => {
+    ;(layouts(document)[0]!.pool as string[]).push('cash-wait')
+  })
+  assert.match(error.message, /waits out peak and cannot join the pool/)
+})
+
+test('a peak window that collapses the pool onto one family is refused', () => {
+  const error = refusal(document => {
+    layouts(document)[0]!.pool = ['cash', 'q38']
+    const q38 = routes(document)[0]!
+    q38.peak = 'route'
+    q38.peak_target = 'cash-plan'
+  })
+  assert.match(error.message, /collapses layout "fresh" pool onto family "deepseek-flash"/)
+})
+
+test('a peak twin must carry the family of its base route', () => {
+  const error = refusal(document => {
+    const wait = routes(document).find(route => route.name === 'cash-wait')!
+    wait.peak = 'route'
+    wait.peak_target = 'q38'
+  })
+  assert.match(error.message, /must carry the same family "deepseek-flash", got "qwen3.8-flash"/)
+})
+
+test('a peak twin that waits out peak is refused', () => {
+  const error = refusal(document => {
+    const wait = routes(document).find(route => route.name === 'cash-wait')!
+    wait.family = 'deepseek-flash'
+    const cash = routes(document).find(route => route.name === 'cash')!
+    cash.peak_target = 'cash-wait'
+    wait.peak = 'wait'
+  })
+  assert.match(error.message, /waits out peak and cannot be the route used inside a window/)
+})
+
+test('the chairman role critic is required', () => {
+  const error = refusal(document => {
+    delete (layouts(document)[0]!.roles as Record<string, unknown>).critic
+  })
+  assert.match(error.message, /must describe the chairman role "critic"/)
+})
+
+test('the chairman role cannot be left without a route', () => {
+  const error = refusal(document => {
+    ;(layouts(document)[0]!.roles as Record<string, unknown>).critic = null
+  })
+  assert.match(error.message, /is the chairman role and cannot be left without a route/)
+})
+
+test('zero active layouts is refused', () => {
+  const error = refusal(document => {
+    layouts(document)[0]!.active = false
+  })
+  assert.match(error.message, /exactly one layout must be active, found 0/)
+})
+
+test('two active layouts are refused', () => {
+  const error = refusal(document => {
+    layouts(document)[1]!.active = true
+  })
+  assert.match(error.message, /exactly one layout must be active, found 2/)
+})
+
+test('an unknown role route is refused', () => {
+  const error = refusal(document => {
+    ;(layouts(document)[0]!.roles as Record<string, unknown>).curator = 'ghost'
+  })
+  assert.match(error.message, /unknown route "ghost"/)
+})
+
+test('an unknown peak target is refused', () => {
+  const error = refusal(document => {
+    routes(document).find(route => route.name === 'cash')!.peak_target = 'ghost'
+  })
+  assert.match(error.message, /peak_target: unknown route "ghost"/)
+})
+
+test('a window that ends before it starts is refused', () => {
+  const error = refusal(document => {
+    ;(document.peak_windows as Array<Record<string, unknown>>)[0]!.end = '08:00'
+  })
+  assert.match(error.message, /start must be earlier than end/)
+})
+
+test('an unknown time zone and an unknown key are refused', () => {
+  const zone = refusal(document => {
+    ;(document.peak_windows as Array<Record<string, unknown>>)[0]!.timezone = 'Mars/Olympus'
+  })
+  assert.match(zone.message, /unknown IANA time zone/)
+  const key = refusal(document => {
+    ;(routes(document)[0] as Record<string, unknown>).speed = 'fast'
+  })
+  assert.match(key.message, /unknown key "speed"/)
+})

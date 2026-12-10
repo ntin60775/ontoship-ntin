@@ -1,0 +1,89 @@
+version: 1
+
+# Окна пика: будни Пекина 09:00–12:00 и 14:00–18:00. Значения — данные
+# раскладки; местный поясок Europe/Kaliningrad (UTC+2) пересчитывается
+# плагином на лету, пересечения с местной полуночью нет.
+peak_windows:
+  - name: morning
+    timezone: Asia/Shanghai
+    weekdays: [mon, tue, wed, thu, fri]
+    start: "09:00"
+    end: "12:00"
+  - name: afternoon
+    timezone: Asia/Shanghai
+    weekdays: [mon, tue, wed, thu, fri]
+    start: "14:00"
+    end: "18:00"
+
+# Маршруты живут во всех раскладках. `family` — модель независимо от
+# провайдера: deepseek-flash и deepseek-v4.1-flash-1017 — одно семейство.
+routes:
+  - name: q38
+    provider: qwen-token-plan
+    model: qwen3.8-flash
+    effort: xhigh
+    family: qwen3.8-flash
+    peak: normal
+  - name: glm-high
+    provider: qwen-token-plan-glm
+    model: glm-5.4
+    effort: high
+    family: glm-5.4
+    peak: normal
+  - name: qmax
+    provider: qwen-token-plan-max
+    model: qwen4-max
+    effort: medium
+    family: qwen4-max
+    peak: normal
+  - name: cash
+    provider: deepseek-account
+    model: deepseek-flash
+    effort: max
+    family: deepseek-flash
+    peak: route
+    peak_target: cash-plan
+  - name: cash-plan
+    provider: qwen-token-plan-deepseek
+    model: deepseek-v4.1-flash-1017
+    effort: max
+    family: deepseek-flash
+    peak: normal
+  - name: cash-wait
+    provider: deepseek-account
+    model: deepseek-flash
+    effort: max
+    family: deepseek-flash
+    peak: wait
+
+layouts:
+  - name: fresh
+    active: true
+    pool: [q38, glm-high, qmax]
+    roles:
+      reviewer-spec: qmax
+      reviewer-tests: glm-high
+      reviewer-code: cash
+      reviewer-kb: q38
+      critic: glm-high
+      curator: q38
+  - name: crisis
+    active: false
+    pool: [q38, qmax]
+    roles:
+      reviewer-spec: qmax
+      reviewer-tests: glm-high
+      reviewer-code: cash
+      reviewer-kb: q38
+      critic: glm-high
+      curator: glm-high
+  - name: crisis-dry
+    active: false
+    pool: [q38, glm-high]
+    roles:
+      reviewer-spec: qmax
+      reviewer-tests: glm-high
+      reviewer-code: cash
+      reviewer-kb: q38
+      critic: glm-high
+      curator: cash-wait

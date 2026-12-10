@@ -1,0 +1,26 @@
+
+> dsh-ontoship@0.1.0 test
+> node test/run.ts resolve
+
+✔ the peak boundaries of the Beijing windows are 08:59/09:00, 11:59/12:00, 13:59/14:00, 17:59/18:00 (4.127355ms)
+✔ a weekend is outside every peak window (0.836926ms)
+✔ a route without a twin keeps its base route through peak (0.473977ms)
+✔ a route with a twin switches to it inside the window and returns outside (0.760601ms)
+✔ wait refuses immediately with the window opening time and never sleeps (1.963469ms)
+✔ a wait route outside its window spawns on the base route (0.396171ms)
+✔ the peak windows do not cross the local midnight in Europe/Kaliningrad (1.782501ms)
+✔ the next peak window skips the weekend (1.516367ms)
+✔ an undescribed role is refused (0.455889ms)
+✔ a role declared without a route is refused (0.488417ms)
+✔ a dead route is refused (0.462404ms)
+✔ the dead check applies to the effective peak twin (0.458337ms)
+✔ a document without an active layout is refused (0.431074ms)
+✔ a broken file refuses with its loader error (0.721067ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 152.155194

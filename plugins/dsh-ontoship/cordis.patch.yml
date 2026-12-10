@@ -1,0 +1,6 @@
+# Host row of the OntoShip layouts plugin. The later profiles that install
+# `dsh-ontoship` get `roles_check` and `spawn_role` from this one row.
+- insert:
+    - id: ontoship-layouts
+      name: dsh-ontoship
+      config: {}
