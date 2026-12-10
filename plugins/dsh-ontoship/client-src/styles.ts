@@ -18,27 +18,45 @@ export const PANEL_CSS = `
 .ont-dot.peak { background: var(--dsw-alias-state-warn-primary); }
 .ont-grid { display: grid; grid-template-columns: minmax(258px, 320px) minmax(0, 1fr); gap: 14px; }
 .ont-card { background: var(--dsw-alias-bg-layer-1); border: 1px solid var(--dsw-alias-border-l1);
-  border-radius: 10px; overflow: hidden; }
+  border-radius: 10px; overflow: visible; }
 .ont-card h2 { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
   color: var(--dsw-alias-label-secondary); margin: 0; padding: 11px 13px 9px;
   border-bottom: 1px solid var(--dsw-alias-border-l1); display: flex; align-items: center; gap: 8px; }
 .ont-card h2 .cnt { margin-left: auto; text-transform: none; letter-spacing: 0;
   color: var(--dsw-alias-label-tertiary); font-weight: 400; font-size: 11px; }
 .ont-presets { padding: 6px; display: flex; flex-direction: column; gap: 2px; }
-.ont-preset { text-align: left; font: inherit; color: inherit; background: transparent; border: 0;
-  padding: 8px 9px; border-radius: 7px; cursor: pointer; }
+.ont-preset { padding: 8px 9px; border-radius: 7px; }
 .ont-preset:hover { background: var(--dsw-alias-interactive-bg-hover); }
-.ont-preset[aria-pressed="true"] { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent);
+.ont-preset.active { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent);
   box-shadow: inset 2px 0 0 var(--dsw-alias-brand-primary); }
-.ont-preset .top { display: flex; align-items: center; gap: 9px; }
+.ont-preset-head { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left;
+  font: inherit; color: inherit; background: transparent; border: 0; padding: 0; cursor: pointer; }
+.ont-preset-head:disabled { cursor: default; }
 .ont-preset .mark { width: 14px; height: 14px; border-radius: 50%;
   border: 1px solid var(--dsw-alias-label-tertiary); flex: none; }
-.ont-preset[aria-pressed="true"] .mark { border-color: var(--dsw-alias-brand-primary);
+.ont-preset.active .mark { border-color: var(--dsw-alias-brand-primary);
   background: var(--dsw-alias-brand-primary); box-shadow: inset 0 0 0 3px var(--dsw-alias-bg-layer-1); }
 .ont-preset .name { font-weight: 500; }
-.ont-preset .tag { margin-left: auto; font-size: 10.5px; color: var(--dsw-alias-label-tertiary); }
-.ont-preset[aria-pressed="true"] .tag { color: var(--dsw-alias-brand-primary); }
-.ont-preset .sub { color: var(--dsw-alias-label-tertiary); font-size: 10.5px; margin: 2px 0 0 23px; }
+.ont-preset .tag { margin-left: auto; font-size: 10.5px; color: var(--dsw-alias-brand-primary); }
+.ont-purpose { display: block; width: 100%; margin-top: 4px; font: inherit; font-size: 11.5px;
+  line-height: 1.45; text-align: left; color: var(--dsw-alias-label-secondary);
+  background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 3px 5px; }
+button.ont-purpose { cursor: text; }
+.ont-purpose.empty { color: var(--dsw-alias-label-tertiary); }
+textarea.ont-purpose { resize: vertical; min-height: 46px; color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-bg-layer-2); border-color: var(--dsw-alias-brand-primary); }
+.ont-purpose:hover:not(:disabled) { border-color: var(--dsw-alias-border-l1); }
+.ont-purpose:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 0; }
+.ont-help { position: relative; display: inline-flex; flex: none; }
+.ont-help-btn { font: inherit; font-size: 11px; line-height: 1; width: 16px; height: 16px;
+  border-radius: 50%; border: 1px solid var(--dsw-alias-border-l2); background: transparent;
+  color: var(--dsw-alias-label-tertiary); cursor: pointer; padding: 0; }
+.ont-help-btn:hover { color: var(--dsw-alias-label-primary);
+  border-color: var(--dsw-alias-brand-primary); }
+.ont-help-pop { position: absolute; top: 22px; left: 0; z-index: 30; width: 330px; padding: 9px 11px;
+  background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / .35);
+  color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 1.5; }
 .ont-right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .ont-table { width: 100%; border-collapse: collapse; }
 .ont-table th { font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase;
@@ -72,7 +90,6 @@ export const PANEL_CSS = `
   background: transparent; border: 1px dashed var(--dsw-alias-border-l2); border-radius: 999px;
   padding: 3px 10px; cursor: pointer; }
 .ont-add:hover { color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-brand-primary); }
-.ont-hint { color: var(--dsw-alias-label-tertiary); font-size: 11.5px; margin-left: auto; }
 .ont-savecell { white-space: nowrap; }
 .ont-save { font: inherit; font-size: 11.5px; color: var(--dsw-alias-label-secondary);
   background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l2);

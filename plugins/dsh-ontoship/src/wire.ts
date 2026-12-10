@@ -21,6 +21,7 @@ export interface WireRoute {
 export interface WireLayout {
   readonly name: string
   readonly active: boolean
+  readonly purpose?: string
   readonly pool: readonly string[]
   readonly roles: Readonly<Record<string, string | null>>
 }
@@ -57,7 +58,15 @@ function wireRoute(route: Route): WireRoute {
 function wireLayout(layout: Layout): WireLayout {
   const roles: Record<string, string | null> = {}
   for (const role of Object.keys(layout.roles).sort()) roles[role] = layout.roles[role] ?? null
-  return { name: layout.name, active: layout.active, pool: [...layout.pool], roles }
+  return {
+    name: layout.name,
+    active: layout.active,
+    pool: [...layout.pool],
+    roles,
+    // Last, so the key order of this projection matches the file the panel
+    // writes: a newly added key is appended after the layout's `roles` block.
+    ...layout.purpose === undefined ? {} : { purpose: layout.purpose },
+  }
 }
 
 function wireWindow(window: PeakWindow): WirePeakWindow {

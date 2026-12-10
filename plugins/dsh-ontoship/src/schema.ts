@@ -165,7 +165,7 @@ function normalizeLayouts(raw: unknown, v: Violations): Layout[] {
       v.add(path, 'must be an object')
       return
     }
-    checkKeys(entry, ['name', 'active', 'pool', 'roles'], path, v)
+    checkKeys(entry, ['name', 'active', 'purpose', 'pool', 'roles'], path, v)
     const name = requiredString(entry.name, `${path}.name`, v, NAME)
     if (name !== '') {
       if (seen.has(name)) v.add(`${path}.name`, `duplicate layout name "${name}"`)
@@ -208,7 +208,14 @@ function normalizeLayouts(raw: unknown, v: Violations): Layout[] {
         v.add(`${path}.roles.critic`, 'is the chairman role and cannot be left without a route')
       }
     }
-    layouts.push({ name, active: entry.active === true, pool, roles })
+    const purpose = optionalString(entry.purpose, `${path}.purpose`, v)
+    layouts.push({
+      name,
+      active: entry.active === true,
+      ...purpose === undefined ? {} : { purpose },
+      pool,
+      roles,
+    })
   })
   return layouts
 }

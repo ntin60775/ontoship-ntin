@@ -37,6 +37,19 @@ test('a valid document passes and names its active layout and chairman route', (
   assert.deepEqual(parsed.layouts[0]!.pool, ['q38', 'glm-high', 'qmax'])
 })
 
+test('a layout purpose is optional free text and an empty one is refused', () => {
+  const document = validLayouts()
+  layouts(document)[0]!.purpose = 'обычная работа: дешёвый пул'
+  const parsed = validateLayouts(document)
+  assert.equal(parsed.layouts[0]!.purpose, 'обычная работа: дешёвый пул')
+  assert.equal(parsed.layouts[1]!.purpose, undefined)
+
+  const error = refusal((broken) => {
+    layouts(broken)[0]!.purpose = ''
+  })
+  assert.match(error.message, /layouts\[0\]\.purpose: must be a non-empty string/)
+})
+
 test('an omitted peak value normalizes to normal', () => {
   const document = validLayouts()
   delete routes(document)[0]!.peak

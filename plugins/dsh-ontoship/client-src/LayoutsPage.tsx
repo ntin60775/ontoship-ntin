@@ -5,6 +5,7 @@
  * edit leaves the file untouched.
  */
 import { useEffect, useRef, useState } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import type { PanelSnapshot } from '../src/panel.ts'
 import { routeEditProblem, type RouteFields } from '../src/route-edit.ts'
 import type { PanelApi } from './api.ts'
@@ -24,6 +25,7 @@ interface DocRoute {
 interface DocLayout {
   name: string
   active: boolean
+  purpose?: string
   pool: string[]
   roles: Record<string, string | null>
 }
@@ -52,6 +54,45 @@ interface Notice {
 /** Injected into the page slot. */
 export interface LayoutsPageInjected {
   readonly api: PanelApi
+}
+
+/**
+ * A "?" next to a label: the explanation stays hidden until the reader asks for
+ * it, and closes on Escape or a click anywhere else.
+ */
+function Hint({ label, children }: { label: string; children: ReactNode }): ReactElement {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    if (!open) return undefined
+    const outside = (event: MouseEvent): void => {
+      if (event.target instanceof Node && ref.current?.contains(event.target) === true) return
+      setOpen(false)
+    }
+    const escape = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', outside)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('mousedown', outside)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [open])
+  return (
+    <span className="ont-help" ref={ref}>
+      <button
+        type="button"
+        className="ont-help-btn"
+        aria-label={label}
+        aria-expanded={open}
+        onClick={() => setOpen(value => !value)}
+      >
+        ?
+      </button>
+      {open && <span className="ont-help-pop" role="tooltip">{children}</span>}
+    </span>
+  )
 }
 
 function cloneDoc(snapshot: PanelSnapshot): Doc {
@@ -225,6 +266,8 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
   const [notice, setNotice] = useState<Notice | undefined>(undefined)
   const [busy, setBusy] = useState(false)
   const [tick, setTick] = useState(0)
+  /** The layout whose purpose line is open for editing. */
+  const [purposeEdit, setPurposeEdit] = useState<string | undefined>(undefined)
   const busyRef = useRef(false)
   const mounted = useRef(true)
 
@@ -307,6 +350,22 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
     mutate((_document, layout) => {
       layout.roles[role] = value === '__none__' ? null : value
     }, `маршрут роли «${role}» сохранён`)
+  }
+
+  /** The layout's "when to choose" line: an empty value drops the key. */
+  function savePurpose(layoutName: string, value: string): void {
+    const layout = doc?.layouts.find(candidate => candidate.name === layoutName)
+    if (layout === undefined || doc === undefined) return
+    const next = value.trim()
+    if ((layout.purpose ?? '') === next) return
+    const copy: Doc = JSON.parse(JSON.stringify(doc)) as Doc
+    const target = copy.layouts.find(candidate => candidate.name === layoutName)
+    if (target === undefined) return
+    if (next === '') delete target.purpose
+    else target.purpose = next
+    void commit(copy, next === ''
+      ? `назначение раскладки «${layoutName}» очищено`
+      : `назначение раскладки «${layoutName}» сохранено`)
   }
 
   function saveRoute(routeName: string, fields: RouteFields): void {
@@ -412,33 +471,63 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                   <h2>Раскладки Онтошип</h2>
                   <div className="ont-presets">
                     {snapshot.document.layouts.map(layout => (
-                      <button
+                      <div
                         key={`${layout.name}:${snapshot.hash}:${tick}`}
-                        type="button"
-                        className="ont-preset"
-                        aria-pressed={layout.active}
-                        disabled={busy}
-                        onClick={() => activateLayout(layout.name)}
+                        className={`ont-preset${layout.active ? ' active' : ''}`}
                       >
-                        <span className="top">
+                        <button
+                          type="button"
+                          className="ont-preset-head"
+                          aria-pressed={layout.active}
+                          disabled={busy}
+                          onClick={() => activateLayout(layout.name)}
+                        >
                           <span className="mark" />
                           <span className="name">{layout.name}</span>
-                          <span className="tag">{layout.active ? 'активен' : `пул ${layout.pool.length}`}</span>
-                        </span>
-                        <span className="sub">
-                          пул {layout.pool.length} · {Object.keys(layout.roles).length} ролей
-                        </span>
-                      </button>
+                          {layout.active && <span className="tag">активен</span>}
+                        </button>
+                        {purposeEdit === layout.name
+                          ? (
+                            <textarea
+                              className="ont-purpose"
+                              aria-label={`назначение раскладки ${layout.name}`}
+                              rows={2}
+                              autoFocus
+                              defaultValue={layout.purpose ?? ''}
+                              onBlur={(event) => {
+                                setPurposeEdit(undefined)
+                                savePurpose(layout.name, event.target.value)
+                              }}
+                              onKeyDown={(event) => {
+                                if (event.key === 'Escape') {
+                                  event.currentTarget.value = layout.purpose ?? ''
+                                  event.currentTarget.blur()
+                                } else if (event.key === 'Enter' && !event.shiftKey) {
+                                  event.preventDefault()
+                                  event.currentTarget.blur()
+                                }
+                              }}
+                            />
+                          )
+                          : (
+                            <button
+                              type="button"
+                              className={`ont-purpose${layout.purpose === undefined ? ' empty' : ''}`}
+                              aria-label={`назначение раскладки ${layout.name}: изменить`}
+                              disabled={!editable}
+                              onClick={() => setPurposeEdit(layout.name)}
+                            >
+                              {layout.purpose ?? 'назначение: когда выбирать'}
+                            </button>
+                          )}
+                      </div>
                     ))}
                   </div>
                 </div>
 
                 <div className="ont-right">
                   <div className="ont-card">
-                    <h2>
-                      Роли раскладки «{active?.name ?? '—'}»
-                      <span className="cnt">{Object.keys(active?.roles ?? {}).length} ролей</span>
-                    </h2>
+                    <h2>Роли раскладки «{active?.name ?? '—'}»</h2>
                     <table className="ont-table">
                       <thead>
                         <tr><th>Роль</th><th>Маршрут</th><th>Уровень</th><th>Сейчас</th></tr>
@@ -472,6 +561,12 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                     </table>
                     <div className="ont-pool">
                       <span className="lbl">Пул консилиума</span>
+                      <Hint label="что такое пул консилиума">
+                        Консилиум проверяет спеку с нескольких углов — по одному субагенту на угол;
+                        маршруты берутся из пула по кругу. Нужно минимум два разных семейства
+                        моделей, иначе все углы смотрит одна модель. Маршрут со значением «переждать»
+                        в пул не годится: в окно пика роль на нём не стартовала бы.
+                      </Hint>
                       {(active?.pool ?? []).map((name, index) => (
                         <span className="ont-chip" key={`${name}:${index}:${snapshot.hash}`}>
                           {name}
@@ -495,7 +590,6 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                         <option value="">+ маршрут</option>
                         {poolCandidates.map(name => <option key={name} value={name}>{name}</option>)}
                       </select>
-                      <span className="ont-hint">минимум 2 · разные семейства · не «переждать»</span>
                     </div>
                   </div>
                 </div>

@@ -370,6 +370,32 @@ test('a write keeps top, route and layout comments and only edits the changed va
   assert.equal(activeLayout(reloaded).roles['critic'], 'qmax')
 })
 
+test('a layout purpose is written into the file and dropped when cleared', (t) => {
+  const { loader, state } = loaderIn(t)
+  const target = loader.layoutsPath
+
+  const document = mutableDocument(state)
+  const fresh = document.layouts.find(layout => layout.name === 'fresh')
+  assert.ok(fresh !== undefined)
+  fresh.purpose = 'обычная работа, когда кредиты не жмут'
+  writeLayouts(loader, document, state.hash)
+
+  const after = readFileSync(target, 'utf8')
+  assert.ok(after.includes('purpose: обычная работа, когда кредиты не жмут'))
+  assert.equal(validateLayouts(parse(after)).layouts[0]!.purpose, 'обычная работа, когда кредиты не жмут')
+
+  const refreshed = loader.refresh()
+  assert.equal(refreshed.ok, true)
+  const cleared = mutableDocument(refreshed)
+  const clearedFresh = cleared.layouts.find(layout => layout.name === 'fresh')
+  assert.ok(clearedFresh !== undefined)
+  delete clearedFresh.purpose
+  writeLayouts(loader, cleared, refreshed.hash)
+
+  const final = readFileSync(target, 'utf8')
+  assert.ok(!final.includes('purpose:'))
+})
+
 test('family is a required route field and the pool check sees its new value', (t) => {
   const { loader, state } = loaderIn(t)
   const target = loader.layoutsPath

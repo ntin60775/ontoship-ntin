@@ -21,6 +21,8 @@ export interface Route {
 export interface Layout {
   readonly name: string
   readonly active: boolean
+  /** One line in the operator's words: when to choose this layout. */
+  readonly purpose?: string
   readonly pool: readonly string[]
   readonly roles: Readonly<Record<string, string | null>>
 }
