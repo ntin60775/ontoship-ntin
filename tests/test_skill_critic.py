@@ -112,14 +112,42 @@ FIRST_PASS_PHRASES = (
     "новый вердикт заменяет прежний",
 )
 
+# Ticket 01 («Готово» Г1): the eight projections and their one-sentence
+# definitions. Names and wording are pinned; a dropped definition, a retired
+# name or a returned «all eight are mandatory» rule reddens the contract.
+LENSES = (
+    ("покрытие",
+     "у каждого обещания цели и рамок есть пункт «Готово» с критерием"),
+    ("зависимости",
+     "ни один пункт не требует результата более позднего; блокирующие "
+     "рёбра нарезки выразимы"),
+    ("доказательства",
+     "у каждого «Готово» назван носитель доказательства и его цена"),
+    ("полномочия",
+     "спека не принимает решений, принадлежащих оператору: канон, "
+     "публичный API, данные, безопасность, деньги"),
+    ("сроки",
+     "длительности, окна, ожидания и параллельность названы; план "
+     "влезает в бюджет времени"),
+    ("окружение",
+     "предположения о хосте, версиях, провайдерах, плагинах и путях "
+     "названы"),
+    ("термины",
+     "одно слово — одно значение, совпадающее с каноном"),
+    ("отказы",
+     "что ломается, что с данными и текущими прогонами, как откатить"),
+)
+LENS_PHRASES = tuple(f"{name} — {definition}" for name, definition in LENSES)
+
 FOCUS_PHRASES = (
     "Семя консилиума — чек-лист критика и проекции валидации плана",
     "Основная сессия объявляет проекции под спеку",
+    "минимум четыре",
+    "каждый пропуск — с причиной в отчёт гейта",
     "генерирует по брифу на каждую объявленную проекцию",
     "чек-лист: покрытость «Готово», связность, рёбра, демо-пути, честность "
     "критериев, цена доказательства",
-    "проекции: покрытие, порядок, доказательства, власть, время, окружение, "
-    "термины, риск",
+    *LENS_PHRASES,
     "Каждый бриф — весь спек целиком и одна проекция",
     "не часть спеки и не группа проекций",
     "число брифов равно числу объявленных проекций",
@@ -182,7 +210,7 @@ CHAIRMAN_PHRASES = (
     "Вход: спека, состав",
     "и сырые отчёты",
     "`tickets/<slug>/00-consilium/chairman.md`",
-    "покрытие всех восьми проекций",
+    "покрытие объявленного набора проекций",
     "источник (член и маршрут), поддержку, группу дублей",
     "расхождения: конкурирующие находки по одному пункту",
     "молчание члена — не dissent",
@@ -251,6 +279,10 @@ REQUIRED_PHRASES = (
     "весь спек и полный чек-лист",
     "Вход — спека `docs/plans/<slug>.md`",
     "каждая объявленная проекция — отдельный субагент",
+    "минимум четыре",
+    "каждый пропуск — с причиной в отчёт гейта",
+    "покрытие объявленного набора проекций",
+    *LENS_PHRASES,
     "председатель сводит",
     "основная сессия триажит",
     "Независимый взгляд на спеку",
@@ -292,8 +324,9 @@ RETIRED_PHRASES = (
 )
 
 
-# The retired consilium shape: projection groups per member (3/3/2) and a
-# fixed three-member pool. A return reddens; the skill carries none of these.
+# The retired consilium shape: projection groups per member (3/3/2), a fixed
+# three-member pool and the «all eight are mandatory» rule. A return reddens;
+# the skill carries none of these.
 RETIRED_CONSILIUM_PHRASES = (
     "3/3/2",
     "три члена консилиума",
@@ -301,7 +334,15 @@ RETIRED_CONSILIUM_PHRASES = (
     "Пул валидации — три различных маршрута",
     "Стандартная раскладка — три различных модели",
     "Пул без трёх живых моделей",
+    "покрытие всех восьми проекций",
+    "все восемь обязательны",
+    "проекции: покрытие, порядок, доказательства, власть",
 )
+
+# Ticket 01: the retired projection names. They survive only as ordinary words
+# («порядок объявленных проекций», «принять риск»); a bullet that opens a
+# projection with one of them is the retired name coming back.
+OLD_LENS_NAMES = ("порядок", "власть", "время", "риск")
 
 
 def _pool_models() -> tuple[str, ...]:
@@ -493,6 +534,9 @@ def _contract_errors(text: str) -> list[str]:
     for phrase in RETIRED_CONSILIUM_PHRASES:
         if phrase.lower() in lowered:
             errors.append(f"body: retired consilium phrase {phrase!r} is back")
+    for old in OLD_LENS_NAMES:
+        if re.search(rf"(?m)^\s*-\s*{old}\s+—", body, flags=re.IGNORECASE):
+            errors.append(f"body: retired projection name {old!r} is back")
 
     for heading, phrases, label in SECTIONS:
         section = _normalized_lower(_section(body, heading))
@@ -555,6 +599,66 @@ def test_each_projection_has_its_own_member():
     assert any("retired consilium phrase" in error
                for error in _contract_errors(planted)), \
         "a returned 3/3/2 layout must redden the contract"
+
+
+def test_lenses_have_definitions():
+    """spec: docs/plans/delegation-presets.md#Г1 — К1.1: восемь проекций
+    ровно с этими именами и определением по одному предложению, без
+    примеров; удаление определения любой проекции краснит контракт."""
+    text = SKILL.read_text("utf-8")
+    body = _parse(text)[1]
+    raw = _section(body, "семя и фокусы")
+    section = _normalized_lower(raw)
+    assert section, "section «Семя и фокусы» is missing"
+
+    entries = re.findall(r"(?m)^\s*-\s+([а-яё]+)\s+—\s+", raw.lower())
+    assert entries == [name for name, _definition in LENSES], (
+        f"the projection names changed: {entries}")
+
+    for name, definition in LENSES:
+        phrase = f"{name} — {definition}"
+        assert phrase.lower() in section, (
+            f"the projection lost its definition: {name!r}")
+        mutated = _drop_phrase(text, phrase)
+        assert mutated != text, f"the mutation must remove {name!r}"
+        assert any(phrase in error for error in _contract_errors(mutated)), (
+            f"a dropped definition of {name!r} must redden the contract")
+
+
+def test_declared_lens_set_rule():
+    """spec: docs/plans/delegation-presets.md#Г1 — К1.2: основная сессия
+    объявляет проекции под спеку, минимум четыре; каждый пропуск — с
+    причиной в отчёт гейта; председатель проверяет покрытие объявленного
+    набора, а не всех восьми. Возврат «все восемь обязательны», старого
+    списка имён и старого имени проекции краснит."""
+    text = SKILL.read_text("utf-8")
+    body = _parse(text)[1]
+    focus = _normalized_lower(_section(body, "семя и фокусы"))
+    chairman = _normalized_lower(_section(body, "председатель"))
+    assert focus, "section «Семя и фокусы» is missing"
+    assert chairman, "section «Председатель» is missing"
+
+    for phrase in ("минимум четыре",
+                   "каждый пропуск — с причиной в отчёт гейта"):
+        assert phrase in focus, f"the declared-set rule lost {phrase!r}"
+        mutated = _drop_phrase(text, phrase)
+        assert mutated != text, f"the mutation must remove {phrase!r}"
+        assert any(phrase in error for error in _contract_errors(mutated)), (
+            f"a dropped rule phrase {phrase!r} must redden the contract")
+
+    assert "покрытие объявленного набора проекций" in chairman
+    assert "покрытие всех восьми проекций" not in chairman
+
+    for phrase in ("покрытие всех восьми проекций", "все восемь обязательны",
+                   "проекции: покрытие, порядок, доказательства, власть"):
+        planted = text + f"\n{phrase.capitalize()}.\n"
+        assert any("retired consilium phrase" in error
+                   for error in _contract_errors(planted)), phrase
+
+    for old in OLD_LENS_NAMES:
+        planted = text + f"\n- {old} — угол проверки плана.\n"
+        assert any(f"retired projection name {old!r}" in error
+                   for error in _contract_errors(planted)), old
 
 
 def test_members_are_isolated_and_write_raw_reports():
