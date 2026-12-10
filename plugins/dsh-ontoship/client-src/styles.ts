@@ -70,27 +70,43 @@ textarea.ont-purpose { resize: vertical; min-height: 46px; color: var(--dsw-alia
 .ont-now { color: var(--dsw-alias-label-secondary); font-size: 11.5px; white-space: nowrap;
   font-family: ui-monospace, monospace; }
 .ont-now .arrow { color: var(--dsw-alias-label-tertiary); }
-.ont-select, .ont-input { font: inherit; color: var(--dsw-alias-label-primary);
+.ont-input { font: inherit; color: var(--dsw-alias-label-primary);
   background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l2);
   border-radius: 6px; padding: 4px 7px; min-width: 110px; max-width: 100%; }
-.ont-select:focus-visible, .ont-input:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary);
+.ont-input:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary);
   outline-offset: 1px; }
-.ont-input.sm, .ont-select.sm { min-width: 80px; }
+.ont-input.sm { min-width: 80px; }
 .ont-input.wide { min-width: 140px; }
-.ont-pool { display: flex; align-items: center; gap: 8px; padding: 10px 13px;
-  border-top: 1px solid var(--dsw-alias-border-l1); flex-wrap: wrap; }
-.ont-pool .lbl { color: var(--dsw-alias-label-secondary); font-size: 11.5px; margin-right: 2px; }
-.ont-chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+.ont-dd { position: relative; display: inline-block; min-width: 110px; max-width: 100%; }
+.ont-dd.sm { min-width: 80px; }
+.ont-dd-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; font: inherit; font-size: 13px; line-height: 1.35; text-align: left;
+  color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-2);
+  border: 1px solid var(--dsw-alias-border-l2); border-radius: 6px; padding: 4px 7px;
+  cursor: pointer; }
+.ont-dd-btn:hover:not(:disabled) { border-color: var(--dsw-alias-brand-primary); }
+.ont-dd-btn:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
+.ont-dd-btn:disabled { opacity: .6; cursor: default; }
+.ont-dd-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ont-dd-caret { flex: none; color: var(--dsw-alias-label-tertiary); font-size: 9px; line-height: 1; }
+.ont-dd-menu { position: absolute; z-index: 40; top: calc(100% + 4px); left: 0;
+  display: flex; flex-direction: column; gap: 1px; min-width: 100%; width: max-content;
+  max-width: 320px; max-height: 260px; overflow: auto; padding: 4px;
   background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l2);
-  border-radius: 999px; padding: 3px 5px 3px 10px; font-size: 11.5px;
-  font-family: ui-monospace, monospace; }
-.ont-chip button { font: inherit; color: var(--dsw-alias-label-tertiary); background: transparent;
-  border: 0; cursor: pointer; padding: 0 4px; line-height: 1; }
-.ont-chip button:hover { color: var(--dsw-alias-state-error-primary); }
-.ont-add { font: inherit; font-size: 11.5px; color: var(--dsw-alias-label-secondary);
+  border-radius: 8px; box-shadow: 0 10px 30px rgb(0 0 0 / .45); }
+.ont-dd-opt { font: inherit; font-size: 12.5px; line-height: 1.4; text-align: left;
+  color: var(--dsw-alias-label-primary); background: transparent; border: 0;
+  border-radius: 5px; padding: 5px 8px; cursor: pointer; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; }
+.ont-dd-opt:hover, .ont-dd-opt:focus-visible { background: var(--dsw-alias-interactive-bg-hover);
+  outline: none; }
+.ont-dd-opt.on { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 18%, transparent); }
+.ont-dd.add { min-width: 0; }
+.ont-dd.add .ont-dd-btn { font-size: 11.5px; color: var(--dsw-alias-label-secondary);
   background: transparent; border: 1px dashed var(--dsw-alias-border-l2); border-radius: 999px;
-  padding: 3px 10px; cursor: pointer; }
-.ont-add:hover { color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-brand-primary); }
+  padding: 3px 10px; }
+.ont-dd.add .ont-dd-btn:hover:not(:disabled) { color: var(--dsw-alias-label-primary);
+  border-color: var(--dsw-alias-brand-primary); }
 .ont-mono { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 11.5px; }
 .ont-rname { font-weight: 500; white-space: nowrap; }
 .ont-rused { display: block; color: var(--dsw-alias-label-tertiary); font-size: 10.5px; margin-top: 2px; }

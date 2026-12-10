@@ -107,6 +107,104 @@ function Hint({ label, children }: { label: string; children: ReactNode }): Reac
   )
 }
 
+/** One row of a {@link Dropdown}. */
+interface Choice {
+  readonly value: string
+  readonly label: string
+}
+
+/**
+ * A themed replacement for a native `select`: the browser paints the native
+ * option popup itself and, on some platforms, ignores the page palette, which
+ * leaves light text on a white menu. This control keeps both states in the
+ * theme. It closes on Escape or a click elsewhere and returns focus to the
+ * trigger; the open menu takes focus on its current row.
+ */
+function Dropdown({ label, value, choices, placeholder, disabled, title, className = '', onChange }: {
+  readonly label: string
+  readonly value: string | undefined
+  readonly choices: readonly Choice[]
+  readonly placeholder?: string
+  readonly disabled?: boolean
+  readonly title?: string
+  readonly className?: string
+  readonly onChange: (value: string) => void
+}): ReactElement {
+  const [open, setOpen] = useState(false)
+  const root = useRef<HTMLSpanElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const menu = useRef<HTMLSpanElement>(null)
+  const selected = choices.find(choice => choice.value === value)
+
+  useEffect(() => {
+    if (!open) return undefined
+    const current = menu.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]')
+      ?? menu.current?.querySelector<HTMLButtonElement>('button')
+    current?.focus({ preventScroll: true })
+    const outside = (event: MouseEvent): void => {
+      if (event.target instanceof Node && root.current?.contains(event.target) === true) return
+      setOpen(false)
+    }
+    const escape = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      trigger.current?.focus()
+    }
+    document.addEventListener('mousedown', outside)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('mousedown', outside)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [open])
+
+  return (
+    <span
+      className={`ont-dd ${className}`.trim()}
+      ref={root}
+      onBlur={(event) => {
+        if (event.relatedTarget instanceof Node && root.current?.contains(event.relatedTarget) === true) return
+        setOpen(false)
+      }}
+    >
+      <button
+        ref={trigger}
+        type="button"
+        className="ont-dd-btn"
+        disabled={disabled}
+        title={title}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={label}
+        onClick={() => setOpen(value => !value)}
+      >
+        <span className="ont-dd-value">{selected?.label ?? placeholder ?? ''}</span>
+        <span className="ont-dd-caret" aria-hidden="true">▾</span>
+      </button>
+      {open && (
+        <span className="ont-dd-menu" role="listbox" aria-label={label} ref={menu}>
+          {choices.map(choice => (
+            <button
+              key={choice.value}
+              type="button"
+              role="option"
+              aria-selected={choice.value === value}
+              className={`ont-dd-opt${choice.value === value ? ' on' : ''}`}
+              onClick={() => {
+                setOpen(false)
+                onChange(choice.value)
+                trigger.current?.focus()
+              }}
+            >
+              {choice.label}
+            </button>
+          ))}
+        </span>
+      )}
+    </span>
+  )
+}
+
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T
 }
@@ -560,18 +658,16 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                             <tr key={role}>
                               <td className="ont-role">{role}</td>
                               <td>
-                                <select
-                                  className="ont-select"
-                                  aria-label={`маршрут роли ${role}`}
+                                <Dropdown
+                                  label={`маршрут роли ${role}`}
                                   value={routeName ?? '__none__'}
+                                  choices={[
+                                    { value: '__none__', label: '(нет маршрута)' },
+                                    ...routes.map(route => ({ value: route.name, label: route.name })),
+                                  ]}
                                   disabled={!editable}
-                                  onChange={event => setRoleRoute(role, event.target.value)}
-                                >
-                                  <option value="__none__">(нет маршрута)</option>
-                                  {routes.map(route => (
-                                    <option key={route.name} value={route.name}>{route.name}</option>
-                                  ))}
-                                </select>
+                                  onChange={value => setRoleRoute(role, value)}
+                                />
                               </td>
                               <td className="ont-lvl">{routeLevel(routeName, routes)}</td>
                               <td className="ont-now" title="как записано в файле сейчас">
@@ -605,16 +701,15 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                           </button>
                         </span>
                       ))}
-                      <select
-                        className="ont-add"
-                        aria-label="добавить маршрут в пул"
-                        value=""
+                      <Dropdown
+                        className="add"
+                        label="добавить маршрут в пул"
+                        value={undefined}
+                        placeholder="+ маршрут"
+                        choices={poolCandidates.map(name => ({ value: name, label: name }))}
                         disabled={!editable || poolCandidates.length === 0}
-                        onChange={event => addPool(event.target.value)}
-                      >
-                        <option value="">+ маршрут</option>
-                        {poolCandidates.map(name => <option key={name} value={name}>{name}</option>)}
-                      </select>
+                        onChange={addPool}
+                      />
                     </div>
                   </div>
                 </div>
@@ -683,33 +778,36 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                             />
                           </td>
                           <td>
-                            <select
-                              className="ont-select sm"
-                              aria-label={`пик маршрута ${route.name}`}
+                            <Dropdown
+                              className="sm"
+                              label={`пик маршрута ${route.name}`}
                               value={route.peak}
+                              choices={[
+                                { value: 'normal', label: 'как обычно' },
+                                { value: 'route', label: '→ маршрут' },
+                                { value: 'wait', label: 'переждать' },
+                              ]}
                               disabled={!editable}
-                              onChange={event => setPeak(route.name, event.target.value)}
-                            >
-                              <option value="normal">как обычно</option>
-                              <option value="route">→ маршрут</option>
-                              <option value="wait">переждать</option>
-                            </select>
+                              onChange={value => setPeak(route.name, value)}
+                            />
                           </td>
                           <td>
                             {route.peak === 'route' && (
-                              <select
-                                className="ont-select sm"
-                                aria-label={`пиковый двойник ${route.name}`}
+                              <Dropdown
+                                className="sm"
+                                label={`пиковый двойник ${route.name}`}
                                 value={route.peak_target ?? ''}
+                                placeholder="— двойник —"
+                                choices={[
+                                  { value: '', label: '— двойник —' },
+                                  ...twins.map(name => ({ value: name, label: name })),
+                                ]}
                                 disabled={!editable || twins.length === 0}
                                 title={twins.length === 0
                                   ? 'нет другого маршрута того же семейства — верните «как обычно»'
                                   : undefined}
-                                onChange={event => setPeakTarget(route.name, event.target.value)}
-                              >
-                                <option value="">— двойник —</option>
-                                {twins.map(name => <option key={name} value={name}>{name}</option>)}
-                              </select>
+                                onChange={value => setPeakTarget(route.name, value)}
+                              />
                             )}
                           </td>
                         </tr>
