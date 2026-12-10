@@ -10,7 +10,14 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import type { PanelSnapshot } from '../src/panel.ts'
 import { panelErrorTitle, panelProblems, type PanelAction } from '../src/panel-messages.ts'
-import { routeEditsProblem, type RouteFields } from '../src/route-edit.ts'
+import {
+  addRoute as addRouteToDocument,
+  nextRouteName,
+  removeRoute as removeRouteFromDocument,
+  renameRoute as renameRouteInDocument,
+  routeEditsProblem,
+  type RouteFields,
+} from '../src/route-edit.ts'
 import type { PanelApi } from './api.ts'
 import { PanelError } from './api.ts'
 import { PANEL_CSS } from './styles.ts'
@@ -55,6 +62,8 @@ interface Editor {
   readonly hash: string
   /** Routes whose family field the operator edited, so Save can accept the same value back. */
   readonly familyTouched: ReadonlySet<string>
+  /** Draft route name to the name the file has, so a rename keeps the route's own rule. */
+  readonly origin: ReadonlyMap<string, string>
 }
 
 interface Notice {
@@ -205,13 +214,91 @@ function Dropdown({ label, value, choices, placeholder, disabled, title, classNa
   )
 }
 
+/**
+ * A route's name as an editable identifier: the pools, roles and peak targets
+ * reference it, so the rename is committed on Enter or blur and the parent
+ * carries every reference with it. Escape puts the file's name back.
+ */
+function RouteName({ name, usedBy, editable, focus, onRename }: {
+  readonly name: string
+  readonly usedBy: string
+  readonly editable: boolean
+  readonly focus: boolean
+  readonly onRename: (from: string, to: string) => boolean
+}): ReactElement {
+  const [value, setValue] = useState(name)
+  const [problem, setProblem] = useState<string | undefined>(undefined)
+  /** Escape asks the commit that follows the blur to do nothing. */
+  const cancelled = useRef(false)
+  useEffect(() => setValue(name), [name])
+
+  function commit(): void {
+    const next = value.trim()
+    if (cancelled.current) {
+      cancelled.current = false
+      setValue(name)
+      setProblem(undefined)
+      return
+    }
+    if (next === '' || next === name) {
+      setValue(name)
+      setProblem(undefined)
+      return
+    }
+    if (!onRename(name, next)) {
+      setValue(name)
+      setProblem('имя уже занято другим маршрутом')
+      return
+    }
+    setValue(next)
+    setProblem(undefined)
+  }
+
+  return (
+    <span className="ont-rnamebox">
+      <input
+        className="ont-rename"
+        value={value}
+        disabled={!editable}
+        autoFocus={focus}
+        aria-label={`имя маршрута ${name}`}
+        aria-invalid={problem !== undefined}
+        title="имя маршрута — идентификатор: пул, роли и пиковый двойник ссылаются на него; переименование переносит ссылки"
+        onChange={(event) => {
+          setValue(event.target.value)
+          setProblem(undefined)
+        }}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.currentTarget.blur()
+          } else if (event.key === 'Escape') {
+            cancelled.current = true
+            setValue(name)
+            event.currentTarget.blur()
+          }
+        }}
+      />
+      {problem === undefined
+        ? <span className="ont-rused">{usedBy}</span>
+        : <span className="ont-name-error" role="alert">{problem}</span>}
+    </span>
+  )
+}
+
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T
 }
 
 function editorOf(snapshot: PanelSnapshot): Editor {
   const document = clone(snapshot.document) as unknown as Doc
-  return { draft: document, base: clone(document), hash: snapshot.hash, familyTouched: new Set() }
+  return {
+    draft: document,
+    base: clone(document),
+    hash: snapshot.hash,
+    familyTouched: new Set(),
+    origin: new Map(document.routes.map(route => [route.name, route.name])),
+  }
 }
 
 function sameDocument(left: Doc, right: Doc): boolean {
@@ -284,13 +371,17 @@ function routeLevel(routeName: string | null, routes: readonly DocRoute[]): stri
   return routes.find(candidate => candidate.name === routeName)?.effort ?? ''
 }
 
-function usedBy(routeName: string, layouts: readonly DocLayout[]): string {
-  return layouts
+function usedBy(routeName: string, layouts: readonly DocLayout[], routes: readonly DocRoute[]): string {
+  const places = layouts
     .filter(layout =>
       layout.pool.includes(routeName)
       || Object.values(layout.roles).some(route => route === routeName))
     .map(layout => layout.name)
-    .join(' · ')
+  const twins = routes
+    .filter(route => route.peak_target === routeName)
+    .map(route => `пик → ${route.name}`)
+  const all = [...places, ...twins]
+  return all.length === 0 ? 'нигде не используется' : all.join(' · ')
 }
 
 /**
@@ -346,10 +437,14 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
   const [savedAt, setSavedAt] = useState<string | undefined>(undefined)
   /** The layout whose purpose line is open for editing. */
   const [purposeEdit, setPurposeEdit] = useState<string | undefined>(undefined)
+  /** The just-added route whose name input takes focus. */
+  const [focusRoute, setFocusRoute] = useState<string | undefined>(undefined)
   const busyRef = useRef(false)
   const mounted = useRef(true)
   /** When the last accepted write landed; a read that began before it is stale. */
   const lastWrite = useRef(0)
+  /** The add control that takes focus after a route is removed. */
+  const addRouteButton = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     mounted.current = true
@@ -396,7 +491,7 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
     const next = writeable(editor.draft)
     // The local rules stay client-side because only the panel knows what the
     // operator touched; the schema checks everything else on the Host.
-    const problems = routeEditsProblem(editor.base.routes, next.routes, editor.familyTouched)
+    const problems = routeEditsProblem(editor.base.routes, next.routes, editor.familyTouched, editor.origin)
     if (problems.length > 0) {
       setSaveError({ title: 'Не сохранено: проверьте маршруты', problems })
       return
@@ -469,6 +564,12 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
     window.addEventListener('beforeunload', leaving)
     return () => window.removeEventListener('beforeunload', leaving)
   }, [dirty])
+
+  // The added row mounted with autoFocus; the flag only serves that one mount.
+  useEffect(() => {
+    if (focusRoute === undefined) return
+    setFocusRoute(undefined)
+  }, [focusRoute])
 
   function activateLayout(name: string): void {
     if (active?.name === name) return
@@ -550,6 +651,53 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
       const layout = document.layouts.find(candidate => candidate.active)
       if (layout !== undefined) layout.pool.splice(index, 1)
     })
+  }
+
+  function addRouteRow(): void {
+    if (editor === undefined) return
+    const name = nextRouteName(editor.draft.routes.map(route => route.name))
+    change((document) => {
+      addRouteToDocument(document)
+    })
+    setFocusRoute(name)
+  }
+
+  function removeRouteRow(name: string): void {
+    setEditor((current) => {
+      if (current === undefined) return current
+      const draft = clone(current.draft)
+      if (!removeRouteFromDocument(draft, name)) return current
+      const origin = new Map(current.origin)
+      origin.delete(name)
+      const familyTouched = new Set(current.familyTouched)
+      familyTouched.delete(name)
+      return { ...current, draft, origin, familyTouched }
+    })
+    setSaveError(undefined)
+    setSavedAt(undefined)
+    // The focused "×" would be reused by the next row and a second Enter
+    // would delete it; keep focus on the add control instead.
+    addRouteButton.current?.focus({ preventScroll: true })
+  }
+
+  function renameRouteName(from: string, to: string): boolean {
+    if (editor === undefined || editor.draft.routes.some(route => route.name === to)) return false
+    setEditor((current) => {
+      if (current === undefined) return current
+      if (current.draft.routes.some(route => route.name === to)) return current
+      const draft = clone(current.draft)
+      if (!renameRouteInDocument(draft, from, to)) return current
+      const origin = new Map(current.origin)
+      const source = origin.get(from) ?? from
+      origin.delete(from)
+      origin.set(to, source)
+      const familyTouched = new Set(current.familyTouched)
+      if (familyTouched.delete(from)) familyTouched.add(to)
+      return { ...current, draft, origin, familyTouched }
+    })
+    setSaveError(undefined)
+    setSavedAt(undefined)
+    return true
   }
 
   const poolFamilies = new Set((active?.pool ?? [])
@@ -705,7 +853,7 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                         className="add"
                         label="добавить маршрут в пул"
                         value={undefined}
-                        placeholder="+ маршрут"
+                        placeholder="+ в пул"
                         choices={poolCandidates.map(name => ({ value: name, label: name }))}
                         disabled={!editable || poolCandidates.length === 0}
                         onChange={addPool}
@@ -718,23 +866,45 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
               <div className="ont-card" style={{ marginTop: '14px' }}>
                 <h2>
                   Маршруты · редактируются здесь и живут во всех раскладках
+                  <Hint label="как работает имя и удаление маршрута">
+                    Имя маршрута — идентификатор: на него ссылаются пул, роли и пиковый
+                    двойник. Enter или уход из поля переименовывают маршрут и переносят эти
+                    ссылки, Escape отменяет правку. «×» удаляет маршрут из черновика: он уходит
+                    из пулов, роли остаются без маршрута, а пиковые двойники возвращаются к
+                    «как обычно». Файл меняется только по «Сохранить».
+                  </Hint>
                   <span className="cnt">{routes.length}</span>
+                  <button
+                    type="button"
+                    ref={addRouteButton}
+                    className="ont-addroute"
+                    disabled={!editable}
+                    aria-label="добавить маршрут"
+                    onClick={addRouteRow}
+                  >
+                    + маршрут
+                  </button>
                 </h2>
                 <table className="ont-table">
                   <thead>
                     <tr>
                       <th>Имя</th><th>Провайдер</th><th>Модель</th><th>Семейство</th>
-                      <th>Уровень</th><th>В пик</th><th />
+                      <th>Уровень</th><th>В пик</th><th /><th />
                     </tr>
                   </thead>
                   <tbody>
-                    {routes.map(route => {
+                    {routes.map((route, index) => {
                       const twins = twinNames(route, routes)
                       return (
-                        <tr key={route.name}>
+                        <tr key={index}>
                           <td>
-                            <span className="ont-mono ont-rname">{route.name}</span>
-                            <span className="ont-rused">{usedBy(route.name, doc.layouts)}</span>
+                            <RouteName
+                              name={route.name}
+                              usedBy={usedBy(route.name, doc.layouts, routes)}
+                              editable={editable}
+                              focus={route.name === focusRoute}
+                              onRename={renameRouteName}
+                            />
                           </td>
                           <td>
                             <input
@@ -810,6 +980,18 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                               />
                             )}
                           </td>
+                          <td className="ont-delcell">
+                            <button
+                              type="button"
+                              className="ont-del"
+                              disabled={!editable}
+                              aria-label={`удалить маршрут ${route.name}`}
+                              title="удалить маршрут из черновика: уйдёт из пулов, роли останутся без маршрута, пиковые двойники вернутся к «как обычно»"
+                              onClick={() => removeRouteRow(route.name)}
+                            >
+                              ×
+                            </button>
+                          </td>
                         </tr>
                       )
                     })}
@@ -838,15 +1020,15 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                               ? 'есть несохранённые правки'
                               : savedAt === undefined ? 'изменений нет' : `сохранено в ${savedAt}`}
                     </span>
-                    {stale && (
+                    {(stale || dirty) && (
                       <button
                         type="button"
                         className="ont-second"
-                        aria-label="перечитать файл и отбросить черновик"
+                        aria-label={stale ? 'перечитать файл и отбросить черновик' : 'отменить правки и вернуть файл'}
                         title="черновик будет отброшен"
                         onClick={reloadFile}
                       >
-                        Перечитать файл
+                        {stale ? 'Перечитать файл' : 'Отменить правки'}
                       </button>
                     )}
                     <button

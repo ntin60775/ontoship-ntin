@@ -107,9 +107,34 @@ textarea.ont-purpose { resize: vertical; min-height: 46px; color: var(--dsw-alia
   padding: 3px 10px; }
 .ont-dd.add .ont-dd-btn:hover:not(:disabled) { color: var(--dsw-alias-label-primary);
   border-color: var(--dsw-alias-brand-primary); }
-.ont-mono { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 11.5px; }
-.ont-rname { font-weight: 500; white-space: nowrap; }
-.ont-rused { display: block; color: var(--dsw-alias-label-tertiary); font-size: 10.5px; margin-top: 2px; }
+.ont-rnamebox { display: block; min-width: 110px; }
+.ont-rename { width: 100%; min-width: 90px; font-family: ui-monospace, "JetBrains Mono", monospace;
+  font-size: 11.5px; font-weight: 500; color: var(--dsw-alias-label-primary); background: transparent;
+  border: 1px solid transparent; border-bottom: 1px dashed var(--dsw-alias-border-l2);
+  border-radius: 5px; padding: 1px 4px; }
+.ont-rename:hover:not(:disabled) { border-color: var(--dsw-alias-border-l1);
+  border-bottom-style: solid; }
+.ont-rename:focus-visible { outline: none; border-color: var(--dsw-alias-brand-primary);
+  background: var(--dsw-alias-bg-layer-2); }
+.ont-rename:disabled { opacity: .7; cursor: default; }
+.ont-rename[aria-invalid="true"] { border-color: var(--dsw-alias-state-error-primary); }
+.ont-rused { display: block; color: var(--dsw-alias-label-tertiary); font-size: 10.5px;
+  margin: 2px 0 0 5px; }
+.ont-name-error { display: block; color: var(--dsw-alias-state-error-primary); font-size: 10.5px;
+  margin: 2px 0 0 5px; }
+.ont-addroute { margin-left: 10px; font: inherit; font-size: 11px; font-weight: 500;
+  letter-spacing: 0; text-transform: none; color: var(--dsw-alias-label-secondary);
+  background: transparent; border: 1px dashed var(--dsw-alias-border-l2); border-radius: 6px;
+  padding: 3px 8px; cursor: pointer; }
+.ont-addroute:hover:not(:disabled) { color: var(--dsw-alias-label-primary);
+  border-color: var(--dsw-alias-brand-primary); }
+.ont-addroute:disabled { opacity: .5; cursor: default; }
+.ont-delcell { width: 30px; text-align: center; }
+.ont-del { font: inherit; font-size: 14px; line-height: 1; color: var(--dsw-alias-label-tertiary);
+  background: transparent; border: 0; border-radius: 5px; padding: 2px 6px; cursor: pointer; }
+.ont-del:hover:not(:disabled) { color: var(--dsw-alias-state-error-primary);
+  background: var(--dsw-alias-interactive-bg-hover); }
+.ont-del:disabled { opacity: .4; cursor: default; }
 .ont-peak-wait { color: var(--dsw-alias-state-warn-primary); }
 .ont-foot { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px 13px;
   background: var(--dsw-alias-bg-layer-1); border: 1px solid var(--dsw-alias-border-l1);

@@ -17,7 +17,13 @@ import { PANEL_READ, PANEL_WRITE } from '../src/protocol.ts'
 import { resolveRole } from '../src/resolve.ts'
 import { activeLayout, validateLayouts } from '../src/schema.ts'
 import type { LayoutsState } from '../src/types.ts'
-import { routeEditProblem, routeEditsProblem } from '../src/route-edit.ts'
+import {
+  addRoute,
+  removeRoute,
+  routeEditProblem,
+  routeEditsProblem,
+  type RoutedDocument,
+} from '../src/route-edit.ts'
 import {
   LAYOUTS_LOCK_STALE_MS,
   documentOf,
@@ -446,6 +452,7 @@ test('family is a required route field and the pool check sees its new value', (
       [{ name: 'q38', ...current }],
       [{ name: 'q38', ...current, model: 'qwen3.9-flash' }],
       untouched,
+      new Map(),
     ),
     ['маршрут «q38»: смена провайдера или модели требует указать семейство: оно не выводится из идентификатора модели'],
   )
@@ -454,6 +461,7 @@ test('family is a required route field and the pool check sees its new value', (
       [{ name: 'q38', ...current }],
       [{ name: 'q38', ...current, model: 'qwen3.9-flash' }],
       new Set(['q38']),
+      new Map(),
     ),
     [],
   )
@@ -462,6 +470,7 @@ test('family is a required route field and the pool check sees its new value', (
       [{ name: 'q38', ...current }],
       [{ name: 'q38', ...current, effort: 'low' }],
       untouched,
+      new Map(),
     ),
     [],
   )
@@ -470,6 +479,7 @@ test('family is a required route field and the pool check sees its new value', (
       [{ name: 'q38', ...current }],
       [{ name: 'q38', ...current, model: ' ' }],
       untouched,
+      new Map(),
     ),
     ['маршрут «q38»: заполните поля маршрута: «Модель»'],
   )
@@ -635,4 +645,61 @@ test('pool and peak-target edits keep the inline and top comments', (t) => {
   assert.ok(restored.includes('# пул консенсуса, не менять число без нужды'))
   const reloaded = validateLayouts(parse(restored))
   assert.equal(reloaded.routes.find(route => route.name === 'cash')?.peakTarget, 'cash-plan')
+})
+
+test('a route added and another removed through the panel land in the file with comments', (t) => {
+  const { loader, state } = commentedLoader(t)
+  const document = mutableDocument(state) as unknown as RoutedDocument
+
+  const name = addRoute(document)
+  const added = document.routes.find(route => route.name === name)
+  assert.ok(added !== undefined)
+  added.provider = 'qwen-token-plan'
+  added.model = 'qwen3.8-flash'
+  added.effort = 'high'
+  added.family = 'qwen3.8-flash'
+  // `cash` switched to `cash-plan` in peak; removing the twin returns it to normal.
+  removeRoute(document, 'cash-plan')
+
+  writeLayouts(loader, document, state.hash)
+  const after = readFileSync(loader.layoutsPath, 'utf8')
+
+  assert.match(after, /- name: route-1/)
+  assert.doesNotMatch(after, /- name: cash-plan/)
+  for (const comment of [
+    '# Раскладки Онтошип: файл с комментариями оператора',
+    '# первый маршрут — дешёвый flash',
+    'provider: qwen-token-plan', // the inline comment below travels with it
+    '# провайдер q38',
+    '# председатель ниже',
+    'critic: glm-high',
+    '# председатель',
+  ]) {
+    assert.ok(after.includes(comment), `comment lost: ${comment}`)
+  }
+  assert.ok(!after.includes('peak_target: cash-plan'))
+
+  const reloaded = validateLayouts(parse(after))
+  assert.equal(reloaded.routes.some(route => route.name === 'route-1'), true)
+  assert.equal(reloaded.routes.some(route => route.name === 'cash-plan'), false)
+  assert.equal(reloaded.routes.find(route => route.name === 'cash')?.peak, 'normal')
+  assert.equal(reloaded.routes.find(route => route.name === 'cash')?.peakTarget, undefined)
+})
+
+test('a renamed route is still checked against its own last-read fields', () => {
+  const current = {
+    provider: 'qwen-token-plan',
+    model: 'qwen3.8-flash',
+    effort: 'xhigh',
+    family: 'qwen3.8-flash',
+  }
+  const problems = routeEditsProblem(
+    [{ name: 'q38', ...current }],
+    [{ name: 'q38-new', ...current, model: 'qwen3.9-flash' }],
+    new Set(),
+    new Map([['q38-new', 'q38']]),
+  )
+  assert.deepEqual(problems, [
+    'маршрут «q38-new»: смена провайдера или модели требует указать семейство: оно не выводится из идентификатора модели',
+  ])
 })

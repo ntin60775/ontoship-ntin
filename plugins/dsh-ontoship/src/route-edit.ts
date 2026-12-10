@@ -58,20 +58,126 @@ export function routeEditProblem(
  * @param current - the routes as the last read document spells them.
  * @param next - the routes of the draft.
  * @param familyTouched - the routes whose family field the operator edited.
+ * @param origin - draft route name to the name the file has, so a renamed route
+ *   is still compared with its own last-read fields.
  * @returns one message per route that breaks the rule, prefixed with its name.
  */
 export function routeEditsProblem(
   current: readonly NamedRouteFields[],
   next: readonly NamedRouteFields[],
   familyTouched: ReadonlySet<string>,
+  origin: ReadonlyMap<string, string>,
 ): string[] {
   const problems: string[] = []
   for (const route of next) {
-    const before = current.find(candidate => candidate.name === route.name)
+    const before = current.find(candidate => candidate.name === (origin.get(route.name) ?? route.name))
     if (before === undefined) continue
     const touched = familyTouched.has(route.name) || before.family !== route.family
     const problem = routeEditProblem(before, route, touched)
     if (problem !== undefined) problems.push(`маршрут «${route.name}»: ${problem}`)
   }
   return problems
+}
+
+/** One route of the editable document, with the fields the panel changes. */
+export interface EditableRoute {
+  name: string
+  provider: string
+  model: string
+  effort: string
+  family: string
+  peak: string
+  peak_target?: string
+}
+
+/** The layout fields a route edit has to keep consistent with the route list. */
+export interface EditableLayout {
+  pool: string[]
+  roles: Record<string, string | null>
+}
+
+/** The part of the layouts document that route add/rename/remove touches. */
+export interface RoutedDocument {
+  routes: EditableRoute[]
+  layouts: EditableLayout[]
+}
+
+/**
+ * A free route name for a new row: `route-1`, `route-2`, ... skipping taken
+ * names. The name is an identifier pools and roles reference, so it is chosen
+ * before the row is filled and can still be changed until Save.
+ * @param taken - names already used by routes in the draft.
+ * @returns the first free `route-N`.
+ */
+export function nextRouteName(taken: readonly string[]): string {
+  for (let index = 1; ; index++) {
+    const name = `route-${index}`
+    if (!taken.includes(name)) return name
+  }
+}
+
+/** Rewrite every reference to a route name in pools, roles and peak targets. */
+function rewriteReferences(document: RoutedDocument, from: string, to: string | undefined): void {
+  for (const layout of document.layouts) {
+    layout.pool = layout.pool
+      .map(name => name === from && to !== undefined ? to : name)
+      .filter(name => name !== from)
+    for (const role of Object.keys(layout.roles)) {
+      if (layout.roles[role] === from) layout.roles[role] = to ?? null
+    }
+  }
+  for (const route of document.routes) {
+    if (route.peak_target !== from) continue
+    if (to === undefined) {
+      route.peak = 'normal'
+      delete route.peak_target
+    } else {
+      route.peak_target = to
+    }
+  }
+}
+
+/**
+ * Rename a route and carry every reference with it, so the document stays
+ * consistent and the operator never chases a stale pool chip or role value.
+ * @param document - the drafted document, mutated in place.
+ * @param from - the route's current name.
+ * @param to - the new name.
+ * @returns whether a route was renamed; a taken name is refused, because two
+ *   routes with one name make edits land in the wrong row.
+ */
+export function renameRoute(document: RoutedDocument, from: string, to: string): boolean {
+  const route = document.routes.find(candidate => candidate.name === from)
+  if (route === undefined || from === to) return false
+  if (document.routes.some(candidate => candidate.name === to)) return false
+  route.name = to
+  rewriteReferences(document, from, to)
+  return true
+}
+
+/**
+ * Append an empty route under a free name.
+ * @param document - the drafted document, mutated in place.
+ * @returns the new route's name.
+ */
+export function addRoute(document: RoutedDocument): string {
+  const name = nextRouteName(document.routes.map(route => route.name))
+  document.routes.push({ name, provider: '', model: '', effort: '', family: '', peak: 'normal' })
+  return name
+}
+
+/**
+ * Remove a route and every reference to it: it leaves the pools, roles that
+ * used it become explicitly uncovered, and a peak twin that pointed at it
+ * returns to `normal` because its switch target is gone.
+ * @param document - the drafted document, mutated in place.
+ * @param name - the route to remove.
+ * @returns whether a route was removed.
+ */
+export function removeRoute(document: RoutedDocument, name: string): boolean {
+  const index = document.routes.findIndex(route => route.name === name)
+  if (index < 0) return false
+  rewriteReferences(document, name, undefined)
+  document.routes.splice(index, 1)
+  return true
 }
