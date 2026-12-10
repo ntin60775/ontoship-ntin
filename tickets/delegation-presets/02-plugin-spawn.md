@@ -27,7 +27,7 @@
 | К2.7 | Г5 | `tickets/delegation-presets/02-evidence/journal.log` | `probe tickets/delegation-presets/02-evidence/journal.log` | строка журнала `~/.dsh/ontoship/routes.log` — JSONL: роль, маршрут, время, идентификатор сессии |
 | К2.8 | Г5 | `tickets/delegation-presets/02-evidence/spawn-smoke.md` | `probe tickets/delegation-presets/02-evidence/spawn-smoke.md` | ребёнок стартует на дешёвом маршруте раскладки во временном профиле; в отчёте — профиль, маршрут, вывод и строка журнала |
 | К2.10 | Г3, Г5 | `tickets/delegation-presets/02-evidence/pool-slots.log` | `probe tickets/delegation-presets/02-evidence/pool-slots.log` | `spawn_role` со слотом пула выдаёт маршруты по кругу в пределах пачки; соседние слоты не на одном семействе, пока пул позволяет; после последнего маршрута счёт идёт сначала; пиковый двойник применяется к выбранному слоту; маршруты не называются скиллом |
-| К2.11 | Г4 | `tickets/delegation-presets/02-evidence/roles-check.log` | `probe tickets/delegation-presets/02-evidence/roles-check.log` | `roles_check` печатает профиль, раскладку, роли, маршруты и пробелы и завершается ненулевым кодом, когда пробелы есть; без пробелов — нулевой код |
+| К2.11 | Г4 | `tickets/delegation-presets/02-evidence/roles-check.log` | `probe tickets/delegation-presets/02-evidence/roles-check.log` | `roles_check` печатает профиль, раскладку, роли, маршруты и пробелы; с пробелами отказывает `ROLES_GAPS` с полным отчётом и `exitCode: 1`, без пробелов — успех и `exitCode: 0` |
 | К2.9 | Г10 | `tickets/delegation-presets/02-evidence/full-suite.log` | `probe tickets/delegation-presets/02-evidence/full-suite.log` | `npm --prefix plugins/dsh-ontoship test` и `python3 -m pytest -q` зелёные; `gitmark lint --strict` чисто |
 
 ## Что не входит
