@@ -9,8 +9,7 @@
 
 ## Отложенные тест-иды
 
-отложено: К4.2 → pytest tests/test_skill_init.py::test_init_refuses_without_the_plugin
-отложено: К4.3 → pytest tests/test_skill_deliver.py::test_deliver_checks_the_plugin_and_names_the_profile
+отложенных нет
 
 ## Покрытие
 
