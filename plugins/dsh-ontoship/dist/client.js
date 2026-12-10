@@ -1,0 +1,608 @@
+window.__ModuleLoader__.load({
+  id: 'dsh-ontoship',
+  factory: require => {
+    var module = { exports: {} };
+    var exports = module.exports;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+// client-src/index.tsx
+var index_exports = {};
+__export(index_exports, {
+  apply: () => apply,
+  inject: () => inject
+});
+module.exports = __toCommonJS(index_exports);
+
+// src/protocol.ts
+var PANEL_CHANNEL = "/ontoship";
+var PANEL_READ = "layouts/read";
+var PANEL_WRITE = "layouts/write";
+
+// client-src/api.ts
+var PanelError = class extends Error {
+  code;
+  constructor(code, message) {
+    super(message);
+    this.name = "PanelError";
+    this.code = code;
+  }
+};
+function unwrap(result) {
+  if (!result.ok) throw new PanelError(result.error.code, result.error.message);
+  return result.value;
+}
+function createPanelApi(connection) {
+  return {
+    async read(signal) {
+      if (connection.state.getSnapshot() !== "connected") {
+        throw new PanelError("PANEL_OFFLINE", "\u043D\u0435\u0442 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u044F \u0441 \u0445\u043E\u0441\u0442\u043E\u043C DSH");
+      }
+      return unwrap(await connection.rpc.call(PANEL_CHANNEL, PANEL_READ, {}, signal));
+    },
+    async write(document, expectedHash, signal) {
+      return unwrap(
+        await connection.rpc.call(PANEL_CHANNEL, PANEL_WRITE, { document, expectedHash }, signal)
+      );
+    }
+  };
+}
+
+// client-src/LayoutsPage.tsx
+var import_react = require("react");
+
+// client-src/styles.ts
+var PANEL_CSS = `
+.ont-panel {
+  height: 100%;
+  overflow: auto;
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font: 13px/1.45 "Inter", "Segoe UI", system-ui, sans-serif;
+}
+.ont-panel * { box-sizing: border-box; }
+.ont-shell { max-width: 1180px; margin: 0 auto; padding: 20px 24px 28px; }
+.ont-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 14px; }
+.ont-head h1 { font-size: 16px; font-weight: 600; margin: 0; letter-spacing: .2px; }
+.ont-crumb { color: var(--dsw-alias-label-tertiary); font-size: 12px; }
+.ont-clock { margin-left: auto; color: var(--dsw-alias-label-secondary); font-size: 12px; }
+.ont-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--dsw-alias-state-success-primary); margin-right: 6px; vertical-align: 1px; }
+.ont-dot.peak { background: var(--dsw-alias-state-warn-primary); }
+.ont-grid { display: grid; grid-template-columns: 258px minmax(0, 1fr); gap: 14px; }
+.ont-card { background: var(--dsw-alias-bg-layer-1); border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 10px; overflow: hidden; }
+.ont-card h2 { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--dsw-alias-label-secondary); margin: 0; padding: 11px 13px 9px;
+  border-bottom: 1px solid var(--dsw-alias-border-l1); display: flex; align-items: center; gap: 8px; }
+.ont-card h2 .cnt { margin-left: auto; text-transform: none; letter-spacing: 0;
+  color: var(--dsw-alias-label-tertiary); font-weight: 400; font-size: 11px; }
+.ont-presets { padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+.ont-preset { text-align: left; font: inherit; color: inherit; background: transparent; border: 0;
+  padding: 8px 9px; border-radius: 7px; cursor: pointer; }
+.ont-preset:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.ont-preset[aria-pressed="true"] { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent);
+  box-shadow: inset 2px 0 0 var(--dsw-alias-brand-primary); }
+.ont-preset .top { display: flex; align-items: center; gap: 9px; }
+.ont-preset .mark { width: 14px; height: 14px; border-radius: 50%;
+  border: 1px solid var(--dsw-alias-label-tertiary); flex: none; }
+.ont-preset[aria-pressed="true"] .mark { border-color: var(--dsw-alias-brand-primary);
+  background: var(--dsw-alias-brand-primary); box-shadow: inset 0 0 0 3px var(--dsw-alias-bg-layer-1); }
+.ont-preset .name { font-weight: 500; }
+.ont-preset .tag { margin-left: auto; font-size: 10.5px; color: var(--dsw-alias-label-tertiary); }
+.ont-preset[aria-pressed="true"] .tag { color: var(--dsw-alias-brand-primary); }
+.ont-preset .sub { color: var(--dsw-alias-label-tertiary); font-size: 10.5px; margin: 2px 0 0 23px; }
+.ont-right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ont-table { width: 100%; border-collapse: collapse; }
+.ont-table th { font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--dsw-alias-label-tertiary); font-weight: 600; text-align: left;
+  padding: 8px 13px; border-bottom: 1px solid var(--dsw-alias-border-l1); white-space: nowrap; }
+.ont-table td { padding: 6px 13px; border-bottom: 1px solid var(--dsw-alias-border-l1); vertical-align: middle; }
+.ont-table tr:last-child td { border-bottom: none; }
+.ont-role { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 12px; white-space: nowrap; }
+.ont-lvl { color: var(--dsw-alias-label-secondary); font-size: 11.5px; white-space: nowrap; }
+.ont-now { color: var(--dsw-alias-label-secondary); font-size: 11.5px; white-space: nowrap;
+  font-family: ui-monospace, monospace; }
+.ont-now .arrow { color: var(--dsw-alias-label-tertiary); }
+.ont-select, .ont-input { font: inherit; color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 6px; padding: 4px 7px; min-width: 110px; max-width: 100%; }
+.ont-select:focus-visible, .ont-input:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: 1px; }
+.ont-input.sm, .ont-select.sm { min-width: 96px; }
+.ont-input.wide { min-width: 210px; }
+.ont-pool { display: flex; align-items: center; gap: 8px; padding: 10px 13px;
+  border-top: 1px solid var(--dsw-alias-border-l1); flex-wrap: wrap; }
+.ont-pool .lbl { color: var(--dsw-alias-label-secondary); font-size: 11.5px; margin-right: 2px; }
+.ont-chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 999px; padding: 3px 5px 3px 10px; font-size: 11.5px;
+  font-family: ui-monospace, monospace; }
+.ont-chip button { font: inherit; color: var(--dsw-alias-label-tertiary); background: transparent;
+  border: 0; cursor: pointer; padding: 0 4px; line-height: 1; }
+.ont-chip button:hover { color: var(--dsw-alias-state-error-primary); }
+.ont-add { font: inherit; font-size: 11.5px; color: var(--dsw-alias-label-secondary);
+  background: transparent; border: 1px dashed var(--dsw-alias-border-l2); border-radius: 999px;
+  padding: 3px 10px; cursor: pointer; }
+.ont-add:hover { color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-brand-primary); }
+.ont-hint { color: var(--dsw-alias-label-tertiary); font-size: 11.5px; margin-left: auto; }
+.ont-mono { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 11.5px; }
+.ont-rname { font-weight: 500; white-space: nowrap; }
+.ont-rused { display: block; color: var(--dsw-alias-label-tertiary); font-size: 10.5px; margin-top: 2px; }
+.ont-peak-wait { color: var(--dsw-alias-state-warn-primary); }
+.ont-foot { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px 13px;
+  background: var(--dsw-alias-bg-layer-1); border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 10px; color: var(--dsw-alias-label-secondary); font-size: 12px; }
+.ont-foot .w { color: var(--dsw-alias-label-primary); font-family: ui-monospace, monospace;
+  font-size: 11.5px; }
+.ont-foot .tail { margin-left: auto; color: var(--dsw-alias-label-tertiary); }
+.ont-banner { margin-bottom: 12px; padding: 9px 12px; border-radius: 8px; font-size: 12px;
+  border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1); }
+.ont-banner.error { border-color: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-state-error-primary); }
+.ont-banner.ok { border-color: var(--dsw-alias-state-success-primary); }
+.ont-banner .code { font-family: ui-monospace, monospace; font-size: 11px; opacity: .8; }
+.ont-empty { padding: 16px; color: var(--dsw-alias-label-secondary); font-size: 12px; }
+.ont-error-text { white-space: pre-wrap; }
+@media (max-width: 900px) {
+  .ont-grid { grid-template-columns: 1fr; }
+  .ont-shell { padding: 16px; }
+}
+`;
+
+// client-src/LayoutsPage.tsx
+var import_jsx_runtime = require("react/jsx-runtime");
+function cloneDoc(snapshot) {
+  return JSON.parse(JSON.stringify(snapshot.document));
+}
+function errorOf(error) {
+  if (error instanceof PanelError) return { kind: "error", text: error.message, code: error.code };
+  return { kind: "error", text: error instanceof Error ? error.message : String(error) };
+}
+function clockOf(iso) {
+  return iso.slice(11, 16);
+}
+function dateOf(iso) {
+  return `${iso.slice(8, 10)}.${iso.slice(5, 7)}`;
+}
+function currentClock(now, zone) {
+  return new Intl.DateTimeFormat("ru-RU", {
+    timeZone: zone,
+    hour: "2-digit",
+    minute: "2-digit"
+  }).format(new Date(now));
+}
+function statusText(snapshot) {
+  if (snapshot.activePeak !== null) {
+    return `\u043F\u0438\u043A \xAB${snapshot.activePeak.name}\xBB \u0434\u043E ${clockOf(snapshot.activePeak.closesAt)}`;
+  }
+  if (snapshot.nextPeak !== null) {
+    return `\u043D\u0435 \u043F\u0438\u043A \xB7 \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439 ${dateOf(snapshot.nextPeak.opensAt)} \u0432 ${clockOf(snapshot.nextPeak.opensAt)}`;
+  }
+  return "\u043D\u0435 \u043F\u0438\u043A \xB7 \u043E\u043A\u043E\u043D \u043D\u0435\u0442";
+}
+function roleRoute(routeName, routes, peak) {
+  if (routeName === null) return "\u2014";
+  const route = routes.find((candidate) => candidate.name === routeName);
+  if (route === void 0) return `${routeName} (\u043D\u0435\u0442 \u0442\u0430\u043A\u043E\u0433\u043E \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430)`;
+  if (peak !== null && route.peak === "route" && route.peak_target !== void 0) {
+    return `${routeName} \u2192 \u0432 \u043F\u0438\u043A ${route.peak_target}`;
+  }
+  return routeName;
+}
+function routeLevel(routeName, routes) {
+  if (routeName === null) return "";
+  return routes.find((candidate) => candidate.name === routeName)?.effort ?? "";
+}
+function usedBy(routeName, layouts) {
+  return layouts.filter((layout) => layout.pool.includes(routeName) || Object.values(layout.roles).some((route) => route === routeName)).map((layout) => layout.name).join(" \xB7 ");
+}
+function LayoutsPage({ api }) {
+  const [snapshot, setSnapshot] = (0, import_react.useState)(void 0);
+  const [error, setError] = (0, import_react.useState)(void 0);
+  const [notice, setNotice] = (0, import_react.useState)(void 0);
+  const [busy, setBusy] = (0, import_react.useState)(false);
+  const [tick, setTick] = (0, import_react.useState)(0);
+  const busyRef = (0, import_react.useRef)(false);
+  const mounted = (0, import_react.useRef)(true);
+  (0, import_react.useEffect)(() => {
+    mounted.current = true;
+    const controller = new AbortController();
+    let timer;
+    const load = async () => {
+      if (busyRef.current) return;
+      try {
+        const next = await api.read(controller.signal);
+        if (!mounted.current) return;
+        setSnapshot(next);
+        setError(void 0);
+      } catch (cause) {
+        if (!mounted.current || controller.signal.aborted) return;
+        if (cause instanceof PanelError && cause.code.startsWith("LAYOUTS_")) setSnapshot(void 0);
+        setError(errorOf(cause));
+      }
+    };
+    const tickLoop = () => {
+      void load().finally(() => {
+        if (!mounted.current) return;
+        timer = setTimeout(tickLoop, 1500);
+      });
+    };
+    tickLoop();
+    return () => {
+      mounted.current = false;
+      controller.abort();
+      if (timer !== void 0) clearTimeout(timer);
+    };
+  }, [api]);
+  async function commit(next, okText) {
+    if (snapshot === void 0 || busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    setNotice(void 0);
+    try {
+      const written = await api.write(next, snapshot.hash);
+      if (!mounted.current) return;
+      setSnapshot(written);
+      setError(void 0);
+      setNotice({ kind: "ok", text: okText });
+    } catch (cause) {
+      if (!mounted.current) return;
+      setNotice(errorOf(cause));
+      setTick((value) => value + 1);
+    } finally {
+      busyRef.current = false;
+      if (mounted.current) setBusy(false);
+    }
+  }
+  const doc = snapshot === void 0 ? void 0 : cloneDoc(snapshot);
+  const active = doc?.layouts.find((layout) => layout.active);
+  const routes = doc?.routes ?? [];
+  const editable = !busy && doc !== void 0 && active !== void 0;
+  function mutate(change, okText) {
+    if (doc === void 0 || active === void 0) return;
+    const next = JSON.parse(JSON.stringify(doc));
+    const layout = next.layouts.find((candidate) => candidate.active);
+    if (layout === void 0) return;
+    change(next, layout);
+    void commit(next, okText);
+  }
+  function activateLayout(name) {
+    if (doc === void 0 || snapshot === void 0 || active?.name === name) return;
+    const next = JSON.parse(JSON.stringify(doc));
+    for (const layout of next.layouts) layout.active = layout.name === name;
+    void commit(next, `\u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0430 \xAB${name}\xBB \u0430\u043A\u0442\u0438\u0432\u043D\u0430`);
+  }
+  function setRoleRoute(role, value) {
+    mutate((_document, layout) => {
+      layout.roles[role] = value === "__none__" ? null : value;
+    }, `\u043C\u0430\u0440\u0448\u0440\u0443\u0442 \u0440\u043E\u043B\u0438 \xAB${role}\xBB \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D`);
+  }
+  function setRouteText(routeName, field, value) {
+    if (value.length === 0) return;
+    const route = routes.find((candidate) => candidate.name === routeName);
+    if (route === void 0 || route[field] === value) return;
+    mutate((document) => {
+      const target = document.routes.find((candidate) => candidate.name === routeName);
+      if (target !== void 0) target[field] = value;
+    }, `\u043C\u0430\u0440\u0448\u0440\u0443\u0442 \xAB${routeName}\xBB \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D`);
+  }
+  function setPeak(routeName, value) {
+    mutate((document) => {
+      const route = document.routes.find((candidate) => candidate.name === routeName);
+      if (route === void 0) return;
+      route.peak = value;
+      if (value !== "route") {
+        delete route.peak_target;
+        return;
+      }
+      const sameFamily = document.routes.find((candidate) => candidate.name !== routeName && candidate.family === route.family && candidate.peak !== "wait");
+      if (sameFamily !== void 0) route.peak_target = sameFamily.name;
+      else delete route.peak_target;
+    }, `\u043F\u0438\u043A \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430 \xAB${routeName}\xBB \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D`);
+  }
+  function setPeakTarget(routeName, target) {
+    mutate((document) => {
+      const route = document.routes.find((candidate) => candidate.name === routeName);
+      if (route !== void 0) route.peak_target = target;
+    }, `\u043F\u0438\u043A\u043E\u0432\u044B\u0439 \u0434\u0432\u043E\u0439\u043D\u0438\u043A \xAB${routeName}\xBB \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D`);
+  }
+  function addPool(routeName) {
+    if (routeName === "") return;
+    mutate((_document, layout) => {
+      if (!layout.pool.includes(routeName)) layout.pool.push(routeName);
+    }, `\u043C\u0430\u0440\u0448\u0440\u0443\u0442 \xAB${routeName}\xBB \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D \u0432 \u043F\u0443\u043B`);
+  }
+  function removePool(index) {
+    mutate((_document, layout) => {
+      layout.pool.splice(index, 1);
+    }, "\u043C\u0430\u0440\u0448\u0440\u0443\u0442 \u0443\u0431\u0440\u0430\u043D \u0438\u0437 \u043F\u0443\u043B\u0430");
+  }
+  function cancelEdit(event, original) {
+    if (event.key === "Enter") {
+      event.currentTarget.blur();
+      return;
+    }
+    if (event.key === "Escape") {
+      event.currentTarget.value = original;
+      event.currentTarget.blur();
+    }
+  }
+  const poolFamilies = new Set((active?.pool ?? []).map((name) => routes.find((route) => route.name === name)?.family).filter((family) => family !== void 0));
+  const poolCandidates = active === void 0 ? [] : routes.filter((route) => !active.pool.includes(route.name) && route.peak !== "wait" && !poolFamilies.has(route.family)).map((route) => route.name);
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-panel", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("style", { children: PANEL_CSS }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-shell", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-head", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "\u0420\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ont-crumb", children: "OntoShip \xB7 \u043C\u0430\u0448\u0438\u043D\u043D\u044B\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ont-clock", children: snapshot === void 0 ? "\u043D\u0435\u0442 \u0434\u0430\u043D\u043D\u044B\u0445" : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `ont-dot${snapshot.activePeak === null ? "" : " peak"}` }),
+          currentClock(snapshot.now, snapshot.displayZone),
+          " \xB7 ",
+          statusText(snapshot)
+        ] }) })
+      ] }),
+      error !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-banner error", role: "alert", children: [
+        error.code !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "code", children: [
+          "[",
+          error.code,
+          "] "
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ont-error-text", children: error.text })
+      ] }),
+      notice !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: `ont-banner ${notice.kind}`, role: "status", "aria-live": "polite", children: [
+        notice.code !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "code", children: [
+          "[",
+          notice.code,
+          "] "
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ont-error-text", children: notice.text })
+      ] }),
+      snapshot === void 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ont-empty", children: error === void 0 ? "\u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043E\u043A\u2026" : "\u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438 \u043D\u0435 \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u044B \u2014 \u0441\u043C. \u043E\u0448\u0438\u0431\u043A\u0443 \u0432\u044B\u0448\u0435" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-grid", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-card", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "\u041F\u0440\u0435\u0441\u0435\u0442\u044B" }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ont-presets", children: snapshot.document.layouts.map((layout) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+              "button",
+              {
+                type: "button",
+                className: "ont-preset",
+                "aria-pressed": layout.active,
+                disabled: busy,
+                onClick: () => activateLayout(layout.name),
+                children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "top", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "mark" }),
+                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "name", children: layout.name }),
+                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "tag", children: layout.active ? "\u0430\u043A\u0442\u0438\u0432\u0435\u043D" : `\u043F\u0443\u043B ${layout.pool.length}` })
+                  ] }),
+                  /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "sub", children: [
+                    "\u043F\u0443\u043B ",
+                    layout.pool.length,
+                    " \xB7 ",
+                    Object.keys(layout.roles).length,
+                    " \u0440\u043E\u043B\u0435\u0439"
+                  ] })
+                ]
+              },
+              `${layout.name}:${snapshot.hash}:${tick}`
+            )) })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ont-right", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-card", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", { children: [
+              "\u0420\u043E\u043B\u0438 \u043F\u0440\u0435\u0441\u0435\u0442\u0430 \xAB",
+              active?.name ?? "\u2014",
+              "\xBB",
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "cnt", children: [
+                Object.keys(active?.roles ?? {}).length,
+                " \u0440\u043E\u043B\u0435\u0439"
+              ] })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", { className: "ont-table", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "\u0420\u043E\u043B\u044C" }),
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "\u041C\u0430\u0440\u0448\u0440\u0443\u0442" }),
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "\u0423\u0440\u043E\u0432\u0435\u043D\u044C" }),
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "\u0421\u0435\u0439\u0447\u0430\u0441" })
+              ] }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: Object.keys(active?.roles ?? {}).sort().map((role) => {
+                const routeName = active?.roles[role] ?? null;
+                return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { className: "ont-role", children: role }),
+                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+                    "select",
+                    {
+                      className: "ont-select",
+                      "aria-label": `\u043C\u0430\u0440\u0448\u0440\u0443\u0442 \u0440\u043E\u043B\u0438 ${role}`,
+                      value: routeName ?? "__none__",
+                      disabled: !editable,
+                      onChange: (event) => setRoleRoute(role, event.target.value),
+                      children: [
+                        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: "__none__", children: "(\u043D\u0435\u0442 \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430)" }),
+                        routes.map((route) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: route.name, children: route.name }, route.name))
+                      ]
+                    }
+                  ) }),
+                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { className: "ont-lvl", children: routeLevel(routeName, routes) }),
+                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { className: "ont-now", children: roleRoute(routeName, routes, snapshot.activePeak) })
+                ] }, `${role}:${snapshot.hash}:${tick}`);
+              }) })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-pool", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "lbl", children: "\u041F\u0443\u043B \u043A\u043E\u043D\u0441\u0438\u043B\u0438\u0443\u043C\u0430" }),
+              (active?.pool ?? []).map((name, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ont-chip", children: [
+                name,
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                  "button",
+                  {
+                    type: "button",
+                    "aria-label": `\u0443\u0431\u0440\u0430\u0442\u044C ${name} \u0438\u0437 \u043F\u0443\u043B\u0430`,
+                    disabled: !editable,
+                    onClick: () => removePool(index),
+                    children: "\xD7"
+                  }
+                )
+              ] }, `${name}:${index}:${snapshot.hash}`)),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+                "select",
+                {
+                  className: "ont-add",
+                  "aria-label": "\u0434\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043C\u0430\u0440\u0448\u0440\u0443\u0442 \u0432 \u043F\u0443\u043B",
+                  value: "",
+                  disabled: !editable || poolCandidates.length === 0,
+                  onChange: (event) => addPool(event.target.value),
+                  children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: "", children: "+ \u043C\u0430\u0440\u0448\u0440\u0443\u0442" }),
+                    poolCandidates.map((name) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: name, children: name }, name))
+                  ]
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ont-hint", children: "\u043C\u0438\u043D\u0438\u043C\u0443\u043C 2 \xB7 \u0440\u0430\u0437\u043D\u044B\u0435 \u0441\u0435\u043C\u0435\u0439\u0441\u0442\u0432\u0430 \xB7 \u043D\u0435 \xAB\u043F\u0435\u0440\u0435\u0436\u0434\u0430\u0442\u044C\xBB" })
+            ] })
+          ] }) })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-card", style: { marginTop: "14px" }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", { children: [
+            "\u041C\u0430\u0440\u0448\u0440\u0443\u0442\u044B \xB7 \u0440\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u0443\u044E\u0442\u0441\u044F \u0437\u0434\u0435\u0441\u044C \u0438 \u0436\u0438\u0432\u0443\u0442 \u0432\u043E \u0432\u0441\u0435\u0445 \u043F\u0440\u0435\u0441\u0435\u0442\u0430\u0445",
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "cnt", children: routes.length })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", { className: "ont-table", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "\u0418\u043C\u044F" }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "\u041F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440" }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "\u041C\u043E\u0434\u0435\u043B\u044C" }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "\u0423\u0440\u043E\u0432\u0435\u043D\u044C" }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "\u0412 \u043F\u0438\u043A" }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {})
+            ] }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: routes.map((route) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ont-mono ont-rname", children: route.name }),
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ont-rused", children: usedBy(route.name, doc?.layouts ?? []) })
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                "input",
+                {
+                  className: "ont-input wide",
+                  defaultValue: route.provider,
+                  disabled: !editable,
+                  "aria-label": `\u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440 \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430 ${route.name}`,
+                  onBlur: (event) => setRouteText(route.name, "provider", event.target.value.trim()),
+                  onKeyDown: (event) => cancelEdit(event, route.provider)
+                },
+                `${snapshot.hash}:${tick}:${route.name}:provider`
+              ) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                "input",
+                {
+                  className: "ont-input wide",
+                  defaultValue: route.model,
+                  disabled: !editable,
+                  "aria-label": `\u043C\u043E\u0434\u0435\u043B\u044C \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430 ${route.name}`,
+                  onBlur: (event) => setRouteText(route.name, "model", event.target.value.trim()),
+                  onKeyDown: (event) => cancelEdit(event, route.model)
+                },
+                `${snapshot.hash}:${tick}:${route.name}:model`
+              ) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                "input",
+                {
+                  className: "ont-input sm",
+                  defaultValue: route.effort,
+                  disabled: !editable,
+                  "aria-label": `\u0443\u0440\u043E\u0432\u0435\u043D\u044C \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430 ${route.name}`,
+                  onBlur: (event) => setRouteText(route.name, "effort", event.target.value.trim()),
+                  onKeyDown: (event) => cancelEdit(event, route.effort)
+                },
+                `${snapshot.hash}:${tick}:${route.name}:effort`
+              ) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+                "select",
+                {
+                  className: "ont-select sm",
+                  "aria-label": `\u043F\u0438\u043A \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430 ${route.name}`,
+                  value: route.peak,
+                  disabled: !editable,
+                  onChange: (event) => setPeak(route.name, event.target.value),
+                  children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: "normal", children: "\u043A\u0430\u043A \u043E\u0431\u044B\u0447\u043D\u043E" }),
+                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: "route", children: "\u2192 \u043C\u0430\u0440\u0448\u0440\u0443\u0442" }),
+                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: "wait", children: "\u043F\u0435\u0440\u0435\u0436\u0434\u0430\u0442\u044C" })
+                  ]
+                }
+              ) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: route.peak === "route" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+                "select",
+                {
+                  className: "ont-select sm",
+                  "aria-label": `\u043F\u0438\u043A\u043E\u0432\u044B\u0439 \u0434\u0432\u043E\u0439\u043D\u0438\u043A ${route.name}`,
+                  value: route.peak_target ?? "",
+                  disabled: !editable,
+                  onChange: (event) => setPeakTarget(route.name, event.target.value),
+                  children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: "", children: "\u2014 \u0434\u0432\u043E\u0439\u043D\u0438\u043A \u2014" }),
+                    routes.filter((candidate) => candidate.family === route.family && candidate.peak !== "wait").map((candidate) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: candidate.name, children: candidate.name }, candidate.name))
+                  ]
+                }
+              ) })
+            ] }, `${route.name}:${snapshot.hash}:${tick}`)) })
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-foot", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "\u041F\u0438\u043A:" }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w", children: snapshot.peakText }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "tail", children: "\u0418\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u043F\u0440\u0438\u043C\u0435\u043D\u044F\u044E\u0442\u0441\u044F \u043A \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0435\u043C\u0443 \u0441\u043F\u0430\u0432\u043D\u0443 \xB7 \u0442\u0435\u043A\u0443\u0449\u0438\u0435 \u043F\u0440\u043E\u0433\u043E\u043D\u044B \u043D\u0435 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u044E\u0442\u0441\u044F" })
+        ] })
+      ] })
+    ] })
+  ] });
+}
+
+// client-src/index.tsx
+var import_jsx_runtime2 = require("react/jsx-runtime");
+var inject = ["slots", "connection"];
+var PANEL_ID = "ontoship-layouts";
+function LayoutsIcon({ size = 16 }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "2", y: "2.5", width: "12", height: "3.2", rx: "1", stroke: "currentColor", strokeWidth: "1.2" }),
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "2", y: "7.2", width: "7.2", height: "6.3", rx: "1", stroke: "currentColor", strokeWidth: "1.2" }),
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "10.6", y: "7.2", width: "3.4", height: "6.3", rx: "1", stroke: "currentColor", strokeWidth: "1.2" })
+  ] });
+}
+function apply(ctx) {
+  const connection = ctx.connection ?? ctx.get("connection");
+  if (connection === void 0) {
+    throw new Error("ontoship-layouts: the Client Connection service is unavailable");
+  }
+  const api = createPanelApi(connection);
+  ctx.slots.inject("main", () => ctx.slots.register({
+    name: "main",
+    key: PANEL_ID,
+    inject: () => ({ api })
+  }, LayoutsPage));
+  ctx.slots.inject("sidebar.panellist", () => ctx.slots.register({
+    name: "sidebar.panellist",
+    id: PANEL_ID,
+    order: 30,
+    label: () => "\u0420\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438"
+  }, LayoutsIcon));
+}
+
+    return module.exports;
+  },
+});

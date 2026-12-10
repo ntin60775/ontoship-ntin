@@ -6,11 +6,19 @@
   "description": "OntoShip route layouts: roles spawn on the active layout's explicit provider, model and effort",
   "license": "MIT",
   "exports": {
-    ".": "./index.ts"
+    ".": "./index.ts",
+    "./client": "./dist/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
   },
   "files": [
     "index.ts",
     "src",
+    "client-src",
+    "dist",
+    "scripts",
+    "locale/*.json",
+    "icon.svg",
     "layouts.example.yaml",
     "cordis.patch.yml",
     "README.md"
@@ -18,15 +26,23 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
     }
   },
   "engines": {
     "dsh": "^0.2.2-rc.5"
   },
   "scripts": {
+    "build": "node scripts/build-client.mjs",
     "test": "node test/run.ts"
   },
   "dependencies": {
     "yaml": "^2.9.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

@@ -1,0 +1,17 @@
+$ npm --prefix plugins/dsh-ontoship test -- panel-watch
+
+> dsh-ontoship@0.1.0 test
+> node test/run.ts panel-watch
+
+✔ an external edit is picked up by the watcher and appears in the panel snapshot (125.858903ms)
+✔ a broken external edit is a loud refusal, not the previous document (129.866917ms)
+✔ the panel peak row translates the document windows into the local belt (7.041748ms)
+✔ a panel write is re-read through the same observation point (93.324472ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 490.272838

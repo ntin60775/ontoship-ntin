@@ -8,9 +8,12 @@ import { join } from 'node:path'
 import { BatchStore } from './batch.ts'
 import { OntoshipError } from './errors.ts'
 import { LayoutsLoader, shippedExamplePath } from './loader.ts'
+import { panelSnapshot } from './panel.ts'
+import { PANEL_CHANNEL, PANEL_READ, PANEL_WRITE } from './protocol.ts'
 import { catalogIsAlive, resolveRole } from './resolve.ts'
 import { checkRoles, rolesCheckResult } from './roles-check.ts'
 import type { LayoutsState, ModelCatalog, Route } from './types.ts'
+import { writeLayouts } from './writer.ts'
 
 /** Plugin name, used by the bundle patch row. */
 export const name = 'ontoship-layouts'
@@ -101,6 +104,23 @@ interface HostToolDefinition {
   execute(args: unknown, exec: ToolExec): Promise<unknown>
 }
 
+interface HostConnection {
+  readonly rpc: {
+    handle(
+      channel: string,
+      handler: (
+        endpoint: string,
+        payload: unknown,
+        signal: AbortSignal,
+        peer: { readonly principal: { readonly kind: string } },
+      ) => Promise<
+        | { readonly ok: true; readonly value: unknown }
+        | { readonly ok: false; readonly error: { readonly code: string; readonly message: string; readonly details: object } }
+      >,
+    ): () => Promise<void>
+  }
+}
+
 interface HostContext {
   readonly tools: { register(definition: HostToolDefinition): () => void }
   readonly subagents: {
@@ -117,6 +137,7 @@ interface HostContext {
     }): Promise<{ readonly childId: unknown; readonly name: string }>
   }
   get(service: string): unknown
+  inject(services: readonly string[], callback: (scope: HostContext) => void): void
   effect(callback: () => (() => void) | void): () => void
   readonly logger: {
     info(message: string): void
@@ -198,6 +219,54 @@ export function apply(ctx: HostContext, config: Config = {}): void {
     },
     error => ctx.logger.error(`ontoship: layouts watcher failed: ${errorMessage(error)}`),
   ))
+
+  // The browser panel reaches the same loader through one authenticated
+  // channel; both endpoints return the panel read model, so the browser never
+  // parses or writes the file itself.
+  ctx.inject(['connection'], (scope) => {
+    const connection = scope.get('connection') as HostConnection | undefined
+    if (connection === undefined) return
+    connection.rpc.handle(PANEL_CHANNEL, async (endpoint, payload, _signal, peer) => {
+      if (peer.principal.kind !== 'owner') {
+        return {
+          ok: false as const,
+          error: { code: 'PANEL_FORBIDDEN', message: 'the layouts panel requires owner access', details: {} },
+        }
+      }
+      try {
+        if (endpoint === PANEL_READ) {
+          return { ok: true as const, value: panelSnapshot(loader.requireState(), profileName) }
+        }
+        if (endpoint === PANEL_WRITE) {
+          const args = recordOf(payload)
+          const rawExpected = args.expectedHash
+          let expectedHash: string | undefined
+          if (rawExpected !== undefined) {
+            if (typeof rawExpected !== 'string' || rawExpected.length === 0) {
+              throw new OntoshipError('BAD_ARGUMENT', '"expectedHash" must be a non-empty string')
+            }
+            expectedHash = rawExpected
+          }
+          const written = writeLayouts(loader, args.document, expectedHash)
+          ctx.logger.info(`ontoship: layouts written through the panel (sha256 ${written.hash.slice(0, 12)}, ${written.bytes} bytes)`)
+          return { ok: true as const, value: panelSnapshot(written.state, profileName) }
+        }
+        return {
+          ok: false as const,
+          error: { code: 'PANEL_ENDPOINT', message: `unknown layouts endpoint "${endpoint}"`, details: {} },
+        }
+      } catch (error) {
+        return {
+          ok: false as const,
+          error: {
+            code: error instanceof OntoshipError ? error.code : 'PANEL_FAILED',
+            message: errorMessage(error).replace(/^\[[^\]]+\] /, ''),
+            details: error instanceof OntoshipError ? error.details : {},
+          },
+        }
+      }
+    })
+  })
 
   const rolesCheck: HostToolDefinition = {
     name: 'roles_check',

@@ -1,0 +1,293 @@
+/**
+ * К3.2 (Г6): the panel's write path validates with the plugin schema, stages a
+ * complete temporary file and renames it over `layouts.yaml`. A refused or
+ * failed write never leaves half a document, and an edit during an open batch
+ * does not touch the batch that `spawn_role` pinned.
+ */
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { parse } from 'yaml'
+import { BatchStore } from '../src/batch.ts'
+import { apply } from '../src/host.ts'
+import { LayoutsLoader } from '../src/loader.ts'
+import { PANEL_READ, PANEL_WRITE } from '../src/protocol.ts'
+import { resolveRole } from '../src/resolve.ts'
+import { activeLayout, validateLayouts } from '../src/schema.ts'
+import type { LayoutsState } from '../src/types.ts'
+import { documentOf, serializeLayouts, writeLayouts } from '../src/writer.ts'
+import { EXAMPLE, tempDir, writeLayouts as writeDocument } from './helpers.ts'
+
+function loaderIn(t: { after(callback: () => void): void }): { dir: string; loader: LayoutsLoader; state: LayoutsState } {
+  const dir = tempDir(t)
+  const loader = new LayoutsLoader({ dataDir: dir, examplePath: EXAMPLE })
+  const state = loader.load()
+  assert.equal(state.ok, true)
+  return { dir, loader, state }
+}
+
+function mutableDocument(state: LayoutsState): ReturnType<typeof documentOf> {
+  return JSON.parse(JSON.stringify(documentOf(state))) as ReturnType<typeof documentOf>
+}
+
+function sha256(text: string): string {
+  return createHash('sha256').update(text, 'utf8').digest('hex')
+}
+
+function stagingFiles(dir: string): string[] {
+  return readdirSync(dir).filter(file => file.endsWith('.tmp'))
+}
+
+test('a panel write replaces the whole file through a sibling temporary file', (t) => {
+  const { dir, loader, state } = loaderIn(t)
+  const target = join(dir, 'layouts.yaml')
+  const before = readFileSync(target, 'utf8')
+  const inodeBefore = statSync(target).ino
+
+  const document = mutableDocument(state)
+  const fresh = document.layouts.find(layout => layout.name === 'fresh')
+  assert.ok(fresh !== undefined)
+  fresh.roles['reviewer-code'] = 'qmax'
+  const q38 = document.routes.find(route => route.name === 'q38')
+  assert.ok(q38 !== undefined)
+  q38.effort = 'high'
+
+  const outcome = writeLayouts(loader, document, state.hash)
+  const after = readFileSync(target, 'utf8')
+
+  assert.notEqual(after, before)
+  assert.notEqual(statSync(target).ino, inodeBefore, 'rename installs a new inode; a direct rewrite would keep it')
+  assert.notEqual(outcome.hash, state.hash)
+  assert.equal(outcome.hash, sha256(after))
+  assert.equal(outcome.bytes, Buffer.byteLength(after, 'utf8'))
+  assert.deepEqual(stagingFiles(dir), [])
+
+  const reloaded = validateLayouts(parse(after))
+  assert.equal(activeLayout(reloaded).roles['reviewer-code'], 'qmax')
+  assert.equal(reloaded.routes.find(route => route.name === 'q38')?.effort, 'high')
+})
+
+test('an invalid document is refused with named violations and writes no byte', (t) => {
+  const { dir, loader, state } = loaderIn(t)
+  const target = join(dir, 'layouts.yaml')
+  const before = readFileSync(target, 'utf8')
+
+  const document = mutableDocument(state)
+  const fresh = document.layouts.find(layout => layout.name === 'fresh')
+  assert.ok(fresh !== undefined)
+  fresh.pool = ['q38']
+
+  assert.throws(
+    () => writeLayouts(loader, document, state.hash),
+    (error: unknown) => {
+      const refusal = error as { code?: string; message?: string }
+      assert.equal(refusal.code, 'LAYOUTS_INVALID')
+      assert.match(refusal.message ?? '', /must list at least two routes/)
+      return true
+    },
+  )
+  assert.equal(readFileSync(target, 'utf8'), before)
+  assert.deepEqual(stagingFiles(dir), [])
+})
+
+test('a failure before the rename leaves the original file and removes the staging file', (t) => {
+  const { dir, loader, state } = loaderIn(t)
+  const target = join(dir, 'layouts.yaml')
+  const before = readFileSync(target, 'utf8')
+
+  const document = mutableDocument(state)
+  const fresh = document.layouts.find(layout => layout.name === 'fresh')
+  assert.ok(fresh !== undefined)
+  fresh.roles['reviewer-kb'] = 'qmax'
+
+  assert.throws(
+    () => writeLayouts(loader, document, state.hash, {
+      beforeRename() {
+        throw new Error('simulated failure before rename')
+      },
+    }),
+    /simulated failure before rename/,
+  )
+  assert.equal(readFileSync(target, 'utf8'), before)
+  assert.deepEqual(stagingFiles(dir), [])
+})
+
+test('a stale expected hash is refused instead of overwriting an external edit', (t) => {
+  const { dir, loader, state } = loaderIn(t)
+  const target = join(dir, 'layouts.yaml')
+
+  const external = mutableDocument(state)
+  for (const layout of external.layouts) layout.active = layout.name === 'crisis'
+  writeDocument(dir, external)
+  const externalText = readFileSync(target, 'utf8')
+
+  const document = mutableDocument(state)
+  const fresh = document.layouts.find(layout => layout.name === 'fresh')
+  assert.ok(fresh !== undefined)
+  fresh.roles['reviewer-code'] = 'qmax'
+
+  assert.throws(
+    () => writeLayouts(loader, document, state.hash),
+    (error: unknown) => {
+      const refusal = error as { code?: string }
+      assert.equal(refusal.code, 'LAYOUTS_CONFLICT')
+      return true
+    },
+  )
+  assert.equal(readFileSync(target, 'utf8'), externalText)
+  assert.deepEqual(stagingFiles(dir), [])
+})
+
+test('an external edit between validation and rename is refused, not clobbered', (t) => {
+  const { dir, loader, state } = loaderIn(t)
+  const target = join(dir, 'layouts.yaml')
+
+  const document = mutableDocument(state)
+  const fresh = document.layouts.find(layout => layout.name === 'fresh')
+  assert.ok(fresh !== undefined)
+  fresh.roles['reviewer-code'] = 'qmax'
+
+  const external = mutableDocument(state)
+  for (const layout of external.layouts) layout.active = layout.name === 'crisis'
+  const externalText = serializeLayouts(validateLayouts(external))
+
+  assert.throws(
+    () => writeLayouts(loader, document, state.hash, {
+      beforeRename() {
+        writeFileSync(target, externalText, 'utf8')
+      },
+    }),
+    (error: unknown) => {
+      const refusal = error as { code?: string }
+      assert.equal(refusal.code, 'LAYOUTS_CONFLICT')
+      return true
+    },
+  )
+  assert.equal(readFileSync(target, 'utf8'), externalText)
+  assert.deepEqual(stagingFiles(dir), [])
+})
+
+test('a panel write during an open batch does not change the pinned batch', async (t) => {
+  const { loader, state } = loaderIn(t)
+  const batches = new BatchStore()
+  const batch = batches.open('session-a', state, new Date('2026-12-10T00:00:00+02:00'))
+
+  const document = mutableDocument(state)
+  const fresh = document.layouts.find(layout => layout.name === 'fresh')
+  assert.ok(fresh !== undefined)
+  fresh.roles['reviewer-code'] = 'qmax'
+  const written = writeLayouts(loader, document, state.hash)
+
+  assert.equal(batch.hash, state.hash)
+  assert.equal(batch.layout, 'fresh')
+  assert.equal(activeLayout(batch.state.layouts).roles['reviewer-code'], 'cash')
+  assert.equal(activeLayout(written.state.layouts).roles['reviewer-code'], 'qmax')
+
+  const now = new Date('2026-12-10T00:00:00+02:00')
+  const isAlive = async (): Promise<boolean> => true
+  const pinned = await resolveRole({ state: batch.state, role: 'reviewer-code', now, isAlive })
+  assert.equal(pinned.baseRoute.name, 'cash')
+
+  const next = batches.open('session-b', loader.requireState(), now)
+  const applied = await resolveRole({ state: next.state, role: 'reviewer-code', now, isAlive })
+  assert.equal(applied.baseRoute.name, 'qmax')
+  assert.notEqual(next.hash, batch.hash)
+})
+
+test('a panel write round-trips every field of the validated document', (t) => {
+  const { loader, state } = loaderIn(t)
+  const text = serializeLayouts(state.layouts)
+  const roundTripped = validateLayouts(parse(text))
+  assert.deepEqual(roundTripped, state.layouts)
+  assert.equal(readFileSync(loader.layoutsPath, 'utf8'), readFileSync(EXAMPLE, 'utf8'))
+})
+interface RpcOutcome {
+  readonly ok: boolean
+  readonly value?: unknown
+  readonly error?: { readonly code: string; readonly message: string }
+}
+
+interface FakeHost {
+  call(endpoint: string, payload: unknown, principal?: string): Promise<RpcOutcome>
+  close(): void
+}
+
+/** Mount the real Host adapter over a temporary data directory and a fake connection. */
+function fakeHost(dir: string): FakeHost {
+  let handler: ((endpoint: string, payload: unknown, signal: AbortSignal, peer: { principal: { kind: string } }) => Promise<RpcOutcome>) | undefined
+  const disposers: Array<() => void> = []
+  const ctx = {
+    tools: { register: () => () => undefined },
+    subagents: { startActivation: async () => ({ childId: 'child', name: 'child' }) },
+    get(service: string) {
+      if (service === 'profileContext') return { name: 'test' }
+      if (service === 'connection') {
+        return {
+          rpc: {
+            handle(_channel: string, callback: typeof handler) {
+              handler = callback
+              return async () => undefined
+            },
+          },
+        }
+      }
+      return undefined
+    },
+    inject(_services: readonly string[], callback: (scope: unknown) => void) {
+      callback(ctx)
+    },
+    effect(callback: () => (() => void) | void) {
+      const dispose = callback()
+      if (typeof dispose === 'function') disposers.push(dispose)
+      return () => undefined
+    },
+    logger: { info: () => undefined, warn: () => undefined, error: () => undefined },
+  }
+  apply(ctx as never, { dataDir: dir })
+  return {
+    async call(endpoint, payload, principal = 'owner') {
+      if (handler === undefined) throw new Error('the panel channel was not registered')
+      return handler(endpoint, payload, new AbortController().signal, { principal: { kind: principal } })
+    },
+    close() {
+      for (const dispose of disposers) dispose()
+    },
+  }
+}
+
+test('the host channel reads, validates, writes and refuses on its own terms', async (t) => {
+  const dir = tempDir(t)
+  const host = fakeHost(dir)
+  t.after(() => host.close())
+  const target = join(dir, 'layouts.yaml')
+
+  const read = await host.call(PANEL_READ, {})
+  assert.equal(read.ok, true)
+  const snapshot = read.value as { hash: string; layout: string; document: { layouts: Array<{ name: string; roles: Record<string, string | null> }> } }
+  assert.equal(snapshot.layout, 'fresh')
+
+  const document = JSON.parse(JSON.stringify(snapshot.document)) as typeof snapshot.document
+  const fresh = document.layouts.find(layout => layout.name === 'fresh')
+  assert.ok(fresh !== undefined)
+  fresh.roles['reviewer-code'] = 'qmax'
+  const written = await host.call(PANEL_WRITE, { document, expectedHash: snapshot.hash })
+  assert.equal(written.ok, true, written.error?.message)
+  const after = written.value as { hash: string; document: typeof snapshot.document }
+  assert.notEqual(after.hash, snapshot.hash)
+  assert.equal(after.document.layouts.find(layout => layout.name === 'fresh')?.roles['reviewer-code'], 'qmax')
+
+  const before = readFileSync(target, 'utf8')
+  const refused = await host.call(PANEL_WRITE, {
+    document: { ...document, layouts: [] },
+    expectedHash: after.hash,
+  })
+  assert.equal(refused.ok, false)
+  assert.equal(refused.error?.code, 'LAYOUTS_INVALID')
+  assert.equal(readFileSync(target, 'utf8'), before)
+
+  const forbidden = await host.call(PANEL_READ, {}, 'viewer')
+  assert.equal(forbidden.ok, false)
+  assert.equal(forbidden.error?.code, 'PANEL_FORBIDDEN')
+})

@@ -1,0 +1,7 @@
+$ npm --prefix plugins/dsh-ontoship run build
+
+> dsh-ontoship@0.1.0 build
+> node scripts/build-client.mjs
+
+built /home/prog7/home/dev/contrib/forks/ontoship-ntin/plugins/dsh-ontoship/dist/client.js (35843 bytes, esbuild 0.28.2)
+externals: react, react/jsx-runtime

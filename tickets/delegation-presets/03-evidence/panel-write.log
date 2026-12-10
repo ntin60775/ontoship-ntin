@@ -1,0 +1,21 @@
+$ npm --prefix plugins/dsh-ontoship test -- panel-write
+
+> dsh-ontoship@0.1.0 test
+> node test/run.ts panel-write
+
+✔ a panel write replaces the whole file through a sibling temporary file (46.524897ms)
+✔ an invalid document is refused with named violations and writes no byte (3.823937ms)
+✔ a failure before the rename leaves the original file and removes the staging file (7.399805ms)
+✔ a stale expected hash is refused instead of overwriting an external edit (8.282584ms)
+✔ an external edit between validation and rename is refused, not clobbered (6.408218ms)
+✔ a panel write during an open batch does not change the pinned batch (8.27361ms)
+✔ a panel write round-trips every field of the validated document (4.527103ms)
+✔ the host channel reads, validates, writes and refuses on its own terms (20.496888ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 253.055841
