@@ -7,7 +7,9 @@
 каждая объявленная проекция идёт своим субагентом, а маршруты раздаются из
 пула по кругу.
 
-Демо-путь: `grep -n "проекция" skills/critic/SKILL.md` показывает правило
+## Демо-путь
+
+`grep -n "проекция" skills/critic/SKILL.md` показывает правило
 «каждая объявленная проекция — отдельный субагент»; `pytest
 tests/test_skill_critic.py -q` зелёный; мутационная проба «сгруппировать
 две проекции в одного члена» краснит.
@@ -16,10 +18,10 @@ tests/test_skill_critic.py -q` зелёный; мутационная проба
 
 | ID | проверяет | артефакт | проверка | ожидание |
 |---|---|---|---|---|
-| К001.1 | Г2 | `skills/critic/SKILL.md` | `pytest tests/test_skill_critic.py::test_each_projection_has_its_own_member` | каждая объявленная проекция — отдельный субагент со своим брифом; группировки проекций по членам нет |
-| К001.2 | Г2 | `skills/critic/SKILL.md` | `pytest tests/test_skill_critic.py::test_routes_cycle_through_pool` | маршрут берётся из пула по кругу; соседние проекции не на одном семействе, пока пул позволяет |
-| К001.3 | Г2 | `skills/critic/SKILL.md` | `pytest tests/test_skill_critic.py::test_pool_needs_two_families` | пул — минимум два различных семейства; дубль семейства — красный; пул из одного маршрута — красный |
-| К001.4 | Г2 | `skills/critic/SKILL.md` | `pytest tests/test_skill_critic.py::test_quorum_counts_live_projections` | кворум — не меньше двух живых проекций; мёртвый маршрут выбивает проекцию без подмены; меньше двух — остановка |
+| К001.1 | Г2 | `tickets/delegation-presets/01-evidence/tests.log` | `pytest tests/test_skill_critic.py::test_each_projection_has_its_own_member` | каждая объявленная проекция — отдельный субагент со своим брифом; группировки проекций по членам нет |
+| К001.2 | Г2 | `tickets/delegation-presets/01-evidence/tests.log` | `pytest tests/test_skill_critic.py::test_routes_cycle_through_pool` | маршрут берётся из пула по кругу; соседние проекции не на одном семействе, пока пул позволяет |
+| К001.3 | Г2 | `tickets/delegation-presets/01-evidence/tests.log` | `pytest tests/test_skill_critic.py::test_pool_needs_two_families` | пул — минимум два различных семейства; дубль семейства — красный; пул из одного маршрута — красный |
+| К001.4 | Г2 | `tickets/delegation-presets/01-evidence/tests.log` | `pytest tests/test_skill_critic.py::test_quorum_counts_live_projections` | кворум — не меньше двух живых проекций; мёртвый маршрут выбивает проекцию без подмены; меньше двух — остановка |
 | К001.5 | Г2 | те же тесты | `pytest tests/test_skill_critic.py::test_scope_phrase_probes_go_red` | пробы краснят: группировка проекций, пул из одного маршрута, дубль семейства, подмена мёртвой проекции |
 
 ## Что не входит
