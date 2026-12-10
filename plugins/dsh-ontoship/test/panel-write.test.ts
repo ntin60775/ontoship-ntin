@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, statSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { parse } from 'yaml'
+import { parse, stringify } from 'yaml'
 import { BatchStore } from '../src/batch.ts'
 import { apply } from '../src/host.ts'
 import { LayoutsLoader } from '../src/loader.ts'
@@ -17,7 +17,7 @@ import { PANEL_READ, PANEL_WRITE } from '../src/protocol.ts'
 import { resolveRole } from '../src/resolve.ts'
 import { activeLayout, validateLayouts } from '../src/schema.ts'
 import type { LayoutsState } from '../src/types.ts'
-import { routeEditProblem } from '../src/route-edit.ts'
+import { routeEditProblem, routeEditsProblem } from '../src/route-edit.ts'
 import {
   LAYOUTS_LOCK_STALE_MS,
   documentOf,
@@ -25,7 +25,7 @@ import {
   serializeLayouts,
   writeLayouts,
 } from '../src/writer.ts'
-import { EXAMPLE, tempDir, writeLayouts as writeDocument } from './helpers.ts'
+import { EXAMPLE, tempDir, validLayouts, writeLayouts as writeDocument } from './helpers.ts'
 
 function loaderIn(t: { after(callback: () => void): void }): { dir: string; loader: LayoutsLoader; state: LayoutsState } {
   const dir = tempDir(t)
@@ -213,7 +213,7 @@ test('a panel write round-trips every field of the validated document', (t) => {
 interface RpcOutcome {
   readonly ok: boolean
   readonly value?: unknown
-  readonly error?: { readonly code: string; readonly message: string }
+  readonly error?: { readonly code: string; readonly message: string; readonly details: Record<string, unknown> }
 }
 
 interface FakeHost {
@@ -292,11 +292,34 @@ test('the host channel reads, validates, writes and refuses on its own terms', a
   })
   assert.equal(refused.ok, false)
   assert.equal(refused.error?.code, 'LAYOUTS_INVALID')
+  const problems = refused.error?.details.problems as string[]
+  assert.ok(problems.includes('Раскладки: нужна хотя бы одна раскладка.'), `problems: ${problems.join(' | ')}`)
+  assert.match(refused.error?.message ?? '', /layouts: must be a non-empty list/)
   assert.equal(readFileSync(target, 'utf8'), before)
 
   const forbidden = await host.call(PANEL_READ, {}, 'viewer')
   assert.equal(forbidden.ok, false)
   assert.equal(forbidden.error?.code, 'PANEL_FORBIDDEN')
+})
+
+test('a broken file reaches the panel as plain sentences, not a runtime dump', async (t) => {
+  const dir = tempDir(t)
+  const document = validLayouts()
+  ;(document.layouts as Array<Record<string, unknown>>)[0]!.pool = ['q38']
+  writeFileSync(join(dir, 'layouts.yaml'), stringify(document), 'utf8')
+  const host = fakeHost(dir)
+  t.after(() => host.close())
+
+  const read = await host.call(PANEL_READ, {})
+  assert.equal(read.ok, false)
+  assert.equal(read.error?.code, 'LAYOUTS_INVALID')
+  const problems = read.error?.details.problems as string[]
+  assert.ok(
+    problems.includes('Раскладка «fresh», пул консилиума: нужно минимум два маршрута разных семейств — сейчас в пуле 1.'),
+    `problems: ${problems.join(' | ')}`,
+  )
+  // The machine wording stays for the journal and the collapsed details.
+  assert.match(read.error?.message ?? '', /layouts\[0\]\.pool: must list at least two routes/)
 })
 
 /**
@@ -414,6 +437,42 @@ test('family is a required route field and the pool check sees its new value', (
   )
   assert.equal(routeEditProblem(current, { ...current, model: 'qwen3.9-flash', family: 'qwen3.9-flash' }, true), undefined)
   assert.equal(routeEditProblem(current, { ...current, effort: 'low' }, false), undefined)
+
+  // The same rule runs over the whole draft on Save, naming the route. A family
+  // field the operator edited counts as stated even when the value is unchanged.
+  const untouched = new Set<string>()
+  assert.deepEqual(
+    routeEditsProblem(
+      [{ name: 'q38', ...current }],
+      [{ name: 'q38', ...current, model: 'qwen3.9-flash' }],
+      untouched,
+    ),
+    ['маршрут «q38»: смена провайдера или модели требует указать семейство: оно не выводится из идентификатора модели'],
+  )
+  assert.deepEqual(
+    routeEditsProblem(
+      [{ name: 'q38', ...current }],
+      [{ name: 'q38', ...current, model: 'qwen3.9-flash' }],
+      new Set(['q38']),
+    ),
+    [],
+  )
+  assert.deepEqual(
+    routeEditsProblem(
+      [{ name: 'q38', ...current }],
+      [{ name: 'q38', ...current, effort: 'low' }],
+      untouched,
+    ),
+    [],
+  )
+  assert.deepEqual(
+    routeEditsProblem(
+      [{ name: 'q38', ...current }],
+      [{ name: 'q38', ...current, model: ' ' }],
+      untouched,
+    ),
+    ['маршрут «q38»: заполните поля маршрута: «Модель»'],
+  )
 
   // A document that changes the provider but drops the family is refused.
   const dropped = mutableDocument(state)

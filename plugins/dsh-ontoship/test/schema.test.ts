@@ -16,6 +16,19 @@ function refusal(mutate: (document: Record<string, unknown>) => void): OntoshipE
     validateLayouts(document)
   } catch (error) {
     assert.ok(error instanceof OntoshipError, `expected OntoshipError, got ${String(error)}`)
+    const violations = error.details.violations as unknown as string[]
+    const problems = error.details.problems as unknown as string[]
+    assert.ok(Array.isArray(violations), 'the refusal must keep its machine violations')
+    assert.ok(Array.isArray(problems), 'the refusal must carry one sentence per violation for the panel')
+    assert.equal(problems.length, violations.length, 'every violation needs exactly one panel sentence')
+    for (const problem of problems) {
+      assert.match(problem, /[А-Яа-яЁё]/, `panel sentence is not in the operator's language: ${problem}`)
+      assert.doesNotMatch(
+        problem,
+        /\bmust\b|\bunknown\b|\bduplicate\b|^[a-z_]+\[\d+\]/,
+        `panel sentence leaks the machine message: ${problem}`,
+      )
+    }
     return error
   }
   assert.fail('expected the schema to refuse the document')
@@ -166,4 +179,30 @@ test('an unknown time zone and an unknown key are refused', () => {
     ;(routes(document)[0] as Record<string, unknown>).speed = 'fast'
   })
   assert.match(key.message, /unknown key "speed"/)
+})
+test('the panel gets one plain sentence per violation, named by layout and window', () => {
+  const error = refusal((document) => {
+    layouts(document)[0]!.pool = ['q38']
+  })
+  const problems = error.details.problems as string[]
+  assert.ok(problems.includes(
+    'Раскладка «fresh», пул консилиума: нужно минимум два маршрута разных семейств — сейчас в пуле 1.',
+  ), `pool sentence: ${problems.join(' | ')}`)
+  assert.ok(problems.includes(
+    'Окно пика «morning»: в пуле раскладки «fresh» во время окна меньше двух семейств моделей.',
+  ), `window sentence: ${problems.join(' | ')}`)
+})
+
+test('a document that is not a mapping is explained for the panel too', () => {
+  assert.throws(
+    () => validateLayouts('нет'),
+    (error: unknown) => {
+      assert.ok(error instanceof OntoshipError)
+      assert.equal(error.code, 'LAYOUTS_INVALID')
+      assert.deepEqual(error.details.problems, [
+        'Файл раскладок должен быть YAML-словарём с ключами version, peak_windows, routes и layouts.',
+      ])
+      return true
+    },
+  )
 })

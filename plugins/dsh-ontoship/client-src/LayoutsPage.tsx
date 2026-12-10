@@ -1,13 +1,16 @@
 /**
- * The layouts panel: one screen over the active document. Every interaction
- * sends a whole validated document to the Host channel; the panel never writes
- * the file itself and re-reads the Host's answer, so a refused or conflicting
- * edit leaves the file untouched.
+ * The layouts panel: one screen over the active document. The operator edits a
+ * local draft and presses one Save button; only then does the Host validate the
+ * whole document and write it. The panel never writes the file itself and
+ * re-reads the Host's answer, so a refused or conflicting edit leaves the file
+ * untouched. A draft that comes from a read failure is never shown as current:
+ * the panel reports what the Host refused and waits for a readable document.
  */
 import { useEffect, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import type { PanelSnapshot } from '../src/panel.ts'
-import { routeEditProblem, type RouteFields } from '../src/route-edit.ts'
+import { panelErrorTitle, panelProblems, type PanelAction } from '../src/panel-messages.ts'
+import { routeEditsProblem, type RouteFields } from '../src/route-edit.ts'
 import type { PanelApi } from './api.ts'
 import { PanelError } from './api.ts'
 import { PANEL_CSS } from './styles.ts'
@@ -45,10 +48,19 @@ interface Doc {
   layouts: DocLayout[]
 }
 
+/** The draft and the document it was started from, both immutable snapshots. */
+interface Editor {
+  readonly draft: Doc
+  readonly base: Doc
+  readonly hash: string
+  /** Routes whose family field the operator edited, so Save can accept the same value back. */
+  readonly familyTouched: ReadonlySet<string>
+}
+
 interface Notice {
-  readonly kind: 'ok' | 'error'
-  readonly text: string
-  readonly code?: string
+  readonly title: string
+  readonly problems: readonly string[]
+  readonly detail?: string
 }
 
 /** Injected into the page slot. */
@@ -95,13 +107,42 @@ function Hint({ label, children }: { label: string; children: ReactNode }): Reac
   )
 }
 
-function cloneDoc(snapshot: PanelSnapshot): Doc {
-  return JSON.parse(JSON.stringify(snapshot.document)) as Doc
+function clone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T
 }
 
-function errorOf(error: unknown): Notice {
-  if (error instanceof PanelError) return { kind: 'error', text: error.message, code: error.code }
-  return { kind: 'error', text: error instanceof Error ? error.message : String(error) }
+function editorOf(snapshot: PanelSnapshot): Editor {
+  const document = clone(snapshot.document) as unknown as Doc
+  return { draft: document, base: clone(document), hash: snapshot.hash, familyTouched: new Set() }
+}
+
+function sameDocument(left: Doc, right: Doc): boolean {
+  return JSON.stringify(left) === JSON.stringify(right)
+}
+
+/** The draft as it is written: route fields lose surrounding spaces, an empty purpose is dropped. */
+function writeable(draft: Doc): Doc {
+  const next = clone(draft)
+  for (const route of next.routes) {
+    route.provider = route.provider.trim()
+    route.model = route.model.trim()
+    route.effort = route.effort.trim()
+    route.family = route.family.trim()
+  }
+  for (const layout of next.layouts) {
+    if (layout.purpose === undefined) continue
+    const purpose = layout.purpose.trim()
+    if (purpose === '') delete layout.purpose
+    else layout.purpose = purpose
+  }
+  return next
+}
+
+function noticeOf(error: unknown, action: PanelAction): Notice {
+  const code = error instanceof PanelError ? error.code : undefined
+  const problems = error instanceof PanelError ? panelProblems(error.details) : []
+  const detail = error instanceof Error ? error.message : String(error)
+  return { title: panelErrorTitle(code, action), problems, detail }
 }
 
 function clockOf(iso: string): string {
@@ -154,105 +195,43 @@ function usedBy(routeName: string, layouts: readonly DocLayout[]): string {
     .join(' · ')
 }
 
-function fieldsOf(route: DocRoute): RouteFields {
-  return { provider: route.provider, model: route.model, effort: route.effort, family: route.family }
+/**
+ * Routes that can stand in for the given one: the same family, not waiting out
+ * peak, and never the route itself. A target the draft already holds stays
+ * listed even after its family moved, so Save can point at what is really written.
+ */
+function twinNames(route: DocRoute, routes: readonly DocRoute[]): string[] {
+  const names = routes
+    .filter(candidate =>
+      candidate.name !== route.name
+      && candidate.family === route.family
+      && candidate.peak !== 'wait')
+    .map(candidate => candidate.name)
+  const current = route.peak_target
+  if (current !== undefined && current !== route.name && !names.includes(current)
+    && routes.some(candidate => candidate.name === current)) {
+    names.unshift(current)
+  }
+  return names
 }
 
-/** A route row's identity fields: edited as one draft and written together. */
-function RouteIdentity({ route, editable, onSave }: {
-  readonly route: DocRoute
-  readonly editable: boolean
-  readonly onSave: (name: string, fields: RouteFields) => void
-}) {
-  const [draft, setDraft] = useState<RouteFields>(() => fieldsOf(route))
-  const [familyTouched, setFamilyTouched] = useState(false)
-  const [problem, setProblem] = useState<string | undefined>(undefined)
-
-  useEffect(() => {
-    setDraft(fieldsOf(route))
-    setFamilyTouched(false)
-    setProblem(undefined)
-  }, [route.name, route.provider, route.model, route.effort, route.family])
-
-  const dirty = (['provider', 'model', 'effort', 'family'] as const)
-    .some(field => draft[field] !== route[field])
-
-  function edit(field: keyof RouteFields, value: string): void {
-    setDraft(current => ({ ...current, [field]: value }))
-    if (field === 'family') setFamilyTouched(true)
-    setProblem(undefined)
-  }
-
-  function save(): void {
-    const refusal = routeEditProblem(fieldsOf(route), draft, familyTouched)
-    if (refusal !== undefined) {
-      setProblem(refusal)
-      return
-    }
-    onSave(route.name, {
-      provider: draft.provider.trim(),
-      model: draft.model.trim(),
-      effort: draft.effort.trim(),
-      family: draft.family.trim(),
-    })
-  }
-
+/** One refusal, in the operator's language: a headline, the named violations, and the raw detail. */
+function NoticeView({ notice }: { notice: Notice }): ReactElement {
   return (
-    <>
-      <td>
-        <input
-          className="ont-input wide"
-          size={Math.max(18, draft.provider.length + 2)}
-          value={draft.provider}
-          disabled={!editable}
-          aria-label={`провайдер маршрута ${route.name}`}
-          onChange={event => edit('provider', event.target.value)}
-        />
-      </td>
-      <td>
-        <input
-          className="ont-input wide"
-          size={Math.max(18, draft.model.length + 2)}
-          value={draft.model}
-          disabled={!editable}
-          aria-label={`модель маршрута ${route.name}`}
-          onChange={event => edit('model', event.target.value)}
-        />
-      </td>
-      <td>
-        <input
-          className="ont-input wide"
-          size={Math.max(14, draft.family.length + 2)}
-          value={draft.family}
-          disabled={!editable}
-          aria-label={`семейство маршрута ${route.name}`}
-          title="семейство не выводится из идентификатора модели: правь его вместе с провайдером и моделью"
-          onChange={event => edit('family', event.target.value)}
-        />
-      </td>
-      <td>
-        <input
-          className="ont-input sm"
-          size={Math.max(8, draft.effort.length + 2)}
-          value={draft.effort}
-          disabled={!editable}
-          aria-label={`уровень маршрута ${route.name}`}
-          onChange={event => edit('effort', event.target.value)}
-        />
-      </td>
-      <td className="ont-savecell">
-        <button
-          type="button"
-          className="ont-save"
-          disabled={!editable || !dirty}
-          aria-label={`сохранить маршрут ${route.name}`}
-          onClick={save}
-        >
-          сохранить
-        </button>
-        {problem !== undefined && <span className="ont-problem" role="alert">{problem}</span>}
-      </td>
-    </>
+    <div className="ont-banner error" role="alert">
+      <div className="ont-banner-title">{notice.title}</div>
+      {notice.problems.length > 0 && (
+        <ul className="ont-problems">
+          {notice.problems.map((problem, index) => <li key={`${index}:${problem}`}>{problem}</li>)}
+        </ul>
+      )}
+      {notice.detail !== undefined && (
+        <details className="ont-detail">
+          <summary>технические подробности</summary>
+          <pre>{notice.detail}</pre>
+        </details>
+      )}
+    </div>
   )
 }
 
@@ -262,14 +241,17 @@ function RouteIdentity({ route, editable, onSave }: {
  */
 export function LayoutsPage({ api }: LayoutsPageInjected) {
   const [snapshot, setSnapshot] = useState<PanelSnapshot | undefined>(undefined)
-  const [error, setError] = useState<Notice | undefined>(undefined)
-  const [notice, setNotice] = useState<Notice | undefined>(undefined)
+  const [editor, setEditor] = useState<Editor | undefined>(undefined)
+  const [readError, setReadError] = useState<Notice | undefined>(undefined)
+  const [saveError, setSaveError] = useState<Notice | undefined>(undefined)
   const [busy, setBusy] = useState(false)
-  const [tick, setTick] = useState(0)
+  const [savedAt, setSavedAt] = useState<string | undefined>(undefined)
   /** The layout whose purpose line is open for editing. */
   const [purposeEdit, setPurposeEdit] = useState<string | undefined>(undefined)
   const busyRef = useRef(false)
   const mounted = useRef(true)
+  /** When the last accepted write landed; a read that began before it is stale. */
+  const lastWrite = useRef(0)
 
   useEffect(() => {
     mounted.current = true
@@ -277,17 +259,24 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
     let timer: ReturnType<typeof setTimeout> | undefined
     const load = async (): Promise<void> => {
       if (busyRef.current) return
+      const startedAt = Date.now()
       try {
         const next = await api.read(controller.signal)
-        if (!mounted.current) return
+        if (!mounted.current || startedAt < lastWrite.current) return
         setSnapshot(next)
-        setError(undefined)
+        setReadError(undefined)
+        setEditor((current) => {
+          if (current === undefined) return editorOf(next)
+          // The file is unchanged: the draft and the counter both stay.
+          if (next.hash === current.hash) return current
+          // An external edit follows only into a clean draft; a draft with
+          // unsaved edits is never replaced under the operator's hands.
+          if (!sameDocument(current.draft, current.base)) return current
+          return editorOf(next)
+        })
       } catch (cause) {
         if (!mounted.current || controller.signal.aborted) return
-        // A broken layouts file must not leave the previous document on
-        // screen pretending to be current; a lost connection may.
-        if (cause instanceof PanelError && cause.code.startsWith('LAYOUTS_')) setSnapshot(undefined)
-        setError(errorOf(cause))
+        setReadError(noticeOf(cause, 'read'))
       }
     }
     const tickLoop = (): void => {
@@ -304,86 +293,127 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
     }
   }, [api])
 
-  async function commit(next: Doc, okText: string): Promise<void> {
-    if (snapshot === undefined || busyRef.current) return
+  async function save(): Promise<void> {
+    if (editor === undefined || busyRef.current) return
+    const next = writeable(editor.draft)
+    // The local rules stay client-side because only the panel knows what the
+    // operator touched; the schema checks everything else on the Host.
+    const problems = routeEditsProblem(editor.base.routes, next.routes, editor.familyTouched)
+    if (problems.length > 0) {
+      setSaveError({ title: 'Не сохранено: проверьте маршруты', problems })
+      return
+    }
     busyRef.current = true
     setBusy(true)
-    setNotice(undefined)
+    setSaveError(undefined)
+    setSavedAt(undefined)
     try {
-      const written = await api.write(next, snapshot.hash)
+      const written = await api.write(next, editor.hash)
       if (!mounted.current) return
+      lastWrite.current = Date.now()
       setSnapshot(written)
-      setError(undefined)
-      setNotice({ kind: 'ok', text: okText })
+      setEditor(editorOf(written))
+      setReadError(undefined)
+      setSavedAt(currentClock(written.now, written.displayZone))
     } catch (cause) {
       if (!mounted.current) return
-      setNotice(errorOf(cause))
-      setTick(value => value + 1)
+      setSaveError(noticeOf(cause, 'save'))
     } finally {
       busyRef.current = false
       if (mounted.current) setBusy(false)
     }
   }
 
-  const doc = snapshot === undefined ? undefined : cloneDoc(snapshot)
+  /** Apply one edit to a copy of the draft and drop the stale success state. */
+  function change(edit: (document: Doc) => void, familyOf?: string): void {
+    setEditor((current) => {
+      if (current === undefined) return current
+      const draft = clone(current.draft)
+      edit(draft)
+      return {
+        ...current,
+        draft,
+        familyTouched: familyOf === undefined
+          ? current.familyTouched
+          : new Set(current.familyTouched).add(familyOf),
+      }
+    })
+    setSaveError(undefined)
+    setSavedAt(undefined)
+  }
+
+  /** Drop the draft and take the freshly read file, the way out of a conflict. */
+  function reloadFile(): void {
+    if (snapshot === undefined) return
+    setEditor(editorOf(snapshot))
+    setReadError(undefined)
+    setSaveError(undefined)
+    setSavedAt(undefined)
+    setPurposeEdit(undefined)
+  }
+
+  const doc = editor?.draft
   const active = doc?.layouts.find(layout => layout.active)
   const routes = doc?.routes ?? []
   const editable = !busy && doc !== undefined && active !== undefined
+  const dirty = editor !== undefined && !sameDocument(editor.draft, editor.base)
+  /** The file moved on while the draft holds unapplied edits. */
+  const stale = editor !== undefined && snapshot !== undefined && snapshot.hash !== editor.hash
+  const baseActive = editor?.base.layouts.find(layout => layout.active)
+  const baseRoutes = editor?.base.routes ?? []
 
-  function mutate(change: (document: Doc, layout: DocLayout) => void, okText: string): void {
-    if (doc === undefined || active === undefined) return
-    const next: Doc = JSON.parse(JSON.stringify(doc)) as Doc
-    const layout = next.layouts.find(candidate => candidate.active)
-    if (layout === undefined) return
-    change(next, layout)
-    void commit(next, okText)
-  }
+  useEffect(() => {
+    if (!dirty) return undefined
+    const leaving = (event: BeforeUnloadEvent): void => {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', leaving)
+    return () => window.removeEventListener('beforeunload', leaving)
+  }, [dirty])
 
   function activateLayout(name: string): void {
-    if (doc === undefined || snapshot === undefined || active?.name === name) return
-    const next: Doc = JSON.parse(JSON.stringify(doc)) as Doc
-    for (const layout of next.layouts) layout.active = layout.name === name
-    void commit(next, `раскладка «${name}» активна`)
+    if (active?.name === name) return
+    change((document) => {
+      for (const layout of document.layouts) layout.active = layout.name === name
+    })
   }
 
   function setRoleRoute(role: string, value: string): void {
-    mutate((_document, layout) => {
-      layout.roles[role] = value === '__none__' ? null : value
-    }, `маршрут роли «${role}» сохранён`)
+    change((document) => {
+      const layout = document.layouts.find(candidate => candidate.active)
+      if (layout !== undefined) layout.roles[role] = value === '__none__' ? null : value
+    })
   }
 
-  /** The layout's "when to choose" line: an empty value drops the key. */
-  function savePurpose(layoutName: string, value: string): void {
-    const layout = doc?.layouts.find(candidate => candidate.name === layoutName)
-    if (layout === undefined || doc === undefined) return
-    const next = value.trim()
-    if ((layout.purpose ?? '') === next) return
-    const copy: Doc = JSON.parse(JSON.stringify(doc)) as Doc
-    const target = copy.layouts.find(candidate => candidate.name === layoutName)
-    if (target === undefined) return
-    if (next === '') delete target.purpose
-    else target.purpose = next
-    void commit(copy, next === ''
-      ? `назначение раскладки «${layoutName}» очищено`
-      : `назначение раскладки «${layoutName}» сохранено`)
+  function setPurpose(layoutName: string, value: string): void {
+    change((document) => {
+      const layout = document.layouts.find(candidate => candidate.name === layoutName)
+      if (layout !== undefined) layout.purpose = value
+    })
   }
 
-  function saveRoute(routeName: string, fields: RouteFields): void {
-    const route = routes.find(candidate => candidate.name === routeName)
-    if (route === undefined) return
-    if ((['provider', 'model', 'effort', 'family'] as const).every(field => route[field] === fields[field])) return
-    mutate((document) => {
-      const target = document.routes.find(candidate => candidate.name === routeName)
-      if (target === undefined) return
-      target.provider = fields.provider
-      target.model = fields.model
-      target.effort = fields.effort
-      target.family = fields.family
-    }, `маршрут «${routeName}» сохранён`)
+  /** Escape while editing a purpose: put back the value the file has. */
+  function revertPurpose(layoutName: string): void {
+    if (editor === undefined) return
+    const saved = editor.base.layouts.find(layout => layout.name === layoutName)
+    change((document) => {
+      const layout = document.layouts.find(candidate => candidate.name === layoutName)
+      if (layout === undefined) return
+      if (saved?.purpose === undefined) delete layout.purpose
+      else layout.purpose = saved.purpose
+    })
+  }
+
+  function setRouteField(routeName: string, field: keyof RouteFields, value: string): void {
+    change((document) => {
+      const route = document.routes.find(candidate => candidate.name === routeName)
+      if (route !== undefined) route[field] = value
+    }, field === 'family' ? routeName : undefined)
   }
 
   function setPeak(routeName: string, value: string): void {
-    mutate((document) => {
+    change((document) => {
       const route = document.routes.find(candidate => candidate.name === routeName)
       if (route === undefined) return
       route.peak = value
@@ -397,27 +427,31 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
         && candidate.peak !== 'wait')
       if (sameFamily !== undefined) route.peak_target = sameFamily.name
       else delete route.peak_target
-    }, `пик маршрута «${routeName}» сохранён`)
+    })
   }
 
   function setPeakTarget(routeName: string, target: string): void {
-    mutate((document) => {
+    change((document) => {
       const route = document.routes.find(candidate => candidate.name === routeName)
-      if (route !== undefined) route.peak_target = target
-    }, `пиковый двойник «${routeName}» сохранён`)
+      if (route === undefined) return
+      if (target === '') delete route.peak_target
+      else route.peak_target = target
+    })
   }
 
   function addPool(routeName: string): void {
     if (routeName === '') return
-    mutate((_document, layout) => {
-      if (!layout.pool.includes(routeName)) layout.pool.push(routeName)
-    }, `маршрут «${routeName}» добавлен в пул`)
+    change((document) => {
+      const layout = document.layouts.find(candidate => candidate.active)
+      if (layout !== undefined && !layout.pool.includes(routeName)) layout.pool.push(routeName)
+    })
   }
 
   function removePool(index: number): void {
-    mutate((_document, layout) => {
-      layout.pool.splice(index, 1)
-    }, 'маршрут убран из пула')
+    change((document) => {
+      const layout = document.layouts.find(candidate => candidate.active)
+      if (layout !== undefined) layout.pool.splice(index, 1)
+    })
   }
 
   const poolFamilies = new Set((active?.pool ?? [])
@@ -438,8 +472,8 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
           <h1>Раскладки Онтошип</h1>
           <span className="ont-crumb">OntoShip · машинные настройки</span>
           <span className="ont-clock">
-            {snapshot === undefined
-              ? 'нет данных'
+            {snapshot === undefined || readError !== undefined
+              ? 'нет свежих данных'
               : (
                 <>
                   <span className={`ont-dot${snapshot.activePeak === null ? '' : ' peak'}`} />
@@ -449,37 +483,26 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
           </span>
         </div>
 
-        {error !== undefined && (
-          <div className="ont-banner error" role="alert">
-            {error.code !== undefined && <span className="code">[{error.code}] </span>}
-            <span className="ont-error-text">{error.text}</span>
-          </div>
-        )}
-        {notice !== undefined && (
-          <div className={`ont-banner ${notice.kind}`} role="status" aria-live="polite">
-            {notice.code !== undefined && <span className="code">[{notice.code}] </span>}
-            <span className="ont-error-text">{notice.text}</span>
-          </div>
-        )}
+        {readError !== undefined && <NoticeView notice={readError} />}
 
-        {snapshot === undefined
-          ? <div className="ont-empty">{error === undefined ? 'загрузка раскладок…' : 'раскладки не прочитаны — см. ошибку выше'}</div>
+        {doc === undefined
+          ? <div className="ont-empty">{readError === undefined ? 'загрузка раскладок…' : 'раскладки не открыты — см. ошибку выше'}</div>
           : (
             <>
               <div className="ont-grid">
                 <div className="ont-card">
                   <h2>Раскладки Онтошип</h2>
                   <div className="ont-presets">
-                    {snapshot.document.layouts.map(layout => (
+                    {doc.layouts.map(layout => (
                       <div
-                        key={`${layout.name}:${snapshot.hash}:${tick}`}
+                        key={layout.name}
                         className={`ont-preset${layout.active ? ' active' : ''}`}
                       >
                         <button
                           type="button"
                           className="ont-preset-head"
                           aria-pressed={layout.active}
-                          disabled={busy}
+                          disabled={!editable}
                           onClick={() => activateLayout(layout.name)}
                         >
                           <span className="mark" />
@@ -493,15 +516,13 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                               aria-label={`назначение раскладки ${layout.name}`}
                               rows={2}
                               autoFocus
-                              defaultValue={layout.purpose ?? ''}
-                              onBlur={(event) => {
-                                setPurposeEdit(undefined)
-                                savePurpose(layout.name, event.target.value)
-                              }}
+                              value={layout.purpose ?? ''}
+                              onChange={event => setPurpose(layout.name, event.target.value)}
+                              onBlur={() => setPurposeEdit(undefined)}
                               onKeyDown={(event) => {
                                 if (event.key === 'Escape') {
-                                  event.currentTarget.value = layout.purpose ?? ''
-                                  event.currentTarget.blur()
+                                  revertPurpose(layout.name)
+                                  setPurposeEdit(undefined)
                                 } else if (event.key === 'Enter' && !event.shiftKey) {
                                   event.preventDefault()
                                   event.currentTarget.blur()
@@ -512,12 +533,12 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                           : (
                             <button
                               type="button"
-                              className={`ont-purpose${layout.purpose === undefined ? ' empty' : ''}`}
+                              className={`ont-purpose${(layout.purpose ?? '') === '' ? ' empty' : ''}`}
                               aria-label={`назначение раскладки ${layout.name}: изменить`}
                               disabled={!editable}
                               onClick={() => setPurposeEdit(layout.name)}
                             >
-                              {layout.purpose ?? 'назначение: когда выбирать'}
+                              {(layout.purpose ?? '') === '' ? 'назначение: когда выбирать' : layout.purpose}
                             </button>
                           )}
                       </div>
@@ -536,7 +557,7 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                         {Object.keys(active?.roles ?? {}).sort().map(role => {
                           const routeName = active?.roles[role] ?? null
                           return (
-                            <tr key={`${role}:${snapshot.hash}:${tick}`}>
+                            <tr key={role}>
                               <td className="ont-role">{role}</td>
                               <td>
                                 <select
@@ -553,7 +574,11 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                                 </select>
                               </td>
                               <td className="ont-lvl">{routeLevel(routeName, routes)}</td>
-                              <td className="ont-now">{roleRoute(routeName, routes, snapshot.activePeak)}</td>
+                              <td className="ont-now" title="как записано в файле сейчас">
+                                {snapshot === undefined
+                                  ? ''
+                                  : roleRoute(baseActive?.roles[role] ?? null, baseRoutes, snapshot.activePeak)}
+                              </td>
                             </tr>
                           )
                         })}
@@ -568,7 +593,7 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                         в пул не годится: в окно пика роль на нём не стартовала бы.
                       </Hint>
                       {(active?.pool ?? []).map((name, index) => (
-                        <span className="ont-chip" key={`${name}:${index}:${snapshot.hash}`}>
+                        <span className="ont-chip" key={`${name}:${index}`}>
                           {name}
                           <button
                             type="button"
@@ -604,58 +629,139 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                   <thead>
                     <tr>
                       <th>Имя</th><th>Провайдер</th><th>Модель</th><th>Семейство</th>
-                      <th>Уровень</th><th /><th>В пик</th><th />
+                      <th>Уровень</th><th>В пик</th><th />
                     </tr>
                   </thead>
                   <tbody>
-                    {routes.map(route => (
-                      <tr key={`${route.name}:${snapshot.hash}:${tick}`}>
-                        <td>
-                          <span className="ont-mono ont-rname">{route.name}</span>
-                          <span className="ont-rused">{usedBy(route.name, doc?.layouts ?? [])}</span>
-                        </td>
-                        <RouteIdentity route={route} editable={editable} onSave={saveRoute} />
-                        <td>
-                          <select
-                            className="ont-select sm"
-                            aria-label={`пик маршрута ${route.name}`}
-                            value={route.peak}
-                            disabled={!editable}
-                            onChange={event => setPeak(route.name, event.target.value)}
-                          >
-                            <option value="normal">как обычно</option>
-                            <option value="route">→ маршрут</option>
-                            <option value="wait">переждать</option>
-                          </select>
-                        </td>
-                        <td>
-                          {route.peak === 'route' && (
+                    {routes.map(route => {
+                      const twins = twinNames(route, routes)
+                      return (
+                        <tr key={route.name}>
+                          <td>
+                            <span className="ont-mono ont-rname">{route.name}</span>
+                            <span className="ont-rused">{usedBy(route.name, doc.layouts)}</span>
+                          </td>
+                          <td>
+                            <input
+                              className="ont-input wide"
+                              size={Math.max(18, route.provider.length + 2)}
+                              value={route.provider}
+                              disabled={!editable}
+                              aria-label={`провайдер маршрута ${route.name}`}
+                              onChange={event => setRouteField(route.name, 'provider', event.target.value)}
+                            />
+                          </td>
+                          <td>
+                            <input
+                              className="ont-input wide"
+                              size={Math.max(18, route.model.length + 2)}
+                              value={route.model}
+                              disabled={!editable}
+                              aria-label={`модель маршрута ${route.name}`}
+                              onChange={event => setRouteField(route.name, 'model', event.target.value)}
+                            />
+                          </td>
+                          <td>
+                            <input
+                              className="ont-input wide"
+                              size={Math.max(14, route.family.length + 2)}
+                              value={route.family}
+                              disabled={!editable}
+                              aria-label={`семейство маршрута ${route.name}`}
+                              title="семейство не выводится из идентификатора модели: меняйте его вместе с провайдером и моделью"
+                              onChange={event => setRouteField(route.name, 'family', event.target.value)}
+                            />
+                          </td>
+                          <td>
+                            <input
+                              className="ont-input sm"
+                              size={Math.max(8, route.effort.length + 2)}
+                              value={route.effort}
+                              disabled={!editable}
+                              aria-label={`уровень маршрута ${route.name}`}
+                              onChange={event => setRouteField(route.name, 'effort', event.target.value)}
+                            />
+                          </td>
+                          <td>
                             <select
                               className="ont-select sm"
-                              aria-label={`пиковый двойник ${route.name}`}
-                              value={route.peak_target ?? ''}
+                              aria-label={`пик маршрута ${route.name}`}
+                              value={route.peak}
                               disabled={!editable}
-                              onChange={event => setPeakTarget(route.name, event.target.value)}
+                              onChange={event => setPeak(route.name, event.target.value)}
                             >
-                              <option value="">— двойник —</option>
-                              {routes
-                                .filter(candidate => candidate.family === route.family && candidate.peak !== 'wait')
-                                .map(candidate => (
-                                  <option key={candidate.name} value={candidate.name}>{candidate.name}</option>
-                                ))}
+                              <option value="normal">как обычно</option>
+                              <option value="route">→ маршрут</option>
+                              <option value="wait">переждать</option>
                             </select>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
+                          </td>
+                          <td>
+                            {route.peak === 'route' && (
+                              <select
+                                className="ont-select sm"
+                                aria-label={`пиковый двойник ${route.name}`}
+                                value={route.peak_target ?? ''}
+                                disabled={!editable || twins.length === 0}
+                                title={twins.length === 0
+                                  ? 'нет другого маршрута того же семейства — верните «как обычно»'
+                                  : undefined}
+                                onChange={event => setPeakTarget(route.name, event.target.value)}
+                              >
+                                <option value="">— двойник —</option>
+                                {twins.map(name => <option key={name} value={name}>{name}</option>)}
+                              </select>
+                            )}
+                          </td>
+                        </tr>
+                      )
+                    })}
                   </tbody>
                 </table>
               </div>
 
               <div className="ont-foot">
                 <span>Пик:</span>
-                <span className="w">{snapshot.peakText}</span>
+                <span className="w">{snapshot?.peakText ?? '—'}</span>
                 <span className="tail">Изменения применяются к следующему спавну · текущие прогоны не переключаются</span>
+              </div>
+
+              <div className="ont-actions">
+                <div className="ont-savebox">
+                  {saveError !== undefined && <NoticeView notice={saveError} />}
+                  <div className="ont-savebar">
+                    <span className={`ont-dirty${dirty || readError !== undefined || stale ? ' on' : ''}`} aria-live="polite">
+                      {busy
+                        ? 'сохраняю…'
+                        : readError !== undefined
+                          ? 'файл не прочитан — сохранение недоступно'
+                          : stale
+                            ? 'файл изменился снаружи — черновик не обновлён'
+                            : dirty
+                              ? 'есть несохранённые правки'
+                              : savedAt === undefined ? 'изменений нет' : `сохранено в ${savedAt}`}
+                    </span>
+                    {stale && (
+                      <button
+                        type="button"
+                        className="ont-second"
+                        aria-label="перечитать файл и отбросить черновик"
+                        title="черновик будет отброшен"
+                        onClick={reloadFile}
+                      >
+                        Перечитать файл
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="ont-cta"
+                      disabled={!editable || !dirty || busy || readError !== undefined}
+                      aria-label="сохранить раскладки"
+                      onClick={() => void save()}
+                    >
+                      Сохранить
+                    </button>
+                  </div>
+                </div>
               </div>
             </>
           )}

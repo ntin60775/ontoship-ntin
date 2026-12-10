@@ -18,19 +18,22 @@ export interface ConnectionLike {
   }
 }
 
-/** A refused call, carrying the Host's stable code and message. */
+/** A refused call, carrying the Host's stable code, message and details. */
 export class PanelError extends Error {
   readonly code: string
+  /** Structured facts of the refusal, such as the schema's violation sentences. */
+  readonly details: unknown
 
-  constructor(code: string, message: string) {
+  constructor(code: string, message: string, details?: unknown) {
     super(message)
     this.name = 'PanelError'
     this.code = code
+    this.details = details
   }
 }
 
 function unwrap<T>(result: Awaited<ReturnType<ConnectionLike['rpc']['call']>>): T {
-  if (!result.ok) throw new PanelError(result.error.code, result.error.message)
+  if (!result.ok) throw new PanelError(result.error.code, result.error.message, result.error.details)
   return result.value as T
 }
 
@@ -50,6 +53,9 @@ export function createPanelApi(connection: ConnectionLike): PanelApi {
       return unwrap<PanelSnapshot>(await connection.rpc.call(PANEL_CHANNEL, PANEL_READ, {}, signal))
     },
     async write(document, expectedHash, signal) {
+      if (connection.state.getSnapshot() !== 'connected') {
+        throw new PanelError('PANEL_OFFLINE', 'нет соединения с хостом DSH')
+      }
       return unwrap<PanelSnapshot>(
         await connection.rpc.call(PANEL_CHANNEL, PANEL_WRITE, { document, expectedHash }, signal),
       )

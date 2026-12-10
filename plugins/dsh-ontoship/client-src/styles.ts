@@ -8,7 +8,8 @@ export const PANEL_CSS = `
   font: 13px/1.45 "Inter", "Segoe UI", system-ui, sans-serif;
 }
 .ont-panel * { box-sizing: border-box; }
-.ont-shell { width: 100%; max-width: none; margin: 0; padding: 20px 24px 28px; }
+.ont-shell { width: 100%; max-width: none; margin: 0; padding: 20px 24px 28px;
+  display: flex; flex-direction: column; min-height: 100%; }
 .ont-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 14px; }
 .ont-head h1 { font-size: 16px; font-weight: 600; margin: 0; letter-spacing: .2px; }
 .ont-crumb { color: var(--dsw-alias-label-tertiary); font-size: 12px; }
@@ -90,14 +91,6 @@ textarea.ont-purpose { resize: vertical; min-height: 46px; color: var(--dsw-alia
   background: transparent; border: 1px dashed var(--dsw-alias-border-l2); border-radius: 999px;
   padding: 3px 10px; cursor: pointer; }
 .ont-add:hover { color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-brand-primary); }
-.ont-savecell { white-space: nowrap; }
-.ont-save { font: inherit; font-size: 11.5px; color: var(--dsw-alias-label-secondary);
-  background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l2);
-  border-radius: 6px; padding: 4px 8px; cursor: pointer; }
-.ont-save:hover:not(:disabled) { color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-brand-primary); }
-.ont-save:disabled { opacity: .45; cursor: default; }
-.ont-problem { display: block; max-width: 230px; margin-top: 3px; white-space: normal;
-  color: var(--dsw-alias-state-error-primary); font-size: 10.5px; }
 .ont-mono { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 11.5px; }
 .ont-rname { font-weight: 500; white-space: nowrap; }
 .ont-rused { display: block; color: var(--dsw-alias-label-tertiary); font-size: 10.5px; margin-top: 2px; }
@@ -111,10 +104,37 @@ textarea.ont-purpose { resize: vertical; min-height: 46px; color: var(--dsw-alia
 .ont-banner { margin-bottom: 12px; padding: 9px 12px; border-radius: 8px; font-size: 12px;
   border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1); }
 .ont-banner.error { border-color: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-state-error-primary); }
-.ont-banner.ok { border-color: var(--dsw-alias-state-success-primary); }
-.ont-banner .code { font-family: ui-monospace, monospace; font-size: 11px; opacity: .8; }
+.ont-banner-title { font-weight: 600; }
+.ont-problems { margin: 7px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px;
+  color: var(--dsw-alias-label-primary); }
+.ont-detail { margin-top: 7px; }
+.ont-detail summary { cursor: pointer; color: var(--dsw-alias-label-tertiary); font-size: 11px; }
+.ont-detail pre { margin: 6px 0 0; white-space: pre-wrap; font-family: ui-monospace, monospace;
+  font-size: 11px; line-height: 1.5; color: var(--dsw-alias-label-secondary); }
+.ont-actions { position: sticky; bottom: 0; z-index: 20; display: flex; justify-content: flex-end;
+  margin-top: auto; padding: 18px 0 6px;
+  background: linear-gradient(to top, var(--dsw-alias-bg-base) 70%, transparent); }
+.ont-savebox { display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+  width: min(760px, 100%); }
+.ont-savebox .ont-banner { margin: 0; max-height: 240px; overflow: auto; }
+.ont-savebar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.ont-dirty { color: var(--dsw-alias-label-tertiary); font-size: 12px; margin-right: auto; }
+.ont-dirty.on { color: var(--dsw-alias-state-warn-label); }
+.ont-second { font: inherit; font-size: 12px; color: var(--dsw-alias-label-secondary);
+  background: transparent; border: 1px solid var(--dsw-alias-border-l2); border-radius: 7px;
+  padding: 6px 12px; cursor: pointer; }
+.ont-second:hover { color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-brand-primary); }
+.ont-second:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+.ont-cta { font: inherit; font-size: 12.5px; font-weight: 500; line-height: 1.2;
+  color: var(--dsw-alias-label-primary-foreground); background: var(--dsw-alias-button-primary-fill);
+  border: 1px solid var(--dsw-alias-button-primary-fill); border-radius: 7px;
+  padding: 7px 18px; cursor: pointer; }
+.ont-cta:hover:not(:disabled) { background: var(--dsw-alias-button-primary-hover);
+  border-color: var(--dsw-alias-button-primary-hover); }
+.ont-cta:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+.ont-cta:disabled { color: var(--dsw-alias-label-secondary); background: var(--dsw-alias-bg-layer-2);
+  border-color: var(--dsw-alias-border-l2); opacity: 1; cursor: default; }
 .ont-empty { padding: 16px; color: var(--dsw-alias-label-secondary); font-size: 12px; }
-.ont-error-text { white-space: pre-wrap; }
 @media (max-width: 900px) {
   .ont-grid { grid-template-columns: 1fr; }
   .ont-shell { padding: 16px; }
