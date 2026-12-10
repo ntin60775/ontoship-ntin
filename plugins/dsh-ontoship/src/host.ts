@@ -223,7 +223,11 @@ export function apply(ctx: HostContext, config: Config = {}): void {
   // The browser panel reaches the same loader through one authenticated
   // channel; both endpoints return the panel read model, so the browser never
   // parses or writes the file itself.
-  ctx.inject(['connection'], (scope) => {
+  //
+  // `webServer` is declared together with `connection` on purpose: the channel
+  // route is mounted on the web server, so registering it before that service
+  // exists leaves the panel without a route until the plugin is re-activated.
+  ctx.inject(['connection', 'webServer'], (scope) => {
     const connection = scope.get('connection') as HostConnection | undefined
     if (connection === undefined) return
     connection.rpc.handle(PANEL_CHANNEL, async (endpoint, payload, _signal, peer) => {
