@@ -313,7 +313,7 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
             <>
               <div className="ont-grid">
                 <div className="ont-card">
-                  <h2>Пресеты</h2>
+                  <h2>Раскладки</h2>
                   <div className="ont-presets">
                     {snapshot.document.layouts.map(layout => (
                       <button
@@ -340,7 +340,7 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                 <div className="ont-right">
                   <div className="ont-card">
                     <h2>
-                      Роли пресета «{active?.name ?? '—'}»
+                      Роли раскладки «{active?.name ?? '—'}»
                       <span className="cnt">{Object.keys(active?.roles ?? {}).length} ролей</span>
                     </h2>
                     <table className="ont-table">
@@ -407,7 +407,7 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
 
               <div className="ont-card" style={{ marginTop: '14px' }}>
                 <h2>
-                  Маршруты · редактируются здесь и живут во всех пресетах
+                  Маршруты · редактируются здесь и живут во всех раскладках
                   <span className="cnt">{routes.length}</span>
                 </h2>
                 <table className="ont-table">

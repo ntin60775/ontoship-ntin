@@ -376,7 +376,7 @@ function LayoutsPage({ api }) {
       snapshot === void 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ont-empty", children: error === void 0 ? "\u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043E\u043A\u2026" : "\u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438 \u043D\u0435 \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u044B \u2014 \u0441\u043C. \u043E\u0448\u0438\u0431\u043A\u0443 \u0432\u044B\u0448\u0435" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-grid", children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-card", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "\u041F\u0440\u0435\u0441\u0435\u0442\u044B" }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "\u0420\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438" }),
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ont-presets", children: snapshot.document.layouts.map((layout) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
               "button",
               {
@@ -405,7 +405,7 @@ function LayoutsPage({ api }) {
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ont-right", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-card", children: [
             /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", { children: [
-              "\u0420\u043E\u043B\u0438 \u043F\u0440\u0435\u0441\u0435\u0442\u0430 \xAB",
+              "\u0420\u043E\u043B\u0438 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438 \xAB",
               active?.name ?? "\u2014",
               "\xBB",
               /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "cnt", children: [
@@ -478,7 +478,7 @@ function LayoutsPage({ api }) {
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-card", style: { marginTop: "14px" }, children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", { children: [
-            "\u041C\u0430\u0440\u0448\u0440\u0443\u0442\u044B \xB7 \u0440\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u0443\u044E\u0442\u0441\u044F \u0437\u0434\u0435\u0441\u044C \u0438 \u0436\u0438\u0432\u0443\u0442 \u0432\u043E \u0432\u0441\u0435\u0445 \u043F\u0440\u0435\u0441\u0435\u0442\u0430\u0445",
+            "\u041C\u0430\u0440\u0448\u0440\u0443\u0442\u044B \xB7 \u0440\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u0443\u044E\u0442\u0441\u044F \u0437\u0434\u0435\u0441\u044C \u0438 \u0436\u0438\u0432\u0443\u0442 \u0432\u043E \u0432\u0441\u0435\u0445 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0430\u0445",
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "cnt", children: routes.length })
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", { className: "ont-table", children: [
