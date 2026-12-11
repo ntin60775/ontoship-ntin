@@ -457,13 +457,7 @@ function checkTwinFamilies(routes: readonly Route[], map: Map<string, Route>, v:
   }
 }
 
-/**
- * The role-set invariant (Г2): every role declared in at least one layout of
- * the file is declared in every layout. The union is taken over the normalized
- * layouts, so the comparison is by keys and a role declared with `null` (an
- * explicitly uncovered role) counts as declared. One violation per missing
- * layout/role pair.
- */
+/** One violation per (layout, missing role) pair. */
 function checkRoleSets(layouts: readonly Layout[], v: Violations): void {
   const declared = new Set<string>()
   for (const layout of layouts) {

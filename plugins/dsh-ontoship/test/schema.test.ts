@@ -1,7 +1,13 @@
 /**
- * К2.1 (Г3): the layout schema refuses a one-route pool, a duplicated family,
- * a pool route that waits out peak and a peak window that collapses the pool
- * onto one family; the chairman is the `critic` role.
+spec: docs/plans/delegation-roles.md#Г2 — the role set is identical in every layout of the file
+*/
+
+/**
+ * К2.1 (Г2): the layout schema refuses a file whose layouts carry different
+ * role sets and names the layout and the role. It keeps the earlier checks:
+ * a one-route pool, a duplicated family, a pool route that waits out peak, a
+ * peak window that collapses the pool onto one family, and the chairman
+ * `critic` role. К2.3 guards the shared fixture's own role set.
  */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -135,14 +141,23 @@ test('the chairman role cannot be left without a route', () => {
   assert.match(error.message, /is the chairman role and cannot be left without a route/)
 })
 
-test('a layout that drops a role another layout declares is refused by layout and role', () => {
-  // The fixture declares the same six roles in every layout.
-  const homogeneous = validateLayouts(validLayouts())
-  const roles = Object.keys(homogeneous.layouts[0]!.roles).sort()
+test('the shared fixture declares the same six roles in every layout (К2.3)', () => {
+  // К2.3 (Г2): the fixture itself satisfies the invariant every schema test leans on.
+  const parsed = validateLayouts(validLayouts())
+  const roles = Object.keys(parsed.layouts[0]!.roles).sort()
   assert.equal(roles.length, 6)
-  for (const layout of homogeneous.layouts) {
+  for (const layout of parsed.layouts) {
     assert.deepEqual(Object.keys(layout.roles).sort(), roles, `layout ${layout.name} must carry the same roles`)
   }
+})
+
+test('a layout that drops a role another layout declares is refused by layout and role', () => {
+  // Precondition only: the fixture declares the role we drop from the other
+  // layout, so the deletion is exactly the divergence the invariant forbids.
+  assert.ok(
+    Object.hasOwn(layouts(validLayouts())[0]!.roles as Record<string, unknown>, 'reviewer-spec'),
+    'precondition: the fixture declares reviewer-spec',
+  )
 
   const error = refusal((document) => {
     delete (layouts(document)[1]!.roles as Record<string, unknown>)['reviewer-spec']
@@ -161,6 +176,9 @@ test('a layout that drops a role another layout declares is refused by layout an
 })
 
 test('a role declared with null counts as declared, since the set is compared by keys', () => {
+  // Г2: «Файл, в одной из раскладок которого нет роли из объединения ролей
+  // этого файла, отвергается». `null` — объявленная роль без маршрута,
+  // поэтому набор сравнивается по ключам, а не по значениям.
   const document = validLayouts()
   ;(layouts(document)[0]!.roles as Record<string, unknown>).worker = null
   ;(layouts(document)[1]!.roles as Record<string, unknown>).worker = null

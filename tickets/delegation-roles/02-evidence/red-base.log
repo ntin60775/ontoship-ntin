@@ -1,0 +1,83 @@
+# дата: 2026-12-11
+# база: bbc9d23d6b8fc44d045db6fefd63ac292fe9932b (src/schema.ts — базовый)
+# ветка: ship-02-schema-invariant
+# HEAD: a4dadd3e1eee49a0be3bb763c44f32be0513c288 (новые тесты тикета; коммит fix ещё не сделан)
+# состав: копия дерева базы в /tmp + новые test/helpers.ts, test/schema.test.ts, test/panel-write.test.ts
+# копия: /tmp/t02-red-base.l7ko1F (рабочее дерево не менялось)
+# вне фильтра: строка «a layout drops a role» таблицы путей сохранения — на базе тоже
+#   красна (Missing expected exception); её проверка — зелёный полный npm-набор.
+
+$ red=$(mktemp -d /tmp/t02-red-base.XXXXXX)
+$ git archive bbc9d23d6b8fc44d045db6fefd63ac292fe9932b | tar -x -C "$red"
+$ cp plugins/dsh-ontoship/test/helpers.ts plugins/dsh-ontoship/test/schema.test.ts plugins/dsh-ontoship/test/panel-write.test.ts "$red/plugins/dsh-ontoship/test/"
+$ ln -s /home/prog7/home/dev/contrib/forks/ontoship-ntin/plugins/dsh-ontoship/node_modules "$red/plugins/dsh-ontoship/node_modules"
+$ cd "$red/plugins/dsh-ontoship"
+$ node --test --test-reporter=spec --test-name-pattern='(a layout that drops a role another layout declares|a role declared with null counts|a file whose layouts differ in role sets)' test/schema.test.ts test/panel-write.test.ts
+
+✖ a file whose layouts differ in role sets is refused, then fixed by hand and read again (45.53125ms)
+✖ a layout that drops a role another layout declares is refused by layout and role (17.823167ms)
+✖ a role declared with null counts as declared, since the set is compared by keys (1.037547ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 195.31681
+
+✖ failing tests:
+
+test at test/panel-write.test.ts:342:1
+✖ a file whose layouts differ in role sets is refused, then fixed by hand and read again (45.53125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///tmp/t02-red-base.l7ko1F/plugins/dsh-ontoship/test/panel-write.test.ts:357:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/schema.test.ts:154:1
+✖ a layout that drops a role another layout declares is refused by layout and role (17.823167ms)
+  AssertionError [ERR_ASSERTION]: expected the schema to refuse the document
+      at refusal (file:///tmp/t02-red-base.l7ko1F/plugins/dsh-ontoship/test/schema.test.ts:40:10)
+      at TestContext.<anonymous> (file:///tmp/t02-red-base.l7ko1F/plugins/dsh-ontoship/test/schema.test.ts:162:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/schema.test.ts:178:1
+✖ a role declared with null counts as declared, since the set is compared by keys (1.037547ms)
+  AssertionError [ERR_ASSERTION]: expected the schema to refuse the document
+      at refusal (file:///tmp/t02-red-base.l7ko1F/plugins/dsh-ontoship/test/schema.test.ts:40:10)
+      at TestContext.<anonymous> (file:///tmp/t02-red-base.l7ko1F/plugins/dsh-ontoship/test/schema.test.ts:187:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+exit: 1

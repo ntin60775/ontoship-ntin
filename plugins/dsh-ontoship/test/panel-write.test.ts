@@ -1,7 +1,14 @@
 /**
- * К3.2 (Г6): the panel's write path validates with the plugin schema, stages a
- * complete temporary file and renames it over `layouts.yaml`. A refused or
- * failed write never leaves half a document, and an edit during an open batch
+spec: docs/plans/delegation-roles.md#Г2 — the role set is identical in every layout of the file
+*/
+
+/**
+ * К2.2 (Г2): the panel's read model refuses a file whose layouts carry
+ * different role sets, names the layout and the role, and does not present the
+ * broken document as open; a manual fix reopens it. The write path of the
+ * earlier unit stays guarded: it validates with the plugin schema, stages a
+ * complete temporary file and renames it over `layouts.yaml`, so a refused or
+ * failed write never leaves half a document and an edit during an open batch
  * does not touch the batch that `spawn_role` pinned.
  */
 import assert from 'node:assert/strict'
@@ -393,8 +400,15 @@ test('a file whose layouts differ in role sets is refused, then fixed by hand an
   assert.equal(snapshot.layout, 'fresh')
   const fixedCrisis = snapshot.document.layouts.find(layout => layout.name === 'crisis')
   assert.equal(fixedCrisis?.roles.mechanic, 'cash')
-  const roleSets = snapshot.document.layouts.map(layout => Object.keys(layout.roles).sort())
-  assert.deepEqual(roleSets[0], roleSets[1])
+  // The example carries these nine roles in every layout; compare with the
+  // literal, not with another layout's output.
+  const exampleRoles = [
+    'critic', 'curator', 'mechanic', 'reviewer-code', 'reviewer-kb',
+    'reviewer-spec', 'reviewer-tests', 'scout', 'worker',
+  ]
+  for (const layout of snapshot.document.layouts) {
+    assert.deepEqual(Object.keys(layout.roles).sort(), exampleRoles, `layout ${layout.name} must carry the example's roles`)
+  }
 })
 
 /**
@@ -851,6 +865,7 @@ test('the save path refuses every invalid document and writes no byte', (t) => {
     ['duplicate layout name', (document) => { layout(document, 1).name = layout(document, 0).name }],
     ['no critic', (document) => { delete roles(document).critic }],
     ['critic without a route', (document) => { roles(document).critic = null }],
+    ['a layout drops a role', (document) => { delete roles(document, 1)['reviewer-spec'] }],
     ['unknown role route', (document) => { roles(document).curator = 'ghost' }],
     ['unknown pool route', (document) => { pool(document).push('ghost') }],
     ['pool of one', (document) => { layout(document).pool = ['q38'] }],

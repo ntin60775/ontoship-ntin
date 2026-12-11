@@ -1,11 +1,18 @@
 # дата: 2026-12-11
 # база: bbc9d23d6b8fc44d045db6fefd63ac292fe9932b
 # ветка: ship-02-schema-invariant
-# HEAD: bbc9d23d6b8fc44d045db6fefd63ac292fe9932b (база ветки; прогон на дереве с правками тикета до коммита)
+# HEAD: a4dadd3e1eee49a0be3bb763c44f32be0513c288 (коммит тикета; прогон на дереве с правками разбора ревью до коммита fix)
 # состав: набор ролей двух раскладок validLayouts(); полный npm-набор зелёный
 
-$ (cd plugins/dsh-ontoship && node --input-type=module -e "<скрипт>")
-# скрипт: validLayouts(); печатает ключи roles каждой раскладки и их совпадение
+$ cd plugins/dsh-ontoship && node --input-type=module -e '
+import { validLayouts } from "./test/helpers.ts"
+const doc = validLayouts()
+const sets = doc.layouts.map((layout) => [layout.name, Object.keys(layout.roles).sort()])
+for (const [name, roles] of sets) console.log(name + " (" + roles.length + "): " + roles.join(", "))
+const first = JSON.stringify(sets[0][1])
+console.log("same key set in every layout:", sets.every(([, roles]) => JSON.stringify(roles) === first))
+
+'
 
 fresh (6): critic, curator, reviewer-code, reviewer-kb, reviewer-spec, reviewer-tests
 other (6): critic, curator, reviewer-code, reviewer-kb, reviewer-spec, reviewer-tests
@@ -14,13 +21,13 @@ exit: 0
 
 $ npm --prefix plugins/dsh-ontoship test
 
-✔ a route cannot be its own peak twin (0.431182ms)
-ℹ tests 110
+✔ a route cannot be its own peak twin (0.421111ms)
+ℹ tests 111
 ℹ suites 0
-ℹ pass 110
+ℹ pass 111
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 764.735919
+ℹ duration_ms 863.403137
 exit: 0
