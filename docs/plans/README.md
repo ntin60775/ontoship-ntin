@@ -31,6 +31,7 @@ links:
 - [kb-scope.md](kb-scope.md)
 - [onto-doc.md](onto-doc.md)
 - [plan-gate-ask.md](plan-gate-ask.md)
+- [pytest-corpus.md](pytest-corpus.md)
 - [registry-source.md](registry-source.md)
 - [review-config.md](review-config.md)
 - [review-loose-ends.md](review-loose-ends.md)
