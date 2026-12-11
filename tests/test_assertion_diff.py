@@ -81,7 +81,7 @@ DISPLACED = ("entry-and-continuity", "review-slices")
 SELF_UNIT = "dry-contract"
 # Юниты, закрытые после партий A и B: их спеки входят в корпус
 # нулевого скана тем же правилом.
-LATER_CLOSED = ("delegation-presets",)
+LATER_CLOSED = ("delegation-presets", "delegation-roles")
 DISPLACEMENT_MARKS = ("> **Заменено.**", "> Superseded:")
 
 BEFORE = """---
