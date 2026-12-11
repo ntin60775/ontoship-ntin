@@ -22,6 +22,8 @@ spec: docs/plans/dry-contract.md#Г9 — индекс трекера ишью �
 spec: docs/plans/core-team-boundaries.md#Г3 — блок init несёт команды ядра
 spec: docs/plans/deliver.md#Г2 — строка «Команды» блока несёт команду
       поставки/обновления со ссылкой на скилл deliver
+spec: docs/plans/delegation-roles.md#Г5 — «Готово» Г5: блок «Вход в работу»
+      несёт правило делегирования, мутация «маршрут выбираешь сам» краснит
 invariant: docs/plans/workflow-skills.md#ограничения — no registry, provenance,
       Reel or acceptance chord
 invariant: docs/plans/harness-agnostic.md#готово — no harness root named
@@ -214,6 +216,7 @@ BLOCK = """\
 ## Вход в работу (OntoShip)
 
 - Изменения этого проекта идут через ship-флоу: скилл `ship` исполняет один тикет за запуск — вручную командой `/ship`; свободные правки в обход тикета не делаются — прямые решения оператора выше этого правила.
+- Делегируй только ролью из активной раскладки: роли нет — остановка и вопрос оператору; маршрут выбирает `spawn_role`, не сессия.
 - Запрос плана открывает draft-спеку через скилл `grilling`; режим плана харнесса не используется.
 - Состояние и порядок работы — поле `unit:` в спеке `docs/plans/<slug>.md` и тикеты `tickets/<slug>/`: следующий тикет выводится из папки юнита.
 - Команды: «стартуй юнит» — открыть draft-спеку; `ship` — командой `/ship` или «исполняй тикет N»; «деплой и обновление [имя_проекта]» — скилл `deliver`.
@@ -223,6 +226,9 @@ BLOCK = """\
 # Rule clauses of the entry section.
 ENTRY_RULES = (
     "свободные правки в обход тикета не",
+    "Делегируй только ролью из активной раскладки",
+    "роли нет — остановка и вопрос оператору",
+    "маршрут выбирает `spawn_role`, не сессия",
     "Запрос плана открывает draft-спеку через скилл `grilling`",
     "харнесса не используется",
     "Состояние и порядок работы — поле `unit:` в спеке",
@@ -567,7 +573,9 @@ def test_paragraph_guard_sees_every_continuation_kind():
 
 
 def test_entry_section_rules_are_pinned_and_mutation_reddens():
-    """spec: docs/plans/entry-and-continuity.md#Г1 — секция «Вход в работу»."""
+    """spec: docs/plans/entry-and-continuity.md#Г1 — секция «Вход в работу».
+    spec: docs/plans/delegation-roles.md#Г5 — правило делегирования в блоке,
+    подмена «маршрут выбираешь сам» краснит контракт."""
     text = SKILL.read_text("utf-8")
     assert _contract_errors(text) == []
     assert _blocks(text) == [BLOCK]
@@ -583,6 +591,13 @@ def test_entry_section_rules_are_pinned_and_mutation_reddens():
     flipped = text.replace("харнесса не используется", "харнесса используется", 1)
     assert flipped != text
     assert _contract_errors(flipped), "negation flip did not redden"
+
+    route_flip = text.replace("маршрут выбирает `spawn_role`",
+                              "маршрут выбираешь сам", 1)
+    assert route_flip != text, "the route mutation must change the text"
+    assert any("маршрут выбирает `spawn_role`" in error
+               for error in _contract_errors(route_flip)), \
+        "the «маршрут выбираешь сам» mutation did not redden"
 
 
 def test_block_carries_no_chain_vocabulary():

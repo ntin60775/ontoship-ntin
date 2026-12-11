@@ -1,0 +1,222 @@
+# К5.3 (Г5) — полный контур: pytest, тесты-носители, npm, KB index/lint
+
+- Дата: 2026-12-11 (Europe/Kaliningrad).
+- База: bc502b4f8af53dda75fcd76e535ecfdd27e50037.
+- Ветка: ship-05-delegation-rule; HEAD bc502b4f8af53dda75fcd76e535ecfdd27e50037
+  + правки рабочего дерева (коммит — после прогона).
+- Состав: `python3 -m pytest`;
+  `python3 -m pytest tests/test_skill_init.py::test_entry_section_rules_are_pinned_and_mutation_reddens -v`;
+  `python3 -m pytest tests/test_skill_ship.py -v`;
+  `npm --prefix plugins/dsh-ontoship test`;
+  `python3 skills/kb-search/gitmark.py index`;
+  `python3 skills/kb-search/gitmark.py lint --strict`;
+  `python3 skills/to-tickets/validate_criteria.py --check` (форма тикета
+  после правки раздела «Разбор расхождений»; запись гейта — во временный
+  каталог, трекер не тронут).
+- Паки: паков нет — `.agents/packs/` в окружении отсутствует, гейтов пака
+  не запускалось; шаг называется «паков нет», а не зелёный гейт.
+- `probe` в этой сессии не установлен: артефакты-логи самодостаточны, все
+  команды ниже воспроизводимы из корня worktree.
+- Все прогоны сделаны на финальном содержимом дерева (после правок
+  тикета); изменённые файлы — пять носителей контракта, тикет и три лога.
+
+## 1. Полный pytest
+
+$ python3 -m pytest
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/ship-05-delegation-rule
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1079 items
+
+tests/test_assertion_diff.py .........                                   [  0%]
+tests/test_baseline_standards.py ....................                    [  2%]
+tests/test_bundle_references.py ...............                          [  4%]
+tests/test_canon_sync.py ............................................... [  8%]
+......................................................................   [ 14%]
+tests/test_cli_utf8.py ..............                                    [ 16%]
+tests/test_engine.py ................................................... [ 20%]
+....                                                                     [ 21%]
+tests/test_install.py ............................................       [ 25%]
+tests/test_kb_flow.py .....                                              [ 25%]
+tests/test_lint_paths.py ............................                    [ 28%]
+tests/test_no_session_state.py ...........                               [ 29%]
+tests/test_pack_channel.py ................                              [ 30%]
+tests/test_pack_gates.py ..................                              [ 32%]
+tests/test_pack_validator.py ........................................... [ 36%]
+.                                                                        [ 36%]
+tests/test_redact.py ................................................... [ 41%]
+                                                                         [ 41%]
+tests/test_review_roles.py .................                             [ 43%]
+tests/test_role_registry.py ................                             [ 44%]
+tests/test_sa08_unfreeze.py ..                                           [ 44%]
+tests/test_scope.py ...................................................  [ 49%]
+tests/test_skill_critic.py ............................................. [ 53%]
+........................................................................ [ 60%]
+........................................................................ [ 66%]
+....................................                                     [ 70%]
+tests/test_skill_deliver.py ......                                       [ 70%]
+tests/test_skill_grilling.py ...........................                 [ 73%]
+tests/test_skill_init.py ............................                    [ 75%]
+tests/test_skill_kb_curate.py ............                               [ 77%]
+tests/test_skill_kb_search.py ..........................                 [ 79%]
+tests/test_skill_migrate.py ...                                          [ 79%]
+tests/test_skill_onto_doc.py ........................................... [ 83%]
+......                                                                   [ 84%]
+tests/test_skill_pack.py ........                                        [ 84%]
+tests/test_skill_ship.py ............................................... [ 89%]
+.                                                                        [ 89%]
+tests/test_skill_testing.py ................                             [ 90%]
+tests/test_skill_to_tickets.py ......................................... [ 94%]
+.......................                                                  [ 96%]
+tests/test_ticket_criteria.py .............................              [ 99%]
+tests/test_traceability.py .....                                         [100%]
+
+============================ 1079 passed in 15.86s =============================
+pytest exit: 0
+
+## 2. Тест-носитель блока: мутация «маршрут выбираешь сам» краснит
+
+$ python3 -m pytest tests/test_skill_init.py::test_entry_section_rules_are_pinned_and_mutation_reddens -v
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/ship-05-delegation-rule
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collecting ... collected 1 item
+
+tests/test_skill_init.py::test_entry_section_rules_are_pinned_and_mutation_reddens PASSED [100%]
+
+============================== 1 passed in 0.29s ===============================
+
+Мутация выполняется внутри самого теста: верная фраза заменяется на
+«маршрут выбираешь сам», и `_contract_errors` обязан вернуть ошибку —
+assert ниже и есть доказательство красного. Строки мутации:
+
+$ sed -n '/route_flip = text.replace/,/mutation did not redden/p' tests/test_skill_init.py
+    route_flip = text.replace("маршрут выбирает `spawn_role`",
+                              "маршрут выбираешь сам", 1)
+    assert route_flip != text, "the route mutation must change the text"
+    assert any("маршрут выбирает `spawn_role`" in error
+               for error in _contract_errors(route_flip)), \
+        "the «маршрут выбираешь сам» mutation did not redden"
+
+## 3. Контракт ship: пин правила и мутация
+
+$ python3 -m pytest tests/test_skill_ship.py -v
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/ship-05-delegation-rule
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collecting ... collected 48 items
+
+tests/test_skill_ship.py::test_skill_is_a_discoverable_directory_bundle PASSED [  2%]
+tests/test_skill_ship.py::test_manual_ship_is_the_core_channel PASSED    [  4%]
+tests/test_skill_ship.py::test_skill_carries_the_single_pass PASSED      [  6%]
+tests/test_skill_ship.py::test_step_one_demands_an_isolated_worktree PASSED [  8%]
+tests/test_skill_ship.py::test_stop_points_come_from_the_spec PASSED     [ 10%]
+tests/test_skill_ship.py::test_review_is_one_pass_and_yields_leads PASSED [ 12%]
+tests/test_skill_ship.py::test_sync_without_remote_is_honest PASSED      [ 14%]
+tests/test_skill_ship.py::test_remote_appearing_later_is_caught_up PASSED [ 16%]
+tests/test_skill_ship.py::test_issue_filed_locally PASSED                [ 18%]
+tests/test_skill_ship.py::test_no_remote_invariant_guard PASSED          [ 20%]
+tests/test_skill_ship.py::test_ticket_status_line_written PASSED         [ 22%]
+tests/test_skill_ship.py::test_sync_gap_goes_to_ticket PASSED            [ 25%]
+tests/test_skill_ship.py::test_continuation_norms_have_homes PASSED      [ 27%]
+tests/test_skill_ship.py::test_auto_acceptance_on_the_green_contour PASSED [ 29%]
+tests/test_skill_ship.py::test_question_form_survives_for_the_operator PASSED [ 31%]
+tests/test_skill_ship.py::test_pass_carries_the_pack_gate_step PASSED    [ 33%]
+tests/test_skill_ship.py::test_panel_assembles_core_and_pack_roles PASSED [ 35%]
+tests/test_skill_ship.py::test_reviewer_code_gets_standards_in_priority_order PASSED [ 37%]
+tests/test_skill_ship.py::test_unavailable_route_stops_the_pass PASSED   [ 39%]
+tests/test_skill_ship.py::test_projection_gate_holds_before_the_units_first_ship PASSED [ 41%]
+tests/test_skill_ship.py::test_skill_anchors_to_the_bundle_section PASSED [ 43%]
+tests/test_skill_ship.py::test_skill_names_no_harness_root[.dsh] PASSED  [ 45%]
+tests/test_skill_ship.py::test_skill_names_no_harness_root[.zcode] PASSED [ 47%]
+tests/test_skill_ship.py::test_skill_names_no_harness_root[.qoder] PASSED [ 50%]
+tests/test_skill_ship.py::test_contract_check_can_fail PASSED            [ 52%]
+tests/test_skill_ship.py::test_gate_step_contract_can_fail PASSED        [ 54%]
+tests/test_skill_ship.py::test_auto_acceptance_contract_can_fail PASSED  [ 56%]
+tests/test_skill_ship.py::test_route_stop_contract_can_fail PASSED       [ 58%]
+tests/test_skill_ship.py::test_delegation_rule_is_pinned_and_mutation_reddens PASSED [ 60%]
+tests/test_skill_ship.py::test_projection_gate_contract_can_fail PASSED  [ 62%]
+tests/test_skill_ship.py::test_panel_runs_roles_from_the_active_layout_in_one_pass PASSED [ 64%]
+tests/test_skill_ship.py::test_panel_role_input_output_and_independence PASSED [ 66%]
+tests/test_skill_ship.py::test_panel_output_contract_is_sectional PASSED [ 68%]
+tests/test_skill_ship.py::test_panel_capacity_refusal_waits_for_a_slot PASSED [ 70%]
+tests/test_skill_ship.py::test_panel_aggregate_is_dry_and_verdict_stays_with_role PASSED [ 72%]
+tests/test_skill_ship.py::test_verdict_is_the_role_output PASSED         [ 75%]
+tests/test_skill_ship.py::test_panel_checks_routes_and_levels_before_launch PASSED [ 77%]
+tests/test_skill_ship.py::test_panel_names_missing_roles PASSED          [ 79%]
+tests/test_skill_ship.py::test_panel_check_can_fail PASSED               [ 81%]
+tests/test_skill_ship.py::test_panel_references_come_from_the_bundle PASSED [ 83%]
+tests/test_skill_ship.py::test_reference_guard_can_fail PASSED           [ 85%]
+tests/test_skill_ship.py::test_dsh_panel_procedure_is_named PASSED       [ 87%]
+tests/test_skill_ship.py::test_dsh_ship_branch_is_named PASSED           [ 89%]
+tests/test_skill_ship.py::test_dsh_panel_contract_can_fail PASSED        [ 91%]
+tests/test_skill_ship.py::test_dsh_ship_contract_can_fail PASSED         [ 93%]
+tests/test_skill_ship.py::test_gate_records_before_worktree PASSED       [ 95%]
+tests/test_skill_ship.py::test_executor_input_slice PASSED               [ 97%]
+tests/test_skill_ship.py::test_invariant_source_delivered PASSED         [100%]
+
+============================== 48 passed in 0.34s ==============================
+
+## 4. npm-набор плагина
+
+$ npm --prefix plugins/dsh-ontoship test
+
+
+> dsh-ontoship@0.1.0 test
+> node test/run.ts
+
+
+[... полный список 122 прогонов опущен, чтобы лог читался; ниже — сводка ...]
+
+✔ a rejected name repeats the name the operator typed (0.951684ms)
+✔ a route cannot be its own peak twin (0.424384ms)
+ℹ tests 122
+ℹ suites 0
+ℹ pass 122
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 869.354843
+
+## 5. Форма критериев тикета
+
+$ python3 skills/to-tickets/validate_criteria.py --check --spec docs/plans/delegation-roles.md --tickets tickets/delegation-roles --out /tmp/05-gate
+
+нарушений нет
+запись: /tmp/05-gate/00-obligations.md
+criteria exit: 0
+
+## 6. KB index и lint --strict (KB-документы не менялись; контур обязателен)
+
+$ python3 skills/kb-search/gitmark.py index
+
+✓ index: 73 файлов · 625 чанков · 177 ссылок · trigram=on → .gitmark/index.db
+index exit: 0
+
+$ python3 skills/kb-search/gitmark.py lint --strict
+
+
+scope: 496 файлов исключено по 2 префиксам
+[32m✓ чисто[0m  (73 файлов · —)
+lint exit: 0
+
+## 7. Итог
+
+- `python3 -m pytest`: 1079 passed, exit 0.
+- `python3 -m pytest tests/test_skill_init.py::test_entry_section_rules_are_pinned_and_mutation_reddens -v`: 1 passed, exit 0.
+- `python3 -m pytest tests/test_skill_ship.py -v`: 48 passed, exit 0.
+- `npm --prefix plugins/dsh-ontoship test`: tests 122, pass 122, fail 0, exit 0.
+- `validate_criteria.py --check`: нарушений нет, exit 0.
+- `gitmark.py index`: exit 0; `lint --strict`: чисто, exit 0.

@@ -56,6 +56,8 @@ spec: docs/plans/ship-isolation.md#Г1 — шаг 1 безусловный из�
 worktree, «или ветку» запрещена во всём тексте скилла
 spec: docs/plans/canon-section-in-bundles.md#Г2 — шапка ship называет
 методную секцию своего бандла, не путь канона
+spec: docs/plans/delegation-roles.md#Г5 — «Готово» Г5: правило
+делегирования в ship; подмена «маршрут выбираешь сам» краснит
 invariant: docs/decisions/ontoship-core.md#три фазы — one review pass, no convergence loop
 invariant: docs/plans/harness-agnostic.md#готово — skill texts name no harness root
 """
@@ -239,6 +241,13 @@ ROUTE_STOP_PHRASES = (
     "одна повторная проба, затем остановка прохода",
     "«ревью провёл исполнитель» законным исходом не является",
 )
+# delegation-roles 05: the rule has two carriers — the managed init block and
+# this skill; the route comes from `spawn_role`, never from the session.
+DELEGATION_PHRASES = (
+    "делегируй только ролью из активной раскладки",
+    "роли нет — остановка и вопрос оператору",
+    "маршрут выбирает `spawn_role`, не сессия",
+)
 # The model-distinctness rule is retired: a role route may match the session
 # model. Any return of the old wording reddens.
 RETIRED_MODEL_RULE = (
@@ -420,6 +429,13 @@ def _contract_errors(text: str) -> list[str]:
     for phrase in PANEL_PHRASES:
         if phrase not in lowered:
             errors.append(f"panel: missing required phrase {phrase!r}")
+    delegation = _section(lowered, "делегирование")
+    if not delegation:
+        errors.append("delegation: missing section «Делегирование»")
+    else:
+        for phrase in DELEGATION_PHRASES:
+            if phrase not in delegation:
+                errors.append(f"delegation: the section lost {phrase!r}")
     for phrase in ASSEMBLY_PHRASES:
         if phrase not in lowered:
             errors.append(f"assembly: missing required phrase {phrase!r}")
@@ -1020,6 +1036,29 @@ def test_route_stop_contract_can_fail():
     planted = text + "\nРевьюеры идут на модели, отличной от сессионной.\n"
     assert any("retired model rule" in error
                for error in _contract_errors(planted))
+
+
+def test_delegation_rule_is_pinned_and_mutation_reddens():
+    """spec: docs/plans/delegation-roles.md#Г5 — правило делегирования стоит
+    в ship отдельным разделом: роль из активной раскладки, роли нет —
+    остановка и вопрос оператору, маршрут выбирает `spawn_role`, не сессия;
+    подмена «маршрут выбираешь сам» краснит контракт."""
+    text = SKILL.read_text("utf-8")
+    assert _contract_errors(text) == []
+    section = _section(_normalized_lower(_parse(text)[1]), "делегирование")
+    assert section, "the «Делегирование» section is missing"
+    for phrase in DELEGATION_PHRASES:
+        assert phrase in section, f"the delegation rule lost {phrase!r}"
+
+    flipped = _body_mutated(text, "маршрут выбирает `spawn_role`, не сессия",
+                            "маршрут выбираешь сам")
+    assert any("маршрут выбирает `spawn_role`" in error
+               for error in _contract_errors(flipped)), _contract_errors(flipped)
+
+    dropped = _body_mutated(text, "Делегируй только ролью из активной раскладки",
+                            "Делегируй как угодно")
+    assert any("делегируй только ролью" in error
+               for error in _contract_errors(dropped)), _contract_errors(dropped)
 
 
 def test_projection_gate_contract_can_fail():

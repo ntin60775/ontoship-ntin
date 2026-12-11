@@ -1,0 +1,75 @@
+# К5.2 (Г5) — носители правила: управляемый блок и skills/ship; справочники — нет
+
+- Дата: 2026-12-11 (Europe/Kaliningrad).
+- База: bc502b4f8af53dda75fcd76e535ecfdd27e50037.
+- Ветка: ship-05-delegation-rule; HEAD bc502b4f8af53dda75fcd76e535ecfdd27e50037
+  + правки рабочего дерева (коммит — после прогона).
+- Команда: `grep -n` правила по пяти файлам; счётчики `grep -c` отдельно
+  по каждому. Три файла несут текст — это два носителя по решению 5:
+  управляемый блок (`skills/init/SKILL.md` + его установленная копия
+  `AGENTS.md`) и `skills/ship/SKILL.md`; `docs/reference/harnesses.md` и
+  `skills/ship/references/review-panel.md` правила не несут.
+
+$ grep -n -e 'Делегируй только ролью' -e 'не сессия' -e 'маршрут выбирает' skills/init/SKILL.md AGENTS.md skills/ship/SKILL.md docs/reference/harnesses.md skills/ship/references/review-panel.md
+skills/init/SKILL.md:110:- Делегируй только ролью из активной раскладки: роли нет — остановка и вопрос оператору; маршрут выбирает `spawn_role`, не сессия.
+AGENTS.md:114:- Делегируй только ролью из активной раскладки: роли нет — остановка и вопрос оператору; маршрут выбирает `spawn_role`, не сессия.
+skills/ship/SKILL.md:43:Делегируй только ролью из активной раскладки: роли нет — остановка и вопрос
+skills/ship/SKILL.md:44:оператору; маршрут выбирает `spawn_role`, не сессия.
+$ echo $?
+0
+
+Счётчики по файлам (фраза правила целиком, `grep -c`):
+
+$ for f in skills/init/SKILL.md AGENTS.md skills/ship/SKILL.md docs/reference/harnesses.md skills/ship/references/review-panel.md; do n=$(grep -c 'Делегируй только ролью из активной раскладки' "$f"); printf '%-45s %s\n' "$f" "$n"; done
+skills/init/SKILL.md                          1
+AGENTS.md                                     1
+skills/ship/SKILL.md                          1
+docs/reference/harnesses.md                   0
+skills/ship/references/review-panel.md        0
+
+Два носителя, три файла: шаблон `init` и `AGENTS.md` — один носитель
+(шаблон и его установленная копия), `skills/ship/SKILL.md` — второй.
+`skills/ship/references/review-panel.md` не тронут: решение 5 оператора
+оставляет панель без третьего носителя; `harnesses.md` описывает раскладку и
+глубину, но не правило делегирования (решение 5, гейт проекций G03/G06).
+
+Формулировка в блоке и в ship совпадает дословно (перенос строки в ship
+свёрнут для сравнения):
+
+$ rule_block=$(grep -m1 'Делегируй только ролью' /tmp/05-block-init.txt | sed 's/^- //')
+$ rule_ship=$(sed -n '/^Делегируй только ролью/,/^оператору; маршрут/p' skills/ship/SKILL.md | paste -sd' ' -)
+$ printf 'block: %s\nship:  %s\n' "$rule_block" "$rule_ship"
+block: Делегируй только ролью из активной раскладки: роли нет — остановка и вопрос оператору; маршрут выбирает `spawn_role`, не сессия.
+ship:  Делегируй только ролью из активной раскладки: роли нет — остановка и вопрос оператору; маршрут выбирает `spawn_role`, не сессия.
+$ [ "$rule_block" = "$rule_ship" ] && echo 'равно: дословно совпадает (перенос строки свёрнут)'
+равно: дословно совпадает (перенос строки свёрнут)
+
+Раздел в `skills/ship/SKILL.md` — новый `## Делегирование` сразу после
+«Вход по ролям», проза завернута по 80 колонкам:
+
+$ sed -n '/^## Делегирование$/,/^## Когда использовать$/p' skills/ship/SKILL.md
+## Делегирование
+
+Делегируй только ролью из активной раскладки: роли нет — остановка и вопрос
+оператору; маршрут выбирает `spawn_role`, не сессия.
+
+Изменённые файлы коммита — пять файлов контракта, тикет и три лога;
+носители-справочники в списке отсутствуют:
+
+$ git show --name-only --format= HEAD
+AGENTS.md
+skills/init/SKILL.md
+skills/ship/SKILL.md
+tests/test_skill_init.py
+tests/test_skill_ship.py
+tickets/delegation-roles/05-delegation-rule.md
+tickets/delegation-roles/05-evidence/block.log
+tickets/delegation-roles/05-evidence/carriers.log
+tickets/delegation-roles/05-evidence/tests.log
+$ git show --name-only --format= HEAD | grep -E 'harnesses\.md|review-panel\.md' || echo 'нет: носители-справочники не тронуты (grep exit 1)'
+нет: носители-справочники не тронуты (grep exit 1)
+
+Гейты против дрейфа — `tests/test_skill_ship.py`
+(`test_delegation_rule_is_pinned_and_mutation_reddens`) и
+`tests/test_skill_init.py` (`ENTRY_RULES` + мутация «маршрут выбираешь
+сам»); прогоны — `tickets/delegation-roles/05-evidence/tests.log`.

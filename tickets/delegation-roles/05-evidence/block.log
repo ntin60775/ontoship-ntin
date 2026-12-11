@@ -1,0 +1,48 @@
+# К5.1 (Г5) — блок «Вход в работу»: шаблон init и AGENTS.md дословно
+
+- Дата: 2026-12-11 (Europe/Kaliningrad).
+- База: bc502b4f8af53dda75fcd76e535ecfdd27e50037.
+- Ветка: ship-05-delegation-rule; HEAD bc502b4f8af53dda75fcd76e535ecfdd27e50037
+  + правки рабочего дерева (коммит — после прогона).
+- Команда: блок между маркерами `<!-- BEGIN ontoship -->` и
+  `<!-- END ontoship -->` извлекается из шаблона `skills/init/SKILL.md` и
+  установленной копии `AGENTS.md`; `wc -l`, `cmp` и `sha256sum` доказывают
+  побайтное равенство, `grep -n` находит правило в обоих файлах.
+
+$ sed -n '/^<!-- BEGIN ontoship -->$/,/^<!-- END ontoship -->$/p' skills/init/SKILL.md > /tmp/05-block-init.txt
+$ sed -n '/^<!-- BEGIN ontoship -->$/,/^<!-- END ontoship -->$/p' AGENTS.md > /tmp/05-block-agents.txt
+$ wc -l /tmp/05-block-init.txt /tmp/05-block-agents.txt
+  24 /tmp/05-block-init.txt
+  24 /tmp/05-block-agents.txt
+  48 итого
+$ cmp /tmp/05-block-init.txt /tmp/05-block-agents.txt && echo 'cmp: exit 0 — блоки побайтно совпадают'
+cmp: exit 0 — блоки побайтно совпадают
+$ sha256sum /tmp/05-block-init.txt /tmp/05-block-agents.txt
+ade2a7eb2bb3c02c682c6b8fc71009c9a4f73cb25429ab6b7db01e2c3c19fb99  /tmp/05-block-init.txt
+ade2a7eb2bb3c02c682c6b8fc71009c9a4f73cb25429ab6b7db01e2c3c19fb99  /tmp/05-block-agents.txt
+
+$ grep -n 'Делегируй только ролью из активной раскладки' skills/init/SKILL.md AGENTS.md
+skills/init/SKILL.md:110:- Делегируй только ролью из активной раскладки: роли нет — остановка и вопрос оператору; маршрут выбирает `spawn_role`, не сессия.
+AGENTS.md:114:- Делегируй только ролью из активной раскладки: роли нет — остановка и вопрос оператору; маршрут выбирает `spawn_role`, не сессия.
+
+Блок в обоих файлах — 24 строки, включает маркеры; побайтно совпадает
+(`cmp` exit 0, один и тот же `sha256`). Правило занимает одну строку
+списка: блок живёт по правилу «один абзац на строку», ширина 80 к нему не
+применяется.
+
+$ sed -n '/^## Вход в работу (OntoShip)$/,/^<!-- END ontoship -->$/p' /tmp/05-block-init.txt
+## Вход в работу (OntoShip)
+
+- Изменения этого проекта идут через ship-флоу: скилл `ship` исполняет один тикет за запуск — вручную командой `/ship`; свободные правки в обход тикета не делаются — прямые решения оператора выше этого правила.
+- Делегируй только ролью из активной раскладки: роли нет — остановка и вопрос оператору; маршрут выбирает `spawn_role`, не сессия.
+- Запрос плана открывает draft-спеку через скилл `grilling`; режим плана харнесса не используется.
+- Состояние и порядок работы — поле `unit:` в спеке `docs/plans/<slug>.md` и тикеты `tickets/<slug>/`: следующий тикет выводится из папки юнита.
+- Команды: «стартуй юнит» — открыть draft-спеку; `ship` — командой `/ship` или «исполняй тикет N»; «деплой и обновление [имя_проекта]» — скилл `deliver`.
+<!-- END ontoship -->
+
+Пункт добавлен один; остальные пункты «Входа в работу» не менялись.
+Гейт шаблона — `python3 -m pytest tests/test_skill_init.py`
+(`test_block_is_verbatim_and_has_one_marker_pair`,
+`test_repo_managed_block_matches_the_init_block`,
+`test_entry_section_rules_are_pinned_and_mutation_reddens`) и полный
+pytest-прогон — `tickets/delegation-roles/05-evidence/tests.log`.
