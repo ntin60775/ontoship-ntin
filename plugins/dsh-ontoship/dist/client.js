@@ -938,7 +938,7 @@ function LayoutsPage({ api }) {
     setRoleError(void 0);
   }
   function submitRole() {
-    if (editor === void 0) return;
+    if (!editable || editor === void 0) return;
     const name = roleDraftName.trim();
     const draft = clone(editor.draft);
     try {
@@ -1266,6 +1266,7 @@ function LayoutsPage({ api }) {
                   autoFocus: true,
                   value: roleDraftName,
                   placeholder: "\u0438\u043C\u044F \u0440\u043E\u043B\u0438",
+                  disabled: !editable,
                   "aria-label": "\u0438\u043C\u044F \u043D\u043E\u0432\u043E\u0439 \u0440\u043E\u043B\u0438",
                   onChange: (event) => {
                     setRoleDraftName(event.target.value);

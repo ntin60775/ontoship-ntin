@@ -18,7 +18,7 @@
 
 | ID | проверяет | артефакт | проверка | ожидание |
 |---|---|---|---|---|
-| К3.1 | Г3 | `tickets/delegation-roles/03-evidence/role-edit.log` | `probe tickets/delegation-roles/03-evidence/role-edit.log` | `npm --prefix plugins/dsh-ontoship test` зелёный; тесты `addRole` и `removeRole`: добавление требует маршрут и пишет строку во все раскладки, удаление чистит во всех, формат имени `[a-z0-9][a-z0-9-]*` проверяется |
+| К3.1 | Г3 | `tickets/delegation-roles/03-evidence/role-edit.log` | `probe tickets/delegation-roles/03-evidence/role-edit.log` | `npm --prefix plugins/dsh-ontoship test` зелёный; тесты `test/role-edit.test.ts` (одиннадцать; в логе — их имена и сводка): добавление требует маршрут и пишет строку во все раскладки, удаление чистит во всех, формат имени `[a-z0-9][a-z0-9-]*` проверяется, дубль и пустое имя отвергаются, набор ролей остаётся однородным; отдельный тест — схема отвергает файл после удаления роли ядра |
 | К3.2 | Г3 | `tickets/delegation-roles/03-evidence/panel.png` | `probe tickets/delegation-roles/03-evidence/panel.png` | скриншот страницы: в каждой раскладке девять ролей, видны добавление и удаление; снят с профиля `web`, GUI `http://127.0.0.1:3080` после `npm --prefix plugins/dsh-ontoship run build` и обновления страницы |
 | К3.3 | Г3 | `tickets/delegation-roles/03-evidence/roles-after.log` | `probe tickets/delegation-roles/03-evidence/roles-after.log` | после добавления и удаления роли через панель `roles_check` печатает `gaps: none` и одинаковый набор ролей в обеих раскладках |
 
@@ -39,6 +39,12 @@
   `sha256` (`130ae…`) и те же наборы в обеих раскладках; после удаления
   файл снова равен копии (`c33db…`). Живое состояние от повтора не
   изменилось.
+- Красный прогон на базе `4453cd9` не снят: `src/role-edit.ts` — новый
+  модуль, поэтому на базе `test/role-edit.test.ts` падает на импорте, а не
+  на утверждении, и такая краснота ничего не доказывает. Вместо неё снят
+  `03-evidence/red-mutation.log`: две мутации копии модуля в `/tmp` —
+  запись только в первую раскладку и снятый контроль маршрута — краснят
+  соответствующие тесты; дерево прохода мутации не трогают.
 - Остальных расхождений ожидание/факт не было.
 
 ## Что не входит

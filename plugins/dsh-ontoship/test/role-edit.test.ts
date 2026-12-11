@@ -1,5 +1,6 @@
 /**
 spec: docs/plans/delegation-roles.md#Г3 — панель: добавление и удаление роли
+spec: docs/plans/delegation-roles.md#Ограничения — удаление роли ядра панелью не блокируется
 */
 /**
  * К3.1 (Г3): adding a role requires a route the file declares and writes the
@@ -9,11 +10,14 @@ spec: docs/plans/delegation-roles.md#Г3 — панель: добавление 
  * sentence and no half-written document. The role set stays uniform, which is
  * what the schema invariant requires of the file. Removing a core role is not
  * blocked here (operator decision, 11.12): the loud refusal is `init` and
- * `spawn_role`, later.
+ * `spawn_role`, later — the schema is the guard that proves the removal only
+ * after the fact, so Save on the removed chairman cannot pass quietly.
  */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { addRole, removeRole, type RoleDocument } from '../src/role-edit.ts'
+import { validateLayouts } from '../src/schema.ts'
+import { validLayouts } from './helpers.ts'
 
 function document(): RoleDocument {
   return {
@@ -116,4 +120,15 @@ test('removing a core role is not blocked: the schema refuses it later', () => {
     ['curator', 'reviewer-spec'],
     ['curator', 'reviewer-spec'],
   ])
+})
+
+test('the schema refuses a document after the panel removes a core role', () => {
+  const draft = validLayouts() as unknown as RoleDocument
+  assert.equal(removeRole(draft, 'critic'), true)
+  assert.throws(
+    () => validateLayouts(draft),
+    (cause: unknown) => cause instanceof Error
+      && (cause as { code?: string }).code === 'LAYOUTS_INVALID'
+      && cause.message.includes('critic'),
+  )
 })

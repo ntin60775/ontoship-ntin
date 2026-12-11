@@ -715,7 +715,9 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
 
   /** Add the typed role through the pure rule; its refusal is shown in place. */
   function submitRole(): void {
-    if (editor === undefined) return
+    // A write in flight rebuilds the editor from the file when it lands, so a
+    // role added into the draft meanwhile would vanish without a word.
+    if (!editable || editor === undefined) return
     const name = roleDraftName.trim()
     const draft = clone(editor.draft)
     try {
@@ -1096,6 +1098,7 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                           autoFocus
                           value={roleDraftName}
                           placeholder="имя роли"
+                          disabled={!editable}
                           aria-label="имя новой роли"
                           onChange={(event) => {
                             setRoleDraftName(event.target.value)

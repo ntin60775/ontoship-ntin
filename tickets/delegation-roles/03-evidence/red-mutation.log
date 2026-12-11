@@ -1,0 +1,174 @@
+# red-mutation — мутационная проверка тестов test/role-edit.test.ts
+
+- Дата: 2026-12-11 (Europe/Kaliningrad).
+- База: 4453cd940db2233511ebdd66cfb16362cc53617f; ветка ship-03-panel-roles; HEAD fe4fbdfcbb4e + правки ревью в рабочем дереве.
+- Сцена: копия `plugins/dsh-ontoship` в `/tmp/role-edit-mutation` (src, test, package.json, симлинк node_modules). Исходники дерева не правятся.
+- sha256 `plugins/dsh-ontoship/src/role-edit.ts` до мутаций: ed602790c48e827379158f903efb6f8afb528fe987cf33319b06438795e6540e
+- Команда прогона: `node --test --test-reporter=spec test/role-edit.test.ts` из каталога копии.
+
+## Мутация 1 — addRole пишет только в первую раскладку
+
+Правка:
+```diff
+-  for (const layout of document.layouts) layout.roles[name] = route
++  document.layouts[0]!.roles[name] = route
+```
+
+$ node --test --test-reporter=spec test/role-edit.test.ts
+✖ an added role carries the chosen route into every layout (2.410399ms)
+✖ an added role keeps the role set the same in every layout (0.497141ms)
+✔ adding without a route is refused and writes nothing (0.565214ms)
+✔ adding a route the file does not declare is refused (0.18321ms)
+✔ a role name must match [a-z0-9][a-z0-9-]* (0.245429ms)
+✔ an empty or taken role name is refused and writes nothing (0.201218ms)
+✔ a removed role is cleared in every layout (0.224502ms)
+✔ an absent role is a false, not a throw, and leaves the draft alone (0.123249ms)
+✔ a role only one layout declares is still cleared everywhere (0.175987ms)
+✔ removing a core role is not blocked: the schema refuses it later (0.26989ms)
+✔ the schema refuses a document after the panel removes a core role (15.250047ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 9
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 139.994416
+
+✖ failing tests:
+
+test at test/role-edit.test.ts:36:1
+✖ an added role carries the chosen route into every layout (2.410399ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'cash',
+  +   undefined
+  -   'cash'
+    ]
+  
+      at TestContext.<anonymous> (file:///tmp/role-edit-mutation/test/role-edit.test.ts:39:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'cash', undefined ],
+    expected: [ 'cash', 'cash' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/role-edit.test.ts:44:1
+✖ an added role keeps the role set the same in every layout (0.497141ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      [
+        'critic',
+        'curator',
+        'probe-role',
+  ...
+        'curator',
+  -     'probe-role',
+        'reviewer-spec'
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file:///tmp/role-edit-mutation/test/role-edit.test.ts:47:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'critic', 'curator', 'probe-role', 'reviewer-spec' ], [ 'critic', 'curator', 'reviewer-spec' ] ],
+    expected: [ [ 'critic', 'curator', 'probe-role', 'reviewer-spec' ], [ 'critic', 'curator', 'probe-role', 'reviewer-spec' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit=1
+
+## Мутация 2 — снят контроль маршрута (пустой и неизвестный)
+
+Правка (оба броска маршрута удалены):
+```diff
+-  if (route.trim() === '') {
+-    throw new Error(`выберите маршрут для роли «${name}»: роль без маршрута не запускается`)
+-  }
+-  if (!document.routes.some(candidate => candidate.name === route)) {
+-    throw new Error(`маршрута «${route}» нет среди маршрутов файла`)
+-  }
++  // mutation: route control removed
+```
+
+$ node --test --test-reporter=spec test/role-edit.test.ts
+✔ an added role carries the chosen route into every layout (2.283255ms)
+✔ an added role keeps the role set the same in every layout (0.253308ms)
+✖ adding without a route is refused and writes nothing (0.69717ms)
+✖ adding a route the file does not declare is refused (0.218795ms)
+✔ a role name must match [a-z0-9][a-z0-9-]* (0.415353ms)
+✔ an empty or taken role name is refused and writes nothing (0.226842ms)
+✔ a removed role is cleared in every layout (0.224184ms)
+✔ an absent role is a false, not a throw, and leaves the draft alone (0.131446ms)
+✔ a role only one layout declares is still cleared everywhere (0.258828ms)
+✔ removing a core role is not blocked: the schema refuses it later (0.320229ms)
+✔ the schema refuses a document after the panel removes a core role (15.727757ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 9
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 148.302221
+
+✖ failing tests:
+
+test at test/role-edit.test.ts:53:1
+✖ adding without a route is refused and writes nothing (0.69717ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///tmp/role-edit-mutation/test/role-edit.test.ts:56:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /выберите маршрут/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at test/role-edit.test.ts:61:1
+✖ adding a route the file does not declare is refused (0.218795ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///tmp/role-edit-mutation/test/role-edit.test.ts:64:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /нет среди маршрутов/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+exit=1
+
+## Итог
+
+- sha256 `plugins/dsh-ontoship/src/role-edit.ts` после мутаций: ed602790c48e827379158f903efb6f8afb528fe987cf33319b06438795e6540e (совпал с исходным: да).
+- Дерево прохода мутации не меняли: правились только файлы копии в `/tmp`; копия удалена.
