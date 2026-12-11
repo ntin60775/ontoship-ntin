@@ -1,18 +1,12 @@
+# база: 904fde6d8128560ed144dacee904203d3c4642e7
+# дата: 2026-12-11
+# команда: git diff -U10 904fde6d8128560ed144dacee904203d3c4642e7 -- plugins/dsh-ontoship/layouts.example.yaml
+
 diff --git a/plugins/dsh-ontoship/layouts.example.yaml b/plugins/dsh-ontoship/layouts.example.yaml
 index 1673498..7d2d5ab 100644
 --- a/plugins/dsh-ontoship/layouts.example.yaml
 +++ b/plugins/dsh-ontoship/layouts.example.yaml
-@@ -53,40 +53,36 @@ routes:
-     provider: deepseek-account
-     model: deepseek-flash
-     effort: max
-     family: deepseek-flash
-     peak: wait
- 
- # Раскладки: таблица «роль → маршрут» плюс пул консилиума. `purpose` —
- # необязательная строка «когда выбирать эту раскладку»: панель показывает
- # её под именем раскладки и правит оттуда.
- layouts:
+@@ -63,30 +63,26 @@ layouts:
    - name: fresh
      active: true
      pool: [q38, glm-high, qmax]

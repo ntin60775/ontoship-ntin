@@ -712,13 +712,14 @@ test('a layout added and another removed through the panel land in the file', (t
 
   const name = addLayout(document)
   assert.equal(name, 'layout-1')
-  removeLayout(document, 'crisis-dry')
+  assert.equal(removeLayout(document, 'crisis'), true)
+  assert.deepEqual(document.layouts.map(layout => layout.name), ['fresh', 'layout-1'])
 
   writeLayouts(loader, document, state.hash)
   const after = readFileSync(loader.layoutsPath, 'utf8')
 
   assert.match(after, /- name: layout-1/)
-  assert.doesNotMatch(after, /- name: crisis-dry/)
+  assert.doesNotMatch(after, /- name: crisis/)
   for (const comment of [
     '# Раскладки Онтошип: файл с комментариями оператора',
     '# председатель ниже',
@@ -728,7 +729,7 @@ test('a layout added and another removed through the panel land in the file', (t
   }
 
   const reloaded = validateLayouts(parse(after))
-  assert.deepEqual(reloaded.layouts.map(layout => layout.name), ['fresh', 'crisis', 'layout-1'])
+  assert.deepEqual(reloaded.layouts.map(layout => layout.name), ['fresh', 'layout-1'])
   assert.equal(reloaded.layouts.filter(layout => layout.active).length, 1)
   assert.equal(activeLayout(reloaded).name, 'layout-1')
   assert.deepEqual(activeLayout(reloaded).pool, reloaded.layouts[0]!.pool)

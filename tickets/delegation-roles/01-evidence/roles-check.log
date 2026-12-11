@@ -1,3 +1,8 @@
+# команда: roles_check
+# живой файл: ~/.dsh/ontoship/layouts.yaml
+# sha256: c33db3f459428d49172bb7055efb896c684d0ef1a1ef503a00c97a6f0949461f
+# дата: 2026-12-11
+
 profile: web
 layout: fresh
 pool: q38, glm-high, qmax
