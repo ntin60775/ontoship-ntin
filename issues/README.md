@@ -31,3 +31,4 @@
 - [11 — партия A: вне-канонические разделы](11-batch-a-extra-sections.md) — closed; метки: documentation
 - [12 — harnesses.md: датированная пометка о ревизии legacy-архива](12-harnesses-dated-note.md) — closed; метки: documentation
 - [13 — спека dry-contract: вне-канонические разделы «Термины» и «Цена доказательства»](13-unit-spec-extra-section.md) — closed; метки: documentation
+- [14 — Устаревшие утверждения «ядро — шесть» в закрытых планах](14-stale-core-six-claims.md) — open; метки: docs, roles
