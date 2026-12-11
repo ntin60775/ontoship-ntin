@@ -18,8 +18,10 @@
 - `registry-source.md:29,45,70,93,113,147` — «раскладка шести ролей»;
 - `standards-autoship.md:245` — «Роли сегодня: шесть ролей ядра».
 
-Первые три пункта названы отчётом гейта проекций
-(`tickets/delegation-roles/00-projection-report.md`, G01).
+Перечень пинов G01 — в отчёте председателя гейта
+(`tickets/delegation-roles/00-consilium/chairman.md`) и в
+`docs/plans/delegation-roles.md`, Г9; `00-projection-report.md` называет
+решение оператора о перезаписи `role-registry.md`.
 `standards-autoship.md:245` решением оператора 11.12 добавлен к тому же
 списку отложенных пинов. В тикете 04 пины не правятся: их объём называет
 оператор отдельно. Инвентарь и классификация —
@@ -35,3 +37,5 @@
 - после правки — повторный `grep -rnE "шесть|шести" docs/plans`: остаться
   должны только описания закрытых юнитов (Г2/Г3/«Контекст»
   `role-registry`, история `onto-doc` и т. п.).
+
+Реестр зацепок юнита: [leads.md](../tickets/delegation-roles/leads.md).

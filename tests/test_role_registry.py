@@ -40,10 +40,11 @@ FILES = (REGISTRY, "skills/init/SKILL.md") + tuple(c[0] for c in CARRIER_TUPLES)
     "docs/reference/review-roles.md",
 )
 
-# (probe, file, old, new, needle): one mutation per carrier direction — a
-# dropped role and a phantom role on every carrier, a duplicate entry and a
-# PANEL ⊄ CORE break on the registry itself. needle is the error fragment that
-# must appear, so the probe proves detection, not just failure.
+# (probe, file, old, new, needle): a dropped role and a phantom role on every
+# carrier; the nine-role carriers also lose a new role (worker and mechanic in
+# the test tuple, scout in the check line); the registry gets a duplicate entry
+# and a PANEL ⊄ CORE break. needle is the error fragment that must appear, so
+# the probe proves detection, not just failure.
 PROBES = (
     ("skill-init-tuple-drops-critic", "tests/test_skill_init.py",
      ', "critic",\n', ',\n', "misses the critic role"),
@@ -52,7 +53,13 @@ PROBES = (
      '              "curator", "worker", "mechanic", "scout", "auditor")',
      "carries a phantom auditor role"),
     ("skill-init-tuple-drops-worker", "tests/test_skill_init.py",
-     '"worker", ', '', "misses the worker role"),
+     '"worker", ', '',
+     "the CORE_ROLES tuple of tests/test_skill_init.py "
+     "misses the worker role"),
+    ("skill-init-tuple-drops-mechanic", "tests/test_skill_init.py",
+     '"mechanic", ', '',
+     "the CORE_ROLES tuple of tests/test_skill_init.py "
+     "misses the mechanic role"),
     ("review-roles-tuple-drops-kb", "tests/test_review_roles.py",
      ', "reviewer-kb")', ')', "misses the reviewer-kb role"),
     ("review-roles-tuple-phantom", "tests/test_review_roles.py",
@@ -64,7 +71,8 @@ PROBES = (
      "`scout` — с", "`scout`, `auditor` — с",
      "carries a phantom auditor role"),
     ("skill-check-line-drops-scout", "skills/init/SKILL.md",
-     "`scout` — с", " — с", "misses the scout role"),
+     "`scout` — с", " — с",
+     "the check list of skills/init/SKILL.md misses the scout role"),
     ("reference-drops-section", "docs/reference/review-roles.md",
      "### reviewer-code — качество реализации\n", "",
      "miss the reviewer-code role"),
