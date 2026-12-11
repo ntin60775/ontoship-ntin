@@ -70,6 +70,9 @@ layouts:
       reviewer-kb: q38
       critic: glm-high
       curator: q38
+      worker: cash
+      mechanic: cash
+      scout: q38
   - name: crisis
     active: false
     pool: [q38, qmax]
@@ -80,13 +83,6 @@ layouts:
       reviewer-kb: q38
       critic: glm-high
       curator: glm-high
-  - name: crisis-dry
-    active: false
-    pool: [q38, glm-high]
-    roles:
-      reviewer-spec: qmax
-      reviewer-tests: glm-high
-      reviewer-code: cash
-      reviewer-kb: q38
-      critic: glm-high
-      curator: cash-wait
+      worker: cash
+      mechanic: cash
+      scout: q38

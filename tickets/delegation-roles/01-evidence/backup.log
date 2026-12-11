@@ -1,0 +1,38 @@
+# Копия живого файла раскладки перед правкой (файл вне git).
+# штамп UTC: 20261211T104949Z
+
+$ cp -p ~/.dsh/ontoship/layouts.yaml ~/.dsh/state/ontoship/layouts.pre-delegation-roles.20261211T104949Z.yaml
+копия: /home/prog7/.dsh/state/ontoship/layouts.pre-delegation-roles.20261211T104949Z.yaml
+
+$ sha256sum ~/.dsh/ontoship/layouts.yaml <копия>   # до правки живого файла
+49fe19aa3300d9e63ec61d911c6b7c3aef8b2c0c0e362b04dc7c3a1dd40ae323  ~/.dsh/ontoship/layouts.yaml
+49fe19aa3300d9e63ec61d911c6b7c3aef8b2c0c0e362b04dc7c3a1dd40ae323  ~/.dsh/state/ontoship/layouts.pre-delegation-roles.20261211T104949Z.yaml
+
+# живой файл правился точечно (edit): worker/mechanic/scout в fresh и crisis
+
+$ sha256sum ~/.dsh/ontoship/layouts.yaml            # после правки
+c33db3f459428d49172bb7055efb896c684d0ef1a1ef503a00c97a6f0949461f  ~/.dsh/ontoship/layouts.yaml
+
+$ diff -u <копия> ~/.dsh/ontoship/layouts.yaml
+--- ~/.dsh/state/ontoship/layouts.pre-delegation-roles.20261211T104949Z.yaml	2026-12-11 09:58:35.307451491 +0200
++++ ~/.dsh/ontoship/layouts.yaml	2026-12-11 12:49:53.773700802 +0200
+@@ -67,6 +67,9 @@
+       reviewer-kb: q38
+       critic: qmax
+       curator: q38
++      worker: cash
++      mechanic: cash
++      scout: q38
+     purpose: свежая подписка и всё ок
+   - name: crisis
+     active: false
+@@ -78,4 +81,7 @@
+       reviewer-kb: q38
+       critic: glm-high
+       curator: glm-high
++      worker: cash
++      mechanic: cash
++      scout: q38
+     purpose: подписка заканчивается раньше периода
+\ В конце файла нет новой строки
+# diff exit: 1 (1 — отличия есть, это ожидаемо)

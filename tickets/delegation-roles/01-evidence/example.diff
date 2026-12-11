@@ -1,0 +1,53 @@
+diff --git a/plugins/dsh-ontoship/layouts.example.yaml b/plugins/dsh-ontoship/layouts.example.yaml
+index 1673498..7d2d5ab 100644
+--- a/plugins/dsh-ontoship/layouts.example.yaml
++++ b/plugins/dsh-ontoship/layouts.example.yaml
+@@ -53,40 +53,36 @@ routes:
+     provider: deepseek-account
+     model: deepseek-flash
+     effort: max
+     family: deepseek-flash
+     peak: wait
+ 
+ # Раскладки: таблица «роль → маршрут» плюс пул консилиума. `purpose` —
+ # необязательная строка «когда выбирать эту раскладку»: панель показывает
+ # её под именем раскладки и правит оттуда.
+ layouts:
+   - name: fresh
+     active: true
+     pool: [q38, glm-high, qmax]
+     roles:
+       reviewer-spec: qmax
+       reviewer-tests: glm-high
+       reviewer-code: cash
+       reviewer-kb: q38
+       critic: glm-high
+       curator: q38
++      worker: cash
++      mechanic: cash
++      scout: q38
+   - name: crisis
+     active: false
+     pool: [q38, qmax]
+     roles:
+       reviewer-spec: qmax
+       reviewer-tests: glm-high
+       reviewer-code: cash
+       reviewer-kb: q38
+       critic: glm-high
+       curator: glm-high
+-  - name: crisis-dry
+-    active: false
+-    pool: [q38, glm-high]
+-    roles:
+-      reviewer-spec: qmax
+-      reviewer-tests: glm-high
+-      reviewer-code: cash
+-      reviewer-kb: q38
+-      critic: glm-high
+-      curator: cash-wait
+\ No newline at end of file
++      worker: cash
++      mechanic: cash
++      scout: q38
+\ No newline at end of file
