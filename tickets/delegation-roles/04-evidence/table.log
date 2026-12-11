@@ -1,0 +1,36 @@
+# К4.2 (Г1) — строка сверки ролей и таблица поставки
+
+- Дата: 2026-12-11 (Europe/Kaliningrad).
+- База: 8e1f3168cae48f3a0d8cde6b858d3c2bbcf01e53.
+- Ветка: ship-04-registry-nine; прогон на рабочем дереве поверх базы.
+- Носитель: skills/init/SKILL.md, шаг 4 «Проверь покрытие ролей».
+
+$ sed -n '159,162p' skills/init/SKILL.md
+2. Сверь роли ядра — `reviewer-spec`, `reviewer-tests`, `reviewer-code`,
+   `reviewer-kb`, `critic`, `curator`, `worker`, `mechanic`, `scout` — с
+   покрытием отчёта: каждая покрыта маршрутом. Роль ядра без покрытия —
+   отказ, не пропуск.
+
+$ sed -n '171,183p' skills/init/SKILL.md
+
+| роль | `model` | `level` |
+|---|---|---|
+| `reviewer-spec` | `qwen-token-plan-max/qwen4-max` | `medium` |
+| `reviewer-tests` | `qwen-token-plan-glm/glm-5.4` | `max` |
+| `reviewer-code` | `deepseek-account/deepseek-flash` | `max` |
+| `reviewer-kb` | `qwen-token-plan/qwen3.8-flash` | `xhigh` |
+| `critic` | `qwen-token-plan-glm/glm-5.4` | `max` |
+| `curator` | `deepseek-account/deepseek-flash` | `low` |
+| `worker` | `deepseek-account/deepseek-flash` | `max` |
+| `mechanic` | `deepseek-account/deepseek-flash` | `max` |
+| `scout` | `qwen-token-plan/qwen3.8-flash` | `xhigh` |
+
+
+$ awk 'NR>=171 && NR<=183 && /^\| `/{n++} END{print "строк таблицы: " n}' skills/init/SKILL.md
+строк таблицы: 9
+
+$ grep -n "worker\|mechanic\|scout" skills/init/SKILL.md
+160:   `reviewer-kb`, `critic`, `curator`, `worker`, `mechanic`, `scout` — с
+180:| `worker` | `deepseek-account/deepseek-flash` | `max` |
+181:| `mechanic` | `deepseek-account/deepseek-flash` | `max` |
+182:| `scout` | `qwen-token-plan/qwen3.8-flash` | `xhigh` |

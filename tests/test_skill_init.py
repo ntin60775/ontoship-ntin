@@ -40,7 +40,7 @@ END = "<!-- END ontoship -->"
 GITIGNORE = (".gitmark/", "*-map.html", ".scratch/", ".agents/skills/",
              ".agents/packs/")
 CORE_ROLES = ("reviewer-spec", "reviewer-tests", "reviewer-code", "reviewer-kb", "critic",
-              "curator")
+              "curator", "worker", "mechanic", "scout")
 # The ownership contract (ticket 04 of delegation-presets): the registry left
 # init, so three files remain. Single source: the needles, the list check and
 # the mutations all read these constants.
@@ -65,7 +65,7 @@ BOOTSTRAP_NEEDLES = (
     "не дописывай",
     "не трогай",
     "Сверь роли ядра",
-    "`critic`, `curator` — с покрытием отчёта",
+    "`curator`, `worker`, `mechanic`, `scout` — с покрытием отчёта",
 ) + CORE_ROLES
 
 # One rail: the harness is DSH, picked by the host tool the session carries,
@@ -122,6 +122,9 @@ DELIVERY_TABLE_NEEDLES = (
     "| `reviewer-kb` | `qwen-token-plan/qwen3.8-flash` | `xhigh` |",
     "| `critic` | `qwen-token-plan-glm/glm-5.4` | `max` |",
     "| `curator` | `deepseek-account/deepseek-flash` | `low` |",
+    "| `worker` | `deepseek-account/deepseek-flash` | `max` |",
+    "| `mechanic` | `deepseek-account/deepseek-flash` | `max` |",
+    "| `scout` | `qwen-token-plan/qwen3.8-flash` | `xhigh` |",
     "рекомендуемый первый выбор",
     "маршрут роли отдаёт `spawn_role`",
     "не реестр проекта",
@@ -927,8 +930,7 @@ def test_role_count_contract_can_fail():
     assert any("not a permutation" in error
                for error in _contract_errors(duplicated))
 
-    alien_token = text.replace("`critic`, `curator` — с покрытием",
-                               "`critic`, `Extra` — с покрытием", 1)
+    alien_token = text.replace("`worker`", "`Extra`", 1)
     assert any("non-role token" in error
                for error in _contract_errors(alien_token))
 
