@@ -1,0 +1,92 @@
+# К6.1 (Г6) — живой прогон `init` в temp-проекте
+
+- Дата: 2026-12-11T15:44+02:00 (Europe/Kaliningrad; 13:44Z).
+- База: `main` HEAD `2f76ba3be98acfcbf41844504a231b56871d1daa`.
+- Ветка: `ship-06-live-proof`; HEAD `2f76ba3` (та же база, изменений нет).
+- Temp-проект: `/tmp/t06-init-project` — пустой каталог под `git init`;
+  ядро поставлено `scripts/install.sh /tmp/t06-init-project` (канал link,
+  двенадцать бандлов). Скилл исполнялся из установленного бандла
+  `/tmp/t06-init-project/.agents/skills/init/SKILL.md`: симлинк на бандл
+  продюсера, `cmp` с `/home/prog7/home/dev/contrib/forks/ontoship-ntin/skills/init/SKILL.md`
+  — exit 0, sha256 `fbf8be6ce470f472a265f89284710e409d33249327f60af9b49711568861364d`.
+  Cwd прогона — корень temp-проекта: `git rev-parse --show-toplevel` →
+  `/tmp/t06-init-project`.
+- Харнесс и плагин (шаг 0): в сессии есть `list_subagent_models`,
+  `subagent`, `spawn_role`, `spawn_batch_begin`, `spawn_batch_end`,
+  `roles_check`; `list_subagent_models` отдаёт четыре провайдера
+  (`deepseek-account`, `qwen-token-plan`, `qwen-token-plan-deepseek`,
+  `qwen-cloud-wallet`). Плагин раскладок в профиле есть, активный профиль
+  — `web`.
+- Шаги 1–3, 5: `AGENTS.md` — created, 24 строки, байт-в-байт шаблон;
+  `.gitignore` — created, пять строк (`.gitmark/`, `*-map.html`,
+  `.scratch/`, `.agents/skills/`, `.agents/packs/`); `issues/README.md` —
+  created, 20 строк, байт-в-байт шаблон. Маркеров ровно по одному:
+  `grep -c '^<!-- BEGIN ontoship -->$'` → 1,
+  `grep -c '^<!-- END ontoship -->$'` → 1.
+- Шаг 6: первый прогон — `git status --short`: `?? .gitignore`,
+  `?? AGENTS.md`, `?? issues/` (новые файлы, diff пуст до индекса);
+  второй прогон — тот же `git status --short`, ни нового diff, ни новых
+  строк, sha256 трёх файлов до и после совпадают (идемпотентность):
+  `AGENTS.md` `ade2a7eb2bb3c02c682c6b8fc71009c9a4f73cb25429ab6b7db01e2c3c19fb99`,
+  `.gitignore` `7880f80195b88f8fe01d396b5113b9424e453b10d3e2cddefe65f5ab7737af80`,
+  `issues/README.md` `8aea2aef7d9099f740c9d2f2e1dbf1936ef85658be2c65404b8b7daf89494956`.
+
+## Шаг 4 — покрытие ролей
+
+Вывод инструмента хоста `roles_check` (не CLI), дословно:
+
+```text
+profile: web
+layout: fresh
+pool: q38, glm-high, qmax
+roles:
+  critic -> qmax (qwen-token-plan-max/qwen4-max, medium)
+  curator -> q38 (qwen-token-plan/qwen3.8-flash, xhigh)
+  mechanic -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-code -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-kb -> q38 (qwen-token-plan/qwen3.8-flash, xhigh)
+  reviewer-spec -> qmax (qwen-token-plan-max/qwen4-max, medium)
+  reviewer-tests -> glm-high (qwen-token-plan-glm/glm-5.4, high)
+  scout -> q38 (qwen-token-plan/qwen3.8-flash, xhigh)
+  worker -> cash (deepseek-account/deepseek-flash, max)
+gaps: none
+```
+
+Проверка шага 4.2: девять ролей ядра — `reviewer-spec`,
+`reviewer-tests`, `reviewer-code`, `reviewer-kb`, `critic`, `curator`,
+`worker`, `mechanic`, `scout` — все покрыты маршрутами отчёта; пробелов
+нет (`gaps: none`). Роли паков: `.agents/packs/` в temp-проекте нет —
+паков нет, роли паков не проверялись.
+
+Отклонение раскладки от таблицы поставки (шаг 4 называет его знанием
+оператора, а не ошибкой init):
+
+- `reviewer-tests`: раскладка `fresh` ведёт на `glm-high` с уровнем
+  `high`, таблица рекомендует `max` — уровень ниже рекомендованного;
+- `critic`: `qmax` (`qwen-token-plan-max/qwen4-max`, `medium`), таблица
+  рекомендует `qwen-token-plan-glm/glm-5.4` с `max` — известное отличие
+  живого файла, названное в Г4;
+- `curator`: `q38`, таблица рекомендует
+  `deepseek-account/deepseek-flash` с `low`;
+- `reviewer-spec`, `reviewer-code`, `reviewer-kb`, `worker`, `mechanic`,
+  `scout` совпадают с таблицей.
+
+Реестр ролей init не пишет: маршруты отдаёт активная раскладка хоста.
+
+## Шаг 7 — отчёт
+
+- `AGENTS.md` — created: управляемый блок между `<!-- BEGIN ontoship -->`
+  и `<!-- END ontoship -->`, ничего вне маркеров; файл был новым,
+  разделитель перед блоком не нужен.
+- `.gitignore` — created: пять строк в порядке шаблона.
+- `issues/README.md` — created: индекс трекера ишью, шаблон байт-в-байт.
+- Покрытие: активный профиль `web`, активная раскладка `fresh`, пул
+  `q38, glm-high, qmax`; покрыты девять ролей ядра (перечислены в шаге 4),
+  пробелов нет. Роли паков: паков нет, пропусков манифестов и непокрытых
+  ролей паков нет. Отклонения раскладки от таблицы поставки названы выше.
+- Правки внутри блока не выживают при следующем `init` — блок
+  генерируемый, инструкции проекта живут вне маркеров.
+- Генератор не запускался, перезапуск хоста не нужен.
+- Следующий шаг — построить KB: `docs/README.md` — главный индекс, новые
+  документы идут через `kb-curate`, команды сопровождения — в блоке.
+  В рамках init они не запускались.

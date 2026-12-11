@@ -1,0 +1,117 @@
+# К6.4 (Г7) — цена трёх живых проб: отчёт расхода сессий + прайс
+
+- Дата: 2026-12-11T15:46+02:00 (13:46Z); пробы — 13:41:33–13:41:35Z.
+- База: `main` HEAD `2f76ba3be98acfcbf41844504a231b56871d1daa`.
+- Ветка: `ship-06-live-proof`; HEAD `2f76ba3`.
+- Источник токенов — сессионный отчёт DSH, не журнал маршрутов: строка
+  `routes.log` несёт только `role`, `route`, `time`, `session`, поля
+  цены в ней нет. Цена = токены из события `assistant/message` →
+  `data.usage` лога сессии × цена прайса за 1M токенов.
+
+## 1. Токены из отчёта расхода сессий
+
+Логи: `~/.dsh/sessions/--home-prog7-home-dev-contrib-forks-ontoship-ntin--/<session>/session.v5.jsonl.zstd`,
+распаковка `zstd -dc`, событие `assistant/message`, поле `data.usage`.
+По одному событию на сессию.
+
+```sh
+$ zstd -dc ~/.dsh/sessions/--home-prog7-home-dev-contrib-forks-ontoship-ntin--/21cceca7-0c00-4712-ac58-db810178732b/session.v5.jsonl.zstd \
+  | jq -c 'select(.type=="assistant/message") | .data.usage'
+{"inputTokens":13470,"outputTokens":103,"cacheReadTokens":19200,"cacheWriteTokens":0,"totalTokens":32773}
+$ zstd -dc ~/.dsh/sessions/--home-prog7-home-dev-contrib-forks-ontoship-ntin--/47edf0df-96bc-4a51-b76f-ad2f99f3678e/session.v5.jsonl.zstd \
+  | jq -c 'select(.type=="assistant/message") | .data.usage'
+{"inputTokens":13472,"outputTokens":3,"cacheReadTokens":19200,"cacheWriteTokens":0,"totalTokens":32675}
+$ zstd -dc ~/.dsh/sessions/--home-prog7-home-dev-contrib-forks-ontoship-ntin--/ef2febe2-6e6e-4e60-ba16-5c720c68beb5/session.v5.jsonl.zstd \
+  | jq -c 'select(.type=="assistant/message") | .data.usage'
+{"inputTokens":19100,"outputTokens":266,"cacheReadTokens":13312,"cacheWriteTokens":0,"totalTokens":32678}
+```
+
+| роль | сессия | модель (из дескриптора сессии) | input | cacheRead | output |
+|---|---|---|---|---|---|
+| `worker` | `21cceca7-0c00-4712-ac58-db810178732b` | `deepseek-account/deepseek-flash`, `max` | 13 470 | 19 200 | 103 |
+| `mechanic` | `47edf0df-96bc-4a51-b76f-ad2f99f3678e` | `deepseek-account/deepseek-flash`, `max` | 13 472 | 19 200 | 3 |
+| `scout` | `ef2febe2-6e6e-4e60-ba16-5c720c68beb5` | `qwen-token-plan/qwen3.8-flash`, `xhigh` | 19 100 | 13 312 | 266 |
+
+`cacheWriteTokens` у всех трёх — 0, слагаемого за запись кэша нет.
+`totalTokens` сходится с суммой трёх полей: 32 773 / 32 675 / 32 678.
+
+## 2. Прайс и пробел прайса
+
+Прайс — операторская таблица цен Token Plan в `~/tmp/token-audit/main.go`,
+карта `prices` (USD за 1M токенов; тот же источник, что в разборе 8.12,
+`REPORT.md`):
+
+- `qwen-token-plan/qwen3.8-flash` — `{in: 0.15, out: 0.47, cache: 0.016}`,
+  плоская цена (main.go:682);
+- семейство deepseek-flash (`qwen-token-plan-deepseek/deepseek-v4.1-flash-1017`
+  и др.) — `{in: 0.30, out: 1.20, cache: 0.006}` в пик и
+  `{in: 0.15, out: 0.60, cache: 0.003}` вне пика (main.go:668–679);
+- `qwen-token-plan-max/qwen4-max` — `{in: 1.5, out: 4.5, cache: 0.075}`,
+  плоская, самая дорогая живая ставка (main.go:680–681).
+
+**Пробел прайса.** Модели `deepseek-account/deepseek-flash` в карте
+`prices` нет: таблица Token Plan знает только провайдеров
+`qwen-token-plan*`, а `deepseek-account` биллингуется вне её (комментарий
+main.go:654–655). Операторского прайса `deepseek-account` в окружении нет.
+Консервативная подстановка — верхняя (пиковая) цена семейства
+deepseek-flash из той же таблицы: $0,30 / $1,20 / $0,006 за 1M
+(вход / выход / кэш). Время проб 13:41Z = 21:41 Asia/Shanghai — внутри
+пикового окна 08:00–22:00 UTC+8, так что пиковая цена верхняя не только
+по прайсу, но и уместная по времени.
+
+Это подстановка, а не счёт провайдера: фактический счёт
+`deepseek-account` может отличаться в любую сторону. Оценка ниже
+консервативна относительно прайса Token Plan.
+
+## 3. Арифметика
+
+Цена = токены × цена / 1e6.
+
+```text
+worker   (deepseek-flash, пик 0.30/1.20/0.006)
+  вход   13470 × 0.30 / 1e6 = 0.004041
+  выход    103 × 1.20 / 1e6 = 0.0001236
+  кэш    19200 × 0.006 / 1e6 = 0.0001152
+  итого                       = 0.0042798  ≈ $0.004280
+
+mechanic (deepseek-flash, пик 0.30/1.20/0.006)
+  вход   13472 × 0.30 / 1e6 = 0.0040416
+  выход      3 × 1.20 / 1e6 = 0.0000036
+  кэш    19200 × 0.006 / 1e6 = 0.0001152
+  итого                       = 0.0041604  ≈ $0.004160
+
+scout    (qwen3.8-flash, плоская 0.15/0.47/0.016)
+  вход   19100 × 0.15 / 1e6 = 0.002865
+  выход    266 × 0.47 / 1e6 = 0.00012502
+  кэш    13312 × 0.016 / 1e6 = 0.000212992
+  итого                       = 0.003203012 ≈ $0.003203
+```
+
+Итог трёх проб:
+
+```text
+0.0042798 + 0.0041604 + 0.003203012 = 0.011643212 ≈ $0.011643
+```
+
+Пересчёт `awk` на тех же числах даёт те же итоги по ролям и
+`TOTAL= 0.0116432` — арифметика сходится.
+
+## 4. Верхняя граница по самой дорогой живой ставке
+
+Если те же токены оценить по `qmax` ($1,5 / $4,5 / $0,075 за 1M — верхняя
+цена живых маршрутов раскладки):
+
+```text
+worker   13470×1.5/1e6 + 103×4.5/1e6 + 19200×0.075/1e6 = 0.020205  + 0.0004635 + 0.00144   = 0.0221085
+mechanic 13472×1.5/1e6 +   3×4.5/1e6 + 19200×0.075/1e6 = 0.020208  + 0.0000135 + 0.00144   = 0.0216615
+scout    19100×1.5/1e6 + 266×4.5/1e6 + 13312×0.075/1e6 = 0.02865   + 0.001197  + 0.0009984 = 0.0308454
+итого = 0.0221085 + 0.0216615 + 0.0308454 = 0.0746154 ≈ $0.074615
+```
+
+## 5. Вывод К6.4
+
+- Оценка по прайсу с подстановкой семейства deepseek-flash —
+  **$0,011643**.
+- Верхняя граница по самой дорогой живой ставке — **$0,074615**.
+- Оба числа **≤ $0,10** — ожидание К6.4 закрыто. Цена названа из отчёта
+  расхода сессии (токены) и прайса, не из журнала: журнал цены не несёт.

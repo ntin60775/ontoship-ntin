@@ -1,0 +1,53 @@
+# К6.3 (Г7) — три живые пробы `spawn_role` и журнал маршрутов
+
+- Дата: 2026-12-11T15:42–15:46+02:00 (13:42–13:46Z).
+- База: `main` HEAD `2f76ba3be98acfcbf41844504a231b56871d1daa`.
+- Ветка: `ship-06-live-proof`; HEAD `2f76ba3`.
+- Журнал: `/home/prog7/.dsh/ontoship/routes.log` — журнал маршрутов
+  плагина `dsh-ontoship`, одна JSON-строка на спавн роли: поля `role`,
+  `route`, `time`, `session`; цены в строке журнала нет.
+- Снимок «до»: `/tmp/t06-routes-before.log` — 39 строк, sha256
+  `2861c3405c93568d80011cb073e6e5c120320a1927e22f6fa9343ae70fbabf33`.
+- Снимок «после»: `/tmp/t06-routes-after.log` — 42 строки, sha256
+  `bd81238f011d54601c3a02cccefaab898cb457f514611461e8e568eab8f99e4e`.
+- Снимки — префиксы живого журнала (журнал append-only):
+  `head -n 39 live | cmp - before` — exit 0;
+  `head -n 42 live | cmp - after` — exit 0.
+- На момент сбора доказательств живой журнал — 43 строки
+  (sha256 `fdd2be732f4b89a8b0dc5583b75a5695a9957dac9c79c5c66b9689464b0644e2`):
+  пятой строкой сверх снимка «после» в него легла строка спавна
+  исполнителя этого тикета (`worker`, `13:42:55.768Z`, сессия
+  `382ec433-63b7-48b8-878b-4497f0f1b454`) — к трём пробам она не
+  относится и в счёт К6.3 не входит.
+
+## Diff «до» → «после»: три новые строки
+
+```text
+$ diff /tmp/t06-routes-before.log /tmp/t06-routes-after.log
+39a40,42
+> {"role":"worker","route":"cash","time":"2026-12-11T13:41:33.501Z","session":"21cceca7-0c00-4712-ac58-db810178732b"}
+> {"role":"mechanic","route":"cash","time":"2026-12-11T13:41:34.364Z","session":"47edf0df-96bc-4a51-b76f-ad2f99f3678e"}
+> {"role":"scout","route":"q38","time":"2026-12-11T13:41:35.581Z","session":"ef2febe2-6e6e-4e60-ba16-5c720c68beb5"}
+```
+
+| роль | маршрут | время (UTC) | сессия |
+|---|---|---|---|
+| `worker` | `cash` | 2026-12-11T13:41:33.501Z | `21cceca7-0c00-4712-ac58-db810178732b` |
+| `mechanic` | `cash` | 2026-12-11T13:41:34.364Z | `47edf0df-96bc-4a51-b76f-ad2f99f3678e` |
+| `scout` | `q38` | 2026-12-11T13:41:35.581Z | `ef2febe2-6e6e-4e60-ba16-5c720c68beb5` |
+
+Три строки — по одной на роль; `worker` и `mechanic` получили `cash`,
+`scout` — `q38`, как требует К6.3. Строки в пачке стартовали в одном
+сообщении (секунда-две между маршрутами), журнал писал плагин.
+
+## Хвост снимка «после»
+
+```text
+$ tail -3 /tmp/t06-routes-after.log
+{"role":"worker","route":"cash","time":"2026-12-11T13:41:33.501Z","session":"21cceca7-0c00-4712-ac58-db810178732b"}
+{"role":"mechanic","route":"cash","time":"2026-12-11T13:41:34.364Z","session":"47edf0df-96bc-4a51-b76f-ad2f99f3678e"}
+{"role":"scout","route":"q38","time":"2026-12-11T13:41:35.581Z","session":"ef2febe2-6e6e-4e60-ba16-5c720c68beb5"}
+```
+
+Цену журнал не несёт — она считается из отчёта расхода сессий, см.
+`06-evidence/spend.log`.

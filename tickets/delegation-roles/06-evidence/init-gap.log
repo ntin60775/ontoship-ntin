@@ -1,0 +1,107 @@
+# К6.2 (Г6) — сценарий с пропавшей ролью `mechanic`
+
+- Дата: 2026-12-11T15:45+02:00 (13:45Z).
+- База: `main` HEAD `2f76ba3be98acfcbf41844504a231b56871d1daa`.
+- Ветка: `ship-06-live-proof`; HEAD `2f76ba3`.
+- Живой файл: `/home/prog7/.dsh/ontoship/layouts.yaml`, sha256 до правки
+  `c33db3f459428d49172bb7055efb896c684d0ef1a1ef503a00c97a6f0949461f`.
+- Копия: `/home/prog7/.dsh/state/ontoship/layouts.pre-t06-gap.20261211T134521Z.yaml`
+  — sha256 тот же `c33db3f4…`, mode 600, 2359 байт; байт-в-байт равна
+  живому файлу до правки.
+- Правка: из обеих раскладок (`fresh` и `crisis`) удалена строка
+  `      mechanic: cash`; набор остался однородным — по восемь ролей в
+  каждой раскладке, `mechanic` в файле нет (`grep` exit 1). Sha256 файла
+  после правки — `07cd7a55ae776278de2c7dc827578985c104dcb2e7b70101c8e53e2e978fe9b9`,
+  84 строки.
+- Temp-проект: `/tmp/t06-init-gap` — пустой каталог под `git init`; ядро
+  поставлено `scripts/install.sh /tmp/t06-init-gap` (канал link); скилл
+  исполнялся из установленного бандла
+  `/tmp/t06-init-gap/.agents/skills/init/SKILL.md` (симлинк на бандл
+  продюсера, `cmp` exit 0, sha256 `fbf8be6c…`); cwd — корень проекта
+  (`git rev-parse --show-toplevel` → `/tmp/t06-init-gap`). Шаги 0–3
+  выполнены (`AGENTS.md` и `.gitignore` созданы), шаг 4 — ниже; шаг 5 и
+  дальше не выполнялись: отказ на шаге 4.2.
+
+## Шаг 4.1 — `roles_check`
+
+Вывод инструмента хоста `roles_check` (не CLI), дословно:
+
+```text
+profile: web
+layout: fresh
+pool: q38, glm-high, qmax
+roles:
+  critic -> qmax (qwen-token-plan-max/qwen4-max, medium)
+  curator -> q38 (qwen-token-plan/qwen3.8-flash, xhigh)
+  reviewer-code -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-kb -> q38 (qwen-token-plan/qwen3.8-flash, xhigh)
+  reviewer-spec -> qmax (qwen-token-plan-max/qwen4-max, medium)
+  reviewer-tests -> glm-high (qwen-token-plan-glm/glm-5.4, high)
+  scout -> q38 (qwen-token-plan/qwen3.8-flash, xhigh)
+  worker -> cash (deepseek-account/deepseek-flash, max)
+gaps: none
+```
+
+`roles_check` напечатал восемь ролей и `gaps: none`; отказа `ROLES_GAPS`
+нет. Плагин называет только роли, объявленные в файле: `mechanic` в файле
+нет, поэтому пробела по ней он не видит — пробел ловит шаг 4.2 самого
+`init`.
+
+## Шаг 4.2 — сверка девяти ролей ядра: отказ
+
+Роли ядра по скиллу: `reviewer-spec`, `reviewer-tests`, `reviewer-code`,
+`reviewer-kb`, `critic`, `curator`, `worker`, `mechanic`, `scout` — девять.
+Покрыты отчётом шага 4.1: `reviewer-spec`, `reviewer-tests`,
+`reviewer-code`, `reviewer-kb`, `critic`, `curator`, `worker`, `scout` —
+восемь. Непокрыта: `mechanic`.
+
+```text
+[FAIL] шаг 4.2: роль ядра `mechanic` не покрыта активной раскладкой.
+profile: web; layout: fresh; pool: q38, glm-high, qmax.
+Непокрытые роли ядра: mechanic.
+```
+
+Init остановлен на шаге 4: `issues/README.md` не создавался, шаги 5–7 не
+выполнялись, молчаливого пропуска нет. Шаг 4.3 (роли паков) не
+проверялся: `.agents/packs/` в temp-проекте нет — паков нет.
+
+## Восстановление живого файла
+
+```sh
+cp -p /home/prog7/.dsh/state/ontoship/layouts.pre-t06-gap.20261211T134521Z.yaml \
+      /home/prog7/.dsh/ontoship/layouts.yaml.t06-restore
+mv /home/prog7/.dsh/ontoship/layouts.yaml.t06-restore \
+   /home/prog7/.dsh/ontoship/layouts.yaml
+sha256sum /home/prog7/.dsh/ontoship/layouts.yaml
+```
+
+```text
+c33db3f459428d49172bb7055efb896c684d0ef1a1ef503a00c97a6f0949461f  /home/prog7/.dsh/ontoship/layouts.yaml
+c33db3f459428d49172bb7055efb896c684d0ef1a1ef503a00c97a6f0949461f  /home/prog7/.dsh/state/ontoship/layouts.pre-t06-gap.20261211T134521Z.yaml
+```
+
+`cmp` копии и восстановленного файла — exit 0 (байт-в-байт); mode 600,
+2359 байт, 86 строк с переводом строки (последняя строка без завершающего
+перевода — как в исходнике). Sha совпал с ожидаемым
+`c33db3f4…`; восстановление копией удалось.
+
+`roles_check` после восстановления:
+
+```text
+profile: web
+layout: fresh
+pool: q38, glm-high, qmax
+roles:
+  critic -> qmax (qwen-token-plan-max/qwen4-max, medium)
+  curator -> q38 (qwen-token-plan/qwen3.8-flash, xhigh)
+  mechanic -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-code -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-kb -> q38 (qwen-token-plan/qwen3.8-flash, xhigh)
+  reviewer-spec -> qmax (qwen-token-plan-max/qwen4-max, medium)
+  reviewer-tests -> glm-high (qwen-token-plan-glm/glm-5.4, high)
+  scout -> q38 (qwen-token-plan/qwen3.8-flash, xhigh)
+  worker -> cash (deepseek-account/deepseek-flash, max)
+gaps: none
+```
+
+Девять ролей, `gaps: none` — живой файл вернулся в исходное состояние.
