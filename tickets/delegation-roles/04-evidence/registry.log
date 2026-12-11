@@ -2,7 +2,8 @@
 
 - Дата: 2026-12-11 (Europe/Kaliningrad).
 - База: 8e1f3168cae48f3a0d8cde6b858d3c2bbcf01e53.
-- Ветка: ship-04-registry-nine; прогон на рабочем дереве поверх базы (коммит тикета — после прогона).
+- Ветка: main; HEAD 0b3e464 (финальный набор после разбора ревью).
+- Полный прогон контура (pytest, npm, index, lint) — `tickets/delegation-roles/04-evidence/tests.log`.
 - Реестр: `skills/init/roles.py` — `CORE_ROLES` девять имён, `PANEL_ROLES` четыре.
 - Носители паритета: `tests/test_skill_init.py` (`CORE_ROLES`), `tests/test_review_roles.py` (`ROLES`), строка сверки `skills/init/SKILL.md`, секции `docs/reference/review-roles.md`.
 
@@ -10,7 +11,7 @@ $ python3 -m pytest tests/test_role_registry.py::test_registry_holds_two_way_par
 ============================= test session starts ==============================
 platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
 cachedir: .pytest_cache
-rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/ship-04-registry-nine
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin
 configfile: pytest.ini
 plugins: typeguard-4.4.2, anyio-4.8.0
 collecting ... collected 1 item
@@ -24,23 +25,24 @@ $ python3 -m pytest tests/test_role_registry.py::test_a_mutated_carrier_is_named
 ============================= test session starts ==============================
 platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
 cachedir: .pytest_cache
-rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/ship-04-registry-nine
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin
 configfile: pytest.ini
 plugins: typeguard-4.4.2, anyio-4.8.0
-collecting ... collected 12 items
+collecting ... collected 13 items
 
-tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[skill-init-tuple-drops-critic] PASSED [  8%]
-tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[skill-init-tuple-phantom] PASSED [ 16%]
-tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[skill-init-tuple-drops-worker] PASSED [ 25%]
-tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[review-roles-tuple-drops-kb] PASSED [ 33%]
-tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[review-roles-tuple-phantom] PASSED [ 41%]
-tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[skill-check-line-drops-critic] PASSED [ 50%]
-tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[skill-check-line-phantom] PASSED [ 58%]
-tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[skill-check-line-drops-scout] PASSED [ 66%]
-tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[reference-drops-section] PASSED [ 75%]
-tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[reference-phantom-section] PASSED [ 83%]
-tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[registry-duplicate-entry] PASSED [ 91%]
+tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[skill-init-tuple-drops-critic] PASSED [  7%]
+tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[skill-init-tuple-phantom] PASSED [ 15%]
+tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[skill-init-tuple-drops-worker] PASSED [ 23%]
+tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[skill-init-tuple-drops-mechanic] PASSED [ 30%]
+tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[review-roles-tuple-drops-kb] PASSED [ 38%]
+tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[review-roles-tuple-phantom] PASSED [ 46%]
+tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[skill-check-line-drops-critic] PASSED [ 53%]
+tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[skill-check-line-phantom] PASSED [ 61%]
+tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[skill-check-line-drops-scout] PASSED [ 69%]
+tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[reference-drops-section] PASSED [ 76%]
+tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[reference-phantom-section] PASSED [ 84%]
+tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[registry-duplicate-entry] PASSED [ 92%]
 tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[registry-panel-leaves-the-core] PASSED [100%]
 
-============================== 12 passed in 0.06s ==============================
+============================== 13 passed in 0.06s ==============================
 exit: 0
