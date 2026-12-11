@@ -1,0 +1,31 @@
+# К7.5 (Г8) — индекс KB и строгий lint; индекс планов знает `delegation-roles`
+
+- Дата: 2026-12-11T16:05+0200 (Europe/Kaliningrad).
+- База: `main` HEAD `81284bfdfdb4bebb57d5d9dff86f25eef1c6e7af`.
+- Ветка: `ship-07-carriers`; HEAD `81284bf` — правки тикета в рабочем
+  дереве, коммит тикета — после прогона.
+- Команда: `python3 skills/kb-search/gitmark.py index`;
+  `python3 skills/kb-search/gitmark.py lint --strict`; `grep` по индексу
+  планов (`docs/plans/README.md`); `gitmark.py search` по индексу KB.
+  Инструмента `probe` в сессии нет — артефакт самодостаточен, команды
+  шапки воспроизводимы.
+
+$ python3 skills/kb-search/gitmark.py index
+✓ index: 73 файлов · 625 чанков · 177 ссылок · trigram=on → .gitmark/index.db
+
+$ python3 skills/kb-search/gitmark.py lint --strict; echo "exit=$?"
+
+scope: 496 файлов исключено по 2 префиксам
+[32m✓ чисто[0m  (73 файлов · —)
+exit=0
+
+$ grep -n 'delegation-roles' docs/plans/README.md
+21:- [delegation-roles.md](delegation-roles.md)
+
+$ python3 skills/kb-search/gitmark.py search "рабочие роли делегирования"
+[32mdocs/plans/delegation-roles.md:19[0m › delegation-roles — рабочие роли делегирования  [90m[bm25][0m
+   # delegation-roles — »рабочие« »роли« »делегирования«
+[32mdocs/plans/delegation-roles.md:1[0m  [90m[bm25][0m
+   …delegation-roles — »рабочие« »роли« »делегирования« service: _platform status: active unit: open updated: 2026-12…
+[32mskills/ship/SKILL.md:41[0m › Делегирование  [90m[fuzzy][0m
+   ## »Делегировани«е…

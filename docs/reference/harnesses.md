@@ -3,7 +3,7 @@ node_type: reference
 title: Совместимость харнессов — project-local скиллы и AGENTS.md
 service: _platform
 status: active
-updated: 2026-12-10
+updated: 2026-12-11
 tags: [harness, skills, review, agents-md, zcode, dsh, qoder, projections, packs, boundaries]
 links:
   part_of: [README.md]
@@ -264,9 +264,12 @@ Qoder — единственный оставшийся пробел панел�
   git-протокол ssh); GitHub-ишью — через `gh`/API, ssh — только для
   git-операций. Движок KB — Python 3.13, только stdlib; `pytest` доступен.
 - Чекаут потребителя `1C-DSH` — `/home/prog7/home/dev/personal/1C-DSH`.
+- Рабочие роли делегирования — `worker` (работа с суждением), `mechanic`
+  (механика по готовому правилу) и `scout` (разведка по репозиторию);
+  маршрут и уровень каждой отдаёт активная раскладка хоста.
 - Лимит активных детей хоста — 8 (живой профиль
   `~/.dsh/profiles/web/cordis.patch.yml`: `maxActiveSubagents: 8`,
-  `maxDepth: 3`); правило рассрочки панели — раздел «Ревью-панель по
+  `maxDepth: 1`); правило рассрочки панели — раздел «Ревью-панель по
   харнессам», здесь только значение лимита.
 
 ## Связанные документы

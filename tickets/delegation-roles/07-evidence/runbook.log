@@ -1,0 +1,54 @@
+# К7.2 (Г8) — регламент переноса: матрица девять строк, шаг 4 «в каждой
+# раскладке файла», шаг 5 — `CORE_ROLES`, `crisis-dry` снят
+
+- Дата: 2026-12-11T16:03+0200 (Europe/Kaliningrad).
+- База: `main` HEAD `81284bfdfdb4bebb57d5d9dff86f25eef1c6e7af`.
+- Ветка: `ship-07-carriers`; HEAD `81284bf` — правки тикета в рабочем
+  дереве, коммит тикета — после прогона.
+- Команда: `python3 -m pytest
+  tests/test_delegation_roles.py::test_runbook_has_nine_rows`; выписки
+  матрицы и шагов 4–5 — `sed` по `docs/ops/registry-migration.md`;
+  отсутствие `crisis-dry` — `grep -c`.
+
+$ python3 -m pytest tests/test_delegation_roles.py::test_runbook_has_nine_rows -v
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/ship-07-carriers
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collecting ... collected 1 item
+
+tests/test_delegation_roles.py::test_runbook_has_nine_rows PASSED        [100%]
+
+============================== 1 passed in 0.02s ===============================
+
+$ sed -n '45,56p' docs/ops/registry-migration.md
+| роль | маршрут | провайдер / модель / уровень |
+|---|---|---|
+| `reviewer-spec` | `qmax` | `qwen-token-plan-max/qwen4-max`, `medium` |
+| `reviewer-tests` | `glm-high` | `qwen-token-plan-glm/glm-5.4`, `high` |
+| `reviewer-code` | `cash` | `deepseek-account/deepseek-flash`, `max` |
+| `reviewer-kb` | `q38` | `qwen-token-plan/qwen3.8-flash`, `xhigh` |
+| `critic` | `glm-high` | `qwen-token-plan-glm/glm-5.4`, `high` |
+| `curator` | `q38` | `qwen-token-plan/qwen3.8-flash`, `xhigh` |
+| `worker` | `cash` | `deepseek-account/deepseek-flash`, `max` |
+| `mechanic` | `cash` | `deepseek-account/deepseek-flash`, `max` |
+| `scout` | `q38` | `qwen-token-plan/qwen3.8-flash`, `xhigh` |
+| роль пака | свой | из тройки реестра, только по решению оператора, см. шаг 4 |
+
+$ sed -n '154,158p' docs/ops/registry-migration.md   # шаг 4
+Для разрешённой роли найди в матрице маршрут с той же тройкой
+«провайдер + модель + уровень» из реестра проекта и добавь строку
+`роль: маршрут` в `roles` — в каждой раскладке файла. Смена активной
+раскладки не должна снимать покрытие.
+Тройки нет — остановись и спроси оператора: новый маршрут — правка
+
+$ sed -n '172,175p' docs/ops/registry-migration.md   # шаг 5
+Ожидание: `profile`, `layout`, `pool`, каждая роль ядра из `CORE_ROLES`
+(`skills/init/roles.py`, девять имён) и каждая роль пака — с маршрутом;
+`gaps: none`; код 0. Пробел или `ROLES_GAPS` — остановка: назови роль,
+профиль и раскладку, молча не дописывай.
+
+$ grep -c 'crisis-dry' docs/ops/registry-migration.md
+0

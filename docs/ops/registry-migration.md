@@ -3,7 +3,7 @@ node_type: runbook
 title: Перенос реестра ролей в раскладку DSH
 service: _platform
 status: active
-updated: 2026-12-10
+updated: 2026-12-11
 tags: [runbook, migration, layouts, roles, plugin, registry]
 links:
   part_of: [README.md]
@@ -50,6 +50,9 @@ links:
 | `reviewer-kb` | `q38` | `qwen-token-plan/qwen3.8-flash`, `xhigh` |
 | `critic` | `glm-high` | `qwen-token-plan-glm/glm-5.4`, `high` |
 | `curator` | `q38` | `qwen-token-plan/qwen3.8-flash`, `xhigh` |
+| `worker` | `cash` | `deepseek-account/deepseek-flash`, `max` |
+| `mechanic` | `cash` | `deepseek-account/deepseek-flash`, `max` |
+| `scout` | `q38` | `qwen-token-plan/qwen3.8-flash`, `xhigh` |
 | роль пака | свой | из тройки реестра, только по решению оператора, см. шаг 4 |
 
 Пул — `[q38, glm-high, qmax]`: три семейства вне пика. `cash` уходит в
@@ -149,9 +152,9 @@ jq -r '.name + " " + (.roles[].name)' \
 в акте.
 
 Для разрешённой роли найди в матрице маршрут с той же тройкой
-«провайдер + модель + уровень» из реестра проекта и заведи строку
-`роль: маршрут` в `roles` каждой раскладки файла — `fresh`, `crisis`,
-`crisis-dry`: смена активной раскладки не должна снимать покрытие.
+«провайдер + модель + уровень» из реестра проекта и добавь строку
+`роль: маршрут` в `roles` — в каждой раскладке файла. Смена активной
+раскладки не должна снимать покрытие.
 Тройки нет — остановись и спроси оператора: новый маршрут — правка
 матрицы, не проекта.
 
@@ -166,11 +169,10 @@ jq -r '.name + " " + (.roles[].name)' \
 `$DSH_HOME/ontoship`) и назови способ прогона в отчёте; выдавать
 скрипт за инструмент нельзя.
 
-Ожидание: `profile`, `layout`, `pool`, каждая роль ядра
-(`reviewer-spec`, `reviewer-tests`, `reviewer-code`, `reviewer-kb`,
-`critic`, `curator`) и каждая роль пака — с маршрутом; `gaps: none`;
-код 0. Пробел или `ROLES_GAPS` — остановка: назови роль, профиль и
-раскладку, молча не дописывай.
+Ожидание: `profile`, `layout`, `pool`, каждая роль ядра из `CORE_ROLES`
+(`skills/init/roles.py`, девять имён) и каждая роль пака — с маршрутом;
+`gaps: none`; код 0. Пробел или `ROLES_GAPS` — остановка: назови роль,
+профиль и раскладку, молча не дописывай.
 
 ## 6. Снятие реестра актом деплоя
 

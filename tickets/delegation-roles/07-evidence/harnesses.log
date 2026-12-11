@@ -1,0 +1,44 @@
+# К7.1 (Г8) — справочник харнессов: три рабочие роли и живой `maxDepth: 1`
+
+- Дата: 2026-12-11T16:03+0200 (Europe/Kaliningrad).
+- База: `main` HEAD `81284bfdfdb4bebb57d5d9dff86f25eef1c6e7af`.
+- Ветка: `ship-07-carriers`; HEAD `81284bf` — правки тикета в рабочем
+  дереве, коммит тикета — после прогона.
+- Команда: `python3 -m pytest
+  tests/test_delegation_roles.py::test_harnesses_names_roles_and_depth`;
+  выписка фактов — `grep` и `sed` по `docs/reference/harnesses.md`; живое
+  значение глубины — `grep` по профилю `web`; отсутствие правила —
+  `grep -c` по фразе правила.
+
+$ python3 -m pytest tests/test_delegation_roles.py::test_harnesses_names_roles_and_depth -v
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/ship-07-carriers
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collecting ... collected 1 item
+
+tests/test_delegation_roles.py::test_harnesses_names_roles_and_depth PASSED [100%]
+
+============================== 1 passed in 0.02s ===============================
+
+$ grep -n -e '`worker`' -e '`mechanic`' -e '`scout`' -e 'maxDepth' docs/reference/harnesses.md
+267:- Рабочие роли делегирования — `worker` (работа с суждением), `mechanic`
+268:  (механика по готовому правилу) и `scout` (разведка по репозиторию);
+272:  `maxDepth: 1`); правило рассрочки панели — раздел «Ревью-панель по
+
+$ sed -n '267,273p' docs/reference/harnesses.md
+- Рабочие роли делегирования — `worker` (работа с суждением), `mechanic`
+  (механика по готовому правилу) и `scout` (разведка по репозиторию);
+  маршрут и уровень каждой отдаёт активная раскладка хоста.
+- Лимит активных детей хоста — 8 (живой профиль
+  `~/.dsh/profiles/web/cordis.patch.yml`: `maxActiveSubagents: 8`,
+  `maxDepth: 1`); правило рассрочки панели — раздел «Ревью-панель по
+  харнессам», здесь только значение лимита.
+
+$ grep -n 'maxDepth' /home/prog7/.dsh/profiles/web/cordis.patch.yml
+243:    maxDepth: 1
+
+$ grep -c 'Делегируй только ролью из активной раскладки' docs/reference/harnesses.md
+0

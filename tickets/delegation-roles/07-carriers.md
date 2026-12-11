@@ -25,6 +25,23 @@
 | К7.4 | Г8 | `tickets/delegation-roles/07-evidence/review-roles.log` | `pytest tests/test_role_registry.py::test_panel_is_a_subset_of_the_core` | зелёный: `review-roles.md` остаётся четырьмя ревьюерами, панель не разрастается |
 | К7.5 | Г8 | `tickets/delegation-roles/07-evidence/lint.log` | `probe tickets/delegation-roles/07-evidence/lint.log` | `python3 skills/kb-search/gitmark.py lint --strict` чист, индекс планов знает юнит |
 
+## Разбор расхождений
+
+- Колонка «проверка» К7.5 называет
+  `probe tickets/delegation-roles/07-evidence/lint.log`; инструмента
+  `probe` в этой сессии нет — артефакт самодостаточен, команда в его
+  шапке воспроизводима. Отсутствие `probe` — названный пробел окружения,
+  не расхождение ожидания с фактом.
+- Красный прогон на базе: `test_harnesses_names_roles_and_depth` падает на
+  первом утверждении — в базовом `harnesses.md` нет ни одной из трёх
+  ролей; `maxDepth: 1` там тоже нет, зато есть `maxDepth: 3` — тест
+  красный на обоих фактах базы (`07-evidence/red-base.log`).
+- «Матрица девять строк» считает строки ролей: сверх девяти строк
+  `CORE_ROLES` в таблице стоит схема-строка «роль пака», маршрутом роли не
+  является и в счёт не входит — как и в прежнем счёте «матрица из шести
+  ролей».
+- Остальных расхождений ожидание/факт не было.
+
 ## Что не входит
 
 Правка вторичных пинов «шесть» (решение оператора, Т4); канон-файлы

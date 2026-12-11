@@ -1,0 +1,29 @@
+# К7.4 (Г8) — `review-roles.md` не разрастается: панель остаётся четырьмя
+
+- Дата: 2026-12-11T16:03+0200 (Europe/Kaliningrad).
+- База: `main` HEAD `81284bfdfdb4bebb57d5d9dff86f25eef1c6e7af`.
+- Ветка: `ship-07-carriers`; HEAD `81284bf` — правки тикета в рабочем
+  дереве, коммит тикета — после прогона.
+- Команда: `python3 -m pytest
+  tests/test_role_registry.py::test_panel_is_a_subset_of_the_core`; факт
+  неизменности — `git diff <база>` по `docs/reference/review-roles.md` и
+  `grep -c` по заголовкам ролей.
+
+$ python3 -m pytest tests/test_role_registry.py::test_panel_is_a_subset_of_the_core -v
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/ship-07-carriers
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collecting ... collected 1 item
+
+tests/test_role_registry.py::test_panel_is_a_subset_of_the_core PASSED   [100%]
+
+============================== 1 passed in 0.02s ===============================
+
+$ git diff 81284bfdfdb4bebb57d5d9dff86f25eef1c6e7af -- docs/reference/review-roles.md
+(пусто: файл не менялся)
+
+$ grep -c '^### reviewer-' docs/reference/review-roles.md
+4
