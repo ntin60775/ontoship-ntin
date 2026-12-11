@@ -1,17 +1,17 @@
-# К6.1/К6.3/К6.4 (Г6, Г7) — полный контур проверок
+# К6.1/К6.3/К6.4 (Г6, Г7) — полный контур проверок (после разбора ревью)
 
-- Дата: 2026-12-11T15:47+0200 (Europe/Kaliningrad).
+- Дата: 2026-12-11T15:56+0200 (Europe/Kaliningrad).
 - База: `main` HEAD `2f76ba3be98acfcbf41844504a231b56871d1daa`.
-- Ветка: `ship-06-live-proof`; HEAD `2f76ba3` — коммита тикета ещё нет,
-  прогон на рабочем дереве; после прогона менялись только артефакты
-  тикета 06 (логи и текст тикета), кода не касались.
+- Ветка: `ship-06-live-proof`; HEAD `f48a827` — коммит тикета 06; прогон
+  на нём + правки разбора ревью в рабочем дереве (P2 — верхние границы,
+  P3 — цитаты и порядок вывода; fix-коммит — после прогона).
 - Состав: `python3 -m pytest`;
   `python3 -m pytest tests/test_skill_init.py -v` (доказательство Г6 по
   спеке); `npm --prefix plugins/dsh-ontoship test`;
   `python3 skills/kb-search/gitmark.py index`;
   `python3 skills/kb-search/gitmark.py lint --strict`;
   `python3 skills/to-tickets/validate_criteria.py --check` (форма тикета
-  06 после правки; запись гейта — во временный каталог, трекер не тронут).
+  после правки; запись гейта — во временный каталог, трекер не тронут).
 - Паки: паков нет — `.agents/packs/` в worktree отсутствует, гейтов пака
   не запускалось; шаг называется «паков нет», а не зелёный гейт.
 - `probe` в этой сессии не установлен: артефакты-логи самодостаточны,
@@ -19,6 +19,10 @@
 - Зависимости node для `npm test` поставлены в worktree командой
   `npm ci --prefix plugins/dsh-ontoship --no-audit --no-fund` (worktree —
   свежий чекаут, `node_modules` в git не лежит).
+- Правки разбора ревью — только тексты артефактов: `spend.log` (верхние
+  границы по всем живым ставкам, дословные цитаты `jq`), `routes.log`
+  (порядок лишней строки журнала), тикет; кода не касались, прогоны — те
+  же команды на том же коде.
 
 ## 1. Полный pytest
 
@@ -74,7 +78,7 @@ tests/test_skill_to_tickets.py ......................................... [ 94%]
 tests/test_ticket_criteria.py .............................              [ 99%]
 tests/test_traceability.py .....                                         [100%]
 
-============================ 1081 passed in 17.20s =============================
+============================ 1081 passed in 16.43s =============================
 pytest exit: 0
 ```
 
@@ -131,128 +135,128 @@ $ npm --prefix plugins/dsh-ontoship test
 > dsh-ontoship@0.1.0 test
 > node test/run.ts
 
-✔ a batch records the layout identifier and the file hash (58.835732ms)
-✔ begin over an open batch, end without one and spawn without one refuse (13.771799ms)
-✔ an edit between begin and end changes neither the route nor the pool slot (25.18462ms)
-✔ the next batch restarts the pool counter (5.765823ms)
-✔ a broken file cannot open a batch (0.56854ms)
-✔ a spawn record is one JSONL line with role, route, time and session (3.481507ms)
-✔ the journal is append-only across writes (0.929404ms)
-✔ a free layout name skips the names already taken (1.943265ms)
-✔ an added layout copies the active one and becomes active (1.336828ms)
-✔ a renamed layout keeps the flag, pool and roles (0.565079ms)
-✔ a taken layout name is refused (0.21806ms)
-✔ removing the active layout activates the first remaining one (0.332631ms)
-✔ removing an inactive layout keeps the active one (4.595392ms)
-✔ the last layout and unknown names are refused (0.24695ms)
-✔ the first start seeds layouts.yaml from the example and journals it (48.857878ms)
-✔ a second load does not seed again or add a journal line (21.584216ms)
-✔ broken YAML is a loud refusal (2.724947ms)
-✔ zero active layouts is a loud refusal (11.984696ms)
-✔ two active layouts is a loud refusal (6.05454ms)
-✔ a disappeared file is refused instead of silently re-seeded (4.054495ms)
-✔ an external edit is picked up by the watcher (70.991284ms)
-✔ an edit that breaks the file leaves the loader in a loud failure state (65.596999ms)
-✔ a read refusal names the action and the reason (13.466682ms)
-✔ a save refusal names the edits, not the untouched file (0.256082ms)
-✔ every refusal the panel can meet has its own reason (0.503495ms)
-✔ an unknown failure stays a truthful headline (0.211007ms)
-✔ the per-violation sentences are read from the refusal details (11.71722ms)
-✔ an external edit is picked up by the watcher and appears in the panel snapshot (120.213781ms)
-✔ a broken external edit is a loud refusal, not the previous document (131.223535ms)
-✔ the panel peak row translates the document windows into the local belt (5.799628ms)
-✔ a panel write is re-read through the same observation point (96.960728ms)
-✔ a panel write replaces the whole file through a sibling temporary file (74.018589ms)
-✔ an invalid document is refused with named violations and writes no byte (4.668419ms)
-✔ a failure before the rename leaves the original file and removes the staging file (11.483675ms)
-✔ a stale expected hash is refused instead of overwriting an external edit (8.991627ms)
-✔ an external edit between validation and rename is refused, not clobbered (14.17775ms)
-✔ a panel write during an open batch does not change the pinned batch (14.68214ms)
-✔ a panel write round-trips every field of the validated document (7.065958ms)
-✔ the host channel reads, validates, writes and refuses on its own terms (30.843483ms)
-✔ a broken file reaches the panel as plain sentences, not a runtime dump (3.932519ms)
-✔ a file whose layouts differ in role sets is refused, then fixed by hand and read again (73.856822ms)
-✔ a write keeps top, route and layout comments and only edits the changed values (20.327302ms)
-✔ a layout purpose is written into the file and dropped when cleared (31.135675ms)
-✔ family is a required route field and the pool check sees its new value (15.092326ms)
-✔ the write holds the sibling lock from the hash check to the rename (13.684647ms)
-✔ a live lock refuses the write loudly and leaves the file untouched (2.50879ms)
-✔ a stale lock is removed by age and the write proceeds (10.797521ms)
-✔ pool and peak-target edits keep the inline and top comments (21.617149ms)
-✔ a route added and another removed through the panel land in the file with comments (15.545928ms)
-✔ a renamed route is still checked against its own last-read fields (0.152763ms)
-✔ a layout added and another removed through the panel land in the file (12.122249ms)
-✔ a renamed route and layout keep the comments inside their blocks (12.459994ms)
-✔ the save path refuses every invalid document and writes no byte (11.354047ms)
-✔ every accepted save leaves a file the same schema accepts (65.350203ms)
-✔ the pool is dealt round-robin inside one batch and restarts after the last route (31.936181ms)
-✔ a new batch restarts the count (1.209645ms)
-✔ the slot route replaces the role route and the peak twin applies to the slot (1.756864ms)
-✔ a dead pool slot refuses without substituting the next route (0.829425ms)
-✔ a pool spawn still needs a described role (0.727682ms)
-✔ the skill names the role and the slot, never a provider or a model (0.168699ms)
-✔ the peak boundaries of the Beijing windows are 08:59/09:00, 11:59/12:00, 13:59/14:00, 17:59/18:00 (9.223298ms)
-✔ a weekend outside the data windows is not peak (1.834984ms)
-✔ a window outside the price list is peak because the data says so (3.327514ms)
-✔ replacing the window data moves the peak, so windows are not a constant (0.829463ms)
-✔ a route without a twin keeps its base route through peak (1.068106ms)
-✔ a route with a twin switches to it inside the window and returns outside (1.806919ms)
-✔ wait refuses immediately with the window opening time and never sleeps (5.482766ms)
-✔ a wait route outside its window spawns on the base route (0.849458ms)
-✔ the peak windows do not cross the local midnight in Europe/Kaliningrad (3.961376ms)
-✔ the next peak window follows the data across the weekend (4.826703ms)
-✔ an undescribed role is refused (1.022298ms)
-✔ a role declared without a route is refused (0.821812ms)
-✔ a dead route is refused (1.049015ms)
-✔ the dead check applies to the effective peak twin (0.901488ms)
-✔ a document without an active layout is refused (0.773032ms)
-✔ a broken file refuses with its loader error (1.513023ms)
-✔ an added role carries the chosen route into every layout (2.579451ms)
-✔ an added role keeps the role set the same in every layout (0.365045ms)
-✔ adding without a route is refused and writes nothing (0.662566ms)
-✔ adding a route the file does not declare is refused (0.252163ms)
-✔ a role name must match [a-z0-9][a-z0-9-]* (0.38814ms)
-✔ an empty or taken role name is refused and writes nothing (0.30955ms)
-✔ a removed role is cleared in every layout (0.322432ms)
-✔ an absent role is a false, not a throw, and leaves the draft alone (0.207765ms)
-✔ a role only one layout declares is still cleared everywhere (0.309335ms)
-✔ removing a core role is not blocked: the schema refuses it later (4.55929ms)
-✔ the schema refuses a document after the panel removes a core role (29.344425ms)
-✔ the report names the profile, the active layout, the roles and their routes (29.361062ms)
-✔ a declared role without a route is reported as a gap (1.411018ms)
-✔ a clean report succeeds and a report with gaps fails while printing it (2.029389ms)
-✔ a broken layouts state refuses instead of printing a partial report (0.575369ms)
-✔ a free route name skips the names already taken (1.270279ms)
-✔ an added route is empty, normal in peak and uses a free name (1.054102ms)
-✔ a rename carries pools, roles and peak targets with it (0.521868ms)
-✔ a removed route leaves no reference behind (0.283656ms)
-✔ a removed chairman route is left uncovered for Save to refuse (0.214851ms)
-✔ renaming or removing an unknown route changes nothing (0.186908ms)
-✔ a taken name is refused so two rows cannot share one identity (0.179763ms)
-✔ a valid document passes and names its active layout and chairman route (18.652743ms)
-✔ a layout purpose is optional free text and an empty one is refused (1.543377ms)
-✔ an omitted peak value normalizes to normal (0.548029ms)
-✔ a pool of one route is refused (0.636072ms)
-✔ a pool that repeats a family is refused (0.623824ms)
-✔ a pool route that waits out peak is refused (0.519868ms)
-✔ a peak window that collapses the pool onto one family is refused (0.570562ms)
-✔ a peak twin must carry the family of its base route (0.721994ms)
-✔ a peak twin that waits out peak is refused (0.702455ms)
-✔ the chairman role critic is required (0.866612ms)
-✔ the chairman role cannot be left without a route (0.560066ms)
-✔ the shared fixture declares the same six roles in every layout (К2.3) (0.478808ms)
-✔ a layout that drops a role another layout declares is refused by layout and role (0.569282ms)
-✔ a role declared with null counts as declared, since the set is compared by keys (0.930951ms)
-✔ zero active layouts is refused (0.490662ms)
-✔ two active layouts are refused (0.485924ms)
-✔ an unknown role route is refused (0.462323ms)
-✔ an unknown peak target is refused (0.483206ms)
-✔ a window that ends before it starts is refused (0.445098ms)
-✔ an unknown time zone and an unknown key are refused (0.840389ms)
-✔ the panel gets one plain sentence per violation, named by layout and window (0.445331ms)
-✔ a document that is not a mapping is explained for the panel too (0.391475ms)
-✔ a rejected name repeats the name the operator typed (0.89415ms)
-✔ a route cannot be its own peak twin (0.452594ms)
+✔ a batch records the layout identifier and the file hash (100.363454ms)
+✔ begin over an open batch, end without one and spawn without one refuse (10.133135ms)
+✔ an edit between begin and end changes neither the route nor the pool slot (21.664367ms)
+✔ the next batch restarts the pool counter (4.975467ms)
+✔ a broken file cannot open a batch (0.678264ms)
+✔ a spawn record is one JSONL line with role, route, time and session (4.118525ms)
+✔ the journal is append-only across writes (0.908627ms)
+✔ a free layout name skips the names already taken (5.487283ms)
+✔ an added layout copies the active one and becomes active (1.365203ms)
+✔ a renamed layout keeps the flag, pool and roles (0.330696ms)
+✔ a taken layout name is refused (0.207327ms)
+✔ removing the active layout activates the first remaining one (4.432989ms)
+✔ removing an inactive layout keeps the active one (0.289531ms)
+✔ the last layout and unknown names are refused (0.207843ms)
+✔ the first start seeds layouts.yaml from the example and journals it (67.471779ms)
+✔ a second load does not seed again or add a journal line (27.8693ms)
+✔ broken YAML is a loud refusal (2.021663ms)
+✔ zero active layouts is a loud refusal (14.997164ms)
+✔ two active layouts is a loud refusal (8.562914ms)
+✔ a disappeared file is refused instead of silently re-seeded (5.397978ms)
+✔ an external edit is picked up by the watcher (89.933892ms)
+✔ an edit that breaks the file leaves the loader in a loud failure state (66.258916ms)
+✔ a read refusal names the action and the reason (1.34208ms)
+✔ a save refusal names the edits, not the untouched file (0.242276ms)
+✔ every refusal the panel can meet has its own reason (4.707058ms)
+✔ an unknown failure stays a truthful headline (0.266289ms)
+✔ the per-violation sentences are read from the refusal details (1.235425ms)
+✔ an external edit is picked up by the watcher and appears in the panel snapshot (157.35667ms)
+✔ a broken external edit is a loud refusal, not the previous document (125.874395ms)
+✔ the panel peak row translates the document windows into the local belt (3.938648ms)
+✔ a panel write is re-read through the same observation point (89.170953ms)
+✔ a panel write replaces the whole file through a sibling temporary file (105.84439ms)
+✔ an invalid document is refused with named violations and writes no byte (5.94464ms)
+✔ a failure before the rename leaves the original file and removes the staging file (19.520055ms)
+✔ a stale expected hash is refused instead of overwriting an external edit (12.655715ms)
+✔ an external edit between validation and rename is refused, not clobbered (18.654407ms)
+✔ a panel write during an open batch does not change the pinned batch (19.534604ms)
+✔ a panel write round-trips every field of the validated document (7.671326ms)
+✔ the host channel reads, validates, writes and refuses on its own terms (31.234549ms)
+✔ a broken file reaches the panel as plain sentences, not a runtime dump (4.507618ms)
+✔ a file whose layouts differ in role sets is refused, then fixed by hand and read again (75.061334ms)
+✔ a write keeps top, route and layout comments and only edits the changed values (19.285899ms)
+✔ a layout purpose is written into the file and dropped when cleared (28.665381ms)
+✔ family is a required route field and the pool check sees its new value (16.425842ms)
+✔ the write holds the sibling lock from the hash check to the rename (15.231692ms)
+✔ a live lock refuses the write loudly and leaves the file untouched (2.688521ms)
+✔ a stale lock is removed by age and the write proceeds (12.927551ms)
+✔ pool and peak-target edits keep the inline and top comments (21.793291ms)
+✔ a route added and another removed through the panel land in the file with comments (15.732113ms)
+✔ a renamed route is still checked against its own last-read fields (0.147934ms)
+✔ a layout added and another removed through the panel land in the file (13.608273ms)
+✔ a renamed route and layout keep the comments inside their blocks (14.038445ms)
+✔ the save path refuses every invalid document and writes no byte (10.467661ms)
+✔ every accepted save leaves a file the same schema accepts (67.920179ms)
+✔ the pool is dealt round-robin inside one batch and restarts after the last route (31.155352ms)
+✔ a new batch restarts the count (2.721604ms)
+✔ the slot route replaces the role route and the peak twin applies to the slot (3.126117ms)
+✔ a dead pool slot refuses without substituting the next route (1.179356ms)
+✔ a pool spawn still needs a described role (1.208832ms)
+✔ the skill names the role and the slot, never a provider or a model (0.23879ms)
+✔ the peak boundaries of the Beijing windows are 08:59/09:00, 11:59/12:00, 13:59/14:00, 17:59/18:00 (14.634163ms)
+✔ a weekend outside the data windows is not peak (1.945136ms)
+✔ a window outside the price list is peak because the data says so (2.93716ms)
+✔ replacing the window data moves the peak, so windows are not a constant (0.627736ms)
+✔ a route without a twin keeps its base route through peak (0.620868ms)
+✔ a route with a twin switches to it inside the window and returns outside (1.148131ms)
+✔ wait refuses immediately with the window opening time and never sleeps (4.847859ms)
+✔ a wait route outside its window spawns on the base route (0.616046ms)
+✔ the peak windows do not cross the local midnight in Europe/Kaliningrad (2.724292ms)
+✔ the next peak window follows the data across the weekend (2.772018ms)
+✔ an undescribed role is refused (1.065067ms)
+✔ a role declared without a route is refused (0.950416ms)
+✔ a dead route is refused (1.090212ms)
+✔ the dead check applies to the effective peak twin (0.834248ms)
+✔ a document without an active layout is refused (0.7758ms)
+✔ a broken file refuses with its loader error (0.419965ms)
+✔ an added role carries the chosen route into every layout (2.478648ms)
+✔ an added role keeps the role set the same in every layout (0.46176ms)
+✔ adding without a route is refused and writes nothing (0.719909ms)
+✔ adding a route the file does not declare is refused (0.259803ms)
+✔ a role name must match [a-z0-9][a-z0-9-]* (0.573004ms)
+✔ an empty or taken role name is refused and writes nothing (0.453222ms)
+✔ a removed role is cleared in every layout (0.431687ms)
+✔ an absent role is a false, not a throw, and leaves the draft alone (0.207453ms)
+✔ a role only one layout declares is still cleared everywhere (1.047788ms)
+✔ removing a core role is not blocked: the schema refuses it later (0.605229ms)
+✔ the schema refuses a document after the panel removes a core role (24.714552ms)
+✔ the report names the profile, the active layout, the roles and their routes (33.048983ms)
+✔ a declared role without a route is reported as a gap (1.523603ms)
+✔ a clean report succeeds and a report with gaps fails while printing it (1.957472ms)
+✔ a broken layouts state refuses instead of printing a partial report (0.593926ms)
+✔ a free route name skips the names already taken (1.394538ms)
+✔ an added route is empty, normal in peak and uses a free name (1.335424ms)
+✔ a rename carries pools, roles and peak targets with it (0.512991ms)
+✔ a removed route leaves no reference behind (0.350964ms)
+✔ a removed chairman route is left uncovered for Save to refuse (0.278067ms)
+✔ renaming or removing an unknown route changes nothing (0.270874ms)
+✔ a taken name is refused so two rows cannot share one identity (0.246707ms)
+✔ a valid document passes and names its active layout and chairman route (22.289712ms)
+✔ a layout purpose is optional free text and an empty one is refused (1.856978ms)
+✔ an omitted peak value normalizes to normal (0.692392ms)
+✔ a pool of one route is refused (0.883635ms)
+✔ a pool that repeats a family is refused (0.833755ms)
+✔ a pool route that waits out peak is refused (0.783928ms)
+✔ a peak window that collapses the pool onto one family is refused (0.932456ms)
+✔ a peak twin must carry the family of its base route (0.714456ms)
+✔ a peak twin that waits out peak is refused (0.718783ms)
+✔ the chairman role critic is required (0.760917ms)
+✔ the chairman role cannot be left without a route (0.626172ms)
+✔ the shared fixture declares the same six roles in every layout (К2.3) (0.574157ms)
+✔ a layout that drops a role another layout declares is refused by layout and role (0.620682ms)
+✔ a role declared with null counts as declared, since the set is compared by keys (1.174416ms)
+✔ zero active layouts is refused (0.634597ms)
+✔ two active layouts are refused (0.565851ms)
+✔ an unknown role route is refused (0.520437ms)
+✔ an unknown peak target is refused (1.206033ms)
+✔ a window that ends before it starts is refused (0.498394ms)
+✔ an unknown time zone and an unknown key are refused (0.985336ms)
+✔ the panel gets one plain sentence per violation, named by layout and window (0.520963ms)
+✔ a document that is not a mapping is explained for the panel too (0.468093ms)
+✔ a rejected name repeats the name the operator typed (1.035764ms)
+✔ a route cannot be its own peak twin (0.549724ms)
 ℹ tests 122
 ℹ suites 0
 ℹ pass 122
@@ -260,15 +264,13 @@ $ npm --prefix plugins/dsh-ontoship test
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 895.667941
+ℹ duration_ms 841.416526
 npm exit: 0
 ```
 
 ## 4. KB: индекс и строгий lint
 
 ```text
-$ python3 skills/kb-search/gitmark.py index
-$ python3 skills/kb-search/gitmark.py lint --strict
 $ python3 skills/kb-search/gitmark.py index
 ✓ index: 73 файлов · 625 чанков · 177 ссылок · trigram=on → .gitmark/index.db
 index exit: 0
@@ -283,11 +285,9 @@ lint exit: 0
 ## 5. Форма тикета (валидатор критериев)
 
 ```text
-$ python3 skills/to-tickets/validate_criteria.py --check \
-    --spec docs/plans/delegation-roles.md \
-    --tickets tickets/delegation-roles --root . --out /tmp/t06-check
+$ python3 skills/to-tickets/validate_criteria.py --check --spec docs/plans/delegation-roles.md --tickets tickets/delegation-roles --root . --out /tmp/t06-check2
 нарушений нет
-запись: /tmp/t06-check/00-obligations.md
+запись: /tmp/t06-check2/00-obligations.md
 exit: 0
 ```
 
