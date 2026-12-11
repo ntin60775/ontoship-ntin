@@ -1,0 +1,57 @@
+# К1.5 (Г1, Г2) — набор и строгий lint; гигиена хроники четырёх планов цела
+
+- Дата: 2026-12-11T17:27+0200 (Europe/Kaliningrad).
+- База: `ca4ec6d` (`ca4ec6dc7f54d98e602024a7e305dc6b0ae489ae`).
+- Ветка: `core-roles-count-t1`; worktree тикета; прогон в worktree, не в
+  корневом чекауте (корень при живом worktree собирает чужой `tests/`,
+  спека, «Ограничения»; `pytest.ini` `norecursedirs = vendor .scratch`).
+- Вход: `tickets/core-roles-count/01-plans-text.md` (К1.5), спека
+  `docs/plans/core-roles-count.md`, Г1 и Г2.
+- Ожидание: `python3 -m pytest tests/test_assertion_diff.py -q` зелёный,
+  сторожевая проба скана `test_chronicle_scan_reddens_on_seeded_prose`
+  в нём; `python3 skills/kb-search/gitmark.py lint --strict` чист;
+  правка не завела дат, разделов «Ревизия»/«Тикеты» и пометок «Заменено.».
+
+$ python3 -m pytest tests/test_assertion_diff.py -q; echo "exit=$?"
+.........                                                                [100%]
+9 passed in 0.56s
+exit=0
+
+$ python3 -m pytest tests/test_assertion_diff.py -k chronicle -v; echo "exit=$?"
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/core-roles-count-t1
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collecting ... collected 9 items / 6 deselected / 3 selected
+
+tests/test_assertion_diff.py::test_batch_a_has_no_chronicle PASSED       [ 33%]
+tests/test_assertion_diff.py::test_cleanable_specs_have_no_chronicle PASSED [ 66%]
+tests/test_assertion_diff.py::test_chronicle_scan_reddens_on_seeded_prose PASSED [100%]
+
+======================= 3 passed, 6 deselected in 0.06s ========================
+exit=0
+
+$ grep -nE "\"(review-config|dsh-adaptation|registry-source|standards-autoship)\"" tests/test_assertion_diff.py
+47:    "review-config",
+48:    "standards-autoship",
+49:    "dsh-adaptation",
+68:    "registry-source",
+
+$ python3 skills/kb-search/gitmark.py index; echo "exit=$?"
+✓ index: 75 файлов · 641 чанков · 179 ссылок · trigram=on → .gitmark/index.db
+exit=0
+
+$ python3 skills/kb-search/gitmark.py lint --strict; echo "exit=$?"
+
+scope: 512 файлов исключено по 2 префиксам
+[32m✓ чисто[0m  (75 файлов · —)
+exit=0
+
+$ git diff ca4ec6d -- docs/plans | grep -nE "^\+.*(20[0-9]{2}-[0-9]{2}-[0-9]{2}|## (Ревизия|Тикеты)|Заменено\.)"; echo "exit=$?"
+exit=1
+
+Итог: pytest зелёный (9 passed), проба скана среди них проходит; индекс
+пересобран, `lint --strict` чист; добавленные строки не несут дат,
+разделов «Ревизия»/«Тикеты» и пометок «Заменено.» — гигиена хроники цела.

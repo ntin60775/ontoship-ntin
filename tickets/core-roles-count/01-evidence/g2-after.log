@@ -1,0 +1,58 @@
+# К1.4 (Г2) — оба грeпа пусты; состав называет указатель на `roles.py`; «сегодня» нет
+
+- Дата: 2026-12-11T17:27+0200 (Europe/Kaliningrad).
+- База: `ca4ec6d` (`ca4ec6dc7f54d98e602024a7e305dc6b0ae489ae`).
+- Ветка: `core-roles-count-t1`; worktree тикета; правки в рабочем дереве.
+- Вход: `tickets/core-roles-count/01-plans-text.md` (К1.4), спека
+  `docs/plans/core-roles-count.md`, Г2.
+- Ожидание: оба грeпа пусты; `grep -c "roles.py"`: `review-config.md` — 1,
+  `standards-autoship.md` — 2; в обеих строках указатель на машинный
+  источник, «сегодня» в утверждении о составе нет.
+
+$ grep -nE "Роли (ядра — (шесть|девять|шести)|сегодня:)" docs/plans/review-config.md docs/plans/standards-autoship.md; echo "exit=$?"
+exit=1
+
+$ grep -nE "базового набора, критик|шесть ролей ядра" docs/plans/review-config.md docs/plans/standards-autoship.md; echo "exit=$?"
+exit=1
+
+$ grep -c "roles.py" docs/plans/review-config.md docs/plans/standards-autoship.md; echo "exit=$?"
+docs/plans/review-config.md:1
+docs/plans/standards-autoship.md:2
+exit=0
+
+$ grep -n "roles.py" docs/plans/review-config.md docs/plans/standards-autoship.md
+docs/plans/review-config.md:122:- Роли ядра — машинный источник `skills/init/roles.py`; паки контуров
+docs/plans/standards-autoship.md:125:   запуска цепочки в чистой сессии; `roles.py` и паритет перечня
+docs/plans/standards-autoship.md:246:  [roles.py](../../skills/init/roles.py), маршруты активной раскладки хоста
+
+$ git diff ca4ec6d -U0 -- docs/plans/review-config.md docs/plans/standards-autoship.md
+diff --git a/docs/plans/review-config.md b/docs/plans/review-config.md
+index 3839c51..8c4084b 100644
+--- a/docs/plans/review-config.md
++++ b/docs/plans/review-config.md
+@@ -122,4 +122,3 @@ links:
+-- Роли ядра — шесть: четыре ревью-роли базового набора, критик и `curator`
+-  (решение 3 спеки `onto-doc`); паки контуров добавляют роли
+-  `reviewer-<kontur>-<aspect>` теми же механизмами — секцией конфига и
+-  определением роли.
++- Роли ядра — машинный источник `skills/init/roles.py`; паки контуров
++  добавляют роли `reviewer-<kontur>-<aspect>` теми же механизмами —
++  секцией конфига и определением роли.
+diff --git a/docs/plans/standards-autoship.md b/docs/plans/standards-autoship.md
+index b15da11..bd97fcd 100644
+--- a/docs/plans/standards-autoship.md
++++ b/docs/plans/standards-autoship.md
+@@ -245 +245 @@ links:
+-- Роли сегодня: шесть ролей ядра, машинный источник
++- Роли ядра: машинный источник
+
+$ grep -n "Роли сегодня" docs/plans/review-config.md docs/plans/standards-autoship.md; echo "exit=$?"
+exit=1
+
+$ grep -n "сегодня" docs/plans/review-config.md docs/plans/standards-autoship.md
+docs/plans/standards-autoship.md:240:- Критик сегодня — модельный скилл, один прогон после нарезки, чек-лист
+
+Итог: число, перечень и «Роли сегодня» ушли; состав в обеих строках
+назван указателем `skills/init/roles.py`. Остаток «сегодня» (строка 240
+`standards-autoship.md`) — утверждение о механизме критика, а не о
+составе ролей; тикетом не правится.
