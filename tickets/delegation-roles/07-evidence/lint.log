@@ -1,9 +1,9 @@
 # К7.5 (Г8) — индекс KB и строгий lint; индекс планов знает `delegation-roles`
 
-- Дата: 2026-12-11T16:05+0200 (Europe/Kaliningrad).
+- Дата: 2026-12-11T16:13+0200 (Europe/Kaliningrad).
 - База: `main` HEAD `81284bfdfdb4bebb57d5d9dff86f25eef1c6e7af`.
-- Ветка: `ship-07-carriers`; HEAD `81284bf` — правки тикета в рабочем
-  дереве, коммит тикета — после прогона.
+- Ветка: `ship-07-carriers`; HEAD — коммит тикета 07; правки разбора
+  ревью в рабочем дереве, fix-коммит — после прогона.
 - Команда: `python3 skills/kb-search/gitmark.py index`;
   `python3 skills/kb-search/gitmark.py lint --strict`; `grep` по индексу
   планов (`docs/plans/README.md`); `gitmark.py search` по индексу KB.

@@ -1,15 +1,16 @@
 # К7.4 (Г8) — `review-roles.md` не разрастается: панель остаётся четырьмя
 
-- Дата: 2026-12-11T16:03+0200 (Europe/Kaliningrad).
+- Дата: 2026-12-11T16:13+0200 (Europe/Kaliningrad).
 - База: `main` HEAD `81284bfdfdb4bebb57d5d9dff86f25eef1c6e7af`.
-- Ветка: `ship-07-carriers`; HEAD `81284bf` — правки тикета в рабочем
-  дереве, коммит тикета — после прогона.
+- Ветка: `ship-07-carriers`; HEAD — коммит тикета 07; правки разбора
+  ревью в рабочем дереве, fix-коммит — после прогона.
 - Команда: `python3 -m pytest
-  tests/test_role_registry.py::test_panel_is_a_subset_of_the_core`; факт
-  неизменности — `git diff <база>` по `docs/reference/review-roles.md` и
-  `grep -c` по заголовкам ролей.
+  tests/test_role_registry.py::test_registry_holds_two_way_parity_now` —
+  паритет читает секции `review-roles.md` против `PANEL_ROLES` и сторожит
+  рост панели; `grep -c` по заголовкам ролей; пустой `git diff` по
+  `docs/reference/review-roles.md`.
 
-$ python3 -m pytest tests/test_role_registry.py::test_panel_is_a_subset_of_the_core -v
+$ python3 -m pytest tests/test_role_registry.py::test_registry_holds_two_way_parity_now -v
 ============================= test session starts ==============================
 platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
 cachedir: .pytest_cache
@@ -18,12 +19,15 @@ configfile: pytest.ini
 plugins: typeguard-4.4.2, anyio-4.8.0
 collecting ... collected 1 item
 
-tests/test_role_registry.py::test_panel_is_a_subset_of_the_core PASSED   [100%]
+tests/test_role_registry.py::test_registry_holds_two_way_parity_now PASSED [100%]
 
 ============================== 1 passed in 0.02s ===============================
 
+$ grep -n '^### reviewer-' docs/reference/review-roles.md
+90:### reviewer-spec — соответствие тикету и спеке
+101:### reviewer-tests — тесты как доказательства
+119:### reviewer-code — качество реализации
+133:### reviewer-kb — документация
+
 $ git diff 81284bfdfdb4bebb57d5d9dff86f25eef1c6e7af -- docs/reference/review-roles.md
 (пусто: файл не менялся)
-
-$ grep -c '^### reviewer-' docs/reference/review-roles.md
-4
