@@ -3,10 +3,11 @@ node_type: index
 title: Справочники
 service: _platform
 status: active
-updated: 2026-11-18
+updated: 2026-12-11
+tags: [reference]
 links:
   part_of: [../README.md]
-  relates_to: [harnesses.md, dsh-session-probe.md, review-roles.md, sources.md, testing.md, text-style.md, baseline-standards.md, pack-contract.md, ../decisions/ontoship-core.md]
+  relates_to: [harnesses.md, dsh-session-probe.md, review-roles.md, sources.md, testing.md, text-style.md, baseline-standards.md, pack-contract.md, model-comparison.md, ../decisions/ontoship-core.md]
 ---
 
 # Справочники
@@ -35,3 +36,6 @@ links:
   сообщения гейтов.
 - [baseline-standards.md](baseline-standards.md) — базовые стандарты инженерии
   и стека из знаний модели; нижний приоритет норм, утверждён оператором.
+- [model-comparison.md](model-comparison.md) — сравнение моделей на одной
+  задаче (SemVer-пакет, 92 скрытые проверки): качество, токены и время;
+  правило «qwen4-max выгоднее qwen3.8-max».
