@@ -7,3 +7,5 @@
 
 - [14 — Устаревшие утверждения «ядро — шесть» в закрытых планах](../../issues/14-stale-core-six-claims.md)
   — источник: `04-registry-nine.md`, решение оператора 11.12.
+- [15 — pytest в корне собирает `tests/` из `.agents/worktrees`](../../issues/15-pytest-worktree-collection.md)
+  — источник: наблюдения исполнителей тикетов 06–07.
