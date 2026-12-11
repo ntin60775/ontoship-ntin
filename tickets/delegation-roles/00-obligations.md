@@ -9,9 +9,7 @@
 
 ## Отложенные тест-иды
 
-отложено: К7.1 → pytest tests/test_delegation_roles.py::test_harnesses_names_roles_and_depth
-отложено: К7.2 → pytest tests/test_delegation_roles.py::test_runbook_has_nine_rows
-отложено: К7.3 → pytest tests/test_delegation_roles.py::test_plugin_readme_documents_role_management
+отложенных нет
 
 ## Покрытие
 

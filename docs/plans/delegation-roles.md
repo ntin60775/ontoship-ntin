@@ -3,7 +3,7 @@ node_type: plan
 title: delegation-roles — рабочие роли делегирования
 service: _platform
 status: active
-unit: open
+unit: done
 updated: 2026-12-11
 tags: [plan, roles, delegation, layout, plugin, worker, scout]
 links:
