@@ -1,0 +1,55 @@
+# дата: 2026-12-11
+# база: bbc9d23d6b8fc44d045db6fefd63ac292fe9932b
+# ветка: ship-02-schema-invariant
+# HEAD: bbc9d23d6b8fc44d045db6fefd63ac292fe9932b (база ветки; прогон на дереве с правками тикета до коммита)
+# состав: тест снимка панели; отказ схемы на файле, где у crisis нет роли mechanic
+
+$ npm --prefix plugins/dsh-ontoship test -- panel-write
+
+
+> dsh-ontoship@0.1.0 test
+> node test/run.ts panel-write
+
+✔ a panel write replaces the whole file through a sibling temporary file (50.859729ms)
+✔ an invalid document is refused with named violations and writes no byte (3.450955ms)
+✔ a failure before the rename leaves the original file and removes the staging file (10.170602ms)
+✔ a stale expected hash is refused instead of overwriting an external edit (6.966782ms)
+✔ an external edit between validation and rename is refused, not clobbered (12.393191ms)
+✔ a panel write during an open batch does not change the pinned batch (12.147069ms)
+✔ a panel write round-trips every field of the validated document (5.346975ms)
+✔ the host channel reads, validates, writes and refuses on its own terms (25.871765ms)
+✔ a broken file reaches the panel as plain sentences, not a runtime dump (4.449327ms)
+✔ a file whose layouts differ in role sets is refused, then fixed by hand and read again (99.366036ms)
+✔ a write keeps top, route and layout comments and only edits the changed values (27.206398ms)
+✔ a layout purpose is written into the file and dropped when cleared (25.123771ms)
+✔ family is a required route field and the pool check sees its new value (13.595157ms)
+✔ the write holds the sibling lock from the hash check to the rename (15.460717ms)
+✔ a live lock refuses the write loudly and leaves the file untouched (2.991365ms)
+✔ a stale lock is removed by age and the write proceeds (10.227995ms)
+✔ pool and peak-target edits keep the inline and top comments (17.990111ms)
+✔ a route added and another removed through the panel land in the file with comments (13.266391ms)
+✔ a renamed route is still checked against its own last-read fields (0.126988ms)
+✔ a layout added and another removed through the panel land in the file (11.309752ms)
+✔ a renamed route and layout keep the comments inside their blocks (11.433067ms)
+✔ the save path refuses every invalid document and writes no byte (9.742118ms)
+✔ every accepted save leaves a file the same schema accepts (59.130137ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 594.976713
+exit: 0
+
+$ (cd plugins/dsh-ontoship && node --input-type=module -e "<скрипт>")
+# скрипт: читает layouts.example.yaml, удаляет crisis.roles.mechanic, зовёт validateLayouts
+
+code: LAYOUTS_INVALID
+message:
+[LAYOUTS_INVALID] layouts document is invalid:
+- layouts.crisis.roles: missing role "mechanic" (every layout of the file declares the same roles)
+problems:
+- Раскладка «crisis»: нет роли «mechanic» — набор ролей должен совпадать во всех раскладках файла.
+exit: 0

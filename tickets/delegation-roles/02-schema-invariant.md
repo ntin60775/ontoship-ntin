@@ -21,6 +21,18 @@
 | К2.2 | Г2 | `tickets/delegation-roles/02-evidence/panel-refusal.log` | `probe tickets/delegation-roles/02-evidence/panel-refusal.log` | тест снимка панели: отвергнутый файл не показывается как открытый, отказ называет раскладку и роль; починка — ручная правка файла |
 | К2.3 | Г2 | `tickets/delegation-roles/02-evidence/fixture.log` | `probe tickets/delegation-roles/02-evidence/fixture.log` | фикстура `plugins/dsh-ontoship/test/helpers.ts` несёт одинаковый набор ролей во всех раскладках; npm-набор зелёный |
 
+## Разбор расхождений
+
+- Бриф ожидал красный прогон после приведения фикстуры к однородному
+  набору в `test/layout-edit.test.ts` и `test/resolve.test.ts`. Факт:
+  полный npm-набор зелёный без правок этих файлов (107 → 110 тестов).
+  Причина: `layout-edit.test.ts` держит собственный документ и схему не
+  вызывает, а `resolve.test.ts` дописывает роль в раскладку `other`, чей
+  набор ключей после правки фикстуры полон. Чинить и ослаблять было
+  нечего.
+- Бриф относит `commentedLayouts()` к `test/helpers.ts`; в коде она живёт
+  в `test/panel-write.test.ts` и берёт пример как есть — не трогалась.
+
 ## Что не входит
 
 Правка данных раскладки (Т1), управление ролями в панели (Т3).

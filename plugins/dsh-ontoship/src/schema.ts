@@ -4,6 +4,10 @@
  * invariant carrier of the unit plan (decision 6 and 10, Г3): the pool is at
  * least two routes with distinct `family` values, a pool route never waits out
  * peak, the chairman is the `critic` role, and a peak twin keeps its family.
+ * It also carries the role-set invariant (Г2): every role declared in at least
+ * one layout of the file is declared in every layout, so switching layouts
+ * never drops coverage. The comparison runs on the normalized layouts and is
+ * by keys: a role declared with `null` counts as declared.
  *
  * Every violation carries two texts: the machine one, `path: message`, for logs
  * and tools, and one sentence in the operator's language for the panel. The
@@ -453,6 +457,30 @@ function checkTwinFamilies(routes: readonly Route[], map: Map<string, Route>, v:
   }
 }
 
+/**
+ * The role-set invariant (Г2): every role declared in at least one layout of
+ * the file is declared in every layout. The union is taken over the normalized
+ * layouts, so the comparison is by keys and a role declared with `null` (an
+ * explicitly uncovered role) counts as declared. One violation per missing
+ * layout/role pair.
+ */
+function checkRoleSets(layouts: readonly Layout[], v: Violations): void {
+  const declared = new Set<string>()
+  for (const layout of layouts) {
+    for (const role of Object.keys(layout.roles)) declared.add(role)
+  }
+  for (const layout of layouts) {
+    for (const role of declared) {
+      if (Object.hasOwn(layout.roles, role)) continue
+      v.add(
+        `layouts.${layout.name}.roles`,
+        `missing role "${role}" (every layout of the file declares the same roles)`,
+        `Раскладка «${layout.name}»: нет роли «${role}» — набор ролей должен совпадать во всех раскладках файла.`,
+      )
+    }
+  }
+}
+
 function checkRoleRoutes(layouts: readonly Layout[], map: Map<string, Route>, v: Violations): void {
   for (const layout of layouts) {
     for (const [role, routeName] of Object.entries(layout.roles)) {
@@ -496,6 +524,7 @@ export function validateLayouts(raw: unknown): LayoutsFile {
   const routes = normalizeRoutes(raw.routes, v)
   const layouts = normalizeLayouts(raw.layouts, v)
   const map = routeMap(routes)
+  checkRoleSets(layouts, v)
   checkActiveLayoutCount(layouts, v)
   checkRoleRoutes(layouts, map, v)
   checkPoolFamilies(layouts, map, v)

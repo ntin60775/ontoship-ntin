@@ -11,8 +11,10 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { parse, stringify } from 'yaml'
 import { BatchStore } from '../src/batch.ts'
+import { OntoshipError } from '../src/errors.ts'
 import { apply } from '../src/host.ts'
 import { LayoutsLoader } from '../src/loader.ts'
+import { panelSnapshot } from '../src/panel.ts'
 import { PANEL_READ, PANEL_WRITE } from '../src/protocol.ts'
 import { resolveRole } from '../src/resolve.ts'
 import { activeLayout, validateLayouts } from '../src/schema.ts'
@@ -33,7 +35,7 @@ import {
   serializeLayouts,
   writeLayouts,
 } from '../src/writer.ts'
-import { EXAMPLE, tempDir, validLayouts, writeLayouts as writeDocument } from './helpers.ts'
+import { EXAMPLE, tempDir, validLayouts, waitFor, writeLayouts as writeDocument } from './helpers.ts'
 
 function loaderIn(t: { after(callback: () => void): void }): { dir: string; loader: LayoutsLoader; state: LayoutsState } {
   const dir = tempDir(t)
@@ -328,6 +330,71 @@ test('a broken file reaches the panel as plain sentences, not a runtime dump', a
   )
   // The machine wording stays for the journal and the collapsed details.
   assert.match(read.error?.message ?? '', /layouts\[0\]\.pool: must list at least two routes/)
+})
+
+test('a file whose layouts differ in role sets is refused, then fixed by hand and read again', async (t) => {
+  const dir = tempDir(t)
+  const target = join(dir, 'layouts.yaml')
+  const broken = parse(readFileSync(EXAMPLE, 'utf8')) as {
+    layouts: Array<{ name: string; roles: Record<string, string | null> }>
+  }
+  const crisis = broken.layouts.find(layout => layout.name === 'crisis')
+  assert.ok(crisis !== undefined)
+  delete crisis.roles.mechanic
+  writeFileSync(target, stringify(broken), 'utf8')
+
+  const host = fakeHost(dir)
+  t.after(() => host.close())
+
+  const read = await host.call(PANEL_READ, {})
+  assert.equal(read.ok, false)
+  assert.equal(read.error?.code, 'LAYOUTS_INVALID')
+  const problems = read.error?.details.problems as string[]
+  assert.ok(
+    problems.includes('Раскладка «crisis»: нет роли «mechanic» — набор ролей должен совпадать во всех раскладках файла.'),
+    `problems: ${problems.join(' | ')}`,
+  )
+  assert.match(read.error?.message ?? '', /layouts\.crisis\.roles: missing role "mechanic"/)
+
+  // The snapshot refuses instead of presenting the broken document as open.
+  const loader = new LayoutsLoader({ dataDir: dir, examplePath: EXAMPLE })
+  assert.equal(loader.load().ok, false)
+  assert.throws(
+    () => panelSnapshot(loader.requireState(), 'test'),
+    (error: unknown) => {
+      assert.ok(error instanceof OntoshipError)
+      assert.equal(error.code, 'LAYOUTS_INVALID')
+      assert.match(error.message, /layouts\.crisis\.roles: missing role "mechanic"/)
+      return true
+    },
+  )
+
+  // A manual fix of the file is picked up by the observer and the panel opens.
+  const observed: string[] = []
+  const stop = loader.watch((state) => {
+    if (state.ok) observed.push(state.layouts.layouts.map(layout => layout.name).join(','))
+  })
+  t.after(stop)
+  crisis.roles.mechanic = 'cash'
+  writeFileSync(target, stringify(broken), 'utf8')
+  await waitFor(() => observed.includes('fresh,crisis'))
+
+  let fixed = await host.call(PANEL_READ, {})
+  const deadline = Date.now() + 3000
+  while (!fixed.ok && Date.now() < deadline) {
+    await new Promise(resolve => setTimeout(resolve, 20))
+    fixed = await host.call(PANEL_READ, {})
+  }
+  assert.equal(fixed.ok, true, fixed.error?.message)
+  const snapshot = fixed.value as {
+    layout: string
+    document: { layouts: Array<{ name: string; roles: Record<string, string | null> }> }
+  }
+  assert.equal(snapshot.layout, 'fresh')
+  const fixedCrisis = snapshot.document.layouts.find(layout => layout.name === 'crisis')
+  assert.equal(fixedCrisis?.roles.mechanic, 'cash')
+  const roleSets = snapshot.document.layouts.map(layout => Object.keys(layout.roles).sort())
+  assert.deepEqual(roleSets[0], roleSets[1])
 })
 
 /**

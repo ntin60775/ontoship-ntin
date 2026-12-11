@@ -135,6 +135,53 @@ test('the chairman role cannot be left without a route', () => {
   assert.match(error.message, /is the chairman role and cannot be left without a route/)
 })
 
+test('a layout that drops a role another layout declares is refused by layout and role', () => {
+  // The fixture declares the same six roles in every layout.
+  const homogeneous = validateLayouts(validLayouts())
+  const roles = Object.keys(homogeneous.layouts[0]!.roles).sort()
+  assert.equal(roles.length, 6)
+  for (const layout of homogeneous.layouts) {
+    assert.deepEqual(Object.keys(layout.roles).sort(), roles, `layout ${layout.name} must carry the same roles`)
+  }
+
+  const error = refusal((document) => {
+    delete (layouts(document)[1]!.roles as Record<string, unknown>)['reviewer-spec']
+  })
+  assert.ok(
+    (error.details.violations as string[]).some(violation =>
+      violation.startsWith('layouts.other.roles: missing role "reviewer-spec"')),
+    `machine violation must name the layout and the role: ${String(error.details.violations)}`,
+  )
+  assert.ok(
+    (error.details.problems as string[]).includes(
+      'Раскладка «other»: нет роли «reviewer-spec» — набор ролей должен совпадать во всех раскладках файла.',
+    ),
+    `panel sentence must name the layout and the role: ${String(error.details.problems)}`,
+  )
+})
+
+test('a role declared with null counts as declared, since the set is compared by keys', () => {
+  const document = validLayouts()
+  ;(layouts(document)[0]!.roles as Record<string, unknown>).worker = null
+  ;(layouts(document)[1]!.roles as Record<string, unknown>).worker = null
+  assert.doesNotThrow(() => validateLayouts(document), 'a role declared as null in every layout is a declared role')
+
+  const error = refusal((broken) => {
+    ;(layouts(broken)[0]!.roles as Record<string, unknown>).worker = null
+  })
+  assert.ok(
+    (error.details.violations as string[]).some(violation =>
+      violation.startsWith('layouts.other.roles: missing role "worker"')),
+    `the null role of the first layout must still be required in the other: ${String(error.details.violations)}`,
+  )
+  assert.ok(
+    (error.details.problems as string[]).includes(
+      'Раскладка «other»: нет роли «worker» — набор ролей должен совпадать во всех раскладках файла.',
+    ),
+    `panel sentence: ${String(error.details.problems)}`,
+  )
+})
+
 test('zero active layouts is refused', () => {
   const error = refusal(document => {
     layouts(document)[0]!.active = false

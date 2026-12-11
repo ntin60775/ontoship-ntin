@@ -1,0 +1,26 @@
+# дата: 2026-12-11
+# база: bbc9d23d6b8fc44d045db6fefd63ac292fe9932b
+# ветка: ship-02-schema-invariant
+# HEAD: bbc9d23d6b8fc44d045db6fefd63ac292fe9932b (база ветки; прогон на дереве с правками тикета до коммита)
+# состав: набор ролей двух раскладок validLayouts(); полный npm-набор зелёный
+
+$ (cd plugins/dsh-ontoship && node --input-type=module -e "<скрипт>")
+# скрипт: validLayouts(); печатает ключи roles каждой раскладки и их совпадение
+
+fresh (6): critic, curator, reviewer-code, reviewer-kb, reviewer-spec, reviewer-tests
+other (6): critic, curator, reviewer-code, reviewer-kb, reviewer-spec, reviewer-tests
+same key set in every layout: true
+exit: 0
+
+$ npm --prefix plugins/dsh-ontoship test
+
+✔ a route cannot be its own peak twin (0.431182ms)
+ℹ tests 110
+ℹ suites 0
+ℹ pass 110
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 764.735919
+exit: 0

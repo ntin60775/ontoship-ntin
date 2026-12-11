@@ -65,7 +65,12 @@ export function validLayouts(): Record<string, unknown> {
         name: 'other',
         active: false,
         pool: ['q38', 'glm-high'],
+        // The role-set invariant: every layout declares the same roles as `fresh`.
         roles: {
+          'reviewer-spec': 'qmax',
+          'reviewer-tests': 'glm-high',
+          'reviewer-code': 'cash',
+          'reviewer-kb': 'q38',
           critic: 'glm-high',
           curator: 'q38',
         },
