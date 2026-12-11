@@ -2,12 +2,15 @@
 
 - Дата: 2026-12-11 (Europe/Kaliningrad).
 - База: bc502b4f8af53dda75fcd76e535ecfdd27e50037.
-- Ветка: ship-05-delegation-rule; HEAD bc502b4f8af53dda75fcd76e535ecfdd27e50037
-  + правки рабочего дерева (коммит — после прогона).
-- Команда: `grep -n` правила по пяти файлам; счётчики `grep -c` отдельно
-  по каждому. Три файла несут текст — это два носителя по решению 5:
-  управляемый блок (`skills/init/SKILL.md` + его установленная копия
-  `AGENTS.md`) и `skills/ship/SKILL.md`; `docs/reference/harnesses.md` и
+- Ветка: ship-05-delegation-rule; HEAD 4ff6811 — коммит тикета 05; прогон
+  на нём + правки разбора ревью в рабочем дереве (fix-коммит — после
+  прогона).
+- Команда: `grep -n` правила по пяти файлам и `grep -c` по каждому;
+  поиск по нормативным деревьям (`docs/`, `skills/`, `AGENTS.md`);
+  неизменность справочников — `git diff <база>` по двум путям. Три файла
+  несут текст — это два носителя по решению 5: управляемый блок
+  (`skills/init/SKILL.md` + его установленная копия `AGENTS.md`) и
+  `skills/ship/SKILL.md`; `docs/reference/harnesses.md` и
   `skills/ship/references/review-panel.md` правила не несут.
 
 $ grep -n -e 'Делегируй только ролью' -e 'не сессия' -e 'маршрут выбирает' skills/init/SKILL.md AGENTS.md skills/ship/SKILL.md docs/reference/harnesses.md skills/ship/references/review-panel.md
@@ -33,6 +36,18 @@ skills/ship/references/review-panel.md        0
 оставляет панель без третьего носителя; `harnesses.md` описывает раскладку и
 глубину, но не правило делегирования (решение 5, гейт проекций G03/G06).
 
+Поиск по нормативным деревьям находит ровно эти три файла:
+
+$ grep -rli 'делегируй только ролью' --include='*.md' docs skills AGENTS.md
+skills/init/SKILL.md
+skills/ship/SKILL.md
+AGENTS.md
+
+Неизменность справочников относительно базы (пусто — не менялись ни
+тикетом 05, ни разбором ревью):
+
+$ git diff --stat bc502b4f8af53dda75fcd76e535ecfdd27e50037 -- docs/reference/harnesses.md skills/ship/references/review-panel.md
+
 Формулировка в блоке и в ship совпадает дословно (перенос строки в ship
 свёрнут для сравнения):
 
@@ -53,23 +68,12 @@ $ sed -n '/^## Делегирование$/,/^## Когда использова
 Делегируй только ролью из активной раскладки: роли нет — остановка и вопрос
 оператору; маршрут выбирает `spawn_role`, не сессия.
 
-Изменённые файлы коммита — пять файлов контракта, тикет и три лога;
-носители-справочники в списке отсутствуют:
+## Когда использовать
 
-$ git show --name-only --format= HEAD
-AGENTS.md
-skills/init/SKILL.md
-skills/ship/SKILL.md
-tests/test_skill_init.py
-tests/test_skill_ship.py
-tickets/delegation-roles/05-delegation-rule.md
-tickets/delegation-roles/05-evidence/block.log
-tickets/delegation-roles/05-evidence/carriers.log
-tickets/delegation-roles/05-evidence/tests.log
-$ git show --name-only --format= HEAD | grep -E 'harnesses\.md|review-panel\.md' || echo 'нет: носители-справочники не тронуты (grep exit 1)'
-нет: носители-справочники не тронуты (grep exit 1)
-
-Гейты против дрейфа — `tests/test_skill_ship.py`
-(`test_delegation_rule_is_pinned_and_mutation_reddens`) и
-`tests/test_skill_init.py` (`ENTRY_RULES` + мутация «маршрут выбираешь
-сам»); прогоны — `tickets/delegation-roles/05-evidence/tests.log`.
+Гейты против дрейфа — `tests/test_skill_init.py` (`ENTRY_RULES` + мутация
+«маршрут выбираешь сам») и `tests/test_skill_ship.py`
+(`test_delegation_rule_is_pinned_and_mutation_reddens`,
+`test_delegation_rule_parity_between_block_and_ship`,
+`test_delegation_rule_has_no_third_normative_carrier`): паритет
+формулировки и отсутствие третьего носителя сторожатся постоянно, а не
+разовым логом. Прогоны — `tickets/delegation-roles/05-evidence/tests.log`.

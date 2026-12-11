@@ -69,6 +69,7 @@ from pathlib import Path
 import pytest
 
 import test_canon_sync  # reuse: the panel-run anchors, not duplicated
+import test_skill_init  # reuse: the managed block and its entry rules
 
 REPO = Path(__file__).resolve().parent.parent
 SKILL = REPO / "skills" / "ship" / "SKILL.md"
@@ -390,6 +391,56 @@ def _section(lowered: str, heading: str) -> str:
         return ""
     end = lowered.find(" ## ", start + 1)
     return lowered[start:end] if end != -1 else lowered[start:]
+
+
+# The rule has two normative carriers (delegation-roles decision 5): the
+# managed init block — the template and its installed copy AGENTS.md — and the
+# ship skill. The rule text is taken from the block template, not retyped, so
+# a reworded rule reddens here until the ship skill follows it.
+DELEGATION_RULE_PREFIX = "- Делегируй только ролью из активной раскладки"
+DELEGATION_CARRIERS = ("AGENTS.md", "skills/init/SKILL.md",
+                       "skills/ship/SKILL.md")
+
+
+def _delegation_rule() -> str:
+    """The delegation bullet of the managed block, marker stripped."""
+    for line in test_skill_init.BLOCK.splitlines():
+        if line.startswith(DELEGATION_RULE_PREFIX):
+            return line[2:]
+    return ""
+
+
+def _delegation_parity_errors(ship_text: str) -> list[str]:
+    """Ship must repeat the block's rule verbatim; empty means sound."""
+    rule = _delegation_rule()
+    if not rule:
+        return ["the managed block carries no delegation rule line"]
+    if rule not in re.sub(r"\s+", " ", ship_text):
+        return ["ship does not repeat the managed block's rule verbatim"]
+    return []
+
+
+def _normative_texts() -> dict[str, str]:
+    """Every normative markdown: docs/, skills/ and the project AGENTS.md."""
+    paths = sorted((REPO / "docs").rglob("*.md"))
+    paths += sorted((REPO / "skills").rglob("*.md"))
+    paths.append(REPO / "AGENTS.md")
+    return {path.relative_to(REPO).as_posix(): path.read_text("utf-8")
+            for path in paths}
+
+
+def _delegation_carrier_errors(texts: dict[str, str]) -> list[str]:
+    """The rule must live in the two carriers and in no other normative doc."""
+    rule = _delegation_rule()
+    if not rule:
+        return ["the managed block carries no delegation rule line"]
+    needle = re.sub(r"\s+", " ", rule).lower()
+    hits = sorted(name for name, text in texts.items()
+                  if needle in re.sub(r"\s+", " ", text).lower())
+    expected = sorted(DELEGATION_CARRIERS)
+    if hits != expected:
+        return [f"delegation carriers are {hits}, expected {expected}"]
+    return []
 
 
 def _contract_errors(text: str) -> list[str]:
@@ -1059,6 +1110,45 @@ def test_delegation_rule_is_pinned_and_mutation_reddens():
                             "Делегируй как угодно")
     assert any("делегируй только ролью" in error
                for error in _contract_errors(dropped)), _contract_errors(dropped)
+
+
+def test_delegation_rule_parity_between_block_and_ship():
+    """spec: docs/plans/delegation-roles.md#Г5 — формулировка правила в ship
+    дословно повторяет строку управляемого блока init; сравнение после
+    нормализации пробелов, чтобы перенос по 80 колонкам не мешал, а
+    расхождение слов краснило."""
+    text = SKILL.read_text("utf-8")
+    assert _contract_errors(text) == []
+    assert _delegation_rule(), \
+        "test_skill_init.BLOCK carries no delegation rule line"
+    errors = _delegation_parity_errors(text)
+    assert errors == [], errors
+
+    drifted = _body_mutated(text, "Делегируй только ролью из активной раскладки",
+                            "Делегируй любой ролью из активной раскладки")
+    assert _delegation_parity_errors(drifted), \
+        "a reworded ship rule did not redden the parity check"
+
+
+def test_delegation_rule_has_no_third_normative_carrier():
+    """spec: docs/plans/delegation-roles.md#Г5 — носителей ровно два:
+    правило есть только в шаблоне init, AGENTS.md и ship; третье
+    нормативное вхождение (harnesses.md, review-panel.md или любой другой
+    markdown docs/ и skills/) краснит."""
+    rule = _delegation_rule()
+    assert rule, "test_skill_init.BLOCK carries no delegation rule line"
+    texts = _normative_texts()
+    errors = _delegation_carrier_errors(texts)
+    assert errors == [], errors
+    for path in ("docs/reference/harnesses.md",
+                 "skills/ship/references/review-panel.md"):
+        assert rule.lower() not in re.sub(r"\s+", " ", texts[path]).lower(), \
+            f"the rule leaked into {path}"
+
+    planted = dict(texts)
+    planted["skills/ship/references/review-panel.md"] += f"\n{rule}\n"
+    assert _delegation_carrier_errors(planted), \
+        "a third normative carrier did not redden the carrier check"
 
 
 def test_projection_gate_contract_can_fail():

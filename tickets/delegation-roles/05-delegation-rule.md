@@ -20,7 +20,7 @@
 |---|---|---|---|---|
 | К5.1 | Г5 | `tickets/delegation-roles/05-evidence/block.log` | `probe tickets/delegation-roles/05-evidence/block.log` | блок «Вход в работу» в `skills/init/SKILL.md` и в `AGENTS.md` проекта несёт правило дословно одинаково; `grep` находит норму в обоих файлах |
 | К5.2 | Г5 | `tickets/delegation-roles/05-evidence/carriers.log` | `probe tickets/delegation-roles/05-evidence/carriers.log` | `skills/ship/SKILL.md` несёт правило; в `docs/reference/harnesses.md` и `skills/ship/references/review-panel.md` правила нет — носителей ровно два |
-| К5.3 | Г5 | `tickets/delegation-roles/05-evidence/tests.log` | `pytest tests/test_skill_init.py::test_entry_section_rules_are_pinned_and_mutation_reddens` | зелёный; мутация «маршрут выбираешь сам» краснит названный тест |
+| К5.3 | Г5 | `tickets/delegation-roles/05-evidence/tests.log` | `pytest tests/test_skill_init.py::test_entry_section_rules_are_pinned_and_mutation_reddens` | зелёный; мутация «маршрут выбираешь сам» краснит оба файла тестов — `tests/test_skill_init.py::test_entry_section_rules_are_pinned_and_mutation_reddens` и `tests/test_skill_ship.py::test_delegation_rule_is_pinned_and_mutation_reddens`; паритет формулировки блока и ship сторожит `tests/test_skill_ship.py::test_delegation_rule_parity_between_block_and_ship`, отсутствие третьего носителя — `tests/test_skill_ship.py::test_delegation_rule_has_no_third_normative_carrier` |
 
 ## Разбор расхождений
 
@@ -56,6 +56,13 @@
   три лога, справочников в списке нет (`05-evidence/carriers.log`).
 - Паков нет: `.agents/packs/` в окружении отсутствует, гейтов пака ноль;
   шаг назван «паков нет» — это пробел отчёта, не зелёный гейт.
+- P3 панели Т5 закрыты правкой: паритет двух носителей сторожат
+  постоянные тесты `test_delegation_rule_parity_between_block_and_ship` и
+  `test_delegation_rule_has_no_third_normative_carrier` в
+  `tests/test_skill_ship.py` (краснеют на расхождении формулировок и на
+  третьем нормативном носителе); К5.3 называет оба файла тестов; шапка
+  `05-evidence/carriers.log` приведена к прогону до коммита, `git show` из
+  тела убран.
 - Иных расхождений ожидания и факта не было.
 
 ## Что не входит
