@@ -16,6 +16,7 @@ import {
   removeLayout as removeLayoutFromDocument,
   renameLayout as renameLayoutInDocument,
 } from '../src/layout-edit.ts'
+import { addRole as addRoleToDocument, removeRole as removeRoleFromDocument } from '../src/role-edit.ts'
 import {
   addRoute as addRouteToDocument,
   nextRouteName,
@@ -395,6 +396,16 @@ function routeLevel(routeName: string | null, routes: readonly DocRoute[]): stri
   return routes.find(candidate => candidate.name === routeName)?.effort ?? ''
 }
 
+/** The role count in the operator's language: «1 роль», «2 роли», «9 ролей». */
+function roleCountLabel(count: number): string {
+  const lastTwo = count % 100
+  if (lastTwo >= 11 && lastTwo <= 14) return `${count} ролей`
+  const last = count % 10
+  if (last === 1) return `${count} роль`
+  if (last >= 2 && last <= 4) return `${count} роли`
+  return `${count} ролей`
+}
+
 function usedBy(routeName: string, layouts: readonly DocLayout[], routes: readonly DocRoute[]): string {
   const places = layouts
     .filter(layout =>
@@ -470,12 +481,20 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
   } | undefined>(undefined)
   /** What the last layout removal did, said inside the card. */
   const [layoutNote, setLayoutNote] = useState<string | undefined>(undefined)
+  /** The add-role form: open or closed, the typed name and the chosen route. */
+  const [roleForm, setRoleForm] = useState(false)
+  const [roleDraftName, setRoleDraftName] = useState('')
+  const [roleDraftRoute, setRoleDraftRoute] = useState<string | undefined>(undefined)
+  /** What the last role edit did or refused, said inside the roles card. */
+  const [roleError, setRoleError] = useState<Notice | undefined>(undefined)
+  const [roleNote, setRoleNote] = useState<string | undefined>(undefined)
   const busyRef = useRef(false)
   const mounted = useRef(true)
   /** When the last accepted write landed; a read that began before it is stale. */
   const lastWrite = useRef(0)
   /** The add controls that take focus after a row is removed. */
   const addRouteButton = useRef<HTMLButtonElement>(null)
+  const addRoleButton = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     mounted.current = true
@@ -540,6 +559,11 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
       setReadError(undefined)
       setSavedAt(currentClock(written.now, written.displayZone))
       setLayoutNote(undefined)
+      setRoleForm(false)
+      setRoleDraftName('')
+      setRoleDraftRoute(undefined)
+      setRoleError(undefined)
+      setRoleNote(undefined)
     } catch (cause) {
       if (!mounted.current) return
       setSaveError(noticeOf(cause, 'save'))
@@ -576,6 +600,11 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
     setSavedAt(undefined)
     setPurposeEdit(undefined)
     setLayoutNote(undefined)
+    setRoleForm(false)
+    setRoleDraftName('')
+    setRoleDraftRoute(undefined)
+    setRoleError(undefined)
+    setRoleNote(undefined)
   }
 
   const doc = editor?.draft
@@ -674,6 +703,53 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
       const layout = document.layouts.find(candidate => candidate.active)
       if (layout !== undefined) layout.roles[role] = value === '__none__' ? null : value
     })
+  }
+
+  /** Close the add-role form and forget the name and route typed into it. */
+  function resetRoleForm(): void {
+    setRoleForm(false)
+    setRoleDraftName('')
+    setRoleDraftRoute(undefined)
+    setRoleError(undefined)
+  }
+
+  /** Add the typed role through the pure rule; its refusal is shown in place. */
+  function submitRole(): void {
+    if (editor === undefined) return
+    const name = roleDraftName.trim()
+    const draft = clone(editor.draft)
+    try {
+      addRoleToDocument(draft, name, roleDraftRoute ?? '')
+    } catch (cause) {
+      setRoleError({
+        title: 'Роль не добавлена',
+        problems: [cause instanceof Error ? cause.message : String(cause)],
+      })
+      return
+    }
+    setEditor((current) => current === undefined ? current : { ...current, draft })
+    setRoleError(undefined)
+    setRoleNote(`Роль «${name}» добавлена во все раскладки черновика: в файл уйдёт по «Сохранить».`)
+    setRoleForm(false)
+    setRoleDraftName('')
+    setRoleDraftRoute(undefined)
+    setSaveError(undefined)
+    setSavedAt(undefined)
+    addRoleButton.current?.focus({ preventScroll: true })
+  }
+
+  /** Remove one role from every layout of the draft. */
+  function removeRoleRow(role: string): void {
+    if (editor === undefined) return
+    const draft = clone(editor.draft)
+    if (!removeRoleFromDocument(draft, role)) return
+    setEditor((current) => current === undefined ? current : { ...current, draft })
+    setRoleError(undefined)
+    setRoleNote(`Роль «${role}» убрана из всех раскладок черновика: в файл уйдёт по «Сохранить».`)
+    setSaveError(undefined)
+    setSavedAt(undefined)
+    // The focused "×" would be reused by the next row; keep focus on the add control.
+    addRoleButton.current?.focus({ preventScroll: true })
   }
 
   function setPurpose(layoutName: string, value: string): void {
@@ -791,6 +867,7 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
     return true
   }
 
+  const roleNames = Object.keys(active?.roles ?? {}).sort()
   const poolFamilies = new Set((active?.pool ?? [])
     .map(name => routes.find(route => route.name === name)?.family)
     .filter((family): family is string => family !== undefined))
@@ -883,6 +960,9 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                             onRename={renameLayoutName}
                           />
                           {layout.active && <span className="tag">активен</span>}
+                          <span className="ont-rolecount" title="сколько ролей объявлено в раскладке">
+                            {roleCountLabel(Object.keys(layout.roles).length)}
+                          </span>
                           <button
                             type="button"
                             className="ont-del"
@@ -938,13 +1018,38 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
 
                 <div className="ont-right">
                   <div className="ont-card">
-                    <h2>Роли раскладки «{active?.name ?? '—'}»</h2>
+                    <h2>
+                      Роли раскладки «{active?.name ?? '—'}»
+                      <Hint label="почему роль меняется во всех раскладках файла">
+                        Роль — строка каждой раскладки файла: набор ролей обязан совпадать,
+                        иначе схема не пропустит файл. «+ роль» пишет имя и выбранный маршрут
+                        во все раскладки, «×» убирает имя отовсюду. Правки копятся в черновике
+                        и уходят в файл по «Сохранить»; удалить роль ядра панель не запрещает,
+                        отказ придёт позже и громко.
+                      </Hint>
+                      <span className="cnt">{roleCountLabel(roleNames.length)}</span>
+                      <button
+                        ref={addRoleButton}
+                        type="button"
+                        className="ont-addroute"
+                        disabled={!editable}
+                        aria-label="добавить роль во все раскладки файла"
+                        title="добавить роль: имя и маршрут, строка появится во всех раскладках файла; в файл уйдёт по «Сохранить»"
+                        onClick={() => {
+                          setRoleForm(true)
+                          setRoleError(undefined)
+                          setRoleNote(undefined)
+                        }}
+                      >
+                        + роль
+                      </button>
+                    </h2>
                     <table className="ont-table">
                       <thead>
-                        <tr><th>Роль</th><th>Маршрут</th><th>Уровень</th><th>Сейчас</th></tr>
+                        <tr><th>Роль</th><th>Маршрут</th><th>Уровень</th><th>Сейчас</th><th /></tr>
                       </thead>
                       <tbody>
-                        {Object.keys(active?.roles ?? {}).sort().map(role => {
+                        {roleNames.map(role => {
                           const routeName = active?.roles[role] ?? null
                           return (
                             <tr key={role}>
@@ -967,11 +1072,65 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                                   ? ''
                                   : roleRoute(baseActive?.roles[role] ?? null, baseRoutes, snapshot.activePeak)}
                               </td>
+                              <td className="ont-delcell">
+                                <button
+                                  type="button"
+                                  className="ont-del"
+                                  disabled={!editable}
+                                  aria-label={`удалить роль ${role}`}
+                                  title="удалить роль во всех раскладках файла: в файл уйдёт по «Сохранить»"
+                                  onClick={() => removeRoleRow(role)}
+                                >
+                                  ×
+                                </button>
+                              </td>
                             </tr>
                           )
                         })}
                       </tbody>
                     </table>
+                    {roleForm && (
+                      <div className="ont-roleform">
+                        <input
+                          className="ont-input"
+                          autoFocus
+                          value={roleDraftName}
+                          placeholder="имя роли"
+                          aria-label="имя новой роли"
+                          onChange={(event) => {
+                            setRoleDraftName(event.target.value)
+                            setRoleError(undefined)
+                          }}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter') submitRole()
+                            else if (event.key === 'Escape') resetRoleForm()
+                          }}
+                        />
+                        <Dropdown
+                          label="маршрут новой роли"
+                          value={roleDraftRoute}
+                          placeholder="— маршрут —"
+                          choices={routes.map(route => ({ value: route.name, label: route.name }))}
+                          disabled={!editable}
+                          onChange={(value) => {
+                            setRoleDraftRoute(value)
+                            setRoleError(undefined)
+                          }}
+                        />
+                        <button type="button" className="ont-cta" disabled={!editable} onClick={submitRole}>
+                          Добавить
+                        </button>
+                        <button type="button" className="ont-second" onClick={resetRoleForm}>
+                          Отмена
+                        </button>
+                      </div>
+                    )}
+                    {roleError !== undefined && (
+                      <div className="ont-roleform-error"><NoticeView notice={roleError} /></div>
+                    )}
+                    {roleNote !== undefined && (
+                      <div className="ont-layout-note" role="status">{roleNote}</div>
+                    )}
                     <div className="ont-pool">
                       <span className="lbl">Пул консилиума</span>
                       <Hint label="что такое пул консилиума">

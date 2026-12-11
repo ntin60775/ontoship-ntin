@@ -27,6 +27,12 @@ export const PANEL_CSS = `
   color: var(--dsw-alias-label-tertiary); font-weight: 400; font-size: 11px; }
 .ont-layout-note { padding: 0 13px 10px; color: var(--dsw-alias-label-secondary); font-size: 11.5px;
   line-height: 1.4; }
+.ont-rolecount { color: var(--dsw-alias-label-tertiary); font-size: 10.5px; white-space: nowrap; }
+.ont-roleform { display: flex; align-items: center; gap: 8px; padding: 9px 13px;
+  border-top: 1px solid var(--dsw-alias-border-l1); }
+.ont-roleform .ont-input { min-width: 120px; max-width: 180px; }
+.ont-roleform-error { padding: 9px 13px 0; }
+.ont-roleform-error .ont-banner { margin: 0; }
 .ont-presets { padding: 6px; display: flex; flex-direction: column; gap: 2px; }
 .ont-preset { padding: 8px 9px; border-radius: 7px; }
 .ont-preset:hover { background: var(--dsw-alias-interactive-bg-hover); }

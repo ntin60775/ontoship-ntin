@@ -16,12 +16,14 @@
 import { OntoshipError } from './errors.ts'
 import type { Layout, LayoutsFile, PeakMode, PeakWindow, Route } from './types.ts'
 
-const NAME = /^[a-z0-9][a-z0-9-]*$/
+/** One name rule for windows, routes, layouts and roles, shared with the panel's role edit. */
+export const NAME = /^[a-z0-9][a-z0-9-]*$/
 const CLOCK = /^([01][0-9]|2[0-3]):[0-5][0-9]$/
 const WEEKDAYS = new Set(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])
 const PEAK_MODES = new Set<PeakMode>(['normal', 'route', 'wait'])
 
-const NAME_RULE = 'допустимы строчные латинские буквы, цифры и дефис, первый символ — буква или цифра'
+/** The operator's wording of {@link NAME}, shown by the schema and the panel alike. */
+export const NAME_RULE = 'допустимы строчные латинские буквы, цифры и дефис, первый символ — буква или цифра'
 const CLOCK_RULE = 'время записывается как ЧЧ:ММ'
 
 class Violations {

@@ -1,0 +1,189 @@
+$ npm --prefix plugins/dsh-ontoship test
+
+> dsh-ontoship@0.1.0 test
+> node test/run.ts
+
+✔ a batch records the layout identifier and the file hash (54.61509ms)
+✔ begin over an open batch, end without one and spawn without one refuse (16.564447ms)
+✔ an edit between begin and end changes neither the route nor the pool slot (36.363488ms)
+✔ the next batch restarts the pool counter (8.464507ms)
+✔ a broken file cannot open a batch (1.085544ms)
+✔ a spawn record is one JSONL line with role, route, time and session (2.957273ms)
+✔ the journal is append-only across writes (0.758095ms)
+✔ a free layout name skips the names already taken (0.929914ms)
+✔ an added layout copies the active one and becomes active (1.184874ms)
+✔ a renamed layout keeps the flag, pool and roles (0.326254ms)
+✔ a taken layout name is refused (0.202946ms)
+✔ removing the active layout activates the first remaining one (0.334447ms)
+✔ removing an inactive layout keeps the active one (0.236677ms)
+✔ the last layout and unknown names are refused (0.213375ms)
+✔ the first start seeds layouts.yaml from the example and journals it (55.018364ms)
+✔ a second load does not seed again or add a journal line (16.757057ms)
+✔ broken YAML is a loud refusal (1.881581ms)
+✔ zero active layouts is a loud refusal (12.787988ms)
+✔ two active layouts is a loud refusal (7.966424ms)
+✔ a disappeared file is refused instead of silently re-seeded (5.1034ms)
+✔ an external edit is picked up by the watcher (68.367845ms)
+✔ an edit that breaks the file leaves the loader in a loud failure state (63.758499ms)
+✔ a read refusal names the action and the reason (1.669552ms)
+✔ a save refusal names the edits, not the untouched file (0.253172ms)
+✔ every refusal the panel can meet has its own reason (0.699333ms)
+✔ an unknown failure stays a truthful headline (0.210022ms)
+✔ the per-violation sentences are read from the refusal details (1.253463ms)
+✔ an external edit is picked up by the watcher and appears in the panel snapshot (126.63664ms)
+✔ a broken external edit is a loud refusal, not the previous document (125.715895ms)
+✔ the panel peak row translates the document windows into the local belt (3.479419ms)
+✔ a panel write is re-read through the same observation point (85.242394ms)
+✔ a panel write replaces the whole file through a sibling temporary file (73.981735ms)
+✔ an invalid document is refused with named violations and writes no byte (4.47208ms)
+✔ a failure before the rename leaves the original file and removes the staging file (13.625925ms)
+✔ a stale expected hash is refused instead of overwriting an external edit (8.668181ms)
+✔ an external edit between validation and rename is refused, not clobbered (14.386296ms)
+✔ a panel write during an open batch does not change the pinned batch (16.875577ms)
+✔ a panel write round-trips every field of the validated document (10.464224ms)
+✔ the host channel reads, validates, writes and refuses on its own terms (30.110227ms)
+✔ a broken file reaches the panel as plain sentences, not a runtime dump (3.963975ms)
+✔ a file whose layouts differ in role sets is refused, then fixed by hand and read again (75.105526ms)
+✔ a write keeps top, route and layout comments and only edits the changed values (17.767686ms)
+✔ a layout purpose is written into the file and dropped when cleared (26.873998ms)
+✔ family is a required route field and the pool check sees its new value (14.661052ms)
+✔ the write holds the sibling lock from the hash check to the rename (13.954124ms)
+✔ a live lock refuses the write loudly and leaves the file untouched (2.532605ms)
+✔ a stale lock is removed by age and the write proceeds (10.730813ms)
+✔ pool and peak-target edits keep the inline and top comments (20.481696ms)
+✔ a route added and another removed through the panel land in the file with comments (13.905268ms)
+✔ a renamed route is still checked against its own last-read fields (0.135191ms)
+✔ a layout added and another removed through the panel land in the file (12.09285ms)
+✔ a renamed route and layout keep the comments inside their blocks (11.789034ms)
+✔ the save path refuses every invalid document and writes no byte (10.721379ms)
+✔ every accepted save leaves a file the same schema accepts (69.174772ms)
+✔ the pool is dealt round-robin inside one batch and restarts after the last route (29.001439ms)
+✔ a new batch restarts the count (1.062431ms)
+✔ the slot route replaces the role route and the peak twin applies to the slot (2.031168ms)
+✔ a dead pool slot refuses without substituting the next route (1.184469ms)
+✔ a pool spawn still needs a described role (1.080513ms)
+✔ the skill names the role and the slot, never a provider or a model (0.235983ms)
+✔ the peak boundaries of the Beijing windows are 08:59/09:00, 11:59/12:00, 13:59/14:00, 17:59/18:00 (8.885321ms)
+✔ a weekend outside the data windows is not peak (1.694677ms)
+✔ a window outside the price list is peak because the data says so (2.81436ms)
+✔ replacing the window data moves the peak, so windows are not a constant (0.672035ms)
+✔ a route without a twin keeps its base route through peak (0.948204ms)
+✔ a route with a twin switches to it inside the window and returns outside (1.366968ms)
+✔ wait refuses immediately with the window opening time and never sleeps (4.653374ms)
+✔ a wait route outside its window spawns on the base route (0.750067ms)
+✔ the peak windows do not cross the local midnight in Europe/Kaliningrad (3.62529ms)
+✔ the next peak window follows the data across the weekend (3.984432ms)
+✔ an undescribed role is refused (0.828697ms)
+✔ a role declared without a route is refused (0.784421ms)
+✔ a dead route is refused (1.304415ms)
+✔ the dead check applies to the effective peak twin (1.629026ms)
+✔ a document without an active layout is refused (0.795348ms)
+✔ a broken file refuses with its loader error (0.248568ms)
+✔ an added role carries the chosen route into every layout (3.395081ms)
+✔ an added role keeps the role set the same in every layout (0.327861ms)
+✔ adding without a route is refused and writes nothing (0.633678ms)
+✔ adding a route the file does not declare is refused (0.240277ms)
+✔ a role name must match [a-z0-9][a-z0-9-]* (0.390619ms)
+✔ an empty or taken role name is refused and writes nothing (0.310739ms)
+✔ a removed role is cleared in every layout (0.401784ms)
+✔ an absent role is a false, not a throw, and leaves the draft alone (0.206909ms)
+✔ a role only one layout declares is still cleared everywhere (0.282122ms)
+✔ removing a core role is not blocked: the schema refuses it later (0.390922ms)
+✔ the report names the profile, the active layout, the roles and their routes (24.591384ms)
+✔ a declared role without a route is reported as a gap (1.017651ms)
+✔ a clean report succeeds and a report with gaps fails while printing it (1.361028ms)
+✔ a broken layouts state refuses instead of printing a partial report (0.572826ms)
+✔ a free route name skips the names already taken (1.362964ms)
+✔ an added route is empty, normal in peak and uses a free name (1.228216ms)
+✔ a rename carries pools, roles and peak targets with it (0.484038ms)
+✔ a removed route leaves no reference behind (0.354731ms)
+✔ a removed chairman route is left uncovered for Save to refuse (0.262036ms)
+✔ renaming or removing an unknown route changes nothing (0.241598ms)
+✔ a taken name is refused so two rows cannot share one identity (0.20836ms)
+✔ a valid document passes and names its active layout and chairman route (19.117033ms)
+✔ a layout purpose is optional free text and an empty one is refused (1.757635ms)
+✔ an omitted peak value normalizes to normal (0.595702ms)
+✔ a pool of one route is refused (0.698561ms)
+✔ a pool that repeats a family is refused (0.656235ms)
+✔ a pool route that waits out peak is refused (0.529127ms)
+✔ a peak window that collapses the pool onto one family is refused (0.594053ms)
+✔ a peak twin must carry the family of its base route (0.63224ms)
+✔ a peak twin that waits out peak is refused (0.609886ms)
+✔ the chairman role critic is required (0.701551ms)
+✔ the chairman role cannot be left without a route (0.756404ms)
+✔ the shared fixture declares the same six roles in every layout (К2.3) (0.622231ms)
+✔ a layout that drops a role another layout declares is refused by layout and role (0.544143ms)
+✔ a role declared with null counts as declared, since the set is compared by keys (0.955368ms)
+✔ zero active layouts is refused (0.503451ms)
+✔ two active layouts are refused (0.694526ms)
+✔ an unknown role route is refused (1.058826ms)
+✔ an unknown peak target is refused (0.555777ms)
+✔ a window that ends before it starts is refused (0.443556ms)
+✔ an unknown time zone and an unknown key are refused (0.769997ms)
+✔ the panel gets one plain sentence per violation, named by layout and window (0.489397ms)
+✔ a document that is not a mapping is explained for the panel too (0.444709ms)
+✔ a rejected name repeats the name the operator typed (0.956413ms)
+✔ a route cannot be its own peak twin (0.5184ms)
+ℹ tests 121
+ℹ suites 0
+ℹ pass 121
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 802.775323
+npm exit=0
+
+$ python3 -m pytest
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/ship-03-panel-roles
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1075 items
+
+tests/test_assertion_diff.py .........                                   [  0%]
+tests/test_baseline_standards.py ....................                    [  2%]
+tests/test_bundle_references.py ...............                          [  4%]
+tests/test_canon_sync.py ............................................... [  8%]
+......................................................................   [ 14%]
+tests/test_cli_utf8.py ..............                                    [ 16%]
+tests/test_engine.py ................................................... [ 21%]
+....                                                                     [ 21%]
+tests/test_install.py ............................................       [ 25%]
+tests/test_kb_flow.py .....                                              [ 25%]
+tests/test_lint_paths.py ............................                    [ 28%]
+tests/test_no_session_state.py ...........                               [ 29%]
+tests/test_pack_channel.py ................                              [ 31%]
+tests/test_pack_gates.py ..................                              [ 32%]
+tests/test_pack_validator.py ........................................... [ 36%]
+.                                                                        [ 36%]
+tests/test_redact.py ................................................... [ 41%]
+                                                                         [ 41%]
+tests/test_review_roles.py .................                             [ 43%]
+tests/test_role_registry.py .............                                [ 44%]
+tests/test_sa08_unfreeze.py ..                                           [ 44%]
+tests/test_scope.py ...................................................  [ 49%]
+tests/test_skill_critic.py ............................................. [ 53%]
+........................................................................ [ 60%]
+........................................................................ [ 66%]
+....................................                                     [ 70%]
+tests/test_skill_deliver.py ......                                       [ 70%]
+tests/test_skill_grilling.py ...........................                 [ 73%]
+tests/test_skill_init.py ............................                    [ 75%]
+tests/test_skill_kb_curate.py ............                               [ 77%]
+tests/test_skill_kb_search.py ..........................                 [ 79%]
+tests/test_skill_migrate.py ...                                          [ 79%]
+tests/test_skill_onto_doc.py ........................................... [ 83%]
+......                                                                   [ 84%]
+tests/test_skill_pack.py ........                                        [ 85%]
+tests/test_skill_ship.py ............................................... [ 89%]
+                                                                         [ 89%]
+tests/test_skill_testing.py ................                             [ 90%]
+tests/test_skill_to_tickets.py ......................................... [ 94%]
+.......................                                                  [ 96%]
+tests/test_ticket_criteria.py .............................              [ 99%]
+tests/test_traceability.py .....                                         [100%]
+
+============================ 1075 passed in 15.57s =============================
+pytest exit=0

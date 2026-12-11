@@ -1,0 +1,184 @@
+# К3.3 (Г3) — живая панельная проба: добавление и удаление роли
+
+- Профиль: `web`; GUI: `http://127.0.0.1:3080`, страница «Раскладки Онтошип»
+  (боковая панель).
+- Живой файл: `/home/prog7/.dsh/ontoship/layouts.yaml`.
+- Копия до пробы:
+  `/home/prog7/.dsh/state/ontoship/layouts.pre-delegation-roles-panel.20261211T112807Z.yaml`.
+- Клиент: `npm --prefix plugins/dsh-ontoship run build`, страница обновлена;
+  новый код виден: кнопка «+ роль», «×» в каждой строке роли, счётчики ролей
+  в карточках раскладок.
+
+## Шаг 0 — чистое состояние до пробы
+
+```
+$ sha256sum ~/.dsh/ontoship/layouts.yaml <копия>
+c33db3f459428d49172bb7055efb896c684d0ef1a1ef503a00c97a6f0949461f  ~/.dsh/ontoship/layouts.yaml
+c33db3f459428d49172bb7055efb896c684d0ef1a1ef503a00c97a6f0949461f  <копия>
+```
+
+Скриншот `tickets/delegation-roles/03-evidence/panel.png`: в карточках
+раскладок `fresh` и `crisis` по «9 ролей», в таблице «Роли раскладки
+«fresh»» девять строк, у каждой строки «×», в шапке таблицы «+ роль».
+Файл на этом шаге побайтово равен копии (sha выше), то есть в обеих
+раскладках девять ролей, `critic: qmax` в `fresh`, комментарии на месте —
+это же доказывает финальная сверка шага 2.
+
+## Шаг 1 — добавление роли `probe-role` с маршрутом `q38`
+
+Действия в панели: «+ роль» → имя `probe-role` → маршрут `q38` выбран из
+списка маршрутов файла (пункта «(нет маршрута)» в форме нет) → «Добавить»
+→ «Сохранить».
+
+Ответ панели в карточке ролей (status):
+
+```
+Роль «probe-role» добавлена во все раскладки черновика: в файл уйдёт по «Сохранить».
+```
+
+Счётчики карточек раскладок после добавления в черновике: `fresh` —
+«10 ролей», `crisis` — «10 ролей»; в таблице роли появилась строка
+`probe-role` с маршрутом `q38`. «Сохранить» → «сохранено в 13:35» (повторный проход; первый — 13:34).
+
+```
+$ sha256sum ~/.dsh/ontoship/layouts.yaml
+130aeaca10d19c816c7259a91b12ced38b40d7dec30a125faaece0bea349e3db  ~/.dsh/ontoship/layouts.yaml
+
+$ awk '/^layouts:/{f=1} f' ~/.dsh/ontoship/layouts.yaml | grep -E '^  - name:|^    roles:|^      [a-z0-9-]+:'
+  - name: fresh
+    roles:
+      reviewer-spec: qmax
+      reviewer-tests: glm-high
+      reviewer-code: cash
+      reviewer-kb: q38
+      critic: qmax
+      curator: q38
+      worker: cash
+      mechanic: cash
+      scout: q38
+      probe-role: q38
+  - name: crisis
+    roles:
+      reviewer-spec: qmax
+      reviewer-tests: glm-high
+      reviewer-code: cash
+      reviewer-kb: q38
+      critic: glm-high
+      curator: glm-high
+      worker: cash
+      mechanic: cash
+      scout: q38
+      probe-role: q38
+```
+
+`roles_check`:
+
+```
+profile: web
+layout: fresh
+pool: q38, glm-high, qmax
+roles:
+  critic -> qmax (qwen-token-plan-max/qwen4-max, medium)
+  curator -> q38 (qwen-token-plan/qwen3.8-flash, xhigh)
+  mechanic -> cash (deepseek-account/deepseek-flash, max)
+  probe-role -> q38 (qwen-token-plan/qwen3.8-flash, xhigh)
+  reviewer-code -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-kb -> q38 (qwen-token-plan/qwen3.8-flash, xhigh)
+  reviewer-spec -> qmax (qwen-token-plan-max/qwen4-max, medium)
+  reviewer-tests -> glm-high (qwen-token-plan-glm/glm-5.4, high)
+  scout -> q38 (qwen-token-plan/qwen3.8-flash, xhigh)
+  worker -> cash (deepseek-account/deepseek-flash, max)
+gaps: none
+```
+
+## Шаг 2 — удаление роли `probe-role`
+
+Действия в панели: «×» у строки `probe-role` → «Сохранить».
+
+Ответ панели в карточке ролей (status):
+
+```
+Роль «probe-role» убрана из всех раскладок черновика: в файл уйдёт по «Сохранить».
+```
+
+Счётчики карточек раскладок: `fresh` — «9 ролей», `crisis` — «9 ролей»;
+строка `probe-role` из таблицы ушла. «Сохранить» → «сохранено в 13:35».
+
+```
+$ sha256sum ~/.dsh/ontoship/layouts.yaml <копия>
+c33db3f459428d49172bb7055efb896c684d0ef1a1ef503a00c97a6f0949461f  ~/.dsh/ontoship/layouts.yaml
+c33db3f459428d49172bb7055efb896c684d0ef1a1ef503a00c97a6f0949461f  <копия>
+
+$ awk '/^layouts:/{f=1} f' ~/.dsh/ontoship/layouts.yaml | grep -E '^  - name:|^    roles:|^      [a-z0-9-]+:'
+  - name: fresh
+    roles:
+      reviewer-spec: qmax
+      reviewer-tests: glm-high
+      reviewer-code: cash
+      reviewer-kb: q38
+      critic: qmax
+      curator: q38
+      worker: cash
+      mechanic: cash
+      scout: q38
+  - name: crisis
+    roles:
+      reviewer-spec: qmax
+      reviewer-tests: glm-high
+      reviewer-code: cash
+      reviewer-kb: q38
+      critic: glm-high
+      curator: glm-high
+      worker: cash
+      mechanic: cash
+      scout: q38
+```
+
+`roles_check`:
+
+```
+profile: web
+layout: fresh
+pool: q38, glm-high, qmax
+roles:
+  critic -> qmax (qwen-token-plan-max/qwen4-max, medium)
+  curator -> q38 (qwen-token-plan/qwen3.8-flash, xhigh)
+  mechanic -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-code -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-kb -> q38 (qwen-token-plan/qwen3.8-flash, xhigh)
+  reviewer-spec -> qmax (qwen-token-plan-max/qwen4-max, medium)
+  reviewer-tests -> glm-high (qwen-token-plan-glm/glm-5.4, high)
+  scout -> q38 (qwen-token-plan/qwen3.8-flash, xhigh)
+  worker -> cash (deepseek-account/deepseek-flash, max)
+gaps: none
+```
+
+## Сверка с копией
+
+```
+$ diff -u <копия> ~/.dsh/ontoship/layouts.yaml; echo "diff exit=$?"
+diff exit=0  # вывода нет: файлы побайтово равны
+
+$ grep -c probe-role ~/.dsh/ontoship/layouts.yaml
+0
+
+$ grep -n 'critic:' ~/.dsh/ontoship/layouts.yaml
+68:      critic: qmax
+82:      critic: glm-high
+
+$ grep -c '^#' ~/.dsh/ontoship/layouts.yaml
+5
+```
+
+Восстановление из копии не понадобилось: после удаления живого файла
+писатель вернул ровно исходные байты (`sha256` совпал с копией), включая
+`critic: qmax` в `fresh` и комментарии. Живой файл остался в состоянии Т1:
+девять ролей в обеих раскладках, `gaps: none`.
+
+## Замечание о ходе пробы
+
+Шаг 1 исполнялся панелью дважды: в первом проходе набор ролей обеих
+раскладок из файла не снимался, поэтому проход повторён, чтобы в лог
+попали строки обеих раскладок. Повторное добавление дало ровно тот же
+`sha256` (`130ae…`) и те же наборы; после удаления файл снова равен копии
+(`c33db…`). Живое состояние от повтора не изменилось.

@@ -139,6 +139,39 @@ function removeLayout(document2, name) {
   return true;
 }
 
+// src/schema.ts
+var NAME = /^[a-z0-9][a-z0-9-]*$/;
+var NAME_RULE = "\u0434\u043E\u043F\u0443\u0441\u0442\u0438\u043C\u044B \u0441\u0442\u0440\u043E\u0447\u043D\u044B\u0435 \u043B\u0430\u0442\u0438\u043D\u0441\u043A\u0438\u0435 \u0431\u0443\u043A\u0432\u044B, \u0446\u0438\u0444\u0440\u044B \u0438 \u0434\u0435\u0444\u0438\u0441, \u043F\u0435\u0440\u0432\u044B\u0439 \u0441\u0438\u043C\u0432\u043E\u043B \u2014 \u0431\u0443\u043A\u0432\u0430 \u0438\u043B\u0438 \u0446\u0438\u0444\u0440\u0430";
+
+// src/role-edit.ts
+function addRole(document2, name, route) {
+  if (name.trim() === "") {
+    throw new Error("\u0438\u043C\u044F \u0440\u043E\u043B\u0438 \u043F\u0443\u0441\u0442\u043E\u0435: \u0440\u043E\u043B\u044C \u0431\u0435\u0437 \u0438\u043C\u0435\u043D\u0438 \u043D\u0435\u043A\u0443\u0434\u0430 \u0437\u0430\u043F\u0438\u0441\u0430\u0442\u044C");
+  }
+  if (!NAME.test(name)) {
+    throw new Error(`\u0438\u043C\u044F \u0440\u043E\u043B\u0438 \xAB${name}\xBB \u043D\u0435 \u043F\u043E \u0444\u043E\u0440\u043C\u0430\u0442\u0443 \u2014 ${NAME_RULE}.`);
+  }
+  if (document2.layouts.some((layout) => Object.hasOwn(layout.roles, name))) {
+    throw new Error(`\u0440\u043E\u043B\u044C \xAB${name}\xBB \u0443\u0436\u0435 \u0435\u0441\u0442\u044C \u0432 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0430\u0445 \u0444\u0430\u0439\u043B\u0430: \u0438\u043C\u044F \u0440\u043E\u043B\u0438 \u043E\u0434\u043D\u043E \u043D\u0430 \u0432\u0435\u0441\u044C \u0444\u0430\u0439\u043B`);
+  }
+  if (route.trim() === "") {
+    throw new Error(`\u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043C\u0430\u0440\u0448\u0440\u0443\u0442 \u0434\u043B\u044F \u0440\u043E\u043B\u0438 \xAB${name}\xBB: \u0440\u043E\u043B\u044C \u0431\u0435\u0437 \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430 \u043D\u0435 \u0437\u0430\u043F\u0443\u0441\u043A\u0430\u0435\u0442\u0441\u044F`);
+  }
+  if (!document2.routes.some((candidate) => candidate.name === route)) {
+    throw new Error(`\u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430 \xAB${route}\xBB \u043D\u0435\u0442 \u0441\u0440\u0435\u0434\u0438 \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u043E\u0432 \u0444\u0430\u0439\u043B\u0430`);
+  }
+  for (const layout of document2.layouts) layout.roles[name] = route;
+}
+function removeRole(document2, name) {
+  let removed = false;
+  for (const layout of document2.layouts) {
+    if (!Object.hasOwn(layout.roles, name)) continue;
+    delete layout.roles[name];
+    removed = true;
+  }
+  return removed;
+}
+
 // src/route-edit.ts
 var FIELD_LABEL = {
   provider: "\u041F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440",
@@ -241,6 +274,12 @@ var PANEL_CSS = `
   color: var(--dsw-alias-label-tertiary); font-weight: 400; font-size: 11px; }
 .ont-layout-note { padding: 0 13px 10px; color: var(--dsw-alias-label-secondary); font-size: 11.5px;
   line-height: 1.4; }
+.ont-rolecount { color: var(--dsw-alias-label-tertiary); font-size: 10.5px; white-space: nowrap; }
+.ont-roleform { display: flex; align-items: center; gap: 8px; padding: 9px 13px;
+  border-top: 1px solid var(--dsw-alias-border-l1); }
+.ont-roleform .ont-input { min-width: 120px; max-width: 180px; }
+.ont-roleform-error { padding: 9px 13px 0; }
+.ont-roleform-error .ont-banner { margin: 0; }
 .ont-presets { padding: 6px; display: flex; flex-direction: column; gap: 2px; }
 .ont-preset { padding: 8px 9px; border-radius: 7px; }
 .ont-preset:hover { background: var(--dsw-alias-interactive-bg-hover); }
@@ -657,6 +696,14 @@ function routeLevel(routeName, routes) {
   if (routeName === null) return "";
   return routes.find((candidate) => candidate.name === routeName)?.effort ?? "";
 }
+function roleCountLabel(count) {
+  const lastTwo = count % 100;
+  if (lastTwo >= 11 && lastTwo <= 14) return `${count} \u0440\u043E\u043B\u0435\u0439`;
+  const last = count % 10;
+  if (last === 1) return `${count} \u0440\u043E\u043B\u044C`;
+  if (last >= 2 && last <= 4) return `${count} \u0440\u043E\u043B\u0438`;
+  return `${count} \u0440\u043E\u043B\u0435\u0439`;
+}
 function usedBy(routeName, layouts, routes) {
   const places = layouts.filter((layout) => layout.pool.includes(routeName) || Object.values(layout.roles).some((route) => route === routeName)).map((layout) => layout.name);
   const twins = routes.filter((route) => route.peak_target === routeName).map((route) => `\u043F\u0438\u043A \u2192 ${route.name}`);
@@ -692,10 +739,16 @@ function LayoutsPage({ api }) {
   const [focusRoute, setFocusRoute] = (0, import_react.useState)(void 0);
   const [focusLayout, setFocusLayout] = (0, import_react.useState)(void 0);
   const [layoutNote, setLayoutNote] = (0, import_react.useState)(void 0);
+  const [roleForm, setRoleForm] = (0, import_react.useState)(false);
+  const [roleDraftName, setRoleDraftName] = (0, import_react.useState)("");
+  const [roleDraftRoute, setRoleDraftRoute] = (0, import_react.useState)(void 0);
+  const [roleError, setRoleError] = (0, import_react.useState)(void 0);
+  const [roleNote, setRoleNote] = (0, import_react.useState)(void 0);
   const busyRef = (0, import_react.useRef)(false);
   const mounted = (0, import_react.useRef)(true);
   const lastWrite = (0, import_react.useRef)(0);
   const addRouteButton = (0, import_react.useRef)(null);
+  const addRoleButton = (0, import_react.useRef)(null);
   (0, import_react.useEffect)(() => {
     mounted.current = true;
     const controller = new AbortController();
@@ -753,6 +806,11 @@ function LayoutsPage({ api }) {
       setReadError(void 0);
       setSavedAt(currentClock(written.now, written.displayZone));
       setLayoutNote(void 0);
+      setRoleForm(false);
+      setRoleDraftName("");
+      setRoleDraftRoute(void 0);
+      setRoleError(void 0);
+      setRoleNote(void 0);
     } catch (cause) {
       if (!mounted.current) return;
       setSaveError(noticeOf(cause, "save"));
@@ -783,6 +841,11 @@ function LayoutsPage({ api }) {
     setSavedAt(void 0);
     setPurposeEdit(void 0);
     setLayoutNote(void 0);
+    setRoleForm(false);
+    setRoleDraftName("");
+    setRoleDraftRoute(void 0);
+    setRoleError(void 0);
+    setRoleNote(void 0);
   }
   const doc = editor?.draft;
   const active = doc?.layouts.find((layout) => layout.active);
@@ -867,6 +930,46 @@ function LayoutsPage({ api }) {
       const layout = document2.layouts.find((candidate) => candidate.active);
       if (layout !== void 0) layout.roles[role] = value === "__none__" ? null : value;
     });
+  }
+  function resetRoleForm() {
+    setRoleForm(false);
+    setRoleDraftName("");
+    setRoleDraftRoute(void 0);
+    setRoleError(void 0);
+  }
+  function submitRole() {
+    if (editor === void 0) return;
+    const name = roleDraftName.trim();
+    const draft = clone(editor.draft);
+    try {
+      addRole(draft, name, roleDraftRoute ?? "");
+    } catch (cause) {
+      setRoleError({
+        title: "\u0420\u043E\u043B\u044C \u043D\u0435 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u0430",
+        problems: [cause instanceof Error ? cause.message : String(cause)]
+      });
+      return;
+    }
+    setEditor((current) => current === void 0 ? current : { ...current, draft });
+    setRoleError(void 0);
+    setRoleNote(`\u0420\u043E\u043B\u044C \xAB${name}\xBB \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u0430 \u0432\u043E \u0432\u0441\u0435 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438 \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A\u0430: \u0432 \u0444\u0430\u0439\u043B \u0443\u0439\u0434\u0451\u0442 \u043F\u043E \xAB\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C\xBB.`);
+    setRoleForm(false);
+    setRoleDraftName("");
+    setRoleDraftRoute(void 0);
+    setSaveError(void 0);
+    setSavedAt(void 0);
+    addRoleButton.current?.focus({ preventScroll: true });
+  }
+  function removeRoleRow(role) {
+    if (editor === void 0) return;
+    const draft = clone(editor.draft);
+    if (!removeRole(draft, role)) return;
+    setEditor((current) => current === void 0 ? current : { ...current, draft });
+    setRoleError(void 0);
+    setRoleNote(`\u0420\u043E\u043B\u044C \xAB${role}\xBB \u0443\u0431\u0440\u0430\u043D\u0430 \u0438\u0437 \u0432\u0441\u0435\u0445 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043E\u043A \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A\u0430: \u0432 \u0444\u0430\u0439\u043B \u0443\u0439\u0434\u0451\u0442 \u043F\u043E \xAB\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C\xBB.`);
+    setSaveError(void 0);
+    setSavedAt(void 0);
+    addRoleButton.current?.focus({ preventScroll: true });
   }
   function setPurpose(layoutName, value) {
     change((document2) => {
@@ -967,6 +1070,7 @@ function LayoutsPage({ api }) {
     setSavedAt(void 0);
     return true;
   }
+  const roleNames = Object.keys(active?.roles ?? {}).sort();
   const poolFamilies = new Set((active?.pool ?? []).map((name) => routes.find((route) => route.name === name)?.family).filter((family) => family !== void 0));
   const poolCandidates = active === void 0 ? [] : routes.filter((route) => !active.pool.includes(route.name) && route.peak !== "wait" && !poolFamilies.has(route.family)).map((route) => route.name);
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-panel", children: [
@@ -1036,6 +1140,7 @@ function LayoutsPage({ api }) {
                       }
                     ),
                     layout.active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "tag", children: "\u0430\u043A\u0442\u0438\u0432\u0435\u043D" }),
+                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ont-rolecount", title: "\u0441\u043A\u043E\u043B\u044C\u043A\u043E \u0440\u043E\u043B\u0435\u0439 \u043E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u043E \u0432 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0435", children: roleCountLabel(Object.keys(layout.roles).length) }),
                     /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
                       "button",
                       {
@@ -1090,16 +1195,36 @@ function LayoutsPage({ api }) {
             /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", { children: [
               "\u0420\u043E\u043B\u0438 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438 \xAB",
               active?.name ?? "\u2014",
-              "\xBB"
+              "\xBB",
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Hint, { label: "\u043F\u043E\u0447\u0435\u043C\u0443 \u0440\u043E\u043B\u044C \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u0432\u043E \u0432\u0441\u0435\u0445 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0430\u0445 \u0444\u0430\u0439\u043B\u0430", children: "\u0420\u043E\u043B\u044C \u2014 \u0441\u0442\u0440\u043E\u043A\u0430 \u043A\u0430\u0436\u0434\u043E\u0439 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438 \u0444\u0430\u0439\u043B\u0430: \u043D\u0430\u0431\u043E\u0440 \u0440\u043E\u043B\u0435\u0439 \u043E\u0431\u044F\u0437\u0430\u043D \u0441\u043E\u0432\u043F\u0430\u0434\u0430\u0442\u044C, \u0438\u043D\u0430\u0447\u0435 \u0441\u0445\u0435\u043C\u0430 \u043D\u0435 \u043F\u0440\u043E\u043F\u0443\u0441\u0442\u0438\u0442 \u0444\u0430\u0439\u043B. \xAB+ \u0440\u043E\u043B\u044C\xBB \u043F\u0438\u0448\u0435\u0442 \u0438\u043C\u044F \u0438 \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u044B\u0439 \u043C\u0430\u0440\u0448\u0440\u0443\u0442 \u0432\u043E \u0432\u0441\u0435 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438, \xAB\xD7\xBB \u0443\u0431\u0438\u0440\u0430\u0435\u0442 \u0438\u043C\u044F \u043E\u0442\u043E\u0432\u0441\u044E\u0434\u0443. \u041F\u0440\u0430\u0432\u043A\u0438 \u043A\u043E\u043F\u044F\u0442\u0441\u044F \u0432 \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A\u0435 \u0438 \u0443\u0445\u043E\u0434\u044F\u0442 \u0432 \u0444\u0430\u0439\u043B \u043F\u043E \xAB\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C\xBB; \u0443\u0434\u0430\u043B\u0438\u0442\u044C \u0440\u043E\u043B\u044C \u044F\u0434\u0440\u0430 \u043F\u0430\u043D\u0435\u043B\u044C \u043D\u0435 \u0437\u0430\u043F\u0440\u0435\u0449\u0430\u0435\u0442, \u043E\u0442\u043A\u0430\u0437 \u043F\u0440\u0438\u0434\u0451\u0442 \u043F\u043E\u0437\u0436\u0435 \u0438 \u0433\u0440\u043E\u043C\u043A\u043E." }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "cnt", children: roleCountLabel(roleNames.length) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                "button",
+                {
+                  ref: addRoleButton,
+                  type: "button",
+                  className: "ont-addroute",
+                  disabled: !editable,
+                  "aria-label": "\u0434\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0440\u043E\u043B\u044C \u0432\u043E \u0432\u0441\u0435 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438 \u0444\u0430\u0439\u043B\u0430",
+                  title: "\u0434\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0440\u043E\u043B\u044C: \u0438\u043C\u044F \u0438 \u043C\u0430\u0440\u0448\u0440\u0443\u0442, \u0441\u0442\u0440\u043E\u043A\u0430 \u043F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u0432\u043E \u0432\u0441\u0435\u0445 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0430\u0445 \u0444\u0430\u0439\u043B\u0430; \u0432 \u0444\u0430\u0439\u043B \u0443\u0439\u0434\u0451\u0442 \u043F\u043E \xAB\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C\xBB",
+                  onClick: () => {
+                    setRoleForm(true);
+                    setRoleError(void 0);
+                    setRoleNote(void 0);
+                  },
+                  children: "+ \u0440\u043E\u043B\u044C"
+                }
+              )
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", { className: "ont-table", children: [
               /* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
                 /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "\u0420\u043E\u043B\u044C" }),
                 /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "\u041C\u0430\u0440\u0448\u0440\u0443\u0442" }),
                 /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "\u0423\u0440\u043E\u0432\u0435\u043D\u044C" }),
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "\u0421\u0435\u0439\u0447\u0430\u0441" })
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "\u0421\u0435\u0439\u0447\u0430\u0441" }),
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {})
               ] }) }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: Object.keys(active?.roles ?? {}).sort().map((role) => {
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: roleNames.map((role) => {
                 const routeName = active?.roles[role] ?? null;
                 return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
                   /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { className: "ont-role", children: role }),
@@ -1117,10 +1242,60 @@ function LayoutsPage({ api }) {
                     }
                   ) }),
                   /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { className: "ont-lvl", children: routeLevel(routeName, routes) }),
-                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { className: "ont-now", title: "\u043A\u0430\u043A \u0437\u0430\u043F\u0438\u0441\u0430\u043D\u043E \u0432 \u0444\u0430\u0439\u043B\u0435 \u0441\u0435\u0439\u0447\u0430\u0441", children: snapshot === void 0 ? "" : roleRoute(baseActive?.roles[role] ?? null, baseRoutes, snapshot.activePeak) })
+                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { className: "ont-now", title: "\u043A\u0430\u043A \u0437\u0430\u043F\u0438\u0441\u0430\u043D\u043E \u0432 \u0444\u0430\u0439\u043B\u0435 \u0441\u0435\u0439\u0447\u0430\u0441", children: snapshot === void 0 ? "" : roleRoute(baseActive?.roles[role] ?? null, baseRoutes, snapshot.activePeak) }),
+                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { className: "ont-delcell", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                    "button",
+                    {
+                      type: "button",
+                      className: "ont-del",
+                      disabled: !editable,
+                      "aria-label": `\u0443\u0434\u0430\u043B\u0438\u0442\u044C \u0440\u043E\u043B\u044C ${role}`,
+                      title: "\u0443\u0434\u0430\u043B\u0438\u0442\u044C \u0440\u043E\u043B\u044C \u0432\u043E \u0432\u0441\u0435\u0445 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0430\u0445 \u0444\u0430\u0439\u043B\u0430: \u0432 \u0444\u0430\u0439\u043B \u0443\u0439\u0434\u0451\u0442 \u043F\u043E \xAB\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C\xBB",
+                      onClick: () => removeRoleRow(role),
+                      children: "\xD7"
+                    }
+                  ) })
                 ] }, role);
               }) })
             ] }),
+            roleForm && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-roleform", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                "input",
+                {
+                  className: "ont-input",
+                  autoFocus: true,
+                  value: roleDraftName,
+                  placeholder: "\u0438\u043C\u044F \u0440\u043E\u043B\u0438",
+                  "aria-label": "\u0438\u043C\u044F \u043D\u043E\u0432\u043E\u0439 \u0440\u043E\u043B\u0438",
+                  onChange: (event) => {
+                    setRoleDraftName(event.target.value);
+                    setRoleError(void 0);
+                  },
+                  onKeyDown: (event) => {
+                    if (event.key === "Enter") submitRole();
+                    else if (event.key === "Escape") resetRoleForm();
+                  }
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                Dropdown,
+                {
+                  label: "\u043C\u0430\u0440\u0448\u0440\u0443\u0442 \u043D\u043E\u0432\u043E\u0439 \u0440\u043E\u043B\u0438",
+                  value: roleDraftRoute,
+                  placeholder: "\u2014 \u043C\u0430\u0440\u0448\u0440\u0443\u0442 \u2014",
+                  choices: routes.map((route) => ({ value: route.name, label: route.name })),
+                  disabled: !editable,
+                  onChange: (value) => {
+                    setRoleDraftRoute(value);
+                    setRoleError(void 0);
+                  }
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "ont-cta", disabled: !editable, onClick: submitRole, children: "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C" }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "ont-second", onClick: resetRoleForm, children: "\u041E\u0442\u043C\u0435\u043D\u0430" })
+            ] }),
+            roleError !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ont-roleform-error", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NoticeView, { notice: roleError }) }),
+            roleNote !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ont-layout-note", role: "status", children: roleNote }),
             /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ont-pool", children: [
               /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "lbl", children: "\u041F\u0443\u043B \u043A\u043E\u043D\u0441\u0438\u043B\u0438\u0443\u043C\u0430" }),
               /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Hint, { label: "\u0447\u0442\u043E \u0442\u0430\u043A\u043E\u0435 \u043F\u0443\u043B \u043A\u043E\u043D\u0441\u0438\u043B\u0438\u0443\u043C\u0430", children: "\u041A\u043E\u043D\u0441\u0438\u043B\u0438\u0443\u043C \u043F\u0440\u043E\u0432\u0435\u0440\u044F\u0435\u0442 \u0441\u043F\u0435\u043A\u0443 \u0441 \u043D\u0435\u0441\u043A\u043E\u043B\u044C\u043A\u0438\u0445 \u0443\u0433\u043B\u043E\u0432 \u2014 \u043F\u043E \u043E\u0434\u043D\u043E\u043C\u0443 \u0441\u0443\u0431\u0430\u0433\u0435\u043D\u0442\u0443 \u043D\u0430 \u0443\u0433\u043E\u043B; \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u044B \u0431\u0435\u0440\u0443\u0442\u0441\u044F \u0438\u0437 \u043F\u0443\u043B\u0430 \u043F\u043E \u043A\u0440\u0443\u0433\u0443. \u041D\u0443\u0436\u043D\u043E \u043C\u0438\u043D\u0438\u043C\u0443\u043C \u0434\u0432\u0430 \u0440\u0430\u0437\u043D\u044B\u0445 \u0441\u0435\u043C\u0435\u0439\u0441\u0442\u0432\u0430 \u043C\u043E\u0434\u0435\u043B\u0435\u0439, \u0438\u043D\u0430\u0447\u0435 \u0432\u0441\u0435 \u0443\u0433\u043B\u044B \u0441\u043C\u043E\u0442\u0440\u0438\u0442 \u043E\u0434\u043D\u0430 \u043C\u043E\u0434\u0435\u043B\u044C. \u041C\u0430\u0440\u0448\u0440\u0443\u0442 \u0441\u043E \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435\u043C \xAB\u043F\u0435\u0440\u0435\u0436\u0434\u0430\u0442\u044C\xBB \u0432 \u043F\u0443\u043B \u043D\u0435 \u0433\u043E\u0434\u0438\u0442\u0441\u044F: \u0432 \u043E\u043A\u043D\u043E \u043F\u0438\u043A\u0430 \u0440\u043E\u043B\u044C \u043D\u0430 \u043D\u0451\u043C \u043D\u0435 \u0441\u0442\u0430\u0440\u0442\u043E\u0432\u0430\u043B\u0430 \u0431\u044B." }),
