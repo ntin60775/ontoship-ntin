@@ -14,6 +14,7 @@ links:
 - [canon-section-in-bundles.md](canon-section-in-bundles.md)
 - [continue-removal.md](continue-removal.md)
 - [core-kb.md](core-kb.md)
+- [core-roles-count.md](core-roles-count.md)
 - [core-team-boundaries.md](core-team-boundaries.md)
 - [critic-canon.md](critic-canon.md)
 - [critic-consilium.md](critic-consilium.md)
