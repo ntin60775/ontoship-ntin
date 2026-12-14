@@ -1,0 +1,16 @@
+=== ЖИВАЯ ПРОБА, ЗЕЛЁНЫЙ ГОН (та же копия, тот же живой worktree)
+копия: /tmp/pytest-corpus-live   HEAD копии: 46f3a3561daf9eef2f1a08daa7c7726e59871c51
+живой worktree: /tmp/pytest-corpus-live/.agents/worktrees/repro-pytest  46f3a35 (detached HEAD)
+целевой pytest.ini: testpaths = tests norecursedirs = *.egg .* _darcs {arch} CVS node_modules venv build dist vendor 
+
+команда 1: python3 -m pytest -q   (worktree жив)
+итог: 1085 passed in 16.75s
+exit=0
+
+снос worktree: git worktree remove .agents/worktrees/repro-pytest
+exit=0
+записей в worktree list: 1
+
+команда 2: python3 -m pytest -q   (после сноса)
+итог: 1085 passed in 16.83s
+exit=0

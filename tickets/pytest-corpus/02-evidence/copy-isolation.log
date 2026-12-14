@@ -1,0 +1,17 @@
+=== ИЗОЛЯЦИЯ КОПИИ
+копия: /tmp/pytest-corpus-live
+test -d /tmp/pytest-corpus-live/.git → истина
+git -C /tmp/pytest-corpus-live rev-parse --git-common-dir → .git
+ожидание: .git (копия самостоятельна), а не путь в общий репозиторий
+
+worktree основного чекаута:
+/home/prog7/home/dev/contrib/forks/ontoship-ntin                                     46f3a35 [main]
+/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/baseline-ai-sdlc  a28661e [baseline-ai-sdlc]
+/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/pytest-02         46f3a35 [pytest-02]
+совпадений repro-pytest в общем чекауте: 0
+
+git status --porcelain основного чекаута:
+(пусто — проба общего чекаута не касалась)
+
+снос копии: rm -rf /tmp/pytest-corpus-live
+копия на месте: нет

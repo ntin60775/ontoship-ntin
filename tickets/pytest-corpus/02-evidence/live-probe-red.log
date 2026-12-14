@@ -1,0 +1,19 @@
+=== ЖИВАЯ ПРОБА, КРАСНЫЙ КОНТРОЛЬ
+копия: /tmp/pytest-corpus-live   (git clone --no-hardlinks, .git — каталог)
+HEAD копии: 46f3a3561daf9eef2f1a08daa7c7726e59871c51
+живой worktree: /tmp/pytest-corpus-live/.agents/worktrees/repro-pytest  46f3a35 (detached HEAD)
+базовый pytest.ini: norecursedirs = vendor .scratch
+команда: python3 -m pytest -q   (из корня копии)
+---
+образец сбоя:
+    import file mismatch:
+    imported module 'test_assertion_diff' has this __file__ attribute:
+      /tmp/pytest-corpus-live/.agents/worktrees/repro-pytest/tests/test_assertion_diff.py
+    which is not the same as the test file we want to collect:
+---
+строк «import file mismatch»: 34
+модулей tests/test_*.py в копии: 34
+ошибок сбора (ERROR tests/): 34
+строка прерывания: !!!!!!!!!!!!!!!!!!! Interrupted: 34 errors during collection !!!!!!!!!!!!!!!!!!!
+итог: 34 errors in 1.68s
+exit=2
