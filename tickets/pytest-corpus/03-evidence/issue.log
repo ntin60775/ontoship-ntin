@@ -1,0 +1,23 @@
+=== ИШЬЮ 15 ЗАКРЫТ: что меняет коммит закрытия
+    git diff --cached --stat
+ docs/plans/pytest-corpus.md             | 2 +-
+ issues/15-pytest-worktree-collection.md | 2 +-
+ issues/README.md                        | 2 +-
+ tests/test_assertion_diff.py            | 2 +-
+ 4 files changed, 4 insertions(+), 4 deletions(-)
+
+    git diff --cached | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) '
+    (все добавленные и удалённые строки — только статусы)
+    -unit: open
+    +unit: done
+    -Статус: open
+    +Статус: closed
+    -- [15 — pytest в корне собирает `tests/` из `.agents/worktrees`](15-pytest-worktree-collection.md) — open; метки: bug, tests
+    +- [15 — pytest в корне собирает `tests/` из `.agents/worktrees`](15-pytest-worktree-collection.md) — closed; метки: bug, tests
+    -LATER_CLOSED = ("delegation-presets", "delegation-roles", "core-roles-count")
+    +LATER_CLOSED = ("delegation-presets", "delegation-roles", "core-roles-count", "pytest-corpus")
+
+    grep -n '^Статус' issues/15-pytest-worktree-collection.md    → 3:Статус: closed
+    grep -n '15 —' issues/README.md                              → 35:- [15 — pytest в корне собирает `tests/` из `.agents/worktrees`](15-pytest-worktree-collection.md) — closed; метки: bug, tests
+
+тело ишью не переписано: в файле ишью изменена 1 строка — строка статуса

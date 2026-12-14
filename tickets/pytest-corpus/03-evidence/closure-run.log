@@ -1,0 +1,20 @@
+=== ЗАКРЫТИЕ: сторож корпуса нулевого скана
+    git -C <worktree> show HEAD:docs/plans/pytest-corpus.md | grep '^unit:'  # до правки: unit: open
+команда: python3 -m pytest -q tests/test_assertion_diff.py::test_cleanable_specs_have_no_chronicle
+.                                                                        [100%]
+1 passed in 0.06s
+exit=0
+
+корпус, который видит сторож:
+    pytest-corpus в корпусе: True
+    размер корпуса: 31
+
+=== НЕГАТИВНЫЙ КОНТРОЛЬ: unit: done без слага в LATER_CLOSED
+    sed 's/, "pytest-corpus"//' tests/test_assertion_diff.py   # слаг убран
+>       assert set(corpus) == set(BATCH_A) | set(BATCH_B) | {SELF_UNIT} | set(LATER_CLOSED), corpus
+E       AssertionError: ['bundle-references', 'canon-section-in-bundles', 'continue-removal', 'core-kb', 'core-roles-count', 'core-team-boundaries', ...]
+E       assert {'bundle-refe...ndaries', ...} == {'bundle-refe...ndaries', ...}
+exit=1 (ожидание: 1 — сторож краснеет)
+
+    cp /tmp/tad.good tests/test_assertion_diff.py   # слаг возвращён
+итог: 1 passed in 0.06s; exit=0
