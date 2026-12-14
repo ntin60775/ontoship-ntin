@@ -1,21 +1,25 @@
 === Мутации pytest.ini: каждая обязана краснить target-тест
 команда на мутацию: python3 -m pytest -q tests/test_pytest_corpus.py
---- снят testpaths
+свидетель — первая строка E-вывода pytest (что именно разошлось)
+--- снят testpaths | exit=1
     конфиг: norecursedirs = *.egg .* _darcs {arch} CVS node_modules venv build dist vendor 
-    итог: 1 failed in 0.31s
---- снят .*
+    свидетель: E       assert {'decoy/test_...y::test_same'} == {'tests/test_...y::test_same'}
+--- снят .* | exit=1
     конфиг: testpaths = tests norecursedirs = *.egg _darcs {arch} CVS node_modules venv build dist vendor 
-    итог: 1 failed in 0.69s
---- снят node_modules
+    свидетель: E       assert 2 == 0
+--- снят node_modules | exit=1
     конфиг: testpaths = tests norecursedirs = *.egg .* _darcs {arch} CVS venv build dist vendor 
-    итог: 1 failed in 0.62s
---- снят vendor
+    свидетель: E       assert {'decoy/test_...y::test_same'} == {'decoy/test_...y::test_same'}
+--- снят vendor | exit=1
     конфиг: testpaths = tests norecursedirs = *.egg .* _darcs {arch} CVS node_modules venv build dist 
-    итог: 1 failed in 0.56s
---- снят build
+    свидетель: E       assert {'decoy/test_...:test_vendor'} == {'decoy/test_...y::test_same'}
+--- снят build | exit=1
     конфиг: testpaths = tests norecursedirs = *.egg .* _darcs {arch} CVS node_modules venv dist vendor 
-    итог: 1 failed in 0.64s
---- снят dist
+    свидетель: E       assert {'build/test_...y::test_same'} == {'decoy/test_...y::test_same'}
+--- снят dist | exit=1
     конфиг: testpaths = tests norecursedirs = *.egg .* _darcs {arch} CVS node_modules venv build vendor 
-    итог: 1 failed in 0.59s
---- восстановлен целевой pytest.ini
+    свидетель: E       assert {'decoy/test_...y::test_same'} == {'decoy/test_...y::test_same'}
+--- снят venv | exit=1
+    конфиг: testpaths = tests norecursedirs = *.egg .* _darcs {arch} CVS node_modules build dist vendor 
+    свидетель: E       assert {'decoy/test_...v.py::test_v'} == {'decoy/test_...y::test_same'}
+--- контроль: целевой pytest.ini восстановлен | exit=0 | 1 passed in 0.72s

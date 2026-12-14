@@ -53,7 +53,7 @@ def _collect(root: Path, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run(
         [sys.executable, "-m", "pytest", "--collect-only", "-q",
          "-p", "no:cacheprovider", *args],
-        cwd=root, capture_output=True, text=True)
+        cwd=root, capture_output=True, text=True, encoding="utf-8")
 
 
 def _collected(proc: subprocess.CompletedProcess) -> set[str]:
