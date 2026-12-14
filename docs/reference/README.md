@@ -3,11 +3,11 @@ node_type: index
 title: Справочники
 service: _platform
 status: active
-updated: 2026-12-11
+updated: 2026-12-14
 tags: [reference]
 links:
   part_of: [../README.md]
-  relates_to: [harnesses.md, dsh-session-probe.md, review-roles.md, sources.md, testing.md, text-style.md, baseline-standards.md, pack-contract.md, model-comparison.md, ../decisions/ontoship-core.md]
+  relates_to: [harnesses.md, dsh-session-probe.md, review-roles.md, sources.md, testing.md, text-style.md, baseline-standards.md, pack-contract.md, model-comparison.md, spec-kit-comparison.md, ../decisions/ontoship-core.md]
 ---
 
 # Справочники
@@ -39,3 +39,6 @@ links:
 - [model-comparison.md](model-comparison.md) — сравнение моделей на одной
   задаче (SemVer-пакет, 92 скрытые проверки): качество, токены и время;
   qwen4-max против qwen3.8-max и glm-5.4.
+- [spec-kit-comparison.md](spec-kit-comparison.md) — сравнительное
+  исследование Spec Kit и OntoShip на задаче cli-utf8: миграция,
+  реализация, независимая панель, токены и ограничения.
