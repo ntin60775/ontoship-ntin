@@ -107,7 +107,7 @@ layouts:
     pool: [q38, glm-high, qmax]
     roles:
       reviewer-spec: qmax
-      reviewer-tests: q38
+      reviewer-tests: cash-plan
       reviewer-code: cash-plan
       reviewer-kb: cash-plan-high
       critic: qmax
