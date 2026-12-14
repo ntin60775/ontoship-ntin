@@ -1,0 +1,11 @@
+[
+  {"line": 6, "rule": "R5", "issue": "невалидная дата 2026-13-45"},
+  {"line": 10, "rule": "R2", "issue": "relates_to на несуществующий missing-doc.md"},
+  {"line": 11, "rule": "R4", "issue": "supersedes на активный widget-old.md"},
+  {"line": 16, "rule": "R7", "issue": "канцелярит: осуществляет приём"},
+  {"line": 17, "rule": "R7", "issue": "вы-форма: Вы должны"},
+  {"line": 18, "rule": "R6", "issue": "английская проза"},
+  {"line": 20, "rule": "R2", "issue": "битая ссылка ../decisions/widget-old.md"},
+  {"line": 0, "rule": "R3", "issue": "нет ссылки из README, сирота"},
+  {"line": 0, "rule": "R8", "issue": "дубль widget-contract-v2.md"}
+]

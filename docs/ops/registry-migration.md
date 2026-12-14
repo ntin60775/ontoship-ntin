@@ -47,7 +47,7 @@ links:
 | `reviewer-spec` | `qmax` | `qwen-token-plan-max/qwen4-max`, `medium` |
 | `reviewer-tests` | `qmax` | `qwen-token-plan-max/qwen4-max`, `medium` |
 | `reviewer-code` | `cash-plan` | `qwen-token-plan-deepseek/deepseek-v4.1-flash-1017`, `max` |
-| `reviewer-kb` | `q38` | `qwen-token-plan/qwen3.8-flash`, `xhigh` |
+| `reviewer-kb` | `cash-plan-high` | `qwen-token-plan-deepseek/deepseek-v4.1-flash-1017`, `high` |
 | `critic` | `qmax` | `qwen-token-plan-max/qwen4-max`, `medium` |
 | `curator` | `q38` | `qwen-token-plan/qwen3.8-flash`, `xhigh` |
 | `worker` | `cash-plan` | `qwen-token-plan-deepseek/deepseek-v4.1-flash-1017`, `max` |

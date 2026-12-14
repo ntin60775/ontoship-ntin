@@ -109,7 +109,7 @@ layouts:
       reviewer-spec: qmax
       reviewer-tests: qmax
       reviewer-code: cash-plan
-      reviewer-kb: q38
+      reviewer-kb: cash-plan-high
       critic: qmax
       curator: q38
       worker: cash-plan
