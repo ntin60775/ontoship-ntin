@@ -1,0 +1,18 @@
+diff --git a/pytest.ini b/pytest.ini
+index 29a2b59..0c0565c 100644
+--- a/pytest.ini
++++ b/pytest.ini
+@@ -1,4 +1,10 @@
+ [pytest]
+-# The vendored baseline tests are not runnable in place; ticket 01 adapts them into
+-# tests/. Keep them out of collection until then.
+-norecursedirs = vendor .scratch
++# Набор корневого прогона — только проектный `tests/`: тесты вендорной базы
++# не запускаются на месте, их адаптирует юнит kb-scope, а не эта сборка.
++testpaths = tests
++# Второй носитель того же правила — обход каталогов для прогонов с явным
++# путём. Явный `norecursedirs` заменяет умолчания pytest целиком, поэтому
++# список держится полным: скрытые каталоги (`.*`, среди них `.agents` с
++# живыми worktree), каталоги сборки и зависимостей. `vendor` — вендорная
++# база вне набора.
++norecursedirs = *.egg .* _darcs {arch} CVS node_modules venv build dist vendor

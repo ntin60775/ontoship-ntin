@@ -1,0 +1,40 @@
+=== RED: базовый pytest.ini (до правки), target-тест
+команда: python3 -m pytest -q tests/test_pytest_corpus.py
+---
+E         decoy/test_decoy.py::test_decoy
+E         dist/test_d.py::test_d
+E         node_modules/test_nm.py::test_nm
+E         venv/test_v.py::test_v
+E         
+E         ==================================== ERRORS ====================================
+E         _____________________ ERROR collecting tests/test_same.py ______________________
+E         import file mismatch:
+E         imported module 'test_same' has this __file__ attribute:
+E           /tmp/pytest-of-prog7/pytest-5/test_collection_scope_holds_fo0/.agents/worktrees/w/tests/test_same.py
+E         which is not the same as the test file we want to collect:
+E           /tmp/pytest-of-prog7/pytest-5/test_collection_scope_holds_fo0/tests/test_same.py
+E         HINT: remove __pycache__ / .pyc files and/or use a unique basename for your test file modules
+E         =========================== short test summary info ============================
+E         ERROR tests/test_same.py
+E         !!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+E         6 tests collected, 1 error in 0.08s
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/usr/bin/python3', '-m', 'pytest', '--collect-only', '-q', '-p', 'no:cacheprovider'], returnco...!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n6 tests collected, 1 error in 0.08s\n", stderr='').returncode
+
+tests/test_pytest_corpus.py:67: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pytest_corpus.py::test_collection_scope_holds_for_both_forms
+1 failed in 0.39s
+rc=0
+
+=== GREEN: целевой pytest.ini, тот же target-тест
+команда: python3 -m pytest -q tests/test_pytest_corpus.py
+---
+.                                                                        [100%]
+1 passed in 0.59s
+---
+=== корневой прогон
+........................................................................ [ 99%]
+.....                                                                    [100%]
+1085 passed in 17.45s
