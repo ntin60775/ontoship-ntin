@@ -1,0 +1,35 @@
+# К1.3 (Г2) — состав на базе: счёт, перечень, «сегодня»; указателя нет
+
+- Дата: 2026-12-11T17:27+0200 (Europe/Kaliningrad).
+- База: `ca4ec6d` (`ca4ec6dc7f54d98e602024a7e305dc6b0ae489ae`).
+- Ветка: `core-roles-count-t1`; worktree тикета; правки в рабочем дереве.
+- Вход: `tickets/core-roles-count/01-plans-text.md` (К1.3), спека
+  `docs/plans/core-roles-count.md`, Г2.
+- Ожидание: первый грeп — две строки (`review-config.md`, «Роли ядра —
+  шесть»; `standards-autoship.md`, «Роли сегодня»), второй — две строки;
+  `grep -c "roles.py"`: `review-config.md` — 0, `standards-autoship.md` — 2.
+
+$ git show ca4ec6d:docs/plans/review-config.md | grep -nE "Роли (ядра — (шесть|девять|шести)|сегодня:)"; echo "exit=$?"
+122:- Роли ядра — шесть: четыре ревью-роли базового набора, критик и `curator`
+exit=0
+
+$ git show ca4ec6d:docs/plans/standards-autoship.md | grep -nE "Роли (ядра — (шесть|девять|шести)|сегодня:)"; echo "exit=$?"
+245:- Роли сегодня: шесть ролей ядра, машинный источник
+exit=0
+
+$ git show ca4ec6d:docs/plans/review-config.md | grep -nE "базового набора, критик|шесть ролей ядра"; git show ca4ec6d:docs/plans/standards-autoship.md | grep -nE "базового набора, критик|шесть ролей ядра"; echo "exit=$?"
+122:- Роли ядра — шесть: четыре ревью-роли базового набора, критик и `curator`
+245:- Роли сегодня: шесть ролей ядра, машинный источник
+exit=0
+
+$ git show ca4ec6d:docs/plans/review-config.md | grep -c "roles.py"; echo "exit=$?"
+0
+exit=1
+
+$ git show ca4ec6d:docs/plans/standards-autoship.md | grep -c "roles.py"; echo "exit=$?"
+2
+exit=0
+
+Итог: обе фразы о составе на базе несут число и перечень; «сегодня»
+стоит в утверждении о составе; указателя на `roles.py` в `review-config.md`
+нет (0 строк), в `standards-autoship.md` он есть в 2 строках.
