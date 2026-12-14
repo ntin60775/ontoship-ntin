@@ -43,6 +43,12 @@ routes:
     effort: medium
     family: qwen4-max
     peak: normal
+  - name: qmax-xhigh
+    provider: qwen-token-plan-max
+    model: qwen4-max
+    effort: xhigh
+    family: qwen4-max
+    peak: normal
   - name: glm-high
     provider: qwen-token-plan-glm
     model: glm-5.4
