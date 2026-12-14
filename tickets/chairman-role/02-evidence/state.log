@@ -1,0 +1,9 @@
+$ grep -n "^unit:" docs/plans/chairman-role.md
+6:unit: done
+$ grep -n "chairman-role" tests/test_assertion_diff.py
+84:LATER_CLOSED = ("delegation-presets", "delegation-roles", "core-roles-count", "pytest-corpus", "chairman-role")
+$ grep -n "chairman-role.md" docs/plans/README.md
+15:- [chairman-role.md](chairman-role.md)
+$ python3 skills/to-tickets/validate_criteria.py --closure --spec docs/plans/chairman-role.md --tickets tickets/chairman-role --root .
+нарушений нет
+запись: tickets/chairman-role/00-closure.md

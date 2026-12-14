@@ -3,7 +3,7 @@ node_type: plan
 title: chairman-role — явная роль председателя консилиума
 service: _platform
 status: active
-unit: open
+unit: done
 updated: 2026-12-14
 tags: [plan, roles, layouts, critic, chairman]
 links:
