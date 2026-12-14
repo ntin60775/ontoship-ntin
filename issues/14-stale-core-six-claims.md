@@ -1,6 +1,6 @@
 # Ишью 14 — Устаревшие утверждения «ядро — шесть» в закрытых планах
 
-Статус: open
+Статус: closed
 Метки: docs, roles
 Источник: tickets/delegation-roles/04-registry-nine.md
 Проекция: —
@@ -39,3 +39,5 @@
   `role-registry`, история `onto-doc` и т. п.).
 
 Реестр зацепок юнита: [leads.md](../tickets/delegation-roles/leads.md).
+
+Закрыт юнитом [core-roles-count](../docs/plans/core-roles-count.md), решения 1–2 спеки: числительное убрано, состав читается из `skills/init/roles.py`.

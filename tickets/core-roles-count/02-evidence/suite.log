@@ -1,0 +1,14 @@
+# К2.3 — полный прогон и контур (worktree не живых: .agents/worktrees пуст)
+
+$ python3 skills/kb-search/gitmark.py index
+✓ index: 76 файлов · 646 чанков · 180 ссылок · trigram=on → .gitmark/index.db
+
+$ python3 skills/kb-search/gitmark.py lint --strict
+[32m✓ чисто[0m  (76 файлов · —)
+
+$ python3 -m pytest tests/ -q
+........................................................................ [ 99%]
+....                                                                     [100%]
+1084 passed in 16.26s
+
+$ ls .agents/worktrees

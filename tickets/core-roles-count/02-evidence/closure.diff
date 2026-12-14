@@ -1,0 +1,85 @@
+# К2.2 — коммит закрытия: флаг юнита, строка корпуса, updated:
+
+diff --git a/docs/plans/core-roles-count.md b/docs/plans/core-roles-count.md
+index cb89146..0d9ca2e 100644
+--- a/docs/plans/core-roles-count.md
++++ b/docs/plans/core-roles-count.md
+@@ -3,8 +3,8 @@ node_type: plan
+ title: core-roles-count — состав ролей ядра в закрытых планах без устаревшего счёта
+ service: _platform
+ status: active
+-unit: open
+-updated: 2026-12-11
++unit: done
++updated: 2026-12-14
+ tags: [plan, roles, docs, stale-claims]
+ links:
+   part_of: [README.md]
+diff --git a/docs/plans/dsh-adaptation.md b/docs/plans/dsh-adaptation.md
+index cea1115..17f01af 100644
+--- a/docs/plans/dsh-adaptation.md
++++ b/docs/plans/dsh-adaptation.md
+@@ -4,7 +4,7 @@ title: DSH-адаптация — метод на нативных инстру
+ service: _platform
+ status: active
+ unit: done
+-updated: 2026-12-08
++updated: 2026-12-14
+ tags: [plan, dsh, harness, review-panel, critic, onto-doc, init, config, live-proof]
+ links:
+   relates_to:
+diff --git a/docs/plans/registry-source.md b/docs/plans/registry-source.md
+index d7e4a37..69f7309 100644
+--- a/docs/plans/registry-source.md
++++ b/docs/plans/registry-source.md
+@@ -4,7 +4,7 @@ title: registry-source — config единственный источник ма
+ service: _platform
+ status: active
+ unit: done
+-updated: 2026-12-08
++updated: 2026-12-14
+ tags: [plan, registry, config, single-source, tests, validation]
+ links:
+   part_of: [README.md]
+diff --git a/docs/plans/review-config.md b/docs/plans/review-config.md
+index 8c4084b..e1a2533 100644
+--- a/docs/plans/review-config.md
++++ b/docs/plans/review-config.md
+@@ -4,7 +4,7 @@ title: review-config — проектный конфиг субагентов и
+ service: _platform
+ status: active
+ unit: done
+-updated: 2026-12-08
++updated: 2026-12-14
+ tags: [plan, review, config, adapters, subagents, critic, ship]
+ links:
+   relates_to: [../decisions/ontoship-core.md, ../reference/harnesses.md, install-dry-run.md, onto-doc.md]
+diff --git a/docs/plans/standards-autoship.md b/docs/plans/standards-autoship.md
+index bd97fcd..fa5f9ff 100644
+--- a/docs/plans/standards-autoship.md
++++ b/docs/plans/standards-autoship.md
+@@ -4,7 +4,7 @@ title: standards-autoship — паки стандартов, проекцион
+ service: _platform
+ status: active
+ unit: done
+-updated: 2026-12-08
++updated: 2026-12-14
+ tags: [plan, packs, standards, projections, chain, autoship, roles, canon]
+ links:
+   part_of: [README.md]
+diff --git a/tests/test_assertion_diff.py b/tests/test_assertion_diff.py
+index bc1312f..c7b2b62 100644
+--- a/tests/test_assertion_diff.py
++++ b/tests/test_assertion_diff.py
+@@ -81,7 +81,7 @@ DISPLACED = ("entry-and-continuity", "review-slices")
+ SELF_UNIT = "dry-contract"
+ # Юниты, закрытые после партий A и B: их спеки входят в корпус
+ # нулевого скана тем же правилом.
+-LATER_CLOSED = ("delegation-presets", "delegation-roles")
++LATER_CLOSED = ("delegation-presets", "delegation-roles", "core-roles-count")
+ DISPLACEMENT_MARKS = ("> **Заменено.**", "> Superseded:")
+ 
+ BEFORE = """---
+
+$ grep -n "core-roles-count" docs/plans/README.md
+17:- [core-roles-count.md](core-roles-count.md)

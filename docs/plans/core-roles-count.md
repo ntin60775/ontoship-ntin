@@ -3,8 +3,8 @@ node_type: plan
 title: core-roles-count — состав ролей ядра в закрытых планах без устаревшего счёта
 service: _platform
 status: active
-unit: open
-updated: 2026-12-11
+unit: done
+updated: 2026-12-14
 tags: [plan, roles, docs, stale-claims]
 links:
   part_of: [README.md]

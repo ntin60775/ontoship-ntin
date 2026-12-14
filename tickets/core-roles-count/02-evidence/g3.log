@@ -1,0 +1,24 @@
+# К2.1 — остаток старого счёта по docs/plans (спека юнита исключена)
+
+$ grep -rnE "шесть|шести" docs/plans | grep -v core-roles-count
+docs/plans/onto-doc.md:28:`commands/onto-doc.md`): шесть шагов и принцип абзацем переносятся дословно
+docs/plans/onto-doc.md:42:| 4 | Уровень рассуждения роли — максимум из доступных для её модели, если конфиг не говорит иное: `level` — необязательный ключ, отсутствует = максимум; все шесть секций несут его; сверка перед запуском по `reasoningLevels`, расхождение — стоп; нет каталога моделей — названный пробел и стоп, не угадывание (прецедент — решение 7 `review-config`); сверку уровня несут скиллы запуска: `ship` расширяется с модели до модели и уровня, `onto-doc` несёт свою | оператор | уровень только у куратора |
+docs/plans/onto-doc.md:54:   решения 3; `level` во всех шести секциях; `gen_agents` выучивает `level` и
+docs/plans/dsh-adaptation.md:85:   `/ship` в блоке. ZCode-ветка сохраняет шесть строк и генератор.
+docs/plans/review-loose-ends.md:53:   шесть с юнита `onto-doc` (решение 3 его спеки, добавлен `curator`),
+docs/plans/canon-section-in-bundles.md:124:  носителей-упоминаний шесть — у `to-tickets` шапка и тело (блок
+docs/plans/delegation-presets.md:176:  Ожидаемая нарезка — от четырёх до шести тикетов; окончательно — на
+docs/plans/delegation-presets.md:221:  `sync_config.py` откатит его назад; шесть проектов живут на ядре от
+docs/plans/standards-autoship.md:241:  шести граней, находки оператору — [skills/critic/SKILL.md](../../skills/critic/SKILL.md).
+docs/plans/role-registry.md:49:   ролей без `curator` против шести) и зелёный после выравнивания фикстур.
+docs/plans/role-registry.md:54:   из пяти ролей; кортеж выровнен до шести ролей ядра, ручная дописка
+docs/plans/role-registry.md:56:   шести ролей без дописки; тест удалён снятием ZCode-рельсов, выравнивание
+docs/plans/role-registry.md:91:- Рассинхрон существовал в коде: `CORE_ROLES` из шести ролей
+docs/plans/delegation-roles.md:43:| 8 | Закрытая `role-registry.md` перезаписывается решением оператора: ядро — девять, новые имена; вторичные пины «шесть» называются в отчёте гейта | оператор, 11.12 | пометки «Заменено.»; принять расхождение |
+docs/plans/delegation-roles.md:118:  названы, старые формулировки «шесть» удалены (Цель, Г1, Рамки);
+docs/plans/delegation-roles.md:119:  вторичные пины «шесть» (`review-config.md:122`, `dsh-adaptation.md:48,231`,
+docs/plans/delegation-roles.md:122:  `git diff` спеки и `grep -rn "шесть ролей" docs/plans`; цена — секунды.
+docs/plans/delegation-roles.md:131:Не входит: замена маршрутов шести существующих ролей; новые провайдеры
+docs/plans/delegation-roles.md:191:  перезаписывается (шесть → девять) решением оператора — и
+
+файлов: 8

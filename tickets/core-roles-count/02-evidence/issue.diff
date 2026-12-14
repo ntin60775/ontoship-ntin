@@ -1,0 +1,34 @@
+# К2.4 — закрытие ишью 14
+
+diff --git a/issues/14-stale-core-six-claims.md b/issues/14-stale-core-six-claims.md
+index a87e496..f22bf52 100644
+--- a/issues/14-stale-core-six-claims.md
++++ b/issues/14-stale-core-six-claims.md
+@@ -1,6 +1,6 @@
+ # Ишью 14 — Устаревшие утверждения «ядро — шесть» в закрытых планах
+ 
+-Статус: open
++Статус: closed
+ Метки: docs, roles
+ Источник: tickets/delegation-roles/04-registry-nine.md
+ Проекция: —
+@@ -39,3 +39,5 @@
+   `role-registry`, история `onto-doc` и т. п.).
+ 
+ Реестр зацепок юнита: [leads.md](../tickets/delegation-roles/leads.md).
++
++Закрыт юнитом [core-roles-count](../docs/plans/core-roles-count.md), решения 1–2 спеки: числительное убрано, состав читается из `skills/init/roles.py`.
+diff --git a/issues/README.md b/issues/README.md
+index 84fd44d..d06efbf 100644
+--- a/issues/README.md
++++ b/issues/README.md
+@@ -31,5 +31,5 @@
+ - [11 — партия A: вне-канонические разделы](11-batch-a-extra-sections.md) — closed; метки: documentation
+ - [12 — harnesses.md: датированная пометка о ревизии legacy-архива](12-harnesses-dated-note.md) — closed; метки: documentation
+ - [13 — спека dry-contract: вне-канонические разделы «Термины» и «Цена доказательства»](13-unit-spec-extra-section.md) — closed; метки: documentation
+-- [14 — Устаревшие утверждения «ядро — шесть» в закрытых планах](14-stale-core-six-claims.md) — open; метки: docs, roles
++- [14 — Устаревшие утверждения «ядро — шесть» в закрытых планах](14-stale-core-six-claims.md) — closed; метки: docs, roles
+ - [15 — pytest в корне собирает `tests/` из `.agents/worktrees`](15-pytest-worktree-collection.md) — open; метки: bug, tests
+
+$ grep -nE "14 —.*closed" issues/README.md
+34:- [14 — Устаревшие утверждения «ядро — шесть» в закрытых планах](14-stale-core-six-claims.md) — closed; метки: docs, roles
