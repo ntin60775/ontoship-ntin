@@ -1,19 +1,21 @@
 === ЖИВАЯ ПРОБА, КРАСНЫЙ КОНТРОЛЬ
-копия: /tmp/pytest-corpus-live   (git clone --no-hardlinks, .git — каталог)
-HEAD копии: 46f3a3561daf9eef2f1a08daa7c7726e59871c51
-живой worktree: /tmp/pytest-corpus-live/.agents/worktrees/repro-pytest  46f3a35 (detached HEAD)
-базовый pytest.ini: norecursedirs = vendor .scratch
+    git clone --no-hardlinks <основной чекаут> /tmp/pytest-corpus-live              # exit=0
+    git -C /tmp/pytest-corpus-live worktree add --detach .agents/worktrees/repro-pytest HEAD   # exit=0
+    git -C /tmp/pytest-corpus-live checkout 314e9ee -- pytest.ini                   # exit=0  (в копии уже целевой конфиг из тикета 01)
+копия: /tmp/pytest-corpus-live, .git — каталог
+HEAD копии: 5f7fb90a4f341a5d54cad85f0650a914a46fe2fe
+живой worktree: /tmp/pytest-corpus-live/.agents/worktrees/repro-pytest  5f7fb90 (detached HEAD)
+конфиг после подмены: norecursedirs = vendor .scratch
+
 команда: python3 -m pytest -q   (из корня копии)
----
 образец сбоя:
     import file mismatch:
     imported module 'test_assertion_diff' has this __file__ attribute:
       /tmp/pytest-corpus-live/.agents/worktrees/repro-pytest/tests/test_assertion_diff.py
     which is not the same as the test file we want to collect:
----
 строк «import file mismatch»: 34
 модулей tests/test_*.py в копии: 34
 ошибок сбора (ERROR tests/): 34
 строка прерывания: !!!!!!!!!!!!!!!!!!! Interrupted: 34 errors during collection !!!!!!!!!!!!!!!!!!!
-итог: 34 errors in 1.68s
+итог: 34 errors in 1.80s
 exit=2
