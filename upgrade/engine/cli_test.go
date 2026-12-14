@@ -54,6 +54,20 @@ func TestVerifyPackageAcceptsExamplePackage(t *testing.T) {
 	}
 }
 
+func TestVerifyPackageAcceptsRepoExample(t *testing.T) {
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := runCLI([]string{"verify", "--package", "example"}, root)
+	if code != exitOK {
+		t.Fatalf("exit = %d, stderr = %q", code, stderr)
+	}
+	if !strings.Contains(stdout, "package example: ok") {
+		t.Fatalf("stdout = %q", stdout)
+	}
+}
+
 func TestVerifyPackageRejectsBrokenManifest(t *testing.T) {
 	broken := strings.Replace(validManifest, "to: v1.0.0\n", "", 1)
 	root := producerRoot(t, map[string]string{"example": broken})

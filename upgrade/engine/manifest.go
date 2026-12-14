@@ -77,6 +77,9 @@ func ParseManifest(data []byte) (*Manifest, error) {
 	decoder.KnownFields(true)
 	var raw rawManifest
 	if err := decoder.Decode(&raw); err != nil {
+		if errors.Is(err, io.EOF) {
+			return nil, errors.New("manifest: empty manifest")
+		}
 		return nil, fmt.Errorf("manifest: %w", err)
 	}
 	var extra any
@@ -145,6 +148,11 @@ func ParseManifest(data []byte) (*Manifest, error) {
 				if candidate.name == stepType {
 					known = true
 					payload = candidate.value
+					continue
+				}
+				if candidate.value != nil {
+					problems = append(problems, fmt.Sprintf(
+						"step %d: %s payload on %s step", step, candidate.name, stepType))
 				}
 			}
 			if !known {
@@ -152,12 +160,7 @@ func ParseManifest(data []byte) (*Manifest, error) {
 					"step %d: unknown type %q (want run, check, ask or agent)", step, stepType))
 				continue
 			}
-			for _, candidate := range payloads {
-				if candidate.name != stepType && candidate.value != nil {
-					problems = append(problems, fmt.Sprintf(
-						"step %d: %s payload on %s step", step, candidate.name, stepType))
-				}
-			}
+			before := len(problems)
 			if !nonEmpty(payload) {
 				problems = append(problems, fmt.Sprintf(
 					"step %d: missing %s payload", step, stepType))
@@ -168,7 +171,7 @@ func ParseManifest(data []byte) (*Manifest, error) {
 			if !nonEmpty(rawStep.Evidence) {
 				problems = append(problems, fmt.Sprintf("step %d: missing evidence", step))
 			}
-			if known && nonEmpty(payload) && nonEmpty(rawStep.Expect) && nonEmpty(rawStep.Evidence) {
+			if len(problems) == before {
 				steps = append(steps, Step{
 					Type:     stepType,
 					Payload:  *payload,

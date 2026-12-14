@@ -1,3 +1,4 @@
+$ cd upgrade/engine && go build -o /tmp/upgrade-t02 .
 $ cat upgrade/packages/example/manifest.yaml
 id: example
 to: v1.0.0

@@ -21,6 +21,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 LEDGER = REPO / "upgrade" / "ledger.yaml"
+PACKAGES = REPO / "upgrade" / "packages"
+# upgrade-engine Т02: пример-пакет валидатора, не пакет перехода и не запись
+# реестра версий; каталог реальных пакетов сверяется с записями, когда они есть.
+SAMPLE_PACKAGES = {"example"}
 
 SEMVER_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 REQUIRED_FIELDS = ("version", "tag", "packages", "reason")
@@ -157,13 +161,23 @@ def test_ledger_shape_and_base(tmp_path: Path) -> None:
     assert data.get("schema") == "ontoship-ledger/1", data
     assert _semver(data.get("base")) is not None, data.get("base")
     assert isinstance(data.get("versions"), list), data.get("versions")
+    declared_packages = set()
+    for entry in data["versions"]:
+        declared_packages.update(entry.get("packages") or [])
     declared = tmp_path / "declared-packages"
     declared.mkdir()
-    for entry in data["versions"]:
-        for package in entry.get("packages") or []:
-            (declared / package).mkdir(exist_ok=True)
+    for package in declared_packages:
+        (declared / package).mkdir()
     assert validate_ledger(data, declared, []) == [], (
         validate_ledger(data, declared, []))
+    if data["versions"] and PACKAGES.is_dir():
+        actual = {path.name for path in PACKAGES.iterdir()
+                  if path.is_dir()} - SAMPLE_PACKAGES
+        assert not actual - declared_packages, (
+            f"пакет-сирота: {sorted(actual - declared_packages)}")
+        for package in sorted(declared_packages):
+            assert (PACKAGES / package).is_dir(), (
+                f"пакет без каталога: {package}")
 
     packages = tmp_path / "packages"
     (packages / "alpha").mkdir(parents=True)

@@ -1,9 +1,11 @@
 $ cd upgrade/engine && go test -count=1 ./...
-ok  	ontoship/upgrade/engine	0.004s
+ok  	ontoship/upgrade/engine	0.005s
 
 $ cd upgrade/engine && go test -count=1 -v ./...
 === RUN   TestVerifyPackageAcceptsExamplePackage
 --- PASS: TestVerifyPackageAcceptsExamplePackage (0.00s)
+=== RUN   TestVerifyPackageAcceptsRepoExample
+--- PASS: TestVerifyPackageAcceptsRepoExample (0.00s)
 === RUN   TestVerifyPackageRejectsBrokenManifest
 --- PASS: TestVerifyPackageRejectsBrokenManifest (0.00s)
 === RUN   TestVerifyPackageRejectsStepWithoutExpect
@@ -59,4 +61,4 @@ $ cd upgrade/engine && go test -count=1 -v ./...
 === RUN   TestExampleManifestInRepo
 --- PASS: TestExampleManifestInRepo (0.00s)
 PASS
-ok  	ontoship/upgrade/engine	0.005s
+ok  	ontoship/upgrade/engine	0.022s

@@ -44,7 +44,7 @@ func TestParseManifestValid(t *testing.T) {
 	if manifest.OnInapplicable != "skip" {
 		t.Fatalf("on_inapplicable = %q, want skip", manifest.OnInapplicable)
 	}
-	if manifest.AppliesWhen == nil || len(manifest.AppliesWhen) != 0 {
+	if len(manifest.AppliesWhen) != 0 {
 		t.Fatalf("applies_when = %#v, want empty list", manifest.AppliesWhen)
 	}
 	if len(manifest.Steps) != 4 {

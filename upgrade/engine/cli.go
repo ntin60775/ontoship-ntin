@@ -1,9 +1,11 @@
 package main
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 )
@@ -11,6 +13,7 @@ import (
 const (
 	exitOK   = 0
 	exitStop = 2
+	usage    = "usage: upgrade verify --package <id>"
 )
 
 // findProducerRoot walks up from start to the producer checkout root, the
@@ -22,8 +25,15 @@ func findProducerRoot(start string) (string, error) {
 	}
 	for {
 		ledger := filepath.Join(dir, "upgrade", "ledger.yaml")
-		if info, err := os.Stat(ledger); err == nil && !info.IsDir() {
+		info, err := os.Stat(ledger)
+		if err == nil {
+			if info.IsDir() {
+				return "", fmt.Errorf("producer root check: %s is a directory", ledger)
+			}
 			return dir, nil
+		}
+		if !errors.Is(err, fs.ErrNotExist) {
+			return "", err
 		}
 		parent := filepath.Dir(dir)
 		if parent == dir {
@@ -43,13 +53,13 @@ func stop(stderr io.Writer, message string) int {
 // invocation; root lookup starts there.
 func run(args []string, cwd string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
-		return stop(stderr, "usage: upgrade verify --package <id>")
+		return stop(stderr, usage)
 	}
 	switch args[0] {
 	case "verify":
 		return runVerify(args[1:], cwd, stdout, stderr)
 	default:
-		return stop(stderr, fmt.Sprintf("unknown command %q; usage: upgrade verify --package <id>", args[0]))
+		return stop(stderr, fmt.Sprintf("unknown command %q; %s", args[0], usage))
 	}
 }
 
@@ -58,7 +68,7 @@ func runVerify(args []string, cwd string, stdout, stderr io.Writer) int {
 	flags.SetOutput(io.Discard)
 	packageID := flags.String("package", "", "package id")
 	if err := flags.Parse(args); err != nil {
-		return stop(stderr, fmt.Sprintf("verify: %v; usage: upgrade verify --package <id>", err))
+		return stop(stderr, fmt.Sprintf("verify: %v; %s", err, usage))
 	}
 	if flags.NArg() != 0 {
 		return stop(stderr, fmt.Sprintf("verify: unexpected argument %q", flags.Arg(0)))

@@ -1,0 +1,8 @@
+$ git show ebd289f:upgrade/engine/manifest.go
+fatal: path 'upgrade/engine/manifest.go' exists on disk, but not in 'ebd289f'
+$ git show ebd289f:upgrade/engine/manifest_test.go
+fatal: path 'upgrade/engine/manifest_test.go' exists on disk, but not in 'ebd289f'
+$ git show ebd289f:upgrade/engine/cli_test.go
+fatal: path 'upgrade/engine/cli_test.go' exists on disk, but not in 'ebd289f'
+$ git show ebd289f:upgrade/packages/example/manifest.yaml
+fatal: path 'upgrade/packages/example/manifest.yaml' exists on disk, but not in 'ebd289f'
