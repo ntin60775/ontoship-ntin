@@ -1,0 +1,28 @@
+# Т09 — deliver на движке
+
+Блокеры: 08.
+
+Зачем: протокол `deliver` — единственный вход обновления для парка. Пока
+он описывает шаги руками, движок не единственный путь; действие `update`
+выводится, а акт пишет движок.
+
+## Демо-путь
+
+`skills/deliver/SKILL.md`: путь обновления — `upgrade apply` с
+исполнением брифов и ask'ов; раскатка не меняется; шаги пакетов не
+дублируются; действия `update` в тексте нет. Контрактные тесты зелёные.
+В четырёх закрытых спеках (`deliver.md`, `dry-contract.md`,
+`continue-removal.md`, `delegation-presets.md`) стоят пометки
+«Заменено.». Движок пишет акт `upgrade` в `.agents/registry.local.json`
+под `flock`; схема реестра не ломается (`action` — свободная строка,
+`planned` — значение `state`).
+
+## Критерии приёмки
+
+| ID | проверяет | артефакт | проверка | ожидание |
+|---|---|---|---|---|
+| К9.1 | Г8 | `tickets/upgrade-engine/09-evidence/deliver-protocol.log` | `probe tickets/upgrade-engine/09-evidence/deliver-protocol.log` | протокол `deliver`: обновление — `upgrade apply` с брифами и ask'ами; раскатка не меняется; шаги пакетов в тексте не повторяются; действия `update` нет |
+| К9.2 | Г8 | `tickets/upgrade-engine/09-evidence/deliver-tests.log` | `pytest tests/test_skill_deliver.py::test_deliver_update_calls_engine` | контрактный тест зелёный: обновление зовёт движок, раскатка — нет; шагов пакета в тексте нет; действия `update` нет |
+| К9.3 | Г8 | `tickets/upgrade-engine/09-evidence/replacement-marks.log` | `probe tickets/upgrade-engine/09-evidence/replacement-marks.log` | пометки «Заменено.» стоят в четырёх спеках: `deliver.md` (действие `update`, `deployed.json`), `dry-contract.md` (решение 6, рамки), `continue-removal.md` (Г6–Г7), `delegation-presets.md` (Г11) |
+| К9.4 | Г8 | `tickets/upgrade-engine/09-evidence/act-upgrade.log` | `probe tickets/upgrade-engine/09-evidence/act-upgrade.log` | движок пишет акт `upgrade` в `.agents/registry.local.json` под `flock`, с профилем, раскладкой и результатом `roles_check`; схема реестра не изменена |
+| К9.5 | Г8 | `tickets/upgrade-engine/09-evidence/deliver-pin.log` | `pytest tests/test_no_session_state.py::test_deliver_mentions_file_once` | после перевода обновления на движок пин правила упоминания файла состояния остаётся зелёным |
