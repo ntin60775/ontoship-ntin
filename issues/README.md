@@ -33,3 +33,4 @@
 - [13 — спека dry-contract: вне-канонические разделы «Термины» и «Цена доказательства»](13-unit-spec-extra-section.md) — closed; метки: documentation
 - [14 — Устаревшие утверждения «ядро — шесть» в закрытых планах](14-stale-core-six-claims.md) — closed; метки: docs, roles
 - [15 — pytest в корне собирает `tests/` из `.agents/worktrees`](15-pytest-worktree-collection.md) — open; метки: bug, tests
+- [16 — Миграция старых юнитов без спеки: cli-utf8, norm-fixes, team-profiles](16-old-unit-spec-migration.md) — open; метки: documentation, migration
