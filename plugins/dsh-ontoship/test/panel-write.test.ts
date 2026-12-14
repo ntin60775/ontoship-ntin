@@ -400,10 +400,10 @@ test('a file whose layouts differ in role sets is refused, then fixed by hand an
   assert.equal(snapshot.layout, 'fresh')
   const fixedCrisis = snapshot.document.layouts.find(layout => layout.name === 'crisis')
   assert.equal(fixedCrisis?.roles.mechanic, 'cash')
-  // The example carries these nine roles in every layout; compare with the
+  // The example carries these roles in every layout; compare with the
   // literal, not with another layout's output.
   const exampleRoles = [
-    'critic', 'curator', 'mechanic', 'reviewer-code', 'reviewer-kb',
+    'chairman', 'critic', 'curator', 'mechanic', 'reviewer-code', 'reviewer-kb',
     'reviewer-spec', 'reviewer-tests', 'scout', 'worker',
   ]
   for (const layout of snapshot.document.layouts) {
@@ -419,8 +419,7 @@ function commentedLayouts(): string {
   return `# Раскладки Онтошип: файл с комментариями оператора\n${readFileSync(EXAMPLE, 'utf8')
     .replace('routes:\n  - name: q38', 'routes:\n  # первый маршрут — дешёвый flash\n  - name: q38')
     .replace('    provider: qwen-token-plan\n', '    provider: qwen-token-plan  # провайдер q38\n')
-    .replace('    roles:\n      reviewer-spec: qmax', '    roles:\n      # председатель ниже\n      reviewer-spec: qmax')
-    .replace('      critic: qmax\n', '      critic: qmax  # председатель\n')}`
+    .replace('      chairman: cash-latest\n', '      # председатель ниже\n      chairman: cash-latest  # председатель\n')}`
 }
 
 function commentedLoader(t: { after(callback: () => void): void }): { dir: string; loader: LayoutsLoader; state: LayoutsState; text: string } {
@@ -448,7 +447,7 @@ test('a write keeps top, route and layout comments and only edits the changed va
   q38.effort = 'high'
   const fresh = document.layouts.find(layout => layout.name === 'fresh')
   assert.ok(fresh !== undefined)
-  fresh.roles['critic'] = 'qmax'
+  fresh.roles['chairman'] = 'cash-latest'
 
   const outcome = writeLayouts(loader, document, state.hash)
   const after = readFileSync(target, 'utf8')
@@ -458,7 +457,7 @@ test('a write keeps top, route and layout comments and only edits the changed va
     '# первый маршрут — дешёвый flash',
     'provider: qwen-token-plan  # провайдер q38',
     '# председатель ниже',
-    'critic: qmax  # председатель',
+    'chairman: cash-latest  # председатель',
   ]) {
     assert.ok(after.includes(comment), `comment lost: ${comment}`)
   }
@@ -473,13 +472,13 @@ test('a write keeps top, route and layout comments and only edits the changed va
   }
   assert.ok(after.includes('    effort: high'))
   assert.ok(!after.includes('    model: qwen3.8-flash\n    effort: xhigh'))
-  assert.ok(after.includes('      critic: qmax  # председатель'))
+  assert.ok(after.includes('      chairman: cash-latest  # председатель'))
   assert.equal(outcome.hash, sha256(after))
   assert.equal(existsSync(layoutsLockPath(target)), false)
 
   const reloaded = validateLayouts(parse(after))
   assert.equal(reloaded.routes.find(route => route.name === 'q38')?.effort, 'high')
-  assert.equal(activeLayout(reloaded).roles['critic'], 'qmax')
+  assert.equal(activeLayout(reloaded).roles['chairman'], 'cash-latest')
 })
 
 test('a layout purpose is written into the file and dropped when cleared', (t) => {
@@ -757,7 +756,7 @@ test('a route added and another removed through the panel land in the file with 
     'provider: qwen-token-plan', // the inline comment below travels with it
     '# провайдер q38',
     '# председатель ниже',
-    'critic: qmax',
+    'chairman: cash-latest',
     '# председатель',
   ]) {
     assert.ok(after.includes(comment), `comment lost: ${comment}`)
@@ -865,8 +864,8 @@ test('the save path refuses every invalid document and writes no byte', (t) => {
     ['uppercase route name', (document) => { route(document).name = 'Q38' }],
     ['duplicate route name', (document) => { route(document, 1).name = route(document, 0).name }],
     ['duplicate layout name', (document) => { layout(document, 1).name = layout(document, 0).name }],
-    ['no critic', (document) => { delete roles(document).critic }],
-    ['critic without a route', (document) => { roles(document).critic = null }],
+    ['no chairman', (document) => { delete roles(document).chairman }],
+    ['chairman without a route', (document) => { roles(document).chairman = null }],
     ['a layout drops a role', (document) => { delete roles(document, 1)['reviewer-spec'] }],
     ['unknown role route', (document) => { roles(document).curator = 'ghost' }],
     ['unknown pool route', (document) => { pool(document).push('ghost') }],

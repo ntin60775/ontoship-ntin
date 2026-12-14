@@ -158,9 +158,9 @@ Init пишет эти три файла и ничего больше: он не
    отказ — останови шаг и назови профиль, раскладку и непокрытые роли:
    молчаливого наследования маршрута нет.
 2. Сверь роли ядра — `reviewer-spec`, `reviewer-tests`, `reviewer-code`,
-   `reviewer-kb`, `critic`, `curator`, `worker`, `mechanic`, `scout` — с
-   покрытием отчёта: каждая покрыта маршрутом. Роль ядра без покрытия —
-   отказ, не пропуск.
+   `reviewer-kb`, `critic`, `chairman`, `curator`, `worker`, `mechanic`,
+   `scout` — с покрытием отчёта: каждая покрыта маршрутом. Роль ядра без
+   покрытия — отказ, не пропуск.
 3. Паки стандартов проверяются ниже: роль каждого валидного пака тоже
    должна быть покрыта активной раскладкой. Непокрытая роль пака —
    остановка шага и вопрос оператору, не молчание.
@@ -177,6 +177,7 @@ Init пишет эти три файла и ничего больше: он не
 | `reviewer-code` | `deepseek-account/deepseek-flash` | `max` |
 | `reviewer-kb` | `qwen-token-plan/qwen3.8-flash` | `xhigh` |
 | `critic` | `qwen-token-plan-glm/glm-5.4` | `max` |
+| `chairman` | `deepseek-account/deepseek-flash` | `max` |
 | `curator` | `deepseek-account/deepseek-flash` | `low` |
 | `worker` | `deepseek-account/deepseek-flash` | `max` |
 | `mechanic` | `deepseek-account/deepseek-flash` | `max` |

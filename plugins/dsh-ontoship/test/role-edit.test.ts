@@ -23,8 +23,8 @@ function document(): RoleDocument {
   return {
     routes: [{ name: 'q38' }, { name: 'qmax' }, { name: 'cash' }],
     layouts: [
-      { roles: { 'reviewer-spec': 'qmax', critic: 'qmax', curator: 'q38' } },
-      { roles: { 'reviewer-spec': 'qmax', critic: 'cash', curator: 'q38' } },
+      { roles: { 'reviewer-spec': 'qmax', critic: 'qmax', chairman: 'qmax', curator: 'q38' } },
+      { roles: { 'reviewer-spec': 'qmax', critic: 'cash', chairman: 'cash', curator: 'q38' } },
     ],
   }
 }
@@ -45,8 +45,8 @@ test('an added role keeps the role set the same in every layout', () => {
   const draft = document()
   addRole(draft, 'probe-role', 'q38')
   assert.deepEqual(roleSets(draft), [
-    ['critic', 'curator', 'probe-role', 'reviewer-spec'],
-    ['critic', 'curator', 'probe-role', 'reviewer-spec'],
+    ['chairman', 'critic', 'curator', 'probe-role', 'reviewer-spec'],
+    ['chairman', 'critic', 'curator', 'probe-role', 'reviewer-spec'],
   ])
 })
 
@@ -93,8 +93,8 @@ test('a removed role is cleared in every layout', () => {
   assert.equal(removeRole(draft, 'probe-role'), true)
   assert.deepEqual(draft.layouts.map(layout => Object.hasOwn(layout.roles, 'probe-role')), [false, false])
   assert.deepEqual(roleSets(draft), [
-    ['critic', 'curator', 'reviewer-spec'],
-    ['critic', 'curator', 'reviewer-spec'],
+    ['chairman', 'critic', 'curator', 'reviewer-spec'],
+    ['chairman', 'critic', 'curator', 'reviewer-spec'],
   ])
 })
 
@@ -114,21 +114,21 @@ test('a role only one layout declares is still cleared everywhere', () => {
 
 test('removing a core role is not blocked: the schema refuses it later', () => {
   const draft = document()
-  assert.equal(removeRole(draft, 'critic'), true)
-  assert.deepEqual(draft.layouts.map(layout => Object.hasOwn(layout.roles, 'critic')), [false, false])
+  assert.equal(removeRole(draft, 'chairman'), true)
+  assert.deepEqual(draft.layouts.map(layout => Object.hasOwn(layout.roles, 'chairman')), [false, false])
   assert.deepEqual(roleSets(draft), [
-    ['curator', 'reviewer-spec'],
-    ['curator', 'reviewer-spec'],
+    ['critic', 'curator', 'reviewer-spec'],
+    ['critic', 'curator', 'reviewer-spec'],
   ])
 })
 
 test('the schema refuses a document after the panel removes a core role', () => {
   const draft = validLayouts() as unknown as RoleDocument
-  assert.equal(removeRole(draft, 'critic'), true)
+  assert.equal(removeRole(draft, 'chairman'), true)
   assert.throws(
     () => validateLayouts(draft),
     (cause: unknown) => cause instanceof Error
       && (cause as { code?: string }).code === 'LAYOUTS_INVALID'
-      && cause.message.includes('critic'),
+      && cause.message.includes('chairman'),
   )
 })

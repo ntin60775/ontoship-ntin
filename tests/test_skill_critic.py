@@ -209,7 +209,7 @@ FAILURE_PHRASES = (
     "Подмены маршрута, модели сессии или «ревью исполнителем» нет",
 )
 CHAIRMAN_PHRASES = (
-    "отдельный `spawn_role` роли `critic`",
+    "отдельный `spawn_role` роли `chairman`",
     "Вход: спека, состав",
     "и сырые отчёты",
     "`tickets/<slug>/00-consilium/chairman.md`",

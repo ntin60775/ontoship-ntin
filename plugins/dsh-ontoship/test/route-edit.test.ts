@@ -21,7 +21,7 @@ function document(): RoutedDocument {
       { name: 'b', provider: 'p', model: 'm2', effort: 'high', family: 'f2', peak: 'route', peak_target: 'a' },
     ],
     layouts: [
-      { pool: ['a', 'b'], roles: { critic: 'a', curator: 'b', 'reviewer-spec': null } },
+      { pool: ['a', 'b'], roles: { chairman: 'a', curator: 'b', 'reviewer-spec': null } },
     ],
   }
 }
@@ -51,7 +51,7 @@ test('a rename carries pools, roles and peak targets with it', () => {
   assert.equal(renameRoute(draft, 'a', 'z'), true)
   assert.equal(draft.routes[0]!.name, 'z')
   assert.deepEqual(draft.layouts[0]!.pool, ['z', 'b'])
-  assert.deepEqual(draft.layouts[0]!.roles, { critic: 'z', curator: 'b', 'reviewer-spec': null })
+  assert.deepEqual(draft.layouts[0]!.roles, { chairman: 'z', curator: 'b', 'reviewer-spec': null })
   assert.equal(draft.routes[0]!.peak_target, 'b')
   assert.equal(draft.routes[1]!.peak_target, 'z')
 })
@@ -63,7 +63,7 @@ test('a removed route leaves no reference behind', () => {
   assert.deepEqual(draft.layouts[0]!.pool, ['a'])
   // The chairman cannot be left uncovered; a removed reviewer becomes explicit null.
   assert.equal(draft.layouts[0]!.roles.curator, null)
-  assert.equal(draft.layouts[0]!.roles.critic, 'a')
+  assert.equal(draft.layouts[0]!.roles.chairman, 'a')
   // The twin switch pointed at the removed route: it returns to normal.
   assert.equal(draft.routes[0]!.peak, 'normal')
   assert.equal(draft.routes[0]!.peak_target, undefined)
@@ -72,7 +72,7 @@ test('a removed route leaves no reference behind', () => {
 test('a removed chairman route is left uncovered for Save to refuse', () => {
   const draft = document()
   removeRoute(draft, 'a')
-  assert.equal(draft.layouts[0]!.roles.critic, null)
+  assert.equal(draft.layouts[0]!.roles.chairman, null)
   assert.deepEqual(draft.layouts[0]!.pool, ['b'])
 })
 

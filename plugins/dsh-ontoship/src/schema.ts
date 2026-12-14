@@ -3,7 +3,7 @@
  * model, or throws one loud refusal listing every violation. The schema is the
  * invariant carrier of the unit plan (decision 6 and 10, Г3): the pool is at
  * least two routes with distinct `family` values, a pool route never waits out
- * peak, the chairman is the `critic` role, and a peak twin keeps its family.
+ * peak, the chairman is the `chairman` role, and a peak twin keeps its family.
  * It also carries the role-set invariant (Г2): every role declared in at least
  * one layout of the file is declared in every layout, so switching layouts
  * never drops coverage. The comparison runs on the normalized layouts and is
@@ -335,17 +335,17 @@ function normalizeLayouts(raw: unknown, v: Violations): Layout[] {
         }
         roles[role] = routeName
       }
-      if (!Object.hasOwn(roles, 'critic')) {
+      if (!Object.hasOwn(roles, 'chairman')) {
         v.add(
           `${path}.roles`,
-          'must describe the chairman role "critic"',
-          `${where}: нет роли critic — она председатель консилиума и обязательна.`,
+          'must describe the chairman role "chairman"',
+          `${where}: нет роли chairman — она председатель консилиума и обязательна.`,
         )
-      } else if (roles.critic === null) {
+      } else if (roles.chairman === null) {
         v.add(
-          `${path}.roles.critic`,
+          `${path}.roles.chairman`,
           'is the chairman role and cannot be left without a route',
-          `${where}, роль critic: председатель не может остаться без маршрута.`,
+          `${where}, роль chairman: председатель не может остаться без маршрута.`,
         )
       }
     }

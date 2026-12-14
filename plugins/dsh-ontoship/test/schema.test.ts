@@ -7,7 +7,7 @@ spec: docs/plans/delegation-roles.md#Г2 — the role set is identical in every 
  * role sets and names the layout and the role. It keeps the earlier checks:
  * a one-route pool, a duplicated family, a pool route that waits out peak, a
  * peak window that collapses the pool onto one family, and the chairman
- * `critic` role. К2.3 guards the shared fixture's own role set.
+ * `chairman` role. К2.3 guards the shared fixture's own role set.
  */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -52,7 +52,7 @@ test('a valid document passes and names its active layout and chairman route', (
   const document = validLayouts()
   const parsed = validateLayouts(document)
   assert.equal(activeLayout(parsed).name, 'fresh')
-  assert.equal(parsed.layouts[0]!.roles.critic, 'glm-high')
+  assert.equal(parsed.layouts[0]!.roles.chairman, 'glm-high')
   assert.deepEqual(parsed.layouts[0]!.pool, ['q38', 'glm-high', 'qmax'])
 })
 
@@ -127,25 +127,25 @@ test('a peak twin that waits out peak is refused', () => {
   assert.match(error.message, /waits out peak and cannot be the route used inside a window/)
 })
 
-test('the chairman role critic is required', () => {
+test('the chairman role chairman is required', () => {
   const error = refusal(document => {
-    delete (layouts(document)[0]!.roles as Record<string, unknown>).critic
+    delete (layouts(document)[0]!.roles as Record<string, unknown>).chairman
   })
-  assert.match(error.message, /must describe the chairman role "critic"/)
+  assert.match(error.message, /must describe the chairman role "chairman"/)
 })
 
 test('the chairman role cannot be left without a route', () => {
   const error = refusal(document => {
-    ;(layouts(document)[0]!.roles as Record<string, unknown>).critic = null
+    ;(layouts(document)[0]!.roles as Record<string, unknown>).chairman = null
   })
   assert.match(error.message, /is the chairman role and cannot be left without a route/)
 })
 
-test('the shared fixture declares the same six roles in every layout (К2.3)', () => {
+test('the shared fixture declares the same seven roles in every layout (К2.3)', () => {
   // К2.3 (Г2): the fixture itself satisfies the invariant every schema test leans on.
   const parsed = validateLayouts(validLayouts())
   const roles = Object.keys(parsed.layouts[0]!.roles).sort()
-  assert.equal(roles.length, 6)
+  assert.equal(roles.length, 7)
   for (const layout of parsed.layouts) {
     assert.deepEqual(Object.keys(layout.roles).sort(), roles, `layout ${layout.name} must carry the same roles`)
   }

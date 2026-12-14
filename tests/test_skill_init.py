@@ -42,7 +42,7 @@ END = "<!-- END ontoship -->"
 GITIGNORE = (".gitmark/", "*-map.html", ".scratch/", ".agents/skills/",
              ".agents/packs/")
 CORE_ROLES = ("reviewer-spec", "reviewer-tests", "reviewer-code", "reviewer-kb", "critic",
-              "curator", "worker", "mechanic", "scout")
+              "chairman", "curator", "worker", "mechanic", "scout")
 # The ownership contract (ticket 04 of delegation-presets): the registry left
 # init, so three files remain. Single source: the needles, the list check and
 # the mutations all read these constants.
@@ -123,6 +123,7 @@ DELIVERY_TABLE_NEEDLES = (
     "| `reviewer-code` | `deepseek-account/deepseek-flash` | `max` |",
     "| `reviewer-kb` | `qwen-token-plan/qwen3.8-flash` | `xhigh` |",
     "| `critic` | `qwen-token-plan-glm/glm-5.4` | `max` |",
+    "| `chairman` | `deepseek-account/deepseek-flash` | `max` |",
     "| `curator` | `deepseek-account/deepseek-flash` | `low` |",
     "| `worker` | `deepseek-account/deepseek-flash` | `max` |",
     "| `mechanic` | `deepseek-account/deepseek-flash` | `max` |",
@@ -935,12 +936,12 @@ def test_role_count_contract_can_fail():
     assert any("phantom extra-role role" in error
                for error in _contract_errors(phantom))
 
-    dropped = re.sub(r"`reviewer-code`,\s+`reviewer-kb`, `critic`, `curator`",
-                     "`reviewer-code`, `critic`, `curator`", text, count=1)
+    dropped = re.sub(r"`reviewer-code`,\s+`reviewer-kb`, `critic`, `chairman`",
+                     "`reviewer-code`, `critic`, `chairman`", text, count=1)
     assert any("reviewer-kb" in error for error in _contract_errors(dropped))
 
-    duplicated = re.sub(r"`reviewer-kb`,\s*`critic`,\s*`curator`",
-                        "`reviewer-kb`, `critic`, `curator`, `reviewer-kb`", text,
+    duplicated = re.sub(r"`reviewer-kb`,\s*`critic`,\s*`chairman`",
+                        "`reviewer-kb`, `critic`, `chairman`, `reviewer-kb`", text,
                         count=1)
     assert any("not a permutation" in error
                for error in _contract_errors(duplicated))

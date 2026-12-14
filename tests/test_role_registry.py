@@ -49,9 +49,13 @@ PROBES = (
     ("skill-init-tuple-drops-critic", "tests/test_skill_init.py",
      ', "critic",\n', ',\n', "misses the critic role"),
     ("skill-init-tuple-phantom", "tests/test_skill_init.py",
-     '              "curator", "worker", "mechanic", "scout")',
-     '              "curator", "worker", "mechanic", "scout", "auditor")',
+     '              "chairman", "curator", "worker", "mechanic", "scout")',
+     '              "chairman", "curator", "worker", "mechanic", "scout", "auditor")',
      "carries a phantom auditor role"),
+    ("skill-init-tuple-drops-chairman", "tests/test_skill_init.py",
+     '"chairman", ', '',
+     "the CORE_ROLES tuple of tests/test_skill_init.py "
+     "misses the chairman role"),
     ("skill-init-tuple-drops-worker", "tests/test_skill_init.py",
      '"worker", ', '',
      "the CORE_ROLES tuple of tests/test_skill_init.py "

@@ -28,6 +28,7 @@ test('the report names the profile, the active layout, the roles and their route
   assert.match(report.text, /^profile: web$/m)
   assert.match(report.text, /^layout: fresh$/m)
   assert.match(report.text, /^  critic -> glm-high \(qwen-token-plan-glm\/glm-5\.4, high\)$/m)
+  assert.match(report.text, /^  chairman -> glm-high \(qwen-token-plan-glm\/glm-5\.4, high\)$/m)
   assert.match(report.text, /^gaps: none$/m)
 })
 

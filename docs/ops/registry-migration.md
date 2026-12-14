@@ -3,7 +3,7 @@ node_type: runbook
 title: Перенос реестра ролей в раскладку DSH
 service: _platform
 status: active
-updated: 2026-12-11
+updated: 2026-12-14
 tags: [runbook, migration, layouts, roles, plugin, registry]
 links:
   part_of: [README.md]
@@ -49,6 +49,7 @@ links:
 | `reviewer-code` | `cash-plan` | `qwen-token-plan-deepseek/deepseek-v4.1-flash-1017`, `max` |
 | `reviewer-kb` | `cash-plan-high` | `qwen-token-plan-deepseek/deepseek-v4.1-flash-1017`, `high` |
 | `critic` | `qmax` | `qwen-token-plan-max/qwen4-max`, `medium` |
+| `chairman` | `cash-latest` | `deepseek-account/deepseek-flash`, `max` (в пик прямого → `cash-plan`) |
 | `curator` | `q38` | `qwen-token-plan/qwen3.8-flash`, `xhigh` |
 | `worker` | `cash-latest` | `deepseek-account/deepseek-flash`, `max` (в пик прямого → `cash-plan`) |
 | `mechanic` | `cash-plan-high` | `qwen-token-plan-deepseek/deepseek-v4.1-flash-1017`, `high` |
@@ -56,12 +57,13 @@ links:
 | роль пака | свой | из тройки реестра, только по решению оператора, см. шаг 4 |
 
 Пул — `[q38, glm-high, qmax]`: три семейства, `glm-5.4` занят только
-здесь. DeepSeek-роли, кроме `worker`, сидят на подписке и уходят на
-прямой маршрут того же уровня (`cash`, `cash-high`, `cash-low`) только
-в окна `qwen-day-*` — часы, когда подписка без скидки, а прямой
-DeepSeek уже off-peak. `worker` наоборот: прямой `cash-latest` (модель
-прямого обновлена до 1214), а в окна `ds-peak-*` — на подписку
-`cash-plan`. У каждого маршрута свой список окон (`peak_windows`).
+здесь. DeepSeek-роли, кроме `worker` и `chairman`, сидят на подписке и
+уходят на прямой маршрут того же уровня (`cash`, `cash-high`,
+`cash-low`) только в окна `qwen-day-*` — часы, когда подписка без скидки,
+а прямой DeepSeek уже off-peak. `worker` и `chairman` наоборот: прямой
+`cash-latest` (модель прямого обновлена до 1214), а в окна `ds-peak-*`
+— на подписку `cash-plan`. У каждого маршрута свой список окон
+(`peak_windows`).
 Раскладка `crisis` — прямой DeepSeek целиком (`cash`, `cash-pro`), когда
 подписка кончилась. Часы скидок и расчёт цены —
 [model-comparison.md](../reference/model-comparison.md). Таблица поставки
@@ -178,7 +180,7 @@ jq -r '.name + " " + (.roles[].name)' \
 скрипт за инструмент нельзя.
 
 Ожидание: `profile`, `layout`, `pool`, каждая роль ядра из `CORE_ROLES`
-(`skills/init/roles.py`, девять имён) и каждая роль пака — с маршрутом;
+(`skills/init/roles.py`) и каждая роль пака — с маршрутом;
 `gaps: none`; код 0. Пробел или `ROLES_GAPS` — остановка: назови роль,
 профиль и раскладку, молча не дописывай.
 

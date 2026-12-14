@@ -141,6 +141,7 @@ layouts:
       reviewer-code: cash-plan
       reviewer-kb: cash-plan-high
       critic: qmax
+      chairman: cash-latest
       curator: q38
       worker: cash-latest
       mechanic: cash-plan-high
@@ -154,6 +155,7 @@ layouts:
       reviewer-code: cash
       reviewer-kb: cash
       critic: cash-pro
+      chairman: cash
       curator: cash
       worker: cash
       mechanic: cash

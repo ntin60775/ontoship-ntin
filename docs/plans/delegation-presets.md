@@ -4,7 +4,7 @@ title: delegation-presets — раскладки маршрутов в хост-
 service: _platform
 status: active
 unit: done
-updated: 2026-12-10
+updated: 2026-12-14
 tags: [plan, roles, routes, layouts, plugin, dsh, critic, migration]
 links:
   relates_to: [role-registry.md, registry-source.md, critic-consilium.md, dsh-adaptation.md, ../reference/review-roles.md, ../decisions/ontoship-core.md]
@@ -65,7 +65,7 @@ links:
   проекций.
 - **Г3 — Пул в раскладке.** Схема несёт `pool` — список имён маршрутов,
   минимум два, уникальность по полю `family`; маршрут пула со значением
-  «переждать» отвергается схемой; председатель — роль `critic`.
+  «переждать» отвергается схемой; председатель — роль `chairman`.
   Доказательство: тест плагина (схема, дубль семейства, пул из одного
   маршрута, пул с «переждать», сведение целей окна на одно семейство)
   и пример раскладки в репозитории.

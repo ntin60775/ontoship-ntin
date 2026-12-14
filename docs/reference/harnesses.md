@@ -3,7 +3,7 @@ node_type: reference
 title: Совместимость харнессов — project-local скиллы и AGENTS.md
 service: _platform
 status: active
-updated: 2026-12-11
+updated: 2026-12-14
 tags: [harness, skills, review, agents-md, zcode, dsh, qoder, projections, packs, boundaries]
 links:
   part_of: [README.md]
@@ -186,7 +186,7 @@ Qoder — единственный оставшийся пробел панел�
 идентификатор модели. Маршруты раздаются по кругу внутри пачки
 (`spawn_batch_begin` / `spawn_batch_end`); до запуска `roles_check`
 называет активный профиль, активную раскладку, пул и пробелы. Председатель —
-отдельный `spawn_role` роли `critic`, он сводит сырые отчёты членов.
+отдельный `spawn_role` роли `chairman`, он сводит сырые отчёты членов.
 В одном сообщении стартует столько членов, сколько позволяет лимит детей
 хоста; остальные — по мере завершения, прогон остаётся одним. Мёртвый
 маршрут выбивает проекцию, подмены нет; кворум — не меньше двух живых

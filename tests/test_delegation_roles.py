@@ -2,7 +2,7 @@
 
 spec: docs/plans/delegation-roles.md#Г8 — справочники, регламент и README
 плагина: три рабочие роли и живой `maxDepth: 1` в `harnesses.md` (правило
-делегирования туда не переезжает), матрица девяти ролей и `CORE_ROLES` в
+делегирования туда не переезжает), матрица ролей ядра и `CORE_ROLES` в
 регламенте переноса, управление ролями и инвариант набора в README плагина.
 
 The docs are the artifact, so the carriers are read as text: no host, no
@@ -66,19 +66,18 @@ def test_harnesses_names_roles_and_depth() -> None:
     assert "роли нет — остановка" not in lowered
 
 
-def test_runbook_has_nine_rows() -> None:
+def test_runbook_matrix_matches_core_roles() -> None:
     """spec: docs/plans/delegation-roles.md#Г8 — the transfer runbook keeps a
-    nine-row delivery matrix equal to `CORE_ROLES`, takes step 5 from that
-    registry instead of a fixed list, says «в каждой раскладке файла» in
-    step 4 and no longer knows `crisis-dry`."""
+    delivery matrix equal to `CORE_ROLES`, takes step 5 from that registry
+    instead of a fixed list, says «в каждой раскладке файла» in step 4 and
+    no longer knows `crisis-dry`."""
     text = RUNBOOK.read_text("utf-8")
     flat = _flat(text)
     core = test_role_registry._parsed_tuple(
         REGISTRY.read_text("utf-8"), "CORE_ROLES")
-    assert core is not None and len(core) == 9, core
+    assert core is not None, "the registry has no CORE_ROLES tuple"
     rows = _matrix_roles(_section(text, "## Матрица продюсера", "\n## Вход"))
-    assert len(rows) == 9, rows
-    assert sorted(rows) == sorted(core)
+    assert sorted(rows) == sorted(core), (rows, core)
     assert "в каждой раскладке файла" in _flat(
         _section(text, "## 4.", "\n## 5."))
     step5 = _flat(_section(text, "## 5.", "\n## 6."))
