@@ -4,7 +4,7 @@ title: pytest-corpus — корневой прогон собирает толь
 service: _platform
 status: active
 unit: done
-updated: 2026-12-11
+updated: 2026-12-14
 tags: [plan, tests, pytest, worktree, build-invariant]
 links:
   part_of: [README.md]
