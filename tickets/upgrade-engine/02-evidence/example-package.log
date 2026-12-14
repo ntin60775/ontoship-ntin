@@ -1,0 +1,27 @@
+$ cat upgrade/packages/example/manifest.yaml
+id: example
+to: v1.0.0
+applies_when: []
+on_inapplicable: skip
+steps:
+  - type: run
+    run: scripts/install.sh
+    expect: ядро установлено в проект-потребитель
+    evidence: upgrade/packages/example/evidence.txt
+  - type: check
+    check: upgrade/ledger.yaml
+    expect: реестр версий читается
+    evidence: upgrade/packages/example/evidence.txt
+  - type: ask
+    ask: Продолжить обновление?
+    expect: оператор ответил на ask
+    evidence: upgrade/packages/example/evidence.txt
+  - type: agent
+    agent: Исполнить бриф примера
+    expect: бриф исполнен вызывающей сессией
+    evidence: upgrade/packages/example/evidence.txt
+$ test -f upgrade/packages/example/evidence.txt && echo evidence.txt exists
+evidence.txt exists
+$ /tmp/upgrade-t02 verify --package example
+package example: ok (to v1.0.0, 4 steps)
+exit=0

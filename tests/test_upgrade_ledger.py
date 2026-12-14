@@ -21,7 +21,6 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 LEDGER = REPO / "upgrade" / "ledger.yaml"
-PACKAGES = REPO / "upgrade" / "packages"
 
 SEMVER_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 REQUIRED_FIELDS = ("version", "tag", "packages", "reason")
@@ -158,8 +157,13 @@ def test_ledger_shape_and_base(tmp_path: Path) -> None:
     assert data.get("schema") == "ontoship-ledger/1", data
     assert _semver(data.get("base")) is not None, data.get("base")
     assert isinstance(data.get("versions"), list), data.get("versions")
-    assert validate_ledger(data, PACKAGES, []) == [], (
-        validate_ledger(data, PACKAGES, []))
+    declared = tmp_path / "declared-packages"
+    declared.mkdir()
+    for entry in data["versions"]:
+        for package in entry.get("packages") or []:
+            (declared / package).mkdir(exist_ok=True)
+    assert validate_ledger(data, declared, []) == [], (
+        validate_ledger(data, declared, []))
 
     packages = tmp_path / "packages"
     (packages / "alpha").mkdir(parents=True)

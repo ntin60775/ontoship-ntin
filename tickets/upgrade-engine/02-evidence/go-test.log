@@ -1,0 +1,62 @@
+$ cd upgrade/engine && go test -count=1 ./...
+ok  	ontoship/upgrade/engine	0.004s
+
+$ cd upgrade/engine && go test -count=1 -v ./...
+=== RUN   TestVerifyPackageAcceptsExamplePackage
+--- PASS: TestVerifyPackageAcceptsExamplePackage (0.00s)
+=== RUN   TestVerifyPackageRejectsBrokenManifest
+--- PASS: TestVerifyPackageRejectsBrokenManifest (0.00s)
+=== RUN   TestVerifyPackageRejectsStepWithoutExpect
+--- PASS: TestVerifyPackageRejectsStepWithoutExpect (0.00s)
+=== RUN   TestVerifyPackageRejectsMismatchedID
+--- PASS: TestVerifyPackageRejectsMismatchedID (0.00s)
+=== RUN   TestVerifyPackageRejectsMissingPackage
+--- PASS: TestVerifyPackageRejectsMissingPackage (0.00s)
+=== RUN   TestFindProducerRootWalksUp
+--- PASS: TestFindProducerRootWalksUp (0.00s)
+=== RUN   TestRunRejectsMissingCommand
+--- PASS: TestRunRejectsMissingCommand (0.00s)
+=== RUN   TestVerifyPackageRejectsOutsideProducerCheckout
+--- PASS: TestVerifyPackageRejectsOutsideProducerCheckout (0.00s)
+=== RUN   TestParseManifestValid
+--- PASS: TestParseManifestValid (0.00s)
+=== RUN   TestParseManifestDefaultsOnInapplicableToStop
+--- PASS: TestParseManifestDefaultsOnInapplicableToStop (0.00s)
+=== RUN   TestParseManifestRejectsBrokenManifest
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_id
+=== RUN   TestParseManifestRejectsBrokenManifest/bad_id
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_to
+=== RUN   TestParseManifestRejectsBrokenManifest/bad_to
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_applies_when
+=== RUN   TestParseManifestRejectsBrokenManifest/bad_on_inapplicable
+=== RUN   TestParseManifestRejectsBrokenManifest/unknown_field
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_steps
+=== RUN   TestParseManifestRejectsBrokenManifest/empty_steps
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_step_type
+=== RUN   TestParseManifestRejectsBrokenManifest/unknown_step_type
+=== RUN   TestParseManifestRejectsBrokenManifest/wrong_payload
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_payload
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_expect
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_evidence
+--- PASS: TestParseManifestRejectsBrokenManifest (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_id (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/bad_id (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_to (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/bad_to (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_applies_when (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/bad_on_inapplicable (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/unknown_field (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_steps (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/empty_steps (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_step_type (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/unknown_step_type (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/wrong_payload (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_payload (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_expect (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_evidence (0.00s)
+=== RUN   TestParseManifestRejectsStepWithoutExpect
+--- PASS: TestParseManifestRejectsStepWithoutExpect (0.00s)
+=== RUN   TestExampleManifestInRepo
+--- PASS: TestExampleManifestInRepo (0.00s)
+PASS
+ok  	ontoship/upgrade/engine	0.005s

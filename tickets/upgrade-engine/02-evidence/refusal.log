@@ -1,0 +1,9 @@
+$ /tmp/upgrade-t02 verify --package no-expect   # шаг без expect
+upgrade: package no-expect: manifest: step 1: missing expect
+exit=2
+$ /tmp/upgrade-t02 verify --package broken-field   # битое поле to
+upgrade: package broken-field: manifest: missing to
+exit=2
+$ /tmp/upgrade-t02 verify --package malformed   # нечитаемый YAML
+upgrade: package malformed: manifest: yaml: line 1: did not find expected node content
+exit=2
