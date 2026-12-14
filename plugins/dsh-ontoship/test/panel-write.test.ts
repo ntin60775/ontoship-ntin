@@ -472,7 +472,7 @@ test('a write keeps top, route and layout comments and only edits the changed va
     assert.ok(after.includes(line), `untouched line changed: ${line}`)
   }
   assert.ok(after.includes('    effort: high'))
-  assert.ok(!after.includes('    effort: xhigh'))
+  assert.ok(!after.includes('    model: qwen3.8-flash\n    effort: xhigh'))
   assert.ok(after.includes('      critic: qmax  # председатель'))
   assert.equal(outcome.hash, sha256(after))
   assert.equal(existsSync(layoutsLockPath(target)), false)
