@@ -1,0 +1,5 @@
+# Реестр версий OntoShip, схема ontoship-ledger/1.
+# Регламент — docs/reference/versioning.md.
+schema: ontoship-ledger/1
+base: v1.0.0
+versions: []

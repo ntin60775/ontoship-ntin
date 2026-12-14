@@ -3,7 +3,7 @@ node_type: index
 title: Ops
 service: _platform
 status: active
-updated: 2026-12-08
+updated: 2026-12-15
 links:
   part_of: [../README.md]
   relates_to: [../plans/README.md, ../../tickets/README.md]
@@ -23,6 +23,8 @@ links:
   потребителя на жанр dry-contract: история, установка, вычистка
   закрытых спек, трассировка, `--check`, акт; исполнитель — скилл
   `migrate`.
+- [upgrade.md](upgrade.md) — вход оператора в обновление движком
+  `upgrade`: запуск, ask и бриф; ссылка на регламент версий.
 - [registry-migration.md](registry-migration.md) — перенос реестра ролей
   из проекта в раскладку DSH: экспорт, засев по матрице продюсера,
   `roles_check`, снятие реестра актом деплоя и откат.

@@ -3,11 +3,11 @@ node_type: index
 title: Справочники
 service: _platform
 status: active
-updated: 2026-12-14
+updated: 2026-12-15
 tags: [reference]
 links:
   part_of: [../README.md]
-  relates_to: [harnesses.md, dsh-session-probe.md, review-roles.md, sources.md, testing.md, text-style.md, baseline-standards.md, pack-contract.md, model-comparison.md, spec-kit-comparison.md, ../decisions/ontoship-core.md]
+  relates_to: [harnesses.md, dsh-session-probe.md, review-roles.md, sources.md, testing.md, text-style.md, baseline-standards.md, pack-contract.md, model-comparison.md, spec-kit-comparison.md, versioning.md, ../decisions/ontoship-core.md]
 ---
 
 # Справочники
@@ -42,3 +42,5 @@ links:
 - [spec-kit-comparison.md](spec-kit-comparison.md) — сравнительное
   исследование Spec Kit и OntoShip на задаче cli-utf8: миграция,
   реализация, независимая панель, токены и ограничения.
+- [versioning.md](versioning.md) — регламент версий: SemVer и его смысл для
+  метода, единица версии — юнит, реестр версий и гейт выпуска.

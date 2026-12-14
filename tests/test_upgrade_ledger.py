@@ -1,0 +1,260 @@
+"""The version ledger `upgrade/ledger.yaml` (upgrade-engine ticket 01).
+
+Schema `ontoship-ledger/1`: `base`, ordered records `version`, `tag`,
+`packages`, `reason`; `version` is SemVer. The validator here is test-owned
+on purpose: the Criterion is the fixture matrix, while the engine's
+`verify --release` gate is a later ticket. The ledger is read with a small
+parser because the project's pytest contour installs only pytest — no
+PyYAML.
+
+Red fixtures: broken record order, a hole (a tag not below `base` without a
+record), empty `packages` without `reason`, an orphan package directory;
+the valid ledger is green.
+
+spec: docs/plans/upgrade-engine.md#Г2 — реестр версий: схема, base, порядок
+      записей, SemVer, дыра, reason, пакеты
+"""
+from __future__ import annotations
+
+import re
+import subprocess
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+LEDGER = REPO / "upgrade" / "ledger.yaml"
+PACKAGES = REPO / "upgrade" / "packages"
+
+SEMVER_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
+REQUIRED_FIELDS = ("version", "tag", "packages", "reason")
+
+
+def _unquote(value: str) -> str:
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]
+    return value
+
+
+def _parse_scalar(value: str):
+    value = value.strip()
+    if value.startswith("[") and value.endswith("]"):
+        inner = value[1:-1].strip()
+        if not inner:
+            return []
+        return [_unquote(part.strip()) for part in inner.split(",")]
+    return _unquote(value)
+
+
+def _parse_ledger(text: str) -> dict:
+    """Parse the flat ledger shape: top-level scalar keys and a `versions`
+    list of records whose fields are scalars or inline lists."""
+    data: dict = {}
+    records: list | None = None
+    current: dict | None = None
+    for raw in text.splitlines():
+        line = raw.rstrip()
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if line.startswith("  - "):
+            assert records is not None, f"record before versions: {line!r}"
+            current = {}
+            records.append(current)
+            key, value = line[4:].split(":", 1)
+            current[key.strip()] = _parse_scalar(value)
+        elif line.startswith("    ") and current is not None:
+            key, value = line[4:].split(":", 1)
+            current[key.strip()] = _parse_scalar(value)
+        else:
+            assert not line.startswith(" "), f"unexpected indent: {line!r}"
+            key, value = line.split(":", 1)
+            key = key.strip()
+            if key == "versions" and not value.strip():
+                records = []
+                data[key] = records
+            else:
+                data[key] = _parse_scalar(value) if value.strip() else ""
+                if key == "versions":
+                    records = None
+            current = None
+    return data
+
+
+def _semver(value) -> tuple[int, int, int] | None:
+    match = SEMVER_RE.fullmatch(value) if isinstance(value, str) else None
+    return tuple(int(part) for part in match.groups()) if match else None
+
+
+def validate_ledger(data: dict, packages_dir: Path, tags: list[str]) -> list[str]:
+    """Return the ledger's violations as readable messages; empty — valid."""
+    errors: list[str] = []
+    if data.get("schema") != "ontoship-ledger/1":
+        errors.append(f"схема: ожидалась ontoship-ledger/1, пришла "
+                      f"{data.get('schema')!r}")
+    base = _semver(data.get("base"))
+    if base is None:
+        errors.append(f"base: не SemVer: {data.get('base')!r}")
+    versions = data.get("versions")
+    if not isinstance(versions, list):
+        errors.append("versions: нет списка записей")
+        versions = []
+    declared: set[str] = set()
+    recorded_tags: set[str] = set()
+    previous: tuple[int, int, int] | None = None
+    previous_version = None
+    for record in versions:
+        if not isinstance(record, dict):
+            errors.append("запись: не отображение")
+            continue
+        version = record.get("version")
+        for field in REQUIRED_FIELDS:
+            if field not in record:
+                errors.append(f"запись {version!r}: нет поля {field}")
+        parsed = _semver(version)
+        if parsed is None:
+            errors.append(f"version: не SemVer: {version!r}")
+        else:
+            if previous is not None and parsed <= previous:
+                errors.append(f"порядок записей: {version} не выше "
+                              f"предыдущей {previous_version}")
+            previous, previous_version = parsed, version
+        tag = record.get("tag")
+        if not isinstance(tag, str) or not tag:
+            errors.append(f"запись {version!r}: tag пуст")
+        else:
+            recorded_tags.add(tag)
+        packages = record.get("packages")
+        if not isinstance(packages, list) or any(
+                not isinstance(package, str) for package in packages):
+            errors.append(f"запись {version!r}: packages не список строк")
+            packages = []
+        declared.update(packages)
+        if "reason" in record:
+            reason = record.get("reason")
+            if not isinstance(reason, str):
+                errors.append(f"запись {version!r}: reason не строка")
+            elif not packages and not reason.strip():
+                errors.append(f"запись {version!r}: reason обязателен "
+                              f"при пустом packages")
+    available = ({path.name for path in packages_dir.iterdir() if path.is_dir()}
+                 if packages_dir.is_dir() else set())
+    for package in sorted(declared - available):
+        errors.append(f"пакет не найден: {package}")
+    for orphan in sorted(available - declared):
+        errors.append(f"пакет-сирота: {orphan}")
+    if base is not None:
+        for tag in sorted(tags):
+            parsed_tag = _semver(tag)
+            if (parsed_tag is not None and parsed_tag >= base
+                    and tag not in recorded_tags):
+                errors.append(f"дыра: тег {tag} не ниже base "
+                              f"{data.get('base')} без записи")
+    return errors
+
+
+def _git_tags() -> list[str]:
+    result = subprocess.run(["git", "tag", "-l"], cwd=REPO, check=True,
+                            capture_output=True, text=True)
+    return result.stdout.split()
+
+
+def test_ledger_shape_and_base(tmp_path: Path) -> None:
+    """spec: docs/plans/upgrade-engine.md#Г2 — `upgrade/ledger.yaml` exists
+    with schema `ontoship-ledger/1` and `base`; a record carries `version`,
+    `tag`, `packages`, `reason`, and `version` is SemVer."""
+    assert LEDGER.exists(), f"нет реестра версий: {LEDGER}"
+    data = _parse_ledger(LEDGER.read_text("utf-8"))
+    assert data.get("schema") == "ontoship-ledger/1", data
+    assert _semver(data.get("base")) is not None, data.get("base")
+    assert isinstance(data.get("versions"), list), data.get("versions")
+    assert validate_ledger(data, PACKAGES, _git_tags()) == [], (
+        validate_ledger(data, PACKAGES, _git_tags()))
+
+    packages = tmp_path / "packages"
+    (packages / "alpha").mkdir(parents=True)
+    record = {"version": "v1.0.0", "tag": "v1.0.0",
+              "packages": ["alpha"], "reason": "первый выпуск"}
+
+    def ledger(entry: dict) -> dict:
+        return {"schema": "ontoship-ledger/1", "base": "v1.0.0",
+                "versions": [entry]}
+
+    assert validate_ledger(ledger(record), packages, ["v1.0.0"]) == []
+    for field in REQUIRED_FIELDS:
+        broken = dict(record)
+        del broken[field]
+        errors = validate_ledger(ledger(broken), packages, ["v1.0.0"])
+        assert any(field in error for error in errors), (field, errors)
+    not_semver = dict(record, version="1.0")
+    errors = validate_ledger(ledger(not_semver), packages, ["v1.0.0"])
+    assert any("version" in error and "SemVer" in error for error in errors), (
+        errors)
+
+
+VALID = """\
+schema: ontoship-ledger/1
+base: v1.0.0
+versions:
+  - version: v1.0.0
+    tag: v1.0.0
+    packages: [alpha]
+    reason: первый выпуск
+"""
+
+BROKEN_ORDER = """\
+schema: ontoship-ledger/1
+base: v1.0.0
+versions:
+  - version: v1.1.0
+    tag: v1.1.0
+    packages: [beta]
+    reason: второй выпуск
+  - version: v1.0.0
+    tag: v1.0.0
+    packages: [alpha]
+    reason: первый выпуск
+"""
+
+EMPTY_WITHOUT_REASON = """\
+schema: ontoship-ledger/1
+base: v1.0.0
+versions:
+  - version: v1.0.0
+    tag: v1.0.0
+    packages: []
+"""
+
+ORPHAN = VALID
+
+
+def _errors(tmp_path: Path, name: str, text: str, packages: tuple[str, ...],
+            tags: list[str]) -> list[str]:
+    root = tmp_path / name
+    packages_dir = root / "upgrade" / "packages"
+    packages_dir.mkdir(parents=True)
+    for package in packages:
+        (packages_dir / package).mkdir()
+    return validate_ledger(_parse_ledger(text), packages_dir, tags)
+
+
+def test_ledger_red_fixtures(tmp_path: Path) -> None:
+    """spec: docs/plans/upgrade-engine.md#Г2 — the fixture matrix: broken
+    record order, a hole (tag not below `base` without a record), empty
+    `packages` without `reason` and an orphan package are red; the valid
+    ledger is green."""
+    assert _errors(tmp_path, "valid", VALID, ("alpha",),
+                   ["v1.0.0"]) == []
+
+    errors = _errors(tmp_path, "order", BROKEN_ORDER, ("alpha", "beta"),
+                     ["v1.0.0", "v1.1.0"])
+    assert any("порядок записей" in error for error in errors), errors
+
+    errors = _errors(tmp_path, "hole", VALID, ("alpha",),
+                     ["v1.0.0", "v1.1.0"])
+    assert any("дыра: тег v1.1.0" in error for error in errors), errors
+
+    errors = _errors(tmp_path, "empty", EMPTY_WITHOUT_REASON, (),
+                     ["v1.0.0"])
+    assert any("reason" in error for error in errors), errors
+
+    errors = _errors(tmp_path, "orphan", ORPHAN, ("alpha", "orphan"),
+                     ["v1.0.0"])
+    assert any("пакет-сирота: orphan" in error for error in errors), errors
