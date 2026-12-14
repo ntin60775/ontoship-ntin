@@ -27,8 +27,9 @@ peak_windows:
     start: "08:00"
     end: "22:00"
 
-# `family` — модель независимо от провайдера: cash-plan и cash несут одно
-# семейство deepseek-flash, поэтому пиковый двойник ведёт между ними.
+# `family` — модель независимо от провайдера: cash-plan, cash-plan-high и
+# ds-low несут семейство deepseek-flash, поэтому пиковый двойник ведёт их
+# на прямой маршрут того же семейства и того же уровня.
 routes:
   - name: q38
     provider: qwen-token-plan
@@ -36,17 +37,17 @@ routes:
     effort: xhigh
     family: qwen3.8-flash
     peak: normal
-  - name: glm-high
-    provider: qwen-token-plan-glm
-    model: glm-5.4
-    effort: high
-    family: glm-5.4
-    peak: normal
   - name: qmax
     provider: qwen-token-plan-max
     model: qwen4-max
     effort: medium
     family: qwen4-max
+    peak: normal
+  - name: glm-high
+    provider: qwen-token-plan-glm
+    model: glm-5.4
+    effort: high
+    family: glm-5.4
     peak: normal
   - name: cash-plan
     provider: qwen-token-plan-deepseek
@@ -55,6 +56,32 @@ routes:
     family: deepseek-flash
     peak: route
     peak_target: cash
+  - name: cash-plan-high
+    provider: qwen-token-plan-deepseek
+    model: deepseek-v4.1-flash-1017
+    effort: high
+    family: deepseek-flash
+    peak: route
+    peak_target: cash-high
+  - name: ds-low
+    provider: qwen-token-plan-deepseek
+    model: deepseek-v4.1-flash-1017
+    effort: low
+    family: deepseek-flash
+    peak: route
+    peak_target: cash-low
+  - name: cash-low
+    provider: deepseek-account
+    model: deepseek-flash
+    effort: low
+    family: deepseek-flash
+    peak: normal
+  - name: cash-high
+    provider: deepseek-account
+    model: deepseek-flash
+    effort: high
+    family: deepseek-flash
+    peak: normal
   - name: cash
     provider: deepseek-account
     model: deepseek-flash
@@ -80,14 +107,14 @@ layouts:
     pool: [q38, glm-high, qmax]
     roles:
       reviewer-spec: qmax
-      reviewer-tests: glm-high
+      reviewer-tests: qmax
       reviewer-code: cash-plan
       reviewer-kb: q38
       critic: qmax
       curator: q38
       worker: cash-plan
-      mechanic: cash-plan
-      scout: q38
+      mechanic: cash-plan-high
+      scout: ds-low
   - name: crisis
     active: false
     pool: [cash, cash-pro]

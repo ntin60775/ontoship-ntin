@@ -714,7 +714,7 @@ test('pool and peak-target edits keep the inline and top comments', (t) => {
   writeLayouts(loader, document, state.hash)
   const after = readFileSync(join(dir, 'layouts.yaml'), 'utf8')
   assert.ok(after.includes('pool: [q38, glm-high, qmax, cash]  # пул консенсуса, не менять число без нужды'))
-  assert.ok(!after.includes('peak_target: cash'))
+  assert.ok(!after.includes('peak_target: cash\n'))
   assert.ok(after.startsWith('# Раскладки Онтошип: файл с комментариями оператора\n'))
 
   const add = mutableDocument(loader.requireState())
@@ -724,7 +724,7 @@ test('pool and peak-target edits keep the inline and top comments', (t) => {
   planBack.peak_target = 'cash'
   writeLayouts(loader, add, loader.requireState().hash)
   const restored = readFileSync(join(dir, 'layouts.yaml'), 'utf8')
-  assert.ok(restored.includes('peak: route\n    peak_target: cash'))
+  assert.ok(restored.includes('peak: route\n    peak_target: cash\n'))
   assert.ok(restored.includes('# пул консенсуса, не менять число без нужды'))
   const reloaded = validateLayouts(parse(restored))
   assert.equal(reloaded.routes.find(route => route.name === 'cash-plan')?.peakTarget, 'cash')

@@ -45,21 +45,22 @@ links:
 | роль | маршрут | провайдер / модель / уровень |
 |---|---|---|
 | `reviewer-spec` | `qmax` | `qwen-token-plan-max/qwen4-max`, `medium` |
-| `reviewer-tests` | `glm-high` | `qwen-token-plan-glm/glm-5.4`, `high` |
+| `reviewer-tests` | `qmax` | `qwen-token-plan-max/qwen4-max`, `medium` |
 | `reviewer-code` | `cash-plan` | `qwen-token-plan-deepseek/deepseek-v4.1-flash-1017`, `max` |
 | `reviewer-kb` | `q38` | `qwen-token-plan/qwen3.8-flash`, `xhigh` |
 | `critic` | `qmax` | `qwen-token-plan-max/qwen4-max`, `medium` |
 | `curator` | `q38` | `qwen-token-plan/qwen3.8-flash`, `xhigh` |
 | `worker` | `cash-plan` | `qwen-token-plan-deepseek/deepseek-v4.1-flash-1017`, `max` |
-| `mechanic` | `cash-plan` | `qwen-token-plan-deepseek/deepseek-v4.1-flash-1017`, `max` |
-| `scout` | `q38` | `qwen-token-plan/qwen3.8-flash`, `xhigh` |
+| `mechanic` | `cash-plan-high` | `qwen-token-plan-deepseek/deepseek-v4.1-flash-1017`, `high` |
+| `scout` | `ds-low` | `qwen-token-plan-deepseek/deepseek-v4.1-flash-1017`, `low` |
 | роль пака | свой | из тройки реестра, только по решению оператора, см. шаг 4 |
 
-Пул — `[q38, glm-high, qmax]`: три семейства. DeepSeek-роли сидят на
-подписке (`cash-plan`) и уходят на прямой `cash` только в окна
-`qwen-day-*` — часы, когда подписка без скидки, а прямой DeepSeek уже
-off-peak. Раскладка `crisis` — прямой DeepSeek целиком (`cash`,
-`cash-pro`), когда подписка кончилась. Часы скидок и расчёт цены —
+Пул — `[q38, glm-high, qmax]`: три семейства, `glm-5.4` занят только
+здесь. DeepSeek-роли сидят на подписке и уходят на прямой маршрут того
+же уровня (`cash`, `cash-high`, `cash-low`) только в окна `qwen-day-*` —
+часы, когда подписка без скидки, а прямой DeepSeek уже off-peak.
+Раскладка `crisis` — прямой DeepSeek целиком (`cash`, `cash-pro`), когда
+подписка кончилась. Часы скидок и расчёт цены —
 [model-comparison.md](../reference/model-comparison.md). Таблица поставки
 `init` — рекомендация первого выбора, не матрица: перенос её не
 применяет и уровни по ней не выравнивает.
