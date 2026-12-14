@@ -298,6 +298,25 @@ C1 (противоречие) и C2 (пробел), файл и эталон —
 и сам прогнал его, поэтому его 15/15 чуть менее «слепое». Документы
 обоих проверены по содержанию — оба корректны.
 
+## Итоговая схема
+
+Раскладка `fresh` на момент записи, с окнами `peak_windows` у каждого
+маршрута:
+
+| роль | маршрут | окно и двойник |
+|---|---|---|
+| `critic`, `reviewer-spec` | `qmax` qwen4-max, medium | окна не трогают; `qmax-xhigh` — для явного запроса |
+| `reviewer-kb`, `mechanic` | `cash-plan-high` deepseek-1017 подписки, high | `qwen-day-*` → `cash-high` |
+| `reviewer-tests`, `reviewer-code` | `cash-plan` deepseek-1017 подписки, max | `qwen-day-*` → `cash` |
+| `scout` | `ds-low` deepseek-1017 подписки, low | `qwen-day-*` → `cash-low` |
+| `worker` | `cash-latest` прямой deepseek-flash 1214, max | `ds-peak-*` → `cash-plan` |
+| `curator` | `q38` qwen3.8-flash, xhigh | окна не трогают |
+
+Причина `worker` на прямом: прямой DeepSeek обновлён до 1214, подписка
+Qwen пока отдаёт 1017. В пик прямого (будни 09:00–12:00, 14:00–18:00
+Пекина) он уходит на подписку. Когда Qwen обновит модель, воркер
+возвращается на `cash-plan` сменой `model`, а `cash-latest` убирается.
+
 ## Ограничения
 
 Малая выборка: два прогона qwen4-max и по одному штатных прогонов
