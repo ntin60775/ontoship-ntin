@@ -1,0 +1,16 @@
+=== ИЗОЛЯЦИЯ КОПИИ
+копия: /tmp/pytest-corpus-live, HEAD копии: 5f7fb90a4f341a5d54cad85f0650a914a46fe2fe (коммит основного чекаута на момент клонирования)
+    test -d /tmp/pytest-corpus-live/.git                                           # exit=0 → истина
+    git -C /tmp/pytest-corpus-live rev-parse --git-common-dir                      # .git
+ожидание: .git — копия самостоятельна, а не файл-указатель в общий репозиторий
+
+общий чекаут не знает worktree пробы:
+    git -C <основной> worktree list | grep -c repro-pytest        # 0 (ожидание 0)
+
+следов пробы в общем чекауте нет:
+    sha256(git -C <основной> status --porcelain) до клонирования  # e3b0c44298fc1c14
+    sha256(то же) после прогона                                   # e3b0c44298fc1c14
+    совпадает: да; строк с repro-pytest: 0
+
+снос копии: rm -rf /tmp/pytest-corpus-live
+    exit=0; копия на месте: нет

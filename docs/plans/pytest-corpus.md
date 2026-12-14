@@ -74,7 +74,8 @@ worktree больше не краснят контур. `norecursedirs` пере
   `tests/test_pytest_corpus.py`) накладываются поверх из worktree прохода.
   Порядок: внутри копии `git worktree add --detach
   .agents/worktrees/repro-pytest HEAD`; красный контроль — базовый `pytest.ini`
-  при живом worktree → `Interrupted: 33 errors during collection`; наложить
+  при живом worktree → `Interrupted:` и `import file mismatch` на каждом
+  модуле `tests/`; наложить
   правку → `1085 passed`; `git worktree remove` (прогон только из корня копии,
   внутрь worktree ничего не пишем — `--force` не нужен) → тот же результат.
   База — HEAD копии, `git rev-parse HEAD` в evidence. — Доказательство: три
