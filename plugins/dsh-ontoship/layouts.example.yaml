@@ -1,22 +1,34 @@
 version: 1
 
-# Окна пика: будни Пекина 09:00–12:00 и 14:00–18:00. Значения — данные
-# раскладки; местный поясок Europe/Kaliningrad (UTC+2) пересчитывается
-# плагином на лету, пересечения с местной полуночью нет.
+# Окна пика — это часы, когда подписка Qwen дорога, а прямой DeepSeek уже
+# со скидкой: в них маршрут cash-plan уходит на прямой cash. Скидка Qwen
+# (22:00–08:00 пекинского) и пик DeepSeek (будни 09:00–12:00 и 14:00–18:00
+# пекинского) сюда не входят: в пик DeepSeek подписка дешевле, ночью — обе
+# со скидкой, поэтому там работает подписка.
 peak_windows:
-  - name: morning
+  - name: qwen-day-morning
     timezone: Asia/Shanghai
     weekdays: [mon, tue, wed, thu, fri]
-    start: "09:00"
-    end: "12:00"
-  - name: afternoon
+    start: "08:00"
+    end: "09:00"
+  - name: qwen-day-midday
     timezone: Asia/Shanghai
     weekdays: [mon, tue, wed, thu, fri]
-    start: "14:00"
-    end: "18:00"
+    start: "12:00"
+    end: "14:00"
+  - name: qwen-day-evening
+    timezone: Asia/Shanghai
+    weekdays: [mon, tue, wed, thu, fri]
+    start: "18:00"
+    end: "22:00"
+  - name: qwen-day-weekend
+    timezone: Asia/Shanghai
+    weekdays: [sat, sun]
+    start: "08:00"
+    end: "22:00"
 
-# Маршруты живут во всех раскладках. `family` — модель независимо от
-# провайдера: deepseek-flash и deepseek-v4.1-flash-1017 — одно семейство.
+# `family` — модель независимо от провайдера: cash-plan и cash несут одно
+# семейство deepseek-flash, поэтому пиковый двойник ведёт между ними.
 routes:
   - name: q38
     provider: qwen-token-plan
@@ -36,16 +48,16 @@ routes:
     effort: medium
     family: qwen4-max
     peak: normal
-  - name: cash
-    provider: deepseek-account
-    model: deepseek-flash
-    effort: max
-    family: deepseek-flash
-    peak: route
-    peak_target: cash-plan
   - name: cash-plan
     provider: qwen-token-plan-deepseek
     model: deepseek-v4.1-flash-1017
+    effort: max
+    family: deepseek-flash
+    peak: route
+    peak_target: cash
+  - name: cash
+    provider: deepseek-account
+    model: deepseek-flash
     effort: max
     family: deepseek-flash
     peak: normal
@@ -55,10 +67,13 @@ routes:
     effort: max
     family: deepseek-flash
     peak: wait
+  - name: cash-pro
+    provider: deepseek-account
+    model: deepseek-v4-pro
+    effort: max
+    family: deepseek-v4-pro
+    peak: normal
 
-# Раскладки: таблица «роль → маршрут» плюс пул консилиума. `purpose` —
-# необязательная строка «когда выбирать эту раскладку»: панель показывает
-# её под именем раскладки и правит оттуда.
 layouts:
   - name: fresh
     active: true
@@ -66,23 +81,23 @@ layouts:
     roles:
       reviewer-spec: qmax
       reviewer-tests: glm-high
-      reviewer-code: cash
+      reviewer-code: cash-plan
       reviewer-kb: q38
-      critic: glm-high
+      critic: qmax
       curator: q38
-      worker: cash
-      mechanic: cash
+      worker: cash-plan
+      mechanic: cash-plan
       scout: q38
   - name: crisis
     active: false
-    pool: [q38, qmax]
+    pool: [cash, cash-pro]
     roles:
-      reviewer-spec: qmax
-      reviewer-tests: glm-high
+      reviewer-spec: cash-pro
+      reviewer-tests: cash
       reviewer-code: cash
-      reviewer-kb: q38
-      critic: glm-high
-      curator: glm-high
+      reviewer-kb: cash
+      critic: cash-pro
+      curator: cash
       worker: cash
       mechanic: cash
-      scout: q38
+      scout: cash

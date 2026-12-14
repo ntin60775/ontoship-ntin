@@ -206,13 +206,13 @@ test('a panel write during an open batch does not change the pinned batch', asyn
 
   assert.equal(batch.hash, state.hash)
   assert.equal(batch.layout, 'fresh')
-  assert.equal(activeLayout(batch.state.layouts).roles['reviewer-code'], 'cash')
+  assert.equal(activeLayout(batch.state.layouts).roles['reviewer-code'], 'cash-plan')
   assert.equal(activeLayout(written.state.layouts).roles['reviewer-code'], 'qmax')
 
   const now = new Date('2026-12-10T00:00:00+02:00')
   const isAlive = async (): Promise<boolean> => true
   const pinned = await resolveRole({ state: batch.state, role: 'reviewer-code', now, isAlive })
-  assert.equal(pinned.baseRoute.name, 'cash')
+  assert.equal(pinned.baseRoute.name, 'cash-plan')
 
   const next = batches.open('session-b', loader.requireState(), now)
   const applied = await resolveRole({ state: next.state, role: 'reviewer-code', now, isAlive })
@@ -420,7 +420,7 @@ function commentedLayouts(): string {
     .replace('routes:\n  - name: q38', 'routes:\n  # первый маршрут — дешёвый flash\n  - name: q38')
     .replace('    provider: qwen-token-plan\n', '    provider: qwen-token-plan  # провайдер q38\n')
     .replace('    roles:\n      reviewer-spec: qmax', '    roles:\n      # председатель ниже\n      reviewer-spec: qmax')
-    .replace('      critic: glm-high\n', '      critic: glm-high  # председатель\n')}`
+    .replace('      critic: qmax\n', '      critic: qmax  # председатель\n')}`
 }
 
 function commentedLoader(t: { after(callback: () => void): void }): { dir: string; loader: LayoutsLoader; state: LayoutsState; text: string } {
@@ -706,28 +706,28 @@ test('pool and peak-target edits keep the inline and top comments', (t) => {
   const fresh = document.layouts.find(layout => layout.name === 'fresh')
   assert.ok(fresh !== undefined)
   fresh.pool.push('cash')
-  const cash = document.routes.find(route => route.name === 'cash')
-  assert.ok(cash !== undefined)
-  cash.peak = 'normal'
-  delete cash.peak_target
+  const plan = document.routes.find(route => route.name === 'cash-plan')
+  assert.ok(plan !== undefined)
+  plan.peak = 'normal'
+  delete plan.peak_target
 
   writeLayouts(loader, document, state.hash)
   const after = readFileSync(join(dir, 'layouts.yaml'), 'utf8')
   assert.ok(after.includes('pool: [q38, glm-high, qmax, cash]  # пул консенсуса, не менять число без нужды'))
-  assert.ok(!after.includes('peak_target: cash-plan'))
+  assert.ok(!after.includes('peak_target: cash'))
   assert.ok(after.startsWith('# Раскладки Онтошип: файл с комментариями оператора\n'))
 
   const add = mutableDocument(loader.requireState())
-  const cashBack = add.routes.find(route => route.name === 'cash')
-  assert.ok(cashBack !== undefined)
-  cashBack.peak = 'route'
-  cashBack.peak_target = 'cash-plan'
+  const planBack = add.routes.find(route => route.name === 'cash-plan')
+  assert.ok(planBack !== undefined)
+  planBack.peak = 'route'
+  planBack.peak_target = 'cash'
   writeLayouts(loader, add, loader.requireState().hash)
   const restored = readFileSync(join(dir, 'layouts.yaml'), 'utf8')
-  assert.ok(restored.includes('peak: route\n    peak_target: cash-plan'))
+  assert.ok(restored.includes('peak: route\n    peak_target: cash'))
   assert.ok(restored.includes('# пул консенсуса, не менять число без нужды'))
   const reloaded = validateLayouts(parse(restored))
-  assert.equal(reloaded.routes.find(route => route.name === 'cash')?.peakTarget, 'cash-plan')
+  assert.equal(reloaded.routes.find(route => route.name === 'cash-plan')?.peakTarget, 'cash')
 })
 
 test('a route added and another removed through the panel land in the file with comments', (t) => {
@@ -741,21 +741,21 @@ test('a route added and another removed through the panel land in the file with 
   added.model = 'qwen3.8-flash'
   added.effort = 'high'
   added.family = 'qwen3.8-flash'
-  // `cash` switched to `cash-plan` in peak; removing the twin returns it to normal.
-  removeRoute(document, 'cash-plan')
+  // `cash-wait` is referenced by no role, so the panel may drop it outright.
+  removeRoute(document, 'cash-wait')
 
   writeLayouts(loader, document, state.hash)
   const after = readFileSync(loader.layoutsPath, 'utf8')
 
   assert.match(after, /- name: route-1/)
-  assert.doesNotMatch(after, /- name: cash-plan/)
+  assert.doesNotMatch(after, /- name: cash-wait/)
   for (const comment of [
     '# Раскладки Онтошип: файл с комментариями оператора',
     '# первый маршрут — дешёвый flash',
     'provider: qwen-token-plan', // the inline comment below travels with it
     '# провайдер q38',
     '# председатель ниже',
-    'critic: glm-high',
+    'critic: qmax',
     '# председатель',
   ]) {
     assert.ok(after.includes(comment), `comment lost: ${comment}`)
@@ -764,9 +764,9 @@ test('a route added and another removed through the panel land in the file with 
 
   const reloaded = validateLayouts(parse(after))
   assert.equal(reloaded.routes.some(route => route.name === 'route-1'), true)
-  assert.equal(reloaded.routes.some(route => route.name === 'cash-plan'), false)
-  assert.equal(reloaded.routes.find(route => route.name === 'cash')?.peak, 'normal')
-  assert.equal(reloaded.routes.find(route => route.name === 'cash')?.peakTarget, undefined)
+  assert.equal(reloaded.routes.some(route => route.name === 'cash-wait'), false)
+  assert.equal(reloaded.routes.find(route => route.name === 'cash-plan')?.peak, 'route')
+  assert.equal(reloaded.routes.find(route => route.name === 'cash-plan')?.peakTarget, 'cash')
 })
 
 test('a renamed route is still checked against its own last-read fields', () => {

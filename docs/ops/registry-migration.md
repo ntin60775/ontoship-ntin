@@ -46,19 +46,23 @@ links:
 |---|---|---|
 | `reviewer-spec` | `qmax` | `qwen-token-plan-max/qwen4-max`, `medium` |
 | `reviewer-tests` | `glm-high` | `qwen-token-plan-glm/glm-5.4`, `high` |
-| `reviewer-code` | `cash` | `deepseek-account/deepseek-flash`, `max` |
+| `reviewer-code` | `cash-plan` | `qwen-token-plan-deepseek/deepseek-v4.1-flash-1017`, `max` |
 | `reviewer-kb` | `q38` | `qwen-token-plan/qwen3.8-flash`, `xhigh` |
-| `critic` | `glm-high` | `qwen-token-plan-glm/glm-5.4`, `high` |
+| `critic` | `qmax` | `qwen-token-plan-max/qwen4-max`, `medium` |
 | `curator` | `q38` | `qwen-token-plan/qwen3.8-flash`, `xhigh` |
-| `worker` | `cash` | `deepseek-account/deepseek-flash`, `max` |
-| `mechanic` | `cash` | `deepseek-account/deepseek-flash`, `max` |
+| `worker` | `cash-plan` | `qwen-token-plan-deepseek/deepseek-v4.1-flash-1017`, `max` |
+| `mechanic` | `cash-plan` | `qwen-token-plan-deepseek/deepseek-v4.1-flash-1017`, `max` |
 | `scout` | `q38` | `qwen-token-plan/qwen3.8-flash`, `xhigh` |
 | роль пака | свой | из тройки реестра, только по решению оператора, см. шаг 4 |
 
-Пул — `[q38, glm-high, qmax]`: три семейства вне пика. `cash` уходит в
-пик на `cash-plan` того же семейства. Таблица поставки `init` —
-рекомендация первого выбора, не матрица: перенос её не применяет и
-уровни по ней не выравнивает.
+Пул — `[q38, glm-high, qmax]`: три семейства. DeepSeek-роли сидят на
+подписке (`cash-plan`) и уходят на прямой `cash` только в окна
+`qwen-day-*` — часы, когда подписка без скидки, а прямой DeepSeek уже
+off-peak. Раскладка `crisis` — прямой DeepSeek целиком (`cash`,
+`cash-pro`), когда подписка кончилась. Часы скидок и расчёт цены —
+[model-comparison.md](../reference/model-comparison.md). Таблица поставки
+`init` — рекомендация первого выбора, не матрица: перенос её не
+применяет и уровни по ней не выравнивает.
 
 ## Вход
 
