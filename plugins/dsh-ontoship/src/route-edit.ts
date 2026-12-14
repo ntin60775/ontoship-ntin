@@ -88,6 +88,7 @@ export interface EditableRoute {
   family: string
   peak: string
   peak_target?: string
+  peak_windows?: string[]
 }
 
 /** The layout fields a route edit has to keep consistent with the route list. */

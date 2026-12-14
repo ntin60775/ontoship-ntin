@@ -710,6 +710,7 @@ test('pool and peak-target edits keep the inline and top comments', (t) => {
   assert.ok(plan !== undefined)
   plan.peak = 'normal'
   delete plan.peak_target
+  delete plan.peak_windows
 
   writeLayouts(loader, document, state.hash)
   const after = readFileSync(join(dir, 'layouts.yaml'), 'utf8')
@@ -722,6 +723,7 @@ test('pool and peak-target edits keep the inline and top comments', (t) => {
   assert.ok(planBack !== undefined)
   planBack.peak = 'route'
   planBack.peak_target = 'cash'
+  planBack.peak_windows = ['qwen-day-morning', 'qwen-day-midday', 'qwen-day-evening', 'qwen-day-weekend']
   writeLayouts(loader, add, loader.requireState().hash)
   const restored = readFileSync(join(dir, 'layouts.yaml'), 'utf8')
   assert.ok(restored.includes('peak: route\n    peak_target: cash\n'))
@@ -760,7 +762,7 @@ test('a route added and another removed through the panel land in the file with 
   ]) {
     assert.ok(after.includes(comment), `comment lost: ${comment}`)
   }
-  assert.ok(!after.includes('peak_target: cash-plan'))
+  assert.ok(!after.includes('peak_target: cash-wait'))
 
   const reloaded = validateLayouts(parse(after))
   assert.equal(reloaded.routes.some(route => route.name === 'route-1'), true)

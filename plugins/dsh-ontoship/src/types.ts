@@ -11,6 +11,11 @@ export interface Route {
   readonly peak: PeakMode
   /** Route to use during a peak window; present exactly when `peak` is `route`. */
   readonly peakTarget?: string
+  /**
+   * Windows where this route's peak rule applies, by window name. Absent means
+   * every peak window of the file. Present and empty is refused by the schema.
+   */
+  readonly peakWindows?: readonly string[]
 }
 
 /**

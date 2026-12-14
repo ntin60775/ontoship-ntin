@@ -177,7 +177,7 @@ function normalizeRoutes(raw: unknown, v: Violations): Route[] {
       )
       return
     }
-    checkKeys(entry, ['name', 'provider', 'model', 'effort', 'family', 'peak', 'peak_target'], path, v, at)
+    checkKeys(entry, ['name', 'provider', 'model', 'effort', 'family', 'peak', 'peak_target', 'peak_windows'], path, v, at)
     const entered = typeof entry.name === 'string' && entry.name !== '' ? ` («${entry.name}»)` : ''
     const name = requiredString(entry.name, `${path}.name`, v, `${at}${entered}, имя`, NAME, NAME_RULE)
     const where = name === '' ? at : `Маршрут «${name}»`
@@ -211,6 +211,30 @@ function normalizeRoutes(raw: unknown, v: Violations): Route[] {
         `${where}: пиковый двойник допустим только при пике «маршрут»; сейчас пик «${peak}».`,
       )
     }
+    let peakWindows: string[] | undefined
+    if (entry.peak_windows !== undefined) {
+      const raw = entry.peak_windows
+      if (!Array.isArray(raw) || raw.length === 0 || raw.some(item => typeof item !== 'string' || item === '')) {
+        v.add(
+          `${path}.peak_windows`,
+          'must be a non-empty list of window names',
+          `${where}, окна пика: нужен непустой список имён окон.`,
+        )
+      } else {
+        const names = raw as string[]
+        if (new Set(names).size !== names.length) {
+          v.add(`${path}.peak_windows`, 'duplicate window name', `${where}, окна пика: имя окна повторяется.`)
+        }
+        peakWindows = [...names]
+      }
+      if (peak === 'normal') {
+        v.add(
+          `${path}.peak_windows`,
+          'is only allowed when peak is "route" or "wait"',
+          `${where}: окна пика указывают только при пике «маршрут» или «переждать».`,
+        )
+      }
+    }
     routes.push({
       name,
       provider,
@@ -219,6 +243,7 @@ function normalizeRoutes(raw: unknown, v: Violations): Route[] {
       family,
       peak,
       ...peakTarget === undefined ? {} : { peakTarget },
+      ...peakWindows === undefined ? {} : { peakWindows },
     })
   })
   return routes
@@ -388,6 +413,25 @@ function checkPoolFamilies(
  * decision 10: a pool that is diverse by base route but collapses onto one
  * family during peak is refused.
  */
+function checkPeakWindowNames(
+  routes: readonly Route[],
+  windows: readonly PeakWindow[],
+  v: Violations,
+): void {
+  const known = new Set(windows.map(window => window.name))
+  for (const route of routes) {
+    for (const name of route.peakWindows ?? []) {
+      if (!known.has(name)) {
+        v.add(
+          `routes.${route.name}.peak_windows`,
+          `unknown peak window "${name}"`,
+          `Маршрут «${route.name}», окна пика: окна «${name}» нет в peak_windows.`,
+        )
+      }
+    }
+  }
+}
+
 function checkWindowDiversity(
   layouts: readonly Layout[],
   routes: Map<string, Route>,
@@ -400,7 +444,9 @@ function checkWindowDiversity(
       for (const name of layout.pool) {
         const route = routes.get(name)
         if (route === undefined) continue
-        const effective = route.peak === 'route' ? routes.get(route.peakTarget ?? '') : route
+        const applies = route.peak === 'route'
+          && (route.peakWindows === undefined || route.peakWindows.includes(window.name))
+        const effective = applies ? routes.get(route.peakTarget ?? '') : route
         if (effective === undefined) continue
         if (families.has(effective.family)) {
           v.add(
@@ -526,6 +572,7 @@ export function validateLayouts(raw: unknown): LayoutsFile {
   checkPoolFamilies(layouts, map, v)
   // Window diversity is checked before the per-twin family rule so a pool that
   // collapses onto one family is named as such, not as a single bad twin.
+  checkPeakWindowNames(routes, peakWindows, v)
   checkWindowDiversity(layouts, map, peakWindows, v)
   checkTwinFamilies(routes, map, v)
   if (v.items.length > 0) {

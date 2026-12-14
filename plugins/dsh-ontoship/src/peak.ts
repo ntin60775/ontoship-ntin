@@ -109,8 +109,10 @@ function matchFor(window: PeakWindow, year: number, month: number, day: number):
 export function activePeakWindow(
   windows: readonly PeakWindow[],
   now: Date,
+  names?: readonly string[],
 ): PeakWindowMatch | undefined {
   for (const window of windows) {
+    if (names !== undefined && !names.includes(window.name)) continue
     const local = zonedParts(now, window.timezone)
     if (!window.weekdays.includes(local.weekday)) continue
     const minutes = local.hour * 60 + local.minute

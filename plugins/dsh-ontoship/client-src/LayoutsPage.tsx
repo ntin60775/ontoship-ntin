@@ -37,6 +37,7 @@ interface DocRoute {
   family: string
   peak: string
   peak_target?: string
+  peak_windows?: string[]
 }
 
 interface DocLayout {
@@ -385,7 +386,9 @@ function roleRoute(routeName: string | null, routes: readonly DocRoute[], peak: 
   if (routeName === null) return '—'
   const route = routes.find(candidate => candidate.name === routeName)
   if (route === undefined) return `${routeName} (нет такого маршрута)`
-  if (peak !== null && route.peak === 'route' && route.peak_target !== undefined) {
+  const inScope = peak !== null
+    && (route.peak_windows === undefined || route.peak_windows.includes(peak.name))
+  if (peak !== null && inScope && route.peak === 'route' && route.peak_target !== undefined) {
     return `${routeName} → в пик ${route.peak_target}`
   }
   return routeName
@@ -785,6 +788,7 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
       const route = document.routes.find(candidate => candidate.name === routeName)
       if (route === undefined) return
       route.peak = value
+      if (value === 'normal') delete route.peak_windows
       if (value !== 'route') {
         delete route.peak_target
         return

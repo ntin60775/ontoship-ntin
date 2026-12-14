@@ -27,6 +27,19 @@ peak_windows:
     start: "08:00"
     end: "22:00"
 
+  # Пик прямого DeepSeek: будни Пекина 09:00–12:00 и 14:00–18:00, кроме
+  # китайских праздников. В эти часы прямой маршрут уходит на подписку.
+  - name: ds-peak-morning
+    timezone: Asia/Shanghai
+    weekdays: [mon, tue, wed, thu, fri]
+    start: "09:00"
+    end: "12:00"
+  - name: ds-peak-afternoon
+    timezone: Asia/Shanghai
+    weekdays: [mon, tue, wed, thu, fri]
+    start: "14:00"
+    end: "18:00"
+
 # `family` — модель независимо от провайдера: cash-plan, cash-plan-high и
 # ds-low несут семейство deepseek-flash, поэтому пиковый двойник ведёт их
 # на прямой маршрут того же семейства и того же уровня.
@@ -62,6 +75,7 @@ routes:
     family: deepseek-flash
     peak: route
     peak_target: cash
+    peak_windows: [qwen-day-morning, qwen-day-midday, qwen-day-evening, qwen-day-weekend]
   - name: cash-plan-high
     provider: qwen-token-plan-deepseek
     model: deepseek-v4.1-flash-1017
@@ -69,6 +83,7 @@ routes:
     family: deepseek-flash
     peak: route
     peak_target: cash-high
+    peak_windows: [qwen-day-morning, qwen-day-midday, qwen-day-evening, qwen-day-weekend]
   - name: ds-low
     provider: qwen-token-plan-deepseek
     model: deepseek-v4.1-flash-1017
@@ -76,6 +91,7 @@ routes:
     family: deepseek-flash
     peak: route
     peak_target: cash-low
+    peak_windows: [qwen-day-morning, qwen-day-midday, qwen-day-evening, qwen-day-weekend]
   - name: cash-low
     provider: deepseek-account
     model: deepseek-flash
@@ -88,6 +104,14 @@ routes:
     effort: high
     family: deepseek-flash
     peak: normal
+  - name: cash-latest
+    provider: deepseek-account
+    model: deepseek-flash
+    effort: max
+    family: deepseek-flash
+    peak: route
+    peak_target: cash-plan
+    peak_windows: [ds-peak-morning, ds-peak-afternoon]
   - name: cash
     provider: deepseek-account
     model: deepseek-flash
@@ -118,7 +142,7 @@ layouts:
       reviewer-kb: cash-plan-high
       critic: qmax
       curator: q38
-      worker: cash-plan
+      worker: cash-latest
       mechanic: cash-plan-high
       scout: ds-low
   - name: crisis

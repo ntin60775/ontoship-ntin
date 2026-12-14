@@ -15,6 +15,7 @@ export interface WireRoute {
   readonly family: string
   readonly peak: string
   readonly peak_target?: string
+  readonly peak_windows?: readonly string[]
 }
 
 /** One layout as the YAML document spells it. */
@@ -52,6 +53,7 @@ function wireRoute(route: Route): WireRoute {
     family: route.family,
     peak: route.peak,
     ...route.peakTarget === undefined ? {} : { peak_target: route.peakTarget },
+    ...route.peakWindows === undefined ? {} : { peak_windows: [...route.peakWindows] },
   }
 }
 

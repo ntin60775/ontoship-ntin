@@ -78,7 +78,7 @@ export async function resolveRole(input: ResolveRoleInput): Promise<ResolvedRole
   const state = input.state
   const layout = activeLayoutOf(state)
   const baseRoute = baseRouteOf(layout, state, input)
-  const peak = activePeakWindow(state.layouts.peakWindows, input.now)
+  const peak = activePeakWindow(state.layouts.peakWindows, input.now, baseRoute.peakWindows)
   if (peak !== undefined && baseRoute.peak === 'wait') {
     throw new OntoshipError(
       'PEAK_WAIT',

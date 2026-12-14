@@ -347,7 +347,8 @@ function collectEdits(
       // `valueEnd` is exclusive: a node ending the line sits one byte before the
       // newline, so the line ends at the last character, not after the next line.
       const endOfLine = lineEnd(text, Math.max(0, valueEnd - 1))
-      const line = `${keyIndent}${key}: ${scalarSource(nextValue)}`
+      const rendered = Array.isArray(nextValue) ? flowSource(nextValue) : scalarSource(nextValue)
+      const line = `${keyIndent}${key}: ${rendered}`
       if (endOfLine === text.length) {
         edits.push({ start: text.length, end: text.length, text: `\n${line}` })
       } else {

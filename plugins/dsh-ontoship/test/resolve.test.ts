@@ -120,6 +120,18 @@ test('a route with a twin switches to it inside the window and returns outside',
   assert.equal(outside.peak, undefined)
 })
 
+test('a route with peak_windows flips only inside its own windows', async () => {
+  const document = validLayouts() as unknown as { routes: Array<Record<string, unknown>> }
+  const cash = document.routes.find(route => route.name === 'cash')!
+  cash.peak_windows = ['custom']
+  const state = memoryState(document as unknown as Record<string, unknown>)
+  const insideOwn = await resolve('reviewer-code', at('2026-12-13T10:30:00+08:00'), state)
+  assert.equal(insideOwn.route.name, 'cash-plan', 'Sunday 10:30 is the custom window')
+  const insideOther = await resolve('reviewer-code', at('2026-12-10T10:00:00+08:00'), state)
+  assert.equal(insideOther.route.name, 'cash', 'the morning window is not in the route list')
+  assert.equal(insideOther.peak, undefined)
+})
+
 test('wait refuses immediately with the window opening time and never sleeps', async () => {
   const state = memoryState(waitDocument())
   const started = performance.now()

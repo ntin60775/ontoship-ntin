@@ -687,7 +687,8 @@ function roleRoute(routeName, routes, peak) {
   if (routeName === null) return "\u2014";
   const route = routes.find((candidate) => candidate.name === routeName);
   if (route === void 0) return `${routeName} (\u043D\u0435\u0442 \u0442\u0430\u043A\u043E\u0433\u043E \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430)`;
-  if (peak !== null && route.peak === "route" && route.peak_target !== void 0) {
+  const inScope = peak !== null && (route.peak_windows === void 0 || route.peak_windows.includes(peak.name));
+  if (peak !== null && inScope && route.peak === "route" && route.peak_target !== void 0) {
     return `${routeName} \u2192 \u0432 \u043F\u0438\u043A ${route.peak_target}`;
   }
   return routeName;
@@ -998,6 +999,7 @@ function LayoutsPage({ api }) {
       const route = document2.routes.find((candidate) => candidate.name === routeName);
       if (route === void 0) return;
       route.peak = value;
+      if (value === "normal") delete route.peak_windows;
       if (value !== "route") {
         delete route.peak_target;
         return;
