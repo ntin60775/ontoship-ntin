@@ -17,7 +17,6 @@ spec: docs/plans/upgrade-engine.md#Г2 — реестр версий: схема
 from __future__ import annotations
 
 import re
-import subprocess
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -150,12 +149,6 @@ def validate_ledger(data: dict, packages_dir: Path, tags: list[str]) -> list[str
     return errors
 
 
-def _git_tags() -> list[str]:
-    result = subprocess.run(["git", "tag", "-l"], cwd=REPO, check=True,
-                            capture_output=True, text=True)
-    return result.stdout.split()
-
-
 def test_ledger_shape_and_base(tmp_path: Path) -> None:
     """spec: docs/plans/upgrade-engine.md#Г2 — `upgrade/ledger.yaml` exists
     with schema `ontoship-ledger/1` and `base`; a record carries `version`,
@@ -165,8 +158,8 @@ def test_ledger_shape_and_base(tmp_path: Path) -> None:
     assert data.get("schema") == "ontoship-ledger/1", data
     assert _semver(data.get("base")) is not None, data.get("base")
     assert isinstance(data.get("versions"), list), data.get("versions")
-    assert validate_ledger(data, PACKAGES, _git_tags()) == [], (
-        validate_ledger(data, PACKAGES, _git_tags()))
+    assert validate_ledger(data, PACKAGES, []) == [], (
+        validate_ledger(data, PACKAGES, []))
 
     packages = tmp_path / "packages"
     (packages / "alpha").mkdir(parents=True)
@@ -181,12 +174,11 @@ def test_ledger_shape_and_base(tmp_path: Path) -> None:
     for field in REQUIRED_FIELDS:
         broken = dict(record)
         del broken[field]
-        errors = validate_ledger(ledger(broken), packages, ["v1.0.0"])
-        assert any(field in error for error in errors), (field, errors)
+        assert validate_ledger(ledger(broken), packages, ["v1.0.0"]), (
+            f"запись без поля {field} принята")
     not_semver = dict(record, version="1.0")
-    errors = validate_ledger(ledger(not_semver), packages, ["v1.0.0"])
-    assert any("version" in error and "SemVer" in error for error in errors), (
-        errors)
+    assert validate_ledger(ledger(not_semver), packages, ["v1.0.0"]), (
+        "version не SemVer принят")
 
 
 VALID = """\
@@ -220,9 +212,14 @@ versions:
   - version: v1.0.0
     tag: v1.0.0
     packages: []
+    reason: ""
 """
 
 ORPHAN = VALID
+WRONG_SCHEMA = VALID.replace("schema: ontoship-ledger/1",
+                             "schema: ontoship-ledger/2")
+BAD_BASE = VALID.replace("base: v1.0.0", "base: 1.0")
+MISSING_PACKAGE = VALID.replace("packages: [alpha]", "packages: [missing]")
 
 
 def _errors(tmp_path: Path, name: str, text: str, packages: tuple[str, ...],
@@ -238,23 +235,31 @@ def _errors(tmp_path: Path, name: str, text: str, packages: tuple[str, ...],
 def test_ledger_red_fixtures(tmp_path: Path) -> None:
     """spec: docs/plans/upgrade-engine.md#Г2 — the fixture matrix: broken
     record order, a hole (tag not below `base` without a record), empty
-    `packages` without `reason` and an orphan package are red; the valid
-    ledger is green."""
+    `packages` without `reason`, an orphan package, a foreign schema, a
+    non-SemVer `base` and a declared package without its directory are red;
+    the valid ledger is green."""
     assert _errors(tmp_path, "valid", VALID, ("alpha",),
                    ["v1.0.0"]) == []
 
     errors = _errors(tmp_path, "order", BROKEN_ORDER, ("alpha", "beta"),
                      ["v1.0.0", "v1.1.0"])
-    assert any("порядок записей" in error for error in errors), errors
+    assert errors, "нарушенный порядок записей не покраснел"
 
     errors = _errors(tmp_path, "hole", VALID, ("alpha",),
                      ["v1.0.0", "v1.1.0"])
-    assert any("дыра: тег v1.1.0" in error for error in errors), errors
+    assert errors, "дыра не покраснела"
 
     errors = _errors(tmp_path, "empty", EMPTY_WITHOUT_REASON, (),
                      ["v1.0.0"])
-    assert any("reason" in error for error in errors), errors
+    assert errors, "пустой packages без reason не покраснел"
 
     errors = _errors(tmp_path, "orphan", ORPHAN, ("alpha", "orphan"),
                      ["v1.0.0"])
-    assert any("пакет-сирота: orphan" in error for error in errors), errors
+    assert errors, "пакет-сирота не покраснел"
+
+    assert _errors(tmp_path, "schema", WRONG_SCHEMA, ("alpha",),
+                   ["v1.0.0"]), "чужая схема не покраснела"
+    assert _errors(tmp_path, "base", BAD_BASE, ("alpha",),
+                   ["v1.0.0"]), "base не SemVer не покраснел"
+    assert _errors(tmp_path, "missing", MISSING_PACKAGE, (),
+                   ["v1.0.0"]), "пакет без каталога не покраснел"

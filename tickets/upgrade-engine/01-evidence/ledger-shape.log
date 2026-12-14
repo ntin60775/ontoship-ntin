@@ -1,3 +1,15 @@
 $ python3 -m pytest tests/test_upgrade_ledger.py::test_ledger_shape_and_base -q
 .                                                                        [100%]
-1 passed in 0.06s
+1 passed in 0.02s
+
+$ cat upgrade/ledger.yaml
+# Реестр версий OntoShip, схема ontoship-ledger/1.
+# Регламент — docs/reference/versioning.md.
+schema: ontoship-ledger/1
+base: v1.0.0
+versions: []
+$ grep -n -E "REQUIRED_FIELDS|def test_ledger_shape_and_base" tests/test_upgrade_ledger.py
+27:REQUIRED_FIELDS = ("version", "tag", "packages", "reason")
+107:        for field in REQUIRED_FIELDS:
+152:def test_ledger_shape_and_base(tmp_path: Path) -> None:
+174:    for field in REQUIRED_FIELDS:

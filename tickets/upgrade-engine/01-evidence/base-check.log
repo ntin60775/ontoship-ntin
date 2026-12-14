@@ -1,6 +1,10 @@
 $ git show 0c95538:tests/test_versioning.py
 fatal: path 'tests/test_versioning.py' exists on disk, but not in '0c95538'
-$ git show 0c95538:upgrade/ledger.yaml
-fatal: path 'upgrade/ledger.yaml' exists on disk, but not in '0c95538'
+$ git show 0c95538:tests/test_upgrade_ledger.py
+fatal: path 'tests/test_upgrade_ledger.py' exists on disk, but not in '0c95538'
 $ git show 0c95538:docs/reference/versioning.md
 fatal: path 'docs/reference/versioning.md' exists on disk, but not in '0c95538'
+$ git show 0c95538:docs/ops/upgrade.md
+fatal: path 'docs/ops/upgrade.md' exists on disk, but not in '0c95538'
+$ git show 0c95538:upgrade/ledger.yaml
+fatal: path 'upgrade/ledger.yaml' exists on disk, but not in '0c95538'

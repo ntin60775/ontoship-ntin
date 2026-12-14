@@ -1,3 +1,10 @@
 $ python3 -m pytest tests/test_versioning.py::test_upgrade_ops_skeleton_links_regulation -q
 .                                                                        [100%]
 1 passed in 0.01s
+
+$ grep -n -E "versioning.md|## ask|## бриф|код \`3\`|код \`4\`" docs/ops/upgrade.md
+10:  relates_to: [../reference/versioning.md]
+18:[versioning.md](../reference/versioning.md).
+27:## ask
+30:вариантами и код `3`, ничего не меняя без ответа. Оператор отвечает,
+33:## бриф

@@ -1,3 +1,87 @@
 $ python3 -m pytest tests/test_upgrade_ledger.py::test_ledger_red_fixtures -q
 .                                                                        [100%]
-1 passed in 0.01s
+1 passed in 0.02s
+
+$ sed -n "184,265p" tests/test_upgrade_ledger.py
+VALID = """\
+schema: ontoship-ledger/1
+base: v1.0.0
+versions:
+  - version: v1.0.0
+    tag: v1.0.0
+    packages: [alpha]
+    reason: первый выпуск
+"""
+
+BROKEN_ORDER = """\
+schema: ontoship-ledger/1
+base: v1.0.0
+versions:
+  - version: v1.1.0
+    tag: v1.1.0
+    packages: [beta]
+    reason: второй выпуск
+  - version: v1.0.0
+    tag: v1.0.0
+    packages: [alpha]
+    reason: первый выпуск
+"""
+
+EMPTY_WITHOUT_REASON = """\
+schema: ontoship-ledger/1
+base: v1.0.0
+versions:
+  - version: v1.0.0
+    tag: v1.0.0
+    packages: []
+    reason: ""
+"""
+
+ORPHAN = VALID
+WRONG_SCHEMA = VALID.replace("schema: ontoship-ledger/1",
+                             "schema: ontoship-ledger/2")
+BAD_BASE = VALID.replace("base: v1.0.0", "base: 1.0")
+MISSING_PACKAGE = VALID.replace("packages: [alpha]", "packages: [missing]")
+
+
+def _errors(tmp_path: Path, name: str, text: str, packages: tuple[str, ...],
+            tags: list[str]) -> list[str]:
+    root = tmp_path / name
+    packages_dir = root / "upgrade" / "packages"
+    packages_dir.mkdir(parents=True)
+    for package in packages:
+        (packages_dir / package).mkdir()
+    return validate_ledger(_parse_ledger(text), packages_dir, tags)
+
+
+def test_ledger_red_fixtures(tmp_path: Path) -> None:
+    """spec: docs/plans/upgrade-engine.md#Г2 — the fixture matrix: broken
+    record order, a hole (tag not below `base` without a record), empty
+    `packages` without `reason`, an orphan package, a foreign schema, a
+    non-SemVer `base` and a declared package without its directory are red;
+    the valid ledger is green."""
+    assert _errors(tmp_path, "valid", VALID, ("alpha",),
+                   ["v1.0.0"]) == []
+
+    errors = _errors(tmp_path, "order", BROKEN_ORDER, ("alpha", "beta"),
+                     ["v1.0.0", "v1.1.0"])
+    assert errors, "нарушенный порядок записей не покраснел"
+
+    errors = _errors(tmp_path, "hole", VALID, ("alpha",),
+                     ["v1.0.0", "v1.1.0"])
+    assert errors, "дыра не покраснела"
+
+    errors = _errors(tmp_path, "empty", EMPTY_WITHOUT_REASON, (),
+                     ["v1.0.0"])
+    assert errors, "пустой packages без reason не покраснел"
+
+    errors = _errors(tmp_path, "orphan", ORPHAN, ("alpha", "orphan"),
+                     ["v1.0.0"])
+    assert errors, "пакет-сирота не покраснел"
+
+    assert _errors(tmp_path, "schema", WRONG_SCHEMA, ("alpha",),
+                   ["v1.0.0"]), "чужая схема не покраснела"
+    assert _errors(tmp_path, "base", BAD_BASE, ("alpha",),
+                   ["v1.0.0"]), "base не SemVer не покраснел"
+    assert _errors(tmp_path, "missing", MISSING_PACKAGE, (),
+                   ["v1.0.0"]), "пакет без каталога не покраснел"

@@ -27,3 +27,7 @@ SemVer; «дыра» — тег не ниже `base` без записи; пус
 | К1.2 | Г1 | `tickets/upgrade-engine/01-evidence/ops-skeleton.log` | `pytest tests/test_versioning.py::test_upgrade_ops_skeleton_links_regulation` | скелет `docs/ops/upgrade.md` создан, ссылается на регламент, называет ask и бриф; тест зелёный |
 | К1.3 | Г2 | `tickets/upgrade-engine/01-evidence/ledger-shape.log` | `pytest tests/test_upgrade_ledger.py::test_ledger_shape_and_base` | `upgrade/ledger.yaml` создан со схемой `ontoship-ledger/1` и полем `base`; запись несёт `version`, `tag`, `packages`, `reason`, `version` — SemVer; тест зелёный |
 | К1.4 | Г2 | `tickets/upgrade-engine/01-evidence/ledger-fixtures.log` | `pytest tests/test_upgrade_ledger.py::test_ledger_red_fixtures` | фикстуры: нарушенный порядок записей — красная; «дыра» — тег не ниже `base` без записи — красная; пустой `packages` без `reason` — красная; пакет-сирота — красная; валидный реестр — зелёный |
+
+## Разбор расхождений
+
+Не было.

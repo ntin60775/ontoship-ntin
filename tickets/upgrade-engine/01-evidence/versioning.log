@@ -1,3 +1,18 @@
 $ python3 -m pytest tests/test_versioning.py::test_versioning_names_semver_meaning_and_unit -q
 .                                                                        [100%]
 1 passed in 0.01s
+
+$ grep -n -E "SemVer|MAJOR|MINOR|PATCH|Единица версии|Тег ставит|verify --release|запись версии есть" docs/reference/versioning.md
+3:title: Регламент версий — SemVer, единица версии, реестр версий и гейт выпуска
+17:`release`; механизм — реестр версий и гейт `upgrade verify --release`.
+19:## SemVer и его смысл для метода
+21:Версия — SemVer `vMAJOR.MINOR.PATCH`.
+23:- MAJOR — потребителю нужен переход: носитель снят или заменён, контракт
+25:- MINOR — новая поверхность без обязательного перехода.
+26:- PATCH — исправление.
+28:MAJOR без перехода не выпускают: снятие или замена носителя приносит пакет
+31:## Единица версии
+33:Единица версии — юнит, меняющий поставляемую поверхность. Юнит приносит
+35:Тег ставит `release` на tip целевой ветки после зелёного гейта; движок тег
+49:  (SemVer), `tag`, `packages` — упорядоченный список id пакетов из
+59:Выпуск проверяет `upgrade verify --release`: запись версии есть в реестре

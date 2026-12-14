@@ -57,5 +57,7 @@ def test_upgrade_ops_skeleton_links_regulation() -> None:
     flat = _flat(raw)
     assert "../reference/versioning.md" in raw, (
         "скелет не ссылается на регламент версий")
-    for anchor in ("`upgrade status`", "`apply`", "ask", "бриф"):
+    for anchor in ("`upgrade status`", "`apply`", "ask", "бриф",
+                   "Ask — остановка на решении оператора", "код `3`",
+                   "Бриф — агентский шаг", "код `4`"):
         assert anchor in flat, f"скелет не называет: {anchor!r}"
