@@ -1,0 +1,14 @@
+$ git rev-parse 89b1f0e
+89b1f0eb2c194ca31523d109b2fb54c527698508
+$ base: git show 89b1f0e:plugins/dsh-ontoship/layouts.example.yaml | grep -c chairman
+0
+$ base: git show 89b1f0e:skills/critic/SKILL.md | grep -c "роли \`chairman\`"
+0
+$ base: git show 89b1f0e:skills/init/roles.py | grep -c chairman
+0
+$ current: layouts.example.yaml chairman count
+2
+$ current: skills/critic/SKILL.md role chairman count
+1
+$ current: skills/init/roles.py chairman count
+2

@@ -1,0 +1,16 @@
+$ node (LayoutsLoader + checkRoles, profile web)
+profile: web
+layout: fresh
+pool: q38, glm-high, qmax
+roles:
+  chairman -> cash-latest (deepseek-account/deepseek-flash, max)
+  critic -> qmax (qwen-token-plan-max/qwen4-max, medium)
+  curator -> q38 (qwen-token-plan/qwen3.8-flash, xhigh)
+  mechanic -> cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1017, high)
+  reviewer-code -> cash-plan (qwen-token-plan-deepseek/deepseek-v4.1-flash-1017, max)
+  reviewer-kb -> cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1017, high)
+  reviewer-spec -> qmax (qwen-token-plan-max/qwen4-max, medium)
+  reviewer-tests -> cash-plan (qwen-token-plan-deepseek/deepseek-v4.1-flash-1017, max)
+  scout -> ds-low (qwen-token-plan-deepseek/deepseek-v4.1-flash-1017, low)
+  worker -> cash-latest (deepseek-account/deepseek-flash, max)
+gaps: none

@@ -1,0 +1,10 @@
+$ grep -n chairman skills/init/roles.py skills/init/SKILL.md docs/ops/registry-migration.md docs/reference/harnesses.md plugins/dsh-ontoship/README.md
+skills/init/roles.py:8:# active host layout — four review roles, `critic`, `chairman`, `curator` and
+skills/init/roles.py:18:              "chairman", "curator", "worker", "mechanic", "scout")
+skills/init/SKILL.md:161:   `reviewer-kb`, `critic`, `chairman`, `curator`, `worker`, `mechanic`,
+skills/init/SKILL.md:180:| `chairman` | `deepseek-account/deepseek-flash` | `max` |
+docs/ops/registry-migration.md:52:| `chairman` | `cash-latest` | `deepseek-account/deepseek-flash`, `max` (в пик прямого → `cash-plan`) |
+docs/ops/registry-migration.md:60:здесь. DeepSeek-роли, кроме `worker` и `chairman`, сидят на подписке и
+docs/ops/registry-migration.md:63:а прямой DeepSeek уже off-peak. `worker` и `chairman` наоборот: прямой
+docs/reference/harnesses.md:189:отдельный `spawn_role` роли `chairman`, он сводит сырые отчёты членов.
+plugins/dsh-ontoship/README.md:126:  маршрут пула не может «переждать» пик; председатель — роль `chairman`.

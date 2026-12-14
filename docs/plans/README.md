@@ -3,7 +3,7 @@ node_type: index
 title: Планы
 service: _platform
 status: active
-updated: 2026-12-01
+updated: 2026-12-14
 links:
   part_of: [../README.md]
 ---
@@ -12,6 +12,7 @@ links:
 
 - [bundle-references.md](bundle-references.md)
 - [canon-section-in-bundles.md](canon-section-in-bundles.md)
+- [chairman-role.md](chairman-role.md)
 - [continue-removal.md](continue-removal.md)
 - [core-kb.md](core-kb.md)
 - [core-roles-count.md](core-roles-count.md)

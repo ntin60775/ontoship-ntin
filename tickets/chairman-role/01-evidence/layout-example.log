@@ -1,0 +1,3 @@
+$ layout roles in plugins/dsh-ontoship/layouts.example.yaml
+layout fresh: chairman=cash-latest worker=cash-latest equal=true
+layout crisis: chairman=cash worker=cash equal=true

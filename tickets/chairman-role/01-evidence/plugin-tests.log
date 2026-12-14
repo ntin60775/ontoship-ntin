@@ -1,0 +1,15 @@
+$ npm --prefix plugins/dsh-ontoship test
+ℹ tests 123
+ℹ suites 0
+ℹ pass 123
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1377.04463
+✔ every accepted save leaves a file the same schema accepts (176.686045ms)
+✔ removing a core role is not blocked: the schema refuses it later (0.53301ms)
+✔ the schema refuses a document after the panel removes a core role (53.017982ms)
+✔ the chairman role chairman is required (0.727492ms)
+✔ the chairman role cannot be left without a route (1.016273ms)
+exit=0
