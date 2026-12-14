@@ -34,3 +34,4 @@
 - [14 — Устаревшие утверждения «ядро — шесть» в закрытых планах](14-stale-core-six-claims.md) — closed; метки: docs, roles
 - [15 — pytest в корне собирает `tests/` из `.agents/worktrees`](15-pytest-worktree-collection.md) — open; метки: bug, tests
 - [16 — Миграция старых юнитов без спеки: cli-utf8, norm-fixes, team-profiles](16-old-unit-spec-migration.md) — open; метки: documentation, migration
+- [17 — Валидатор формата спеки: разделы, канонные имена, запрет дат](17-plan-format-validator.md) — open; метки: documentation, tests, migration
