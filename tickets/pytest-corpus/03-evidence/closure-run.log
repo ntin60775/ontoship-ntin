@@ -1,0 +1,22 @@
+=== ЗАКРЫТИЕ: сторож корпуса нулевого скана
+до правки: unit: open → после: unit: done
+
+    python3 -m pytest -q tests/test_assertion_diff.py::test_cleanable_specs_have_no_chronicle
+    итог: 1 passed in 0.04s; exit=0
+
+корпус, который видит сторож:
+    pytest-corpus в корпусе: True | размер корпуса: 31
+
+=== НЕГАТИВНЫЙ КОНТРОЛЬ: unit: done без слага в LATER_CLOSED
+    sed -i 's/, "pytest-corpus"//' tests/test_assertion_diff.py
+    exit=0
+    grep -n 'LATER_CLOSED = ' tests/test_assertion_diff.py
+    → 84:LATER_CLOSED = ("delegation-presets", "delegation-roles", "core-roles-count")
+    python3 -m pytest -q tests/test_assertion_diff.py::test_cleanable_specs_have_no_chronicle
+    E       assert {'bundle-refe...ndaries', ...} == {'bundle-refe...ndaries', ...}
+    exit=1 (ожидание 1: сторож краснеет)
+
+    git checkout -- tests/test_assertion_diff.py   # слаг возвращён
+    exit=0
+    python3 -m pytest -q tests/test_assertion_diff.py::test_cleanable_specs_have_no_chronicle
+    итог: 1 passed in 0.06s; exit=0

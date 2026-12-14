@@ -3,8 +3,8 @@ node_type: plan
 title: pytest-corpus — корневой прогон собирает только проектный набор
 service: _platform
 status: active
-unit: open
-updated: 2026-12-11
+unit: done
+updated: 2026-12-14
 tags: [plan, tests, pytest, worktree, build-invariant]
 links:
   part_of: [README.md]

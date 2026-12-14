@@ -1,0 +1,13 @@
+=== КОНТУР ЗАКРЫТИЯ
+    python3 skills/kb-search/gitmark.py lint --strict
+scope: 541 файлов исключено по 3 префиксам
+[32m✓ чисто[0m  (76 файлов · —)
+exit=0
+
+    grep -n "pytest-corpus.md" docs/plans/README.md
+34:- [pytest-corpus.md](pytest-corpus.md)
+exit=0
+
+    python3 -m pytest -q
+итог: 1085 passed in 18.91s
+exit=0

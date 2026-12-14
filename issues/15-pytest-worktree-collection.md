@@ -1,6 +1,6 @@
 # Ишью 15 — pytest в корне собирает `tests/` из `.agents/worktrees`
 
-Статус: open
+Статус: closed
 Метки: bug, tests
 Источник: tickets/delegation-roles/06-live-proof.md, 07-carriers.md (наблюдения исполнителей)
 Проекция: —
