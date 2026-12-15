@@ -112,6 +112,14 @@ routes:
     peak: route
     peak_target: cash-plan
     peak_windows: [ds-peak-morning, ds-peak-afternoon]
+  - name: cash-latest-high
+    provider: deepseek-account
+    model: deepseek-flash
+    effort: high
+    family: deepseek-flash
+    peak: route
+    peak_target: cash-plan-high
+    peak_windows: [ds-peak-morning, ds-peak-afternoon]
   - name: cash
     provider: deepseek-account
     model: deepseek-flash
@@ -143,7 +151,7 @@ layouts:
       critic: qmax
       chairman: cash-latest
       curator: q38
-      worker: cash-latest
+      worker: cash-latest-high
       mechanic: cash-plan-high
       scout: ds-low
   - name: crisis

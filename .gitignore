@@ -3,6 +3,7 @@
 *-map.html
 # session-ephemeral (handoff, review, research)
 .scratch/
+.playwright-mcp/
 # python
 __pycache__/
 .pytest_cache/

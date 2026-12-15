@@ -179,7 +179,7 @@ Init пишет эти три файла и ничего больше: он не
 | `critic` | `qwen-token-plan-glm/glm-5.4` | `max` |
 | `chairman` | `deepseek-account/deepseek-flash` | `max` |
 | `curator` | `deepseek-account/deepseek-flash` | `low` |
-| `worker` | `deepseek-account/deepseek-flash` | `max` |
+| `worker` | `deepseek-account/deepseek-flash` | `high` |
 | `mechanic` | `deepseek-account/deepseek-flash` | `max` |
 | `scout` | `qwen-token-plan/qwen3.8-flash` | `xhigh` |
 
