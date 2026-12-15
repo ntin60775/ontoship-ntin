@@ -34,38 +34,77 @@ roles_check.
 Затем: upgrade apply --resume --profile <профиль> --roles-check
 <результат roles_check>.`
 
-// supplySteps are the delivery steps of a run: the install script as a run
-// step, then the init brief as an agent step. The channel of the installed
-// core is kept: a copy install stays a copy, a link install stays a link
-// (deliver, step 4: a channel changes on the operator's word, never silently).
-func supplySteps(consumer string) ([]Step, error) {
-	stamp, err := readStamp(consumer)
-	if err != nil {
-		return nil, err
-	}
-	channel, err := installChannel(consumer, stamp)
-	if err != nil {
-		return nil, err
+// supplySteps are the delivery steps of a run. A drifted installed core is
+// destructive to replace, so the run first asks the operator and only then
+// removes the named entries; the install script follows, then the init brief.
+// The channel of the installed core is kept: a copy install stays a copy, a
+// link install stays a link (deliver, step 4: a channel changes on the
+// operator's word, never silently).
+func supplySteps(consumer string, drift []string, channel string) ([]Step, error) {
+	if channel == "" {
+		detected, err := supplyChannel(consumer)
+		if err != nil {
+			return nil, err
+		}
+		channel = detected
 	}
 	install := `"$UPGRADE_PRODUCER/scripts/install.sh"`
 	if channel == "copy" {
 		install += " --copy"
 	}
 	install += ` "$UPGRADE_CONSUMER"`
-	return []Step{
-		{
+	var steps []Step
+	if len(drift) > 0 {
+		quoted := make([]string, 0, len(drift))
+		for _, name := range drift {
+			quoted = append(quoted, shellQuote(".agents/skills/"+name))
+		}
+		steps = append(steps,
+			Step{
+				Type: "ask",
+				Payload: "Дрейф установленного ядра: байтовое расхождение с каноном — " +
+					strings.Join(drift, ", ") + ". Удалить дрейфующие скиллы и поставить канон заново? " +
+					"Ответ «нет» — стоп.",
+				Expect:   "оператор разрешил удалить дрейф",
+				Evidence: "scripts/install.sh",
+			},
+			Step{
+				Type:     "run",
+				Payload:  "rm -rf -- " + strings.Join(quoted, " "),
+				Expect:   "дрейфующие скиллы удалены: " + strings.Join(drift, ", "),
+				Evidence: "scripts/install.sh",
+			},
+		)
+	}
+	steps = append(steps,
+		Step{
 			Type:     "run",
 			Payload:  install,
 			Expect:   "ядро поставлено целевой версией",
 			Evidence: "scripts/install.sh",
 		},
-		{
+		Step{
 			Type:     "agent",
 			Payload:  initBrief,
 			Expect:   "бриф init исполнен: блок ontoship в AGENTS.md, строки .gitignore, issues/README.md",
 			Evidence: "skills/init/SKILL.md",
 		},
-	}, nil
+	)
+	return steps, nil
+}
+
+// supplyChannel names the installed channel from the stamp and the tree.
+func supplyChannel(consumer string) (string, error) {
+	stamp, err := readStamp(consumer)
+	if err != nil {
+		return "", err
+	}
+	return installChannel(consumer, stamp)
+}
+
+// shellQuote wraps one path for the shell step payload.
+func shellQuote(value string) string {
+	return "'" + strings.ReplaceAll(value, "'", "'\\''") + "'"
 }
 
 // installChannel names the channel of the consumer's core. The tree is the

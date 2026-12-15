@@ -1,0 +1,10 @@
+### база тикета d42a889: в дерево подложен только новый тест upgrade/engine/supply_test.go, реализация не подкладывалась
+$ cd upgrade/engine && go test -run TestSupplyAsksToRemoveDriftThenInstalls ./...
+# ontoship/upgrade/engine [ontoship/upgrade/engine.test]
+./supply_test.go:110:26: journal.DriftSkills undefined (type *Journal has no field or method DriftSkills)
+./supply_test.go:111:11: journal.SupplyChannel undefined (type *Journal has no field or method SupplyChannel)
+./supply_test.go:112:54: journal.DriftSkills undefined (type *Journal has no field or method DriftSkills)
+./supply_test.go:112:75: journal.SupplyChannel undefined (type *Journal has no field or method SupplyChannel)
+FAIL	ontoship/upgrade/engine [build failed]
+FAIL
+exit=1

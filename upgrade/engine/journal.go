@@ -16,7 +16,13 @@ type Journal struct {
 	Target   string           `json:"target"`
 	Packages []JournalPackage `json:"packages"`
 	Steps    []JournalStep    `json:"steps"`
-	Pause    *Pause           `json:"pause,omitempty"`
+	// DriftSkills are the installed drift entries the supply ask/removal
+	// steps were built for; a resume rebuilds the same steps after removal.
+	// SupplyChannel is the channel the supply was built with, kept because
+	// after removing all drifted entries the tree alone cannot name it.
+	DriftSkills   []string `json:"drift_skills,omitempty"`
+	SupplyChannel string   `json:"supply_channel,omitempty"`
+	Pause         *Pause   `json:"pause,omitempty"`
 	// Touched are the paths the run changed since its last package commit;
 	// --abort resets only when the dirty tree is exactly this set.
 	Touched  []string `json:"touched,omitempty"`

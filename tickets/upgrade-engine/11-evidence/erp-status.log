@@ -1,0 +1,45 @@
+### erp-demo до догона: дерево чисто, печати нет, config.toml снят
+git status exit=0
+
+### изолированный DSH_HOME: раскладка равна матрице v1.0.0, живой ~/.dsh не тронут
+DSH_HOME=/tmp/erp-t11-home (раскладка fresh/crisis из матрицы v1.0.0)
+
+$ upgrade status --consumer /home/prog7/home/dev/work/erp-demo
+версия: неизвестна
+поставка: неизвестна
+дрейф: не вычислим
+цель: v1.0.0
+пакет continue-state: skip — предикат не выполнен: test -f docs/ops/continue.md
+пакет roles-layout: skip — предикат не выполнен: test -f .agents/config.toml || ! bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" equal "$UPGRADE_CONSUMER"
+пакет kb-dry-contract: skip — предикат не выполнен: ! bash "$UPGRADE_PRODUCER/upgrade/packages/kb-dry-contract/apply.sh" scan "$UPGRADE_CONSUMER"
+exit=0
+
+$ upgrade plan --consumer /home/prog7/home/dev/work/erp-demo
+цель: v1.0.0
+supply: ask Дрейф установленного ядра: байтовое расхождение с каноном — critic, deliver, grilling, init, kb-curate, onto-doc, pack, ship, to-tickets. Удалить дрейфующие скиллы и поставить канон заново? Ответ «нет» — стоп. — оператор разрешил удалить дрейф
+supply: run rm -rf -- '.agents/skills/critic' '.agents/skills/deliver' '.agents/skills/grilling' '.agents/skills/init' '.agents/skills/kb-curate' '.agents/skills/onto-doc' '.agents/skills/pack' '.agents/skills/ship' '.agents/skills/to-tickets' — дрейфующие скиллы удалены: critic, deliver, grilling, init, kb-curate, onto-doc, pack, ship, to-tickets
+supply: run "$UPGRADE_PRODUCER/scripts/install.sh" --copy "$UPGRADE_CONSUMER" — ядро поставлено целевой версией
+supply: agent init: исполни скилл init в вызывающей сессии и продолжи прогон. — бриф init исполнен: блок ontoship в AGENTS.md, строки .gitignore, issues/README.md
+skip: continue-state — предикат не выполнен: test -f docs/ops/continue.md
+skip: roles-layout — предикат не выполнен: test -f .agents/config.toml || ! bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" equal "$UPGRADE_CONSUMER"
+skip: kb-dry-contract — предикат не выполнен: ! bash "$UPGRADE_PRODUCER/upgrade/packages/kb-dry-contract/apply.sh" scan "$UPGRADE_CONSUMER"
+exit=0
+
+### установщик целевой версии v1.0.0 называет фактический дрейф
+$ scripts/install.sh --check /home/prog7/home/dev/work/erp-demo
+ok kb-search (copy)
+drift: kb-curate: directory differs from the source
+drift: init: directory differs from the source
+drift: grilling: directory differs from the source
+drift: to-tickets: directory differs from the source
+drift: ship: directory differs from the source
+ok testing (copy)
+drift: critic: directory differs from the source
+drift: onto-doc: directory differs from the source
+drift: pack: directory differs from the source
+drift: deliver: directory differs from the source
+check: 9 skill(s) drifted
+exit=1
+
+пробел: status без печати называет дрейф «не вычислим» (решение 12);
+install.sh --check называет 9 дрейфующих скиллов; migrate снят в Т08, цель v1.0.0 его не несёт

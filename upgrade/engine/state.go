@@ -109,6 +109,37 @@ func driftSkills(root, consumer string) ([]string, error) {
 	return names, nil
 }
 
+// driftedInstalled lists the installed skill entries whose bytes differ from
+// the producer canon, plus installed entries the target does not ship. A
+// missing target skill is not listed: the install step adds it, so there is
+// nothing to remove and asking would be noise.
+func driftedInstalled(root, consumer string) ([]string, error) {
+	producerSkills := filepath.Join(root, "skills")
+	consumerSkills := filepath.Join(consumer, ".agents", "skills")
+	entries, err := os.ReadDir(consumerSkills)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("установленное ядро: %w", err)
+	}
+	var drifted []string
+	for _, entry := range entries {
+		name := entry.Name()
+		target := filepath.Join(producerSkills, name)
+		info, statErr := os.Stat(target)
+		if statErr != nil || !info.IsDir() {
+			drifted = append(drifted, name)
+			continue
+		}
+		if !sameTree(target, resolvePath(filepath.Join(consumerSkills, name))) {
+			drifted = append(drifted, name)
+		}
+	}
+	sort.Strings(drifted)
+	return drifted, nil
+}
+
 // resolvePath follows a symlinked install entry to the bytes it carries. A
 // path that does not resolve stays as it is: a broken link is drift.
 func resolvePath(path string) string {

@@ -134,7 +134,15 @@ func buildPlan(root, consumer string, ledger *Ledger) (planReport, error) {
 		return planReport{}, err
 	}
 	report := planReport{Target: target}
-	supply, err := supplySteps(consumer)
+	drift, err := driftedInstalled(root, consumer)
+	if err != nil {
+		return report, err
+	}
+	channel, err := supplyChannel(consumer)
+	if err != nil {
+		return report, err
+	}
+	supply, err := supplySteps(consumer, drift, channel)
 	if err != nil {
 		return report, err
 	}

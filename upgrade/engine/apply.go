@@ -107,7 +107,7 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 		if err != nil {
 			return stop(stderr, err.Error())
 		}
-		journal, run, err = newJournal(consumer, target, verdicts)
+		journal, run, err = newJournal(root, consumer, target, verdicts)
 		if err != nil {
 			return stop(stderr, err.Error())
 		}
@@ -322,7 +322,7 @@ type runStep struct {
 // newJournal builds the journal of a fresh run: BASE0 is the consumer HEAD,
 // the delivery steps come first, then the steps of the applicable packages in
 // ledger order.
-func newJournal(consumer, target string, verdicts []Verdict) (*Journal, []runStep, error) {
+func newJournal(root, consumer, target string, verdicts []Verdict) (*Journal, []runStep, error) {
 	base0, err := head(consumer)
 	if err != nil {
 		return nil, nil, err
@@ -331,7 +331,17 @@ func newJournal(consumer, target string, verdicts []Verdict) (*Journal, []runSte
 	var run []runStep
 	// The delivery steps are the engine's own and are not a ledger package:
 	// the stamp's applied packages stay the transition packages only.
-	supply, err := supplySteps(consumer)
+	drift, err := driftedInstalled(root, consumer)
+	if err != nil {
+		return nil, nil, err
+	}
+	channel, err := supplyChannel(consumer)
+	if err != nil {
+		return nil, nil, err
+	}
+	journal.DriftSkills = drift
+	journal.SupplyChannel = channel
+	supply, err := supplySteps(consumer, drift, channel)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -360,7 +370,7 @@ func newJournal(consumer, target string, verdicts []Verdict) (*Journal, []runSte
 // steps are rebuilt from the engine, not from a manifest.
 func stepsOf(root, consumer string, journal *Journal) ([]runStep, error) {
 	manifests := map[string]*Manifest{}
-	supply, err := supplySteps(consumer)
+	supply, err := supplySteps(consumer, journal.DriftSkills, journal.SupplyChannel)
 	if err != nil {
 		return nil, err
 	}

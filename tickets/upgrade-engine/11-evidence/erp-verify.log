@@ -1,0 +1,16 @@
+$ upgrade verify --consumer /home/prog7/home/dev/work/erp-demo
+verify: ok
+exit=0
+
+$ upgrade apply --consumer /home/prog7/home/dev/work/erp-demo (повтор)
+no-op: потребитель уже на v1.0.0
+exit=0
+
+### git log потребителя: коммиты догона
+6dfeabd66 upgrade: печать версии v1.0.0
+e00c5de1a upgrade: поставка ядра и init
+45a937db6 test(e2e): GUI-соло набор — один клиент платформы (solo_base)
+fd998a24e docs(bus-mapping): путь сайта-партнёра — sites/rusbread-prod
+
+### git status потребителя
+?? .agents/upgrade/lock

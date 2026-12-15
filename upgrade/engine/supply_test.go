@@ -62,6 +62,79 @@ func TestSupplyRunsInstallThenHandsTheInitBrief(t *testing.T) {
 	}
 }
 
+// TestSupplyAsksToRemoveDriftThenInstalls closes the live drift path: an
+// installed old copy is a destructive replacement, so the run asks first;
+// after the answer it removes the named entries and installs the canon. The
+// journal keeps the drift list and the channel across the resume.
+func TestSupplyAsksToRemoveDriftThenInstalls(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", nil, "без переходов"))
+	producer := buildProducer(t, ledger, map[string]string{})
+	consumer := buildConsumer(t)
+	skill := filepath.Join(consumer, ".agents", "skills", "demo", "SKILL.md")
+	if err := os.MkdirAll(filepath.Dir(skill), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(skill, []byte("# old demo\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := git(consumer, "add", "-A"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := git(consumer, "commit", "-m", "old core"); err != nil {
+		t.Fatal(err)
+	}
+
+	planCode, planOut, planErr := runEngine(t, producer, "plan", "--consumer", consumer)
+	if planCode != exitOK {
+		t.Fatalf("plan exit = %d, stderr = %s", planCode, planErr)
+	}
+	if !strings.Contains(planOut, ".agents/skills/demo") {
+		t.Fatalf("plan does not name the drift path: %s", planOut)
+	}
+
+	code, stdout, stderr := applyConsumer(t, producer, consumer)
+	if code != exitAsk {
+		t.Fatalf("exit = %d, want ask; stdout = %q, stderr = %s", code, stdout, stderr)
+	}
+	if !strings.Contains(stdout, "Дрейф установленного ядра") ||
+		!strings.Contains(stdout, "demo") {
+		t.Fatalf("ask = %q, want the named drift", stdout)
+	}
+	if _, ok := readFile(t, producer, "install-args.log"); ok {
+		t.Fatal("install ran before the operator answered the drift ask")
+	}
+	journal, err := readJournal(consumer)
+	if err != nil || journal == nil {
+		t.Fatalf("journal = %#v, err = %v", journal, err)
+	}
+	if strings.Join(journal.DriftSkills, ",") != "demo" ||
+		journal.SupplyChannel != "copy" {
+		t.Fatalf("journal drift/channel = %#v/%q", journal.DriftSkills, journal.SupplyChannel)
+	}
+
+	code, stdout, stderr = applyConsumer(t, producer, consumer, "--resume", "--answer", "да")
+	if code != exitBrief {
+		t.Fatalf("resume exit = %d, want brief; stdout = %q, stderr = %s",
+			code, stdout, stderr)
+	}
+	installed, ok := readFile(t, consumer, ".agents/skills/demo/SKILL.md")
+	if !ok || installed != "# demo\n" {
+		t.Fatalf("installed = %q, ok = %v", installed, ok)
+	}
+	install, ok := readFile(t, producer, "install-args.log")
+	if !ok || !strings.Contains(install, "--copy") {
+		t.Fatalf("install args = %q, ok = %v", install, ok)
+	}
+	code, _, stderr = applyConsumer(t, producer, consumer, "--resume")
+	if code != exitOK {
+		t.Fatalf("finish exit = %d, stderr = %s", code, stderr)
+	}
+	journal, err = readJournal(consumer)
+	if err != nil || journal == nil || !journal.Finished {
+		t.Fatalf("journal = %#v, err = %v", journal, err)
+	}
+}
+
 // TestSupplyStopsWithoutTheLayoutPlugin closes the plugin half of К5.3: a
 // producer that ships no layout plugin stops the delivery with a named reason
 // before the first step, not silently.

@@ -1,0 +1,77 @@
+### apply #1: стоп на ask удаления дрейфа (код 3)
+ask: Дрейф установленного ядра: байтовое расхождение с каноном — critic, deliver, grilling, init, kb-curate, onto-doc, pack, ship, to-tickets. Удалить дрейфующие скиллы и поставить канон заново? Ответ «нет» — стоп.
+
+### оператор ответил «да»: удаление 9 дрейфующих записей, install.sh --copy, бриф init (код 4)
+unchanged kb-search
+copied kb-curate -> /home/prog7/home/dev/work/erp-demo/.agents/skills/kb-curate
+copied init -> /home/prog7/home/dev/work/erp-demo/.agents/skills/init
+copied grilling -> /home/prog7/home/dev/work/erp-demo/.agents/skills/grilling
+copied to-tickets -> /home/prog7/home/dev/work/erp-demo/.agents/skills/to-tickets
+copied ship -> /home/prog7/home/dev/work/erp-demo/.agents/skills/ship
+unchanged testing
+copied critic -> /home/prog7/home/dev/work/erp-demo/.agents/skills/critic
+copied onto-doc -> /home/prog7/home/dev/work/erp-demo/.agents/skills/onto-doc
+copied pack -> /home/prog7/home/dev/work/erp-demo/.agents/skills/pack
+copied deliver -> /home/prog7/home/dev/work/erp-demo/.agents/skills/deliver
+stamped /home/prog7/home/dev/work/erp-demo/.agents/ontoship.json (v1.0.0-1-gd42a889)
+бриф:
+init: исполни скилл init в вызывающей сессии и продолжи прогон.
+1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin,
+spawn_batch_end и roles_check. Нет хотя бы одного — стоп с названной
+причиной «плагин dsh-ontoship не установлен в профиль <профиль>»; бандл
+плагина лежит в чекауте продюсера: plugins/dsh-ontoship.
+2) Покрытие ролей: вызови roles_check. Пробел покрытия или отказ
+ROLES_GAPS — стоп с названной причиной «непокрытые роли: <роли>,
+профиль <профиль>, раскладка <раскладка>».
+3) init: блок ontoship в AGENTS.md, пять строк .gitignore,
+issues/README.md.
+4) Поле layout печати .agents/ontoship.json — активная раскладка из
+roles_check.
+Затем: upgrade apply --resume --profile <профиль> --roles-check
+<результат roles_check>.
+
+### бриф init исполнен в erp-demo
+AGENTS.md: updated inside markers [WARN] — добавлен один пункт «Делегируй только ролью...», маркеры 1/1
+.gitignore: unchanged — пять строк .gitmark/, *-map.html, .scratch/, .agents/skills/, .agents/packs/ уже есть
+issues/README.md: created
+роли: профиль web, раскладка fresh, все 10 ролей ядра покрыты, gaps: none
+печать: layout обновлён на fresh
+
+### apply --resume после брифа: печать v1.0.0 и коммит
+готово: v1.0.0
+
+### печать потребителя
+{
+  "schema": "ontoship-stamp/1",
+  "version": "v1.0.0",
+  "channel": "copy",
+  "layout": "fresh",
+  "packages": [],
+  "date": "2026-12-15"
+}
+
+### акт upgrade в реестре потребителей продюсера
+{"consumer": "erp-demo", "version": "v1.0.0", "state": "active"}
+{
+  "at": "2026-12-15T13:23:36+02:00",
+  "actor": "upgrade",
+  "action": "upgrade",
+  "consumer": "erp-demo",
+  "from": "v0.8.0-131-g46d4b7c",
+  "to": "v1.0.0",
+  "result": "ok",
+  "followups": [
+    {
+      "kind": "consumer-fresh-session",
+      "owner": "consumer:erp-demo",
+      "done": false,
+      "note": "Свежая сессия erp-demo после v1.0.0: профиль web, раскладка fresh, roles_check: gaps: none."
+    }
+  ]
+}
+
+### коммиты догона в erp-demo
+6dfeabd66 upgrade: печать версии v1.0.0
+e00c5de1a upgrade: поставка ядра и init
+45a937db6 test(e2e): GUI-соло набор — один клиент платформы (solo_base)
+fd998a24e docs(bus-mapping): путь сайта-партнёра — sites/rusbread-prod
