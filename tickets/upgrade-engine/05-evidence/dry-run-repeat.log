@@ -40,7 +40,7 @@ $ cd /tmp/ue05/p5 && /tmp/ue05/upgrade apply --consumer /tmp/ue05/c5
 no-op: потребитель уже на v1.0.0
 exit=0
 $ git -C /tmp/ue05/c5 rev-parse HEAD
-b2858f6dfafb66379439914d0a409f0eb3068c5f
-HEAD до повтора: b2858f6dfafb66379439914d0a409f0eb3068c5f
+51e956183a8e1bfeec1f9e3040eaa507074b4836
+HEAD до повтора: 51e956183a8e1bfeec1f9e3040eaa507074b4836
 $ wc -l /tmp/ue05/p5/install-args.log
 1 /tmp/ue05/p5/install-args.log

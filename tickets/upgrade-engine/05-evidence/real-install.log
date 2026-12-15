@@ -1,0 +1,58 @@
+### шаг run зовёт настоящий scripts/install.sh: ядро поставлено, дальше бриф (код 4)
+$ cd /tmp/ue05/real/p && /tmp/ue05/upgrade apply --consumer /tmp/ue05/real/c
+linked kb-search -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t05/skills/kb-search
+linked kb-curate -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t05/skills/kb-curate
+linked init -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t05/skills/init
+linked grilling -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t05/skills/grilling
+linked to-tickets -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t05/skills/to-tickets
+linked ship -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t05/skills/ship
+linked testing -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t05/skills/testing
+linked critic -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t05/skills/critic
+linked onto-doc -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t05/skills/onto-doc
+linked pack -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t05/skills/pack
+linked deliver -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t05/skills/deliver
+linked migrate -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t05/skills/migrate
+stamped /tmp/ue05/real/c/.agents/ontoship.json (v0.8.0-333-gea212fb)
+бриф:
+init: исполни скилл init в вызывающей сессии и продолжи прогон.
+1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin,
+spawn_batch_end и roles_check. Нет хотя бы одного — стоп с названной
+причиной «плагин dsh-ontoship не установлен в профиль <профиль>»; бандл
+плагина лежит в чекауте продюсера: plugins/dsh-ontoship.
+2) Покрытие ролей: вызови roles_check. Пробел покрытия или отказ
+ROLES_GAPS — стоп с названной причиной «непокрытые роли: <роли>,
+профиль <профиль>, раскладка <раскладка>».
+3) init: блок ontoship в AGENTS.md, пять строк .gitignore,
+issues/README.md.
+4) Поле layout печати .agents/ontoship.json — активная раскладка из
+roles_check.
+Затем: upgrade apply --resume.
+exit=4
+$ ls /tmp/ue05/real/c/.agents/skills | tr '\n' ' '; echo
+critic deliver grilling init kb-curate kb-search migrate onto-doc pack ship testing to-tickets 
+### --resume закрывает бриф: печать целевой версии, дрейф честный, повтор — no-op
+$ cd /tmp/ue05/real/p && /tmp/ue05/upgrade apply --consumer /tmp/ue05/real/c --resume
+готово: v1.0.0
+exit=0
+$ cat /tmp/ue05/real/c/.agents/ontoship.json
+{
+  "schema": "ontoship-stamp/1",
+  "version": "v1.0.0",
+  "channel": "link",
+  "layout": "unknown",
+  "packages": [],
+  "date": "2026-12-15"
+}
+$ cd /tmp/ue05/real/p && /tmp/ue05/upgrade status --consumer /tmp/ue05/real/c
+версия: v1.0.0
+поставка: канал link, раскладка unknown
+дрейф: нет
+цель: v1.0.0
+exit=0
+$ cd /tmp/ue05/real/p && /tmp/ue05/upgrade apply --consumer /tmp/ue05/real/c
+no-op: потребитель уже на v1.0.0
+exit=0
+$ git -C /tmp/ue05/real/c log --oneline
+107b084 upgrade: печать версии v1.0.0
+d8a5827 upgrade: поставка ядра и init
+af3ea49 init

@@ -358,7 +358,13 @@ func TestApplySkipsInapplicablePackage(t *testing.T) {
 	})
 	consumer := buildConsumer(t)
 
-	code, stdout, stderr := applyWithBriefs(t, producer, consumer, "--json")
+	// The fresh answer stops at the delivery brief and already names the skip;
+	// the resume answer carries it from the journal, not from the verdicts.
+	fresh, freshOut, _ := applyConsumer(t, producer, consumer, "--json")
+	if fresh != exitBrief || !strings.Contains(freshOut, `"verdict": "skip"`) {
+		t.Fatalf("fresh apply = %d, %q, want the skip verdict on the brief", fresh, freshOut)
+	}
+	code, stdout, stderr := resumeUntilStop(t, producer, consumer, "--json")
 	if code != exitOK {
 		t.Fatalf("exit = %d, stderr = %s", code, stderr)
 	}

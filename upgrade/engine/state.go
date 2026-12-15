@@ -71,7 +71,8 @@ func packageVerdicts(root, consumer string, ledger *Ledger) ([]Verdict, error) {
 
 // driftSkills compares the installed core (.agents/skills) with the producer
 // canon: the byte difference of every installed skill. A missing install
-// directory drifts as a whole.
+// directory drifts as a whole. A link-channel entry is compared by the bytes
+// it resolves to: drift is a content difference, not a channel difference.
 func driftSkills(root, consumer string) ([]string, error) {
 	producerSkills := filepath.Join(root, "skills")
 	consumerSkills := filepath.Join(consumer, ".agents", "skills")
@@ -86,7 +87,7 @@ func driftSkills(root, consumer string) ([]string, error) {
 		}
 		name := entry.Name()
 		if !sameTree(filepath.Join(producerSkills, name),
-			filepath.Join(consumerSkills, name)) {
+			resolvePath(filepath.Join(consumerSkills, name))) {
 			drifted[name] = true
 		}
 	}
@@ -106,6 +107,16 @@ func driftSkills(root, consumer string) ([]string, error) {
 	}
 	sort.Strings(names)
 	return names, nil
+}
+
+// resolvePath follows a symlinked install entry to the bytes it carries. A
+// path that does not resolve stays as it is: a broken link is drift.
+func resolvePath(path string) string {
+	resolved, err := filepath.EvalSymlinks(path)
+	if err != nil {
+		return path
+	}
+	return resolved
 }
 
 // skillsCount names a skill count in Russian: 1 скилл, 2 скилла, 5 скиллов.

@@ -171,9 +171,29 @@ func applyConsumer(t *testing.T, root, consumer string, args ...string) (int, st
 func applyWithBriefs(t *testing.T, root, consumer string, args ...string) (int, string, string) {
 	t.Helper()
 	code, stdout, stderr := applyConsumer(t, root, consumer, args...)
-	for code == exitBrief {
+	// The fixture run owes one delivery brief per package with an agent step
+	// at most; a longer chain is a loop, not a pause.
+	for resumes := 0; code == exitBrief; resumes++ {
+		if resumes >= 9 {
+			t.Fatalf("briefs do not end: %q", stdout)
+		}
 		code, stdout, stderr = applyConsumer(t, root, consumer,
 			append(args, "--resume")...)
+	}
+	return code, stdout, stderr
+}
+
+// resumeUntilStop finishes a run that already stopped at a brief: every
+// further brief is answered by a resume, an ask or a stop is returned.
+func resumeUntilStop(t *testing.T, root, consumer string, args ...string) (int, string, string) {
+	t.Helper()
+	full := append([]string{"--resume"}, args...)
+	code, stdout, stderr := applyConsumer(t, root, consumer, full...)
+	for resumes := 0; code == exitBrief; resumes++ {
+		if resumes >= 9 {
+			t.Fatalf("briefs do not end: %q", stdout)
+		}
+		code, stdout, stderr = applyConsumer(t, root, consumer, full...)
 	}
 	return code, stdout, stderr
 }

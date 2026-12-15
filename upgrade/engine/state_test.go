@@ -268,3 +268,51 @@ func mustLedger(t *testing.T, producer string) *Ledger {
 	}
 	return ledger
 }
+
+// spec: docs/plans/upgrade-engine.md#Г5 — дрейф — байтовое расхождение
+// установленного ядра с каноном, а не канал: link-поставка сравнивается по
+// байтам, на которые указывает ссылка.
+func TestStatusDriftFollowsLinkedInstall(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+	})
+	consumer := buildConsumer(t)
+	installed := filepath.Join(consumer, ".agents", "skills")
+	if err := os.MkdirAll(installed, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(installed, "demo")
+	if err := os.Symlink(filepath.Join(producer, "skills", "demo"), link); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeStamp(consumer, validStamp("v1.0.0")); err != nil {
+		t.Fatal(err)
+	}
+	report, err := buildStatus(producer, consumer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if report.Drift != "нет" {
+		t.Fatalf("drift = %q, want нет for a link install", report.Drift)
+	}
+
+	// A link to other bytes is drift: the content, not the channel, decides.
+	other := t.TempDir()
+	if err := os.WriteFile(filepath.Join(other, "SKILL.md"), []byte("# other\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(link); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(other, link); err != nil {
+		t.Fatal(err)
+	}
+	report, err = buildStatus(producer, consumer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if report.Drift != "1 скилл: demo" {
+		t.Fatalf("drift = %q, want the linked skill", report.Drift)
+	}
+}

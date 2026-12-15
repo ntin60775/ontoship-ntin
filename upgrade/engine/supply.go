@@ -34,15 +34,20 @@ roles_check.
 Затем: upgrade apply --resume.`
 
 // supplySteps are the delivery steps of a run: the install script as a run
-// step, then the init brief as an agent step. The channel of the stamp is
-// kept: a copy install stays a copy, a fresh consumer gets the link default.
+// step, then the init brief as an agent step. The channel of the installed
+// core is kept: a copy install stays a copy, a link install stays a link
+// (deliver, step 4: a channel changes on the operator's word, never silently).
 func supplySteps(consumer string) ([]Step, error) {
 	stamp, err := readStamp(consumer)
 	if err != nil {
 		return nil, err
 	}
+	channel, err := installChannel(consumer, stamp)
+	if err != nil {
+		return nil, err
+	}
 	install := `"$UPGRADE_PRODUCER/scripts/install.sh"`
-	if stamp != nil && stamp.Channel == "copy" {
+	if channel == "copy" {
 		install += " --copy"
 	}
 	install += ` "$UPGRADE_CONSUMER"`
@@ -62,9 +67,68 @@ func supplySteps(consumer string) ([]Step, error) {
 	}, nil
 }
 
+// installChannel names the channel of the consumer's core. The tree is the
+// fact: a link install is a symlink entry under .agents/skills, a copy install
+// is a real directory. A consumer without the core takes the stamp's channel
+// or, with no stamp either, the link default of a fresh install. A stamp and
+// a tree that disagree, and a mixed tree, are a stop: the channel was changed
+// outside deliver.
+func installChannel(consumer string, stamp *Stamp) (string, error) {
+	stamped := ""
+	if stamp != nil && stamp.Channel != "" && stamp.Channel != "unknown" {
+		stamped = stamp.Channel
+	}
+	entries, err := os.ReadDir(filepath.Join(consumer, ".agents", "skills"))
+	if err != nil {
+		if !os.IsNotExist(err) {
+			return "", fmt.Errorf("установленное ядро: %w", err)
+		}
+		if stamped != "" {
+			return stamped, nil
+		}
+		return "link", nil
+	}
+	links, dirs := 0, 0
+	for _, entry := range entries {
+		switch {
+		case entry.Type()&os.ModeSymlink != 0:
+			links++
+		case entry.IsDir():
+			dirs++
+		}
+	}
+	channel := ""
+	switch {
+	case links > 0 && dirs > 0:
+		return "", fmt.Errorf("канал поставки не определён: в .agents/skills " +
+			"и ссылки, и каталоги — разбери установку (scripts/install.sh --check)")
+	case links > 0:
+		channel = "link"
+	case dirs > 0:
+		channel = "copy"
+	}
+	if channel == "" {
+		if stamped != "" {
+			return stamped, nil
+		}
+		return "link", nil
+	}
+	if stamped != "" && stamped != channel {
+		return "", fmt.Errorf(
+			"канал печати %s расходится с деревом (%s): смена канала — решение оператора, не молчаливая",
+			stamped, channel)
+	}
+	return channel, nil
+}
+
 // pendingSupplyBrief reports whether the run still owes the init brief: the
 // delivery checks below guard a brief the session has not executed yet.
 func pendingSupplyBrief(run []runStep, journal *Journal) bool {
+	// The run and the journal steps are built together; a mismatch is a broken
+	// journal, and the delivery checks are the safe answer to it.
+	if len(run) != len(journal.Steps) {
+		return true
+	}
 	for index, step := range run {
 		if step.Package == supplyPackage && step.Step.Type == "agent" &&
 			journal.Steps[index].Status != "done" {
@@ -78,6 +142,13 @@ func pendingSupplyBrief(run []runStep, journal *Journal) bool {
 // layout plugin the init brief needs, and a matrix with a role gap. The plugin
 // gate itself stays with the calling session (decision 2); the engine refuses
 // a brief nobody could fulfil instead of handing it silently.
+//
+// The matrix rules below (a role on a declared route, one role set in every
+// layout) are the plugin's schema rules (plugins/dsh-ontoship/src/schema.ts,
+// checkRoleSets and checkRoleRoutes). The engine repeats them on purpose: it
+// is a Go binary that cannot load the plugin, and it must refuse a brief the
+// session's roles_check would reject before the install touches the tree. The
+// matrix itself stays one file, and the plugin owns its schema.
 func deliveryProblems(root string) []string {
 	var problems []string
 	if _, err := os.Stat(filepath.Join(root, "scripts", "install.sh")); err != nil {

@@ -19,16 +19,16 @@ $ cat /tmp/ue05/p1/install-args.log
 /tmp/ue05/c1
 $ ls -l /tmp/ue05/c1/.agents/skills/demo
 итого 4
--rw-rw-r-- 1 prog7 prog7 7 дек 15 08:05 SKILL.md
+-rw-rw-r-- 1 prog7 prog7 7 дек 15 08:17 SKILL.md
 ### бриф исполнен вызывающей сессией: --resume закрывает шаг и коммитит поставку
 $ cd /tmp/ue05/p1 && /tmp/ue05/upgrade apply --consumer /tmp/ue05/c1 --resume
 готово: v1.0.0
 exit=0
 $ git -C /tmp/ue05/c1 log --oneline
-b2858f6 upgrade: печать версии v1.0.0
-b4e27eb upgrade: пакет alpha
-a4cdd1d upgrade: поставка ядра и init
-d0fe7ec init
+51e9561 upgrade: печать версии v1.0.0
+22492a9 upgrade: пакет alpha
+6e6b7df upgrade: поставка ядра и init
+426d1cb init
 $ git -C /tmp/ue05/c1 status --porcelain -uall
 ?? .agents/upgrade/lock
 ### повтор на целевом состоянии — no-op, установщик не зовётся

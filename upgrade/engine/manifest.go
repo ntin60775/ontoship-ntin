@@ -202,6 +202,9 @@ func ValidatePackage(root, id string) (*Manifest, error) {
 	if !idRe.MatchString(id) {
 		return nil, fmt.Errorf("package id %q does not match [a-z0-9][a-z0-9-]*", id)
 	}
+	if id == supplyPackage {
+		return nil, fmt.Errorf("package id %q is reserved for the delivery steps", id)
+	}
 	manifestPath := filepath.Join(root, "upgrade", "packages", id, "manifest.yaml")
 	data, err := os.ReadFile(manifestPath)
 	if err != nil {

@@ -51,6 +51,15 @@ func TestSupplyRunsInstallThenHandsTheInitBrief(t *testing.T) {
 		journal.Pause.Package != supplyPackage || journal.Pause.Index != 2 {
 		t.Fatalf("pause = %#v", journal.Pause)
 	}
+	// status names the paused delivery: the operator sees the run stopped at
+	// the init brief, with the first line of its text.
+	code, status, stderr := runEngine(t, producer, "status", "--consumer", consumer)
+	if code != exitOK {
+		t.Fatalf("status exit = %d, stderr = %s", code, stderr)
+	}
+	if !strings.Contains(status, "незавершённый прогон: agent на пакете supply, шаг 2: init:") {
+		t.Fatalf("status = %q, want the paused delivery", status)
+	}
 }
 
 // TestSupplyStopsWithoutTheLayoutPlugin closes the plugin half of К5.3: a
@@ -100,6 +109,12 @@ layouts:
     active: false
     roles:
       reviewer-code: q38
+  - name: extra
+    active: false
+    roles:
+      critic: q38
+      reviewer-code: q38
+      scout: q38
 `
 	path := filepath.Join(producer, "plugins", "dsh-ontoship", "layouts.example.yaml")
 	if err := os.WriteFile(path, []byte(matrix), 0o644); err != nil {
@@ -115,6 +130,7 @@ layouts:
 		"пробел покрытия ролей",
 		"роль reviewer-code ведёт на незаявленный маршрут cash",
 		"раскладка crisis не несёт роли: critic",
+		"раскладка extra несёт роли вне набора: scout",
 	} {
 		if !strings.Contains(stderr, want) {
 			t.Fatalf("stderr = %q, want %q", stderr, want)
@@ -185,8 +201,33 @@ func TestSupplyRepeatOnTargetStateIsNoOp(t *testing.T) {
 	}
 }
 
-// spec: docs/plans/upgrade-engine.md#Г6 — канал поставки не меняется молча:
-// copy-потребитель обновляется копией, а не ссылкой (правило deliver).
+// К5.1: без scripts/install.sh в чекауте продюсера шаг поставки невозможен —
+// стоп с названной причиной до первого шага.
+func TestSupplyStopsWithoutTheInstallScript(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+	})
+	if err := os.RemoveAll(filepath.Join(producer, "scripts")); err != nil {
+		t.Fatal(err)
+	}
+	consumer := buildConsumer(t)
+
+	code, _, stderr := applyConsumer(t, producer, consumer)
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d", code, exitStop)
+	}
+	if !strings.Contains(stderr, "нет scripts/install.sh") {
+		t.Fatalf("stderr = %q, want the named missing installer", stderr)
+	}
+	if journal, err := readJournal(consumer); err != nil || journal != nil {
+		t.Fatalf("journal = %#v, err = %v", journal, err)
+	}
+}
+
+// spec: skills/deliver/SKILL.md, шаг 4 — канал поставки не меняется молча:
+// copy-потребитель обновляется копией, а не ссылкой; движок берёт канал из
+// печати, потому что шаг run и есть поставка.
 func TestSupplyKeepsTheStampChannel(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
@@ -210,5 +251,107 @@ func TestSupplyKeepsTheStampChannel(t *testing.T) {
 	install, ok := readFile(t, producer, "install-args.log")
 	if !ok || !strings.Contains(install, "--copy") {
 		t.Fatalf("install args = %q, ok = %v, want --copy", install, ok)
+	}
+}
+
+// spec: skills/deliver/SKILL.md, шаг 4 — канал берётся из факта дерева, а не
+// из отсутствия печати: copy-поставка без печати не переезжает молча в link.
+func TestSupplyReadsTheChannelFromTheTree(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+	})
+	consumer := buildConsumer(t)
+	// A copy install without a stamp: the core is a real directory.
+	copied := filepath.Join(consumer, ".agents", "skills", "demo")
+	if err := os.MkdirAll(copied, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(copied, "SKILL.md"), []byte("# demo\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := git(consumer, "add", "-A"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := git(consumer, "commit", "-m", "copy install"); err != nil {
+		t.Fatal(err)
+	}
+
+	code, _, stderr := applyConsumer(t, producer, consumer)
+	if code != exitBrief {
+		t.Fatalf("exit = %d, want %d (brief), stderr = %s", code, exitBrief, stderr)
+	}
+	install, ok := readFile(t, producer, "install-args.log")
+	if !ok || !strings.Contains(install, "--copy") {
+		t.Fatalf("install args = %q, ok = %v, want --copy for a copy tree", install, ok)
+	}
+}
+
+// spec: skills/deliver/SKILL.md, шаг 4 — печать и дерево называют один канал;
+// расхождение — стоп с названной причиной, а не молчаливая смена канала.
+func TestSupplyStopsOnChannelMismatch(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+	})
+	consumer := buildConsumer(t)
+	// The stamp says copy, the tree is a link install.
+	link := filepath.Join(consumer, ".agents", "skills", "demo")
+	if err := os.MkdirAll(filepath.Dir(link), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(producer, "skills", "demo"), link); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeStamp(consumer, validStamp("v0.9.0")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := git(consumer, "add", "-A"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := git(consumer, "commit", "-m", "link install"); err != nil {
+		t.Fatal(err)
+	}
+
+	code, _, stderr := applyConsumer(t, producer, consumer)
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d", code, exitStop)
+	}
+	if !strings.Contains(stderr, "канал печати copy расходится с деревом (link)") {
+		t.Fatalf("stderr = %q, want the named channel mismatch", stderr)
+	}
+}
+
+// spec: docs/plans/upgrade-engine.md#Г6 — id supply занят шагами поставки:
+// пакет перехода с этим именем и запись реестра с ним — отказ.
+func TestSupplyIDIsReserved(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+	})
+	dir := filepath.Join(producer, "upgrade", "packages", supplyPackage)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	body := manifest(supplyPackage, "v1.0.0", "stop", nil, step("run", "true"))
+	if err := os.WriteFile(filepath.Join(dir, "manifest.yaml"), []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, _, stderr := runEngine(t, producer, "verify", "--package", supplyPackage)
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d", code, exitStop)
+	}
+	if !strings.Contains(stderr, "reserved for the delivery steps") {
+		t.Fatalf("stderr = %q, want the reserved id", stderr)
+	}
+
+	bad := ledgerOf("v1.0.0", record("v1.0.0", []string{supplyPackage}, ""))
+	producer = buildProducer(t, bad, nil)
+	code, _, stderr = runEngine(t, producer, "plan", "--consumer", buildConsumer(t))
+	if code != exitStop {
+		t.Fatalf("plan exit = %d, want %d", code, exitStop)
+	}
+	if !strings.Contains(stderr, "зарезервирован за поставкой ядра") {
+		t.Fatalf("stderr = %q, want the reserved id in the ledger", stderr)
 	}
 }

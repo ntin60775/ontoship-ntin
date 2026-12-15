@@ -29,7 +29,7 @@ $ cd /tmp/ue05/p2b && /tmp/ue05/upgrade apply --consumer /tmp/ue05/c2b --json
     "index": 2,
     "text": "init: исполни скилл init в вызывающей сессии и продолжи прогон.\n1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin,\nspawn_batch_end и roles_check. Нет хотя бы одного — стоп с названной\nпричиной «плагин dsh-ontoship не установлен в профиль \u003cпрофиль\u003e»; бандл\nплагина лежит в чекауте продюсера: plugins/dsh-ontoship.\n2) Покрытие ролей: вызови roles_check. Пробел покрытия или отказ\nROLES_GAPS — стоп с названной причиной «непокрытые роли: \u003cроли\u003e,\nпрофиль \u003cпрофиль\u003e, раскладка \u003cраскладка\u003e».\n3) init: блок ontoship в AGENTS.md, пять строк .gitignore,\nissues/README.md.\n4) Поле layout печати .agents/ontoship.json — активная раскладка из\nroles_check.\nЗатем: upgrade apply --resume."
   },
-  "base0": "d0fe7eccc28c7a487c03268eb415ba2954395670"
+  "base0": "426d1cb581ecb8d2394e2311087c302236cb6121"
 }
 exit=4
 ### журнал прогона: шаги поставки впереди шагов пакета

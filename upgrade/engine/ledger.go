@@ -151,6 +151,11 @@ func ValidateLedger(ledger *Ledger, root string) []string {
 				problems = append(problems, fmt.Sprintf(
 					"запись %s: пустой id пакета", record.Version))
 			}
+			if name == supplyPackage {
+				problems = append(problems, fmt.Sprintf(
+					"запись %s: id пакета %q зарезервирован за поставкой ядра",
+					record.Version, name))
+			}
 			declared[name] = true
 		}
 		if len(record.Packages) == 0 && strings.TrimSpace(record.Reason) == "" {
