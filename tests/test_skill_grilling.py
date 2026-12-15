@@ -14,8 +14,9 @@ autonomous flag is out of scope for v1
 spec: docs/plans/evidence-verification.md#Г5 — во фронтир входит вопрос
 «как каждый пункт будет доказываться и что будет дорого» до написания спеки
 spec: docs/plans/evidence-verification.md#Г7 — контрольная вычитка спеки
-перед план-гейтом: носители шагов, условные решения, числа, противоречия
-между разделами
+перед план-гейтом: носители шагов, условные решения, факты с
+первоисточником, командой и коммитом, без хардкода изменчивых счётчиков,
+противоречия между разделами
 spec: docs/plans/plan-gate-ask.md#Г1 — форма план-гейта ask-проходом и
 ограда от правил автономии в «Раундах»
 spec: docs/plans/standards-autoship.md#Г5 — «Готово» 5: выход grilling
@@ -73,8 +74,24 @@ PROOFREAD_PHRASES = (
     "перечитай её целиком",
     "носители шагов",
     "условные решения",
-    "числа согласованы между разделами",
+    "изменчивые числа",
+    "не нормативны",
+    "норма — предикат и первоисточник",
+    "счёт — вывод команды или валидатора",
+    "в спеке — только срез на коммите",
+    "без iso-дат",
+    "сверка фактов",
+    "утверждение | первоисточник | команда/вывод | коммит | вердикт",
     "противоречия между разделами",
+)
+
+FACTS_HEADING = "раунды"
+FACTS_PHRASES = (
+    "каждое утверждение неси с первоисточником",
+    "ишью и закрытая спека — вход, а не доказательство",
+    "выводом команды на коммите",
+    "спорную классификацию корпуса",
+    "оператору ask-вопросом до план-гейта",
 )
 PROOFREAD_CONTRADICTIONS = (
     "не перечитывай",
@@ -220,6 +237,10 @@ def _contract_errors(text: str) -> list[str]:
     for phrase in PROOFREAD_PHRASES:
         if phrase not in proofread:
             errors.append(f"exit: missing proofread phrase {phrase!r}")
+    facts = re.sub(r"\s+", " ", _section(body, FACTS_HEADING).lower())
+    for phrase in FACTS_PHRASES:
+        if phrase not in facts:
+            errors.append(f"rounds: missing fact phrase {phrase!r}")
     for phrase in PROOFREAD_CONTRADICTIONS:
         if phrase in proofread:
             errors.append(f"exit: contradictory proofread phrase {phrase!r}")
@@ -371,7 +392,8 @@ def test_evidence_contract_can_fail():
 
 def test_spec_gets_a_control_read_before_the_plan_gate():
     """spec: docs/plans/evidence-verification.md#Г7 — контрольная вычитка
-    спеки перед план-гейтом: носители шагов, условные решения, числа,
+    спеки перед план-гейтом: носители шагов, условные решения, факты с
+    первоисточником, командой и коммитом, без хардкода изменчивых счётчиков,
     противоречия между разделами (решение 7). Фразы ищутся внутри раздела
     «Готовность и выход», не по всему телу скилла."""
     body = _parse(SKILL.read_text("utf-8"))[1]
@@ -379,6 +401,23 @@ def test_spec_gets_a_control_read_before_the_plan_gate():
     for phrase in PROOFREAD_PHRASES:
         assert phrase in section, \
             f"the phrase {phrase!r} is missing from the exit section"
+
+
+def test_rounds_facts_name_primary_source():
+    """spec: docs/plans/evidence-verification.md#Г7 — факты до раунда несут
+    первоисточник, команду и коммит; ишью и закрытая спека — вход, а не
+    доказательство; спорная классификация корпуса — вопрос оператору до
+    план-гейта. Фразы ищутся внутри раздела «Раунды»."""
+    text = SKILL.read_text("utf-8")
+    body = _parse(text)[1]
+    section = re.sub(r"\s+", " ", _section(body, FACTS_HEADING).lower())
+    for phrase in FACTS_PHRASES:
+        assert phrase in section, \
+            f"the phrase {phrase!r} is missing from the rounds section"
+    missing = _remove_phrase(text, "ишью и закрытая спека — вход, а не доказательство")
+    assert missing != text
+    assert any("rounds: missing fact phrase" in error
+               for error in _contract_errors(missing))
 
 
 def test_proofread_contract_can_fail():
@@ -409,11 +448,15 @@ def test_proofread_contract_can_fail():
     assert any("противоречия между разделами" in error
                for error in _contract_errors(no_contradictions))
 
-    no_numbers = text.replace("числа согласованы между разделами",
-                              "цифры сходятся", 1)
+    no_numbers = text.replace("изменчивые числа", "цифры", 1)
     assert no_numbers != text
-    assert any("числа согласованы между разделами" in error
+    assert any("изменчивые числа" in error
                for error in _contract_errors(no_numbers))
+
+    no_table = text.replace("команда/вывод", "команда", 1)
+    assert no_table != text
+    assert any("утверждение | первоисточник" in error
+               for error in _contract_errors(no_table))
 
     no_read = text.replace("Перечитай её целиком", "Не перечитывай её", 1)
     assert no_read != text
