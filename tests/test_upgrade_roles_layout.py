@@ -10,12 +10,17 @@ outside git are recorded in the run journal.
 
 spec: docs/plans/upgrade-engine.md#Г7 — пакет roles-layout: реестр ролей →
       раскладка, сверка с матрицей, crisis-dry, peak_windows, именованные
-      копии, skip
+      копии, skip.
+spec: docs/plans/upgrade-engine.md#решения (11, 18) — всё, что матрица несёт
+      к выпуску, входит в пакет; копии файлов вне git — предел отката; роли
+      паков и active/purpose живого файла — одобренное отличие оператора
+      («Разбор расхождений» тикета 07).
 """
 from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -44,8 +49,31 @@ mkdir -p "$UPGRADE_CONSUMER/.agents/skills"
 cp -R "$UPGRADE_PRODUCER/skills/." "$UPGRADE_CONSUMER/.agents/skills/"
 """
 
-CORE_ROLES = ("reviewer-spec", "reviewer-tests", "reviewer-code", "reviewer-kb",
-              "critic", "chairman", "curator", "worker", "mechanic", "scout")
+REGISTRY = REPO / "skills" / "init" / "roles.py"
+
+
+def _core_roles() -> tuple[str, ...]:
+    """The core roles from the machine source, not a copied list."""
+    text = REGISTRY.read_text("utf-8")
+    block = text[text.index("CORE_ROLES = ("):]
+    block = block[:block.index(")")]
+    return tuple(re.findall(r'"([a-z0-9-]+)"', block))
+
+
+def _report_roles(stdout: str) -> dict[str, str]:
+    """The role rows of the package's roles_check block."""
+    rows: dict[str, str] = {}
+    inside = False
+    for line in stdout.splitlines():
+        if line == "roles:":
+            inside = True
+            continue
+        if inside:
+            if not line.startswith("  ") or line.startswith("gaps:"):
+                break
+            role, _, route = line.strip().partition(" -> ")
+            rows[role] = route
+    return rows
 
 
 def _git(directory: Path, *args: str) -> None:
@@ -173,6 +201,8 @@ def test_roles_layout_brings_the_host_layout_to_the_matrix(
     done = _finish(binary, producer, env, consumer)
     assert done.returncode == 0, (done.stdout, done.stderr)
     assert "roles_check" in done.stdout and "gaps: none" in done.stdout
+    reported = _report_roles(done.stdout)
+    assert set(reported) == set(_core_roles()) | {"reviewer-kontur-audit"}, reported
 
     layout_path = home / "ontoship" / "layouts.yaml"
     document = layout_path.read_text("utf-8")
@@ -182,7 +212,9 @@ def test_roles_layout_brings_the_host_layout_to_the_matrix(
     assert list(blocks) == ["fresh", "crisis"], list(blocks)
     fresh = blocks["fresh"]["roles"]
     crisis = blocks["crisis"]["roles"]
-    for role in CORE_ROLES:
+    core = _core_roles()
+    assert len(core) == 10, core
+    for role in core:
         assert fresh.get(role), f"роль ядра {role} не покрыта в fresh"
         assert crisis.get(role), f"роль ядра {role} не покрыта в crisis"
     assert fresh["worker"] == "cash-latest"
@@ -191,9 +223,12 @@ def test_roles_layout_brings_the_host_layout_to_the_matrix(
     # purpose сохранён.
     assert fresh["reviewer-kontur-audit"] == "q38"
     assert crisis["reviewer-kontur-audit"] == "cash-pro"
-    assert "active: true" in blocks["fresh"]["text"]
-    assert "active: false" in blocks["crisis"]["text"]
-    assert "purpose: подписка заканчивается раньше периода" in blocks["crisis"]["text"]
+    # Данные оператора: активной остаётся crisis (как в снимке, а не fresh из
+    # матрицы), purpose со двоеточием не ломает YAML.
+    assert "active: false" in blocks["fresh"]["text"]
+    assert "active: true" in blocks["crisis"]["text"]
+    assert ('purpose: "подписка заканчивается: прямой DeepSeek уже off-peak"'
+            in blocks["crisis"]["text"])
 
     assert not (consumer / ".agents" / "config.toml").exists()
 
@@ -208,6 +243,9 @@ def test_roles_layout_brings_the_host_layout_to_the_matrix(
     assert all(str(copy).startswith(str(home / "state" / "ontoship")) for copy in copies)
     layout_copy = next(copy for copy in copies if copy.name.startswith("layouts."))
     assert layout_copy.read_bytes() == OLD_LAYOUT.read_bytes()
+    registry_copy = next(copy for copy in copies if ".config.toml." in copy.name)
+    assert registry_copy.read_bytes() == (
+        REPO / "upgrade" / "probe" / "tree" / ".agents" / "config.toml").read_bytes()
 
     # Повтор: цель достигнута — no-op, пакет в плане виден как skip.
     repeat = _run(binary, producer, env, "apply", "--consumer", str(consumer))

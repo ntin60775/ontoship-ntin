@@ -14,7 +14,7 @@ steps:
     evidence: plugins/dsh-ontoship/layouts.example.yaml
   - type: run
     run: bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" copy "$UPGRADE_CONSUMER"
-    expect: файлы вне git (раскладка хоста, реестр ролей) сняты именованными копиями до правки; имена копий в журнале прогона
+    expect: раскладка хоста (файл вне git) и реестр ролей сняты именованными копиями до правки; имена копий в журнале прогона
     evidence: upgrade/packages/roles-layout/apply.sh
   - type: run
     run: bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" seed "$UPGRADE_CONSUMER"

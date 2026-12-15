@@ -81,7 +81,12 @@ BEGIN { section = ""; layout = ""; roles_indent = -1; route = "" }
   roles_indent = -1
   if (line ~ /^[[:space:]]*active:/)  { printf "A\t%s\t%s\n", layout, value(line); next }
   if (line ~ /^[[:space:]]*pool:/)    { printf "P\t%s\t%s\n", layout, value(line); next }
-  if (line ~ /^[[:space:]]*purpose:/) { printf "U\t%s\t%s\n", layout, value(line); next }
+  if (line ~ /^[[:space:]]*purpose:/) {
+    v = value(line)
+    gsub(/\\"/, "\"", v); gsub(/\\\\/, "\\", v)
+    printf "U\t%s\t%s\n", layout, v
+    next
+  }
 }
 '
 
@@ -161,6 +166,15 @@ in_list() {
 
 role_count() { printf '%s' "$1" | grep -c . || true; }
 
+# yaml_string — значение в двойных кавычках: purpose живого файла — свободный
+# текст, двоеточие с пробелом в нём сломало бы YAML хоста.
+yaml_string() {
+  local value=$1
+  value=${value//\\/\\\\}
+  value=${value//\"/\\\"}
+  printf '"%s"' "$value"
+}
+
 # validate_matrix сверяет матрицу целевой версии: окна пика, маршруты,
 # одинаковый набор ролей во всех раскладках, покрытие ролей ядра, отсутствие
 # `crisis-dry`.
@@ -239,7 +253,12 @@ validate_live() {
   for name in "${l_layouts[@]:1}"; do
     for role in "${reference[@]}"; do
       key=$name/$role
-      [[ -n ${l_role[$key]+set} ]] || difference+=("$name:$role")
+      [[ -n ${l_role[$key]+set} ]] || difference+=("$name:-$role")
+    done
+    # Обратная сторона: роль, которую несут не все раскладки, — тот же
+    # разный набор, и она не должна пропасть молча.
+    for role in ${l_roles_of[$name]}; do
+      in_list "$role" "${reference[@]}" || difference+=("$name:+$role")
     done
   done
   (( ${#difference[@]} == 0 )) ||
@@ -308,7 +327,7 @@ build_target() {
     done
     line=${l_purpose[$name]:-${m_purpose[$name]:-}}
     if [[ -n $line ]]; then
-      printf '    purpose: %s\n' "$line" >>"$out"
+      printf '    purpose: %s\n' "$(yaml_string "$line")" >>"$out"
     fi
   done
 }
@@ -489,11 +508,16 @@ action_seed() {
   tmp=$(mktemp) || die "временный файл не создан"
   trap 'rm -f -- "${tmp:-}"' EXIT
   build_target "$tmp"
+  mkdir -p -- "$(dirname -- "$live")" ||
+    die "каталог раскладки не создан: $(dirname -- "$live")"
+  # Раскладка — один файл на машину и данные вне git: два прогона на разных
+  # проектах одной машины не должны перемежать запись.
+  exec 9>"$(dirname -- "$live")/.layouts.lock" ||
+    die "замок раскладки не открыт"
+  flock -w 10 9 || die "замок раскладки занят: $(dirname -- "$live")/.layouts.lock"
   if [[ -f $live ]] && cmp -s -- "$tmp" "$live"; then
     printf 'seed: раскладка уже равна матрице: %s\n' "$live"
   else
-    mkdir -p -- "$(dirname -- "$live")" ||
-      die "каталог раскладки не создан: $(dirname -- "$live")"
     cp -- "$tmp" "$live.tmp" && mv -- "$live.tmp" "$live" ||
       die "раскладка не записана: $live"
     printf 'seeded %s: раскладки %s\n' "$live" "${m_layouts[*]}"

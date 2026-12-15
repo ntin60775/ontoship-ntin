@@ -44,7 +44,7 @@ routes:
 
 layouts:
   - name: fresh
-    active: true
+    active: false
     pool: [q38, glm-high, qmax]
     roles:
       reviewer-spec: qmax
@@ -56,7 +56,7 @@ layouts:
       curator: q38
       reviewer-kontur-audit: q38
   - name: crisis
-    active: false
+    active: true
     pool: [cash, cash-pro]
     roles:
       reviewer-spec: cash-pro
@@ -67,7 +67,7 @@ layouts:
       chairman: cash
       curator: cash
       reviewer-kontur-audit: cash-pro
-    purpose: подписка заканчивается раньше периода
+    purpose: "подписка заканчивается: прямой DeepSeek уже off-peak"
   - name: crisis-dry
     active: false
     pool: [cash, cash-pro]
@@ -80,4 +80,4 @@ layouts:
       chairman: cash
       curator: cash
       reviewer-kontur-audit: cash-pro
-    purpose: план исчерпан: только прямой DeepSeek
+    purpose: "план исчерпан: только прямой DeepSeek"

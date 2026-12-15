@@ -129,8 +129,12 @@ func journalArtifacts(journal *Journal, packageID string) []string {
 }
 
 // spec: docs/plans/upgrade-engine.md#Г7 — пакет roles-layout на снимке с
-// реестром ролей: раскладка приведена к матрице целевой версии, роли паков и
-// active/purpose живого файла перенесены, реестр снят, повтор — skip.
+// реестром ролей: раскладка приведена к матрице целевой версии, реестр снят,
+// повтор — skip, имена копий в журнале.
+// spec: docs/plans/upgrade-engine.md#решения (11, 18) — всё, что матрица несёт
+// к выпуску, входит в пакет; копии файлов вне git — предел отката. Роли паков
+// и active/purpose живого файла — одобренное отличие оператора, правило — в
+// «Разборе расхождений» тикета 07.
 func TestRolesLayoutSeedsTheMatrixOnTheProbe(t *testing.T) {
 	producer := layoutsProducer(t, "roles-layout")
 	consumer := buildProbe(t)
@@ -206,10 +210,14 @@ func TestRolesLayoutSeedsTheMatrixOnTheProbe(t *testing.T) {
 		}
 	}
 	// active и purpose — данные оператора: раскладка не переключается молча.
-	if !produced.Layouts[freshIndex].Active || produced.Layouts[freshIndex+1].Active {
-		t.Fatalf("active переключён: %#v", produced.Layouts)
+	// Снимок держит активной crisis, матрица — fresh: перенос виден по тому,
+	// что активной осталась crisis.
+	if produced.Layouts[freshIndex].Active || !produced.Layouts[freshIndex+1].Active {
+		t.Fatalf("active не перенесён: %#v", produced.Layouts)
 	}
-	if produced.Layouts[freshIndex+1].Purpose != "подписка заканчивается раньше периода" {
+	// purpose — свободный текст: двоеточие в нём не должно ломать YAML хоста.
+	const crisisPurpose = "подписка заканчивается: прямой DeepSeek уже off-peak"
+	if produced.Layouts[freshIndex+1].Purpose != crisisPurpose {
 		t.Fatalf("purpose раскладки crisis потерян: %q", produced.Layouts[freshIndex+1].Purpose)
 	}
 
@@ -244,7 +252,7 @@ func TestRolesLayoutSeedsTheMatrixOnTheProbe(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var layoutCopy string
+	var layoutCopy, registryCopy string
 	for _, path := range artifacts {
 		if !strings.HasPrefix(path, filepath.Join(dshHome, "state", "ontoship")) {
 			t.Fatalf("копия вне DSH_HOME/state/ontoship: %s", path)
@@ -252,13 +260,25 @@ func TestRolesLayoutSeedsTheMatrixOnTheProbe(t *testing.T) {
 		if strings.Contains(filepath.Base(path), "layouts.") {
 			layoutCopy = path
 		}
+		if strings.Contains(filepath.Base(path), ".config.toml.") {
+			registryCopy = path
+		}
 	}
-	if layoutCopy == "" {
-		t.Fatalf("копии раскладки нет в журнале: %v", artifacts)
+	if layoutCopy == "" || registryCopy == "" {
+		t.Fatalf("копии раскладки или реестра нет в журнале: %v", artifacts)
 	}
 	copied, err := os.ReadFile(layoutCopy)
 	if err != nil || string(copied) != string(old) {
 		t.Fatalf("копия раскладки не равна снимку до правки: %v", err)
+	}
+	registry, err := os.ReadFile(filepath.Join(repoRoot(t), "upgrade", "probe", "tree",
+		".agents", "config.toml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	copiedRegistry, err := os.ReadFile(registryCopy)
+	if err != nil || string(copiedRegistry) != string(registry) {
+		t.Fatalf("копия реестра не равна реестру до правки: %v", err)
 	}
 
 	// Повтор на целевом состоянии — no-op, пакет виден как skip в плане.
@@ -416,5 +436,55 @@ func TestRolesLayoutPackageVerifies(t *testing.T) {
 		if !strings.Contains(strings.Join(actions, "\n"), want) {
 			t.Fatalf("шаги = %#v, want %q", actions, want)
 		}
+	}
+}
+
+// spec: docs/plans/upgrade-engine.md#Г7 — предикат применимости: реестра нет,
+// но раскладка расходится с матрицей — пакет применяется и приводит её.
+func TestRolesLayoutAppliesWithoutRegistryWhenTheLayoutDiffers(t *testing.T) {
+	producer := layoutsProducer(t, "roles-layout")
+	consumer := buildProbe(t)
+	dshHome := t.TempDir()
+	t.Setenv("DSH_HOME", dshHome)
+	hostLayout := seedHostLayout(t, dshHome)
+	path := filepath.Join(consumer, ".agents", "config.toml")
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{{"add", "-A"}, {"commit", "-m", "без реестра ролей"}} {
+		if _, err := git(consumer, args...); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	code, planOut, stderr := runEngine(t, producer, "plan", "--consumer", consumer)
+	if code != exitOK {
+		t.Fatalf("plan exit = %d, stderr = %s", code, stderr)
+	}
+	if strings.Contains(planOut, "skip: roles-layout") {
+		t.Fatalf("plan = %q, want применимый пакет без реестра", planOut)
+	}
+	if !strings.Contains(planOut, "roles-layout: run ") {
+		t.Fatalf("plan = %q, want шаг пакета roles-layout", planOut)
+	}
+
+	code, stdout, stderr := applyWithBriefs(t, producer, consumer)
+	if code != exitOK {
+		t.Fatalf("exit = %d, stderr = %s, stdout = %s", code, stderr, stdout)
+	}
+	produced := readLayouts(t, hostLayout)
+	var names []string
+	for _, layout := range produced.Layouts {
+		names = append(names, layout.Name)
+	}
+	if strings.Join(names, ",") != "fresh,crisis" {
+		t.Fatalf("раскладки = %v, want fresh и crisis", names)
+	}
+	code, planOut, stderr = runEngine(t, producer, "plan", "--consumer", consumer)
+	if code != exitOK {
+		t.Fatalf("plan exit = %d, stderr = %s", code, stderr)
+	}
+	if !strings.Contains(planOut, "skip: roles-layout") {
+		t.Fatalf("plan после прогона = %q, want skip", planOut)
 	}
 }
