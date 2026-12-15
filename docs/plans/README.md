@@ -10,6 +10,7 @@ links:
 
 # Планы
 
+- [ask-question-readability.md](ask-question-readability.md)
 - [bundle-references.md](bundle-references.md)
 - [canon-section-in-bundles.md](canon-section-in-bundles.md)
 - [chairman-role.md](chairman-role.md)
