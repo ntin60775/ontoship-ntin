@@ -1,0 +1,21 @@
+### момент выпуска: тег v1.0.0 на tip main
+$ git rev-parse v1.0.0
+77d828b3cf3a39d925caec32c9b354ec2736063d
+$ git rev-parse HEAD
+77d828b3cf3a39d925caec32c9b354ec2736063d
+$ git rev-parse v1.0.0^{commit}
+77d828b3cf3a39d925caec32c9b354ec2736063d
+$ git tag -l v1.0.0
+v1.0.0
+$ git ls-remote --tags origin v1.0.0
+77d828b3cf3a39d925caec32c9b354ec2736063d	refs/tags/v1.0.0
+### регламент версий читается скиллом release и лежит в дереве
+docs/reference/versioning.md: exists
+---
+node_type: reference
+title: Регламент версий — SemVer, единица версии, реестр версий и гейт выпуска
+service: _platform
+status: active
+updated: 2026-12-15
+tags: [versioning, semver, release, ledger, upgrade]
+links:

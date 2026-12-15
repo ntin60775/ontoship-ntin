@@ -30,6 +30,7 @@
 | К10.2 | `10-evidence/tag.log` | тег `v1.0.0` на целевом коммите: `git rev-parse v1.0.0` равен `git rev-parse HEAD`, `git tag -l` видит тег, `ls-remote` показывает его; `release` читает `docs/reference/versioning.md` |
 | — | `10-evidence/base-check.log` | красная база `dae498a`: `verify --release` называет `пакет-сирота: example` и выходит с кодом 2 |
 | — | `10-evidence/suite.log` | `go test`, `go vet`, полный `pytest` — 1105 passed, `gitmark index` и `lint --strict` |
+| — | `10-evidence/tag-probe.log` | проба с дерева тега `v1.0.0`: `go test` и `go vet` зелёные, `pytest` — 1105 passed, `verify --release` — `verify: ok`, KB index/lint чисто |
 
 ## Разбор расхождений
 
@@ -38,10 +39,11 @@
   Фикстура перенесена в `upgrade/engine/testdata/example`; тесты движка и
   `test_upgrade_ledger.py` читают новый путь и больше не исключают
   `example` из проверки сирот. Запись `v1.0.0` не менялась.
-- **Порядок выпуска.** Тег ставится на tip `main` после merge и review;
-  `tag.log` снимается в этот момент с дерева тега, затем фиксируется в
-  тикете. До merge тега нет, поэтому артефакт К10.2 закрывается на
-  целевом коммите, а не в worktree.
+- **Порядок выпуска.** Тег `v1.0.0` поставлен на release-коммит
+  `77d828b` (tip `main` после merge и review); `tag.log` снят в этот
+  момент, `tag-probe.log` — прогон с дерева тега. Доказательства выпуска
+  добавлены следующим docs-коммитом: тег не переносится, спецификация
+  хранит доказательство отдельно от release-коммита.
 
 Панель: reviewer-spec → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-tests → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-code → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-kb → q38 (qwen-token-plan/qwen3.8-flash), xhigh.
 
