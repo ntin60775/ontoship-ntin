@@ -40,3 +40,5 @@
 - [20 — grilling: факт-чек перед план-гейтом не требует первоисточника](20-grilling-fact-check.md) — closed; метки: documentation, tests
 - [21 — critic: повтор первого прохода без нового подтверждения оператора](21-critic-first-pass-repeat.md) — closed; метки: documentation, tests
 - [22 — Справочники ship и pack не указывают блок «Форма ask-вопроса»](22-ask-form-reference-pointers.md) — open; метки: —
+- [23 — Сообщения оператору читаются с первого взгляда](23-operator-message-readability.md) — closed; метки: enhancement
+- [24 — Таймаут субагента: механический предел времени жизни](24-subagent-lifetime-timeout.md) — open; метки: enhancement, roles
