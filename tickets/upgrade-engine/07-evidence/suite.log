@@ -1,25 +1,25 @@
 ### контур 1: Go-тесты движка (единственный локальный контур, CI в репозитории нет)
-$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07/upgrade/engine && go vet ./... && go test -count=1 ./...
-ok  	ontoship/upgrade/engine	2.114s
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/upgrade/engine && go vet ./... && go test -count=1 ./...
+ok  	ontoship/upgrade/engine	2.162s
 exit=0
-$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07/upgrade/engine && gofmt -l . || true
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/upgrade/engine && gofmt -l . || true
 exit=0
 ### контур 2: тест пакета через бинарь (pytest)
-$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07 && python3 -m pytest tests/test_upgrade_roles_layout.py -q
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin && python3 -m pytest tests/test_upgrade_roles_layout.py -q
 ....                                                                     [100%]
-4 passed in 0.65s
+4 passed in 0.76s
 exit=0
 ### контур 2: весь pytest-набор
-$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07 && python3 -m pytest -q | tail -4
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin && python3 -m pytest -q | tail -4
 ........................................................................ [ 91%]
 ........................................................................ [ 98%]
 ....................                                                     [100%]
-1100 passed in 18.07s
+1100 passed in 17.81s
 exit=0
 ### гигиена KB: индекс и lint --strict
-$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07 && python3 .agents/skills/kb-search/gitmark.py index && python3 .agents/skills/kb-search/gitmark.py lint --strict
-✓ index: 80 файлов · 682 чанков · 186 ссылок · trigram=on → .gitmark/index.db
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin && python3 .agents/skills/kb-search/gitmark.py index && python3 .agents/skills/kb-search/gitmark.py lint --strict
+✓ index: 80 файлов · 683 чанков · 186 ссылок · trigram=on → .gitmark/index.db
 
-scope: 580 файлов исключено по 4 префиксам
+scope: 581 файлов исключено по 4 префиксам
 [32m✓ чисто[0m  (80 файлов · —)
 exit=0

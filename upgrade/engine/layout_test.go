@@ -395,6 +395,41 @@ func TestRolesLayoutSkipsWithoutRegistryAndEqualMatrix(t *testing.T) {
 	}
 }
 
+// spec: docs/plans/upgrade-engine.md#Г7 — набор ролей живой раскладки
+// сверяется в обе стороны: роль, которую несёт не каждая раскладка, —
+// стоп с названной причиной, а не потеря строки.
+func TestRolesLayoutStopsOnMixedRoleSet(t *testing.T) {
+	producer := layoutsProducer(t, "roles-layout")
+	consumer := buildProbe(t)
+	dshHome := t.TempDir()
+	t.Setenv("DSH_HOME", dshHome)
+	hostLayout := seedHostLayout(t, dshHome)
+	body, err := os.ReadFile(hostLayout)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const marker = "      reviewer-kontur-audit: cash-pro\n    purpose:"
+	if !strings.Contains(string(body), marker) {
+		t.Fatal("снимок не несёт роли пака в crisis")
+	}
+	mixed := strings.Replace(string(body), marker,
+		"      reviewer-kontur-audit: cash-pro\n      reviewer-kontur-extra: cash\n    purpose:", 1)
+	if err := os.WriteFile(hostLayout, []byte(mixed), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	code, _, stderr := applyWithBriefs(t, producer, consumer)
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d", code, exitStop)
+	}
+	if !strings.Contains(stderr, "набор ролей раскладок разный") {
+		t.Fatalf("stderr = %q, want the named role-set refusal", stderr)
+	}
+	if _, ok := readFile(t, consumer, ".agents/config.toml"); !ok {
+		t.Fatal("реестр снят, хотя переход остановлен")
+	}
+}
+
 // spec: docs/plans/upgrade-engine.md#Г7 — роль вне матрицы с маршрутом вне
 // матрицы — стоп с названной причиной, а не догадка о маршруте.
 func TestRolesLayoutStopsOnRoleWithForeignRoute(t *testing.T) {
