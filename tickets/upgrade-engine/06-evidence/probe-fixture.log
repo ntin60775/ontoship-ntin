@@ -7,12 +7,57 @@ $ bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrad
 exit=0
 $ diff -r --exclude=.git /tmp/ue06/probe-a /tmp/ue06/probe-b
 exit=0
-### три маркера снимка в коммите
-$ git -C /tmp/ue06/probe-a ls-files | grep -E 'continue.md|config.toml|legacy-unit.md'
+### три маркера снимка и контроль переноса карты
+$ git -C /tmp/ue06/probe-a ls-files | grep -E 'continue.md|config.toml|legacy-unit.md|stale-unit.md'
 .agents/config.toml
 docs/ops/continue.md
 docs/plans/legacy-unit.md
+docs/plans/stale-unit.md
 ### сборка отказывает на непустом каталоге
 $ bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t06/upgrade/probe/build.sh /tmp/ue06/probe-a
 build: каталог не пуст: /tmp/ue06/probe-a
 exit=1
+### DSH_HOME изолирован: архив уходит под него, а не в настоящий дом
+$ cd /tmp/ue06/p3 && DSH_HOME=/tmp/ue06/iso /tmp/ue06/upgrade apply --consumer /tmp/ue06/c3
+бриф:
+init: исполни скилл init в вызывающей сессии и продолжи прогон.
+1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin,
+spawn_batch_end и roles_check. Нет хотя бы одного — стоп с названной
+причиной «плагин dsh-ontoship не установлен в профиль <профиль>»; бандл
+плагина лежит в чекауте продюсера: plugins/dsh-ontoship.
+2) Покрытие ролей: вызови roles_check. Пробел покрытия или отказ
+ROLES_GAPS — стоп с названной причиной «непокрытые роли: <роли>,
+профиль <профиль>, раскладка <раскладка>».
+3) init: блок ontoship в AGENTS.md, пять строк .gitignore,
+issues/README.md.
+4) Поле layout печати .agents/ontoship.json — активная раскладка из
+roles_check.
+Затем: upgrade apply --resume.
+exit=4
+$ cd /tmp/ue06/p3 && DSH_HOME=/tmp/ue06/iso /tmp/ue06/upgrade apply --consumer /tmp/ue06/c3 --resume
+бриф:
+Перенос карты состояний: файл docs/ops/continue.md прочитай до удаления.
+1) unit:: план, который карта называет открытым, получает unit: open;
+   остальные планы юнитов — unit: done; поле status: страницы не меняется.
+2) Статус: влит <дата>: тикетам, где карта называет слияние, — строка
+   «Статус: влит <дата>» с датой из карты; hash не пишется.
+3) Фразы и контракты не переписывай: переносятся только состояния.
+Файл снимет следующий шаг пакета; затем upgrade apply --resume.
+
+exit=4
+$ cd /tmp/ue06/p3 && DSH_HOME=/tmp/ue06/iso /tmp/ue06/upgrade apply --consumer /tmp/ue06/c3 --resume
+archived docs/ops/continue.md -> /tmp/ue06/iso/state/ontoship/legacy-archive/continue/c3-2026-12-15/docs/ops/continue.md
+removed docs/ops/continue.md
+edited tickets/stale-unit/01-stale-step.md
+edited tickets/legacy-unit/01-legacy-step.md
+edited docs/plans/stale-unit.md
+edited docs/plans/open-unit.md
+edited docs/plans/legacy-unit.md
+edited docs/ops/README.md
+links: остатка ссылок на docs/ops/continue.md нет вне .agents (установленное ядро не сканируется)
+готово: v1.0.0
+exit=0
+$ find /tmp/ue06/iso -name continue.md -path '*legacy-archive*'
+/tmp/ue06/iso/state/ontoship/legacy-archive/continue/c3-2026-12-15/docs/ops/continue.md
+$ ls -d "${HOME:-/nonexistent}/.dsh/state/ontoship/legacy-archive/continue"/c3-* 2>/dev/null || echo 'в ~/.dsh записи c3 нет'
+в ~/.dsh записи c3 нет

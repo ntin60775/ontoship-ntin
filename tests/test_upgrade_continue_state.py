@@ -91,6 +91,20 @@ def _run(binary: Path, producer: Path, env: dict[str, str],
                           capture_output=True, text=True, encoding="utf-8")
 
 
+def _finish(binary: Path, producer: Path, env: dict[str, str],
+            consumer: Path,
+            first: subprocess.CompletedProcess | None = None) -> subprocess.CompletedProcess:
+    """Run apply the way the calling session does: every brief is resumed."""
+    result = first or _run(binary, producer, env, "apply",
+                           "--consumer", str(consumer))
+    for _ in range(9):
+        if result.returncode != 4:
+            return result
+        result = _run(binary, producer, env, "apply", "--consumer",
+                      str(consumer), "--resume")
+    raise AssertionError(f"briefs do not end: {result.stdout}")
+
+
 def test_continue_state_strips_the_state_file_on_the_probe(
         binary: Path, producer: Path, tmp_path: Path) -> None:
     """spec: docs/plans/upgrade-engine.md#Г7 — архив под DSH_HOME, файл снят, ссылки сняты, бриф поставки
@@ -101,9 +115,8 @@ def test_continue_state_strips_the_state_file_on_the_probe(
 
     fresh = _run(binary, producer, env, "apply", "--consumer", str(consumer))
     assert fresh.returncode == 4, (fresh.stdout, fresh.stderr)
-    resumed = _run(binary, producer, env, "apply", "--consumer", str(consumer),
-                   "--resume")
-    assert resumed.returncode == 0, (resumed.stdout, resumed.stderr)
+    done = _finish(binary, producer, env, consumer, first=fresh)
+    assert done.returncode == 0, (done.stdout, done.stderr)
 
     assert not (consumer / "docs" / "ops" / "continue.md").exists()
     stamp = datetime.date.today().isoformat()
@@ -135,11 +148,8 @@ def test_continue_state_skips_without_the_state_file(
     assert plan.returncode == 0, plan.stderr
     assert "skip: continue-state" in plan.stdout
 
-    fresh = _run(binary, producer, env, "apply", "--consumer", str(consumer))
-    assert fresh.returncode == 4, (fresh.stdout, fresh.stderr)
-    resumed = _run(binary, producer, env, "apply", "--consumer", str(consumer),
-                   "--resume")
-    assert resumed.returncode == 0, (resumed.stdout, resumed.stderr)
+    done = _finish(binary, producer, env, consumer)
+    assert done.returncode == 0, (done.stdout, done.stderr)
     assert not (home / "state").exists()
 
 

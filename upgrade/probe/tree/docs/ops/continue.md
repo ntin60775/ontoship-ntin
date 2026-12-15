@@ -26,9 +26,14 @@ links:
 **Открыт юнит `open-unit`** (`unit: open`): см.
 [open-unit](../plans/open-unit.md).
 
+**Юнит `stale-unit` закрыт 2026-11-10.** Тикет
+`tickets/stale-unit/01-stale-step.md` влит той же датой; файл плана и
+тикет отстали от карты — это контроль переноса состояний.
+
 ## Влитые тикеты
 
 - `tickets/legacy-unit/01-legacy-step.md` — Статус: влит 2026-11-02.
+- `tickets/stale-unit/01-stale-step.md` — Статус: влит 2026-11-10.
 
 ## Факты окружения
 

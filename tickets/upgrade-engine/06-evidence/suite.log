@@ -1,9 +1,9 @@
 $ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t06/upgrade/engine && go test -count=1 ./...
-ok  	ontoship/upgrade/engine	1.339s
+ok  	ontoship/upgrade/engine	2.546s
 exit=0
 $ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t06 && python3 -m pytest tests/test_upgrade_continue_state.py -q
 ...                                                                      [100%]
-3 passed in 0.44s
+3 passed in 0.67s
 exit=0
 $ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t06 && python3 -m pytest -q
 ........................................................................ [  6%]
@@ -22,5 +22,5 @@ $ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-
 ........................................................................ [ 91%]
 ........................................................................ [ 98%]
 ................                                                         [100%]
-1096 passed in 18.38s
+1096 passed in 26.81s
 exit=0

@@ -4,6 +4,17 @@ applies_when:
   - "test -f docs/ops/continue.md"
 on_inapplicable: skip
 steps:
+  - type: agent
+    agent: |
+      Перенос карты состояний: файл docs/ops/continue.md прочитай до удаления.
+      1) unit:: план, который карта называет открытым, получает unit: open;
+         остальные планы юнитов — unit: done; поле status: страницы не меняется.
+      2) Статус: влит <дата>: тикетам, где карта называет слияние, — строка
+         «Статус: влит <дата>» с датой из карты; hash не пишется.
+      3) Фразы и контракты не переписывай: переносятся только состояния.
+      Файл снимет следующий шаг пакета; затем upgrade apply --resume.
+    expect: "карта перенесена: unit: у планов и Статус: у тикетов по карте"
+    evidence: skills/deliver/SKILL.md
   - type: run
     run: bash "$UPGRADE_PRODUCER/upgrade/packages/continue-state/apply.sh" archive "$UPGRADE_CONSUMER"
     expect: файл состояния заархивирован под DSH_HOME и снят из проекта

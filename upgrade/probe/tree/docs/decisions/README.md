@@ -1,3 +1,3 @@
 # decisions — решения метода
 
-- [ontoship-core.md](ontoship-core.md) — канон метода (снимок старой эры).
+- [ontoship-core.md](ontoship-core.md) — канон метода (снимок прежней версии).

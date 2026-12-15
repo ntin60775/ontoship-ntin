@@ -12,10 +12,12 @@ upgrade: verify: package continue-state: open /tmp/ue06/base/upgrade/packages/co
 upgrade: verify: package continue-state: open /tmp/ue06/base/upgrade/packages/continue-state/manifest.yaml: no such file or directory
 exit=2
 ### красная проба: тест пакета на дереве базы (файл подложен)
-$ cd /tmp/ue06/base && python3 -m pytest tests/test_upgrade_continue_state.py -q 2>&1 | tail -5
+$ cd /tmp/ue06/base && (python3 -m pytest tests/test_upgrade_continue_state.py -q; echo pytest-exit=$?) 2>&1 | tail -7
+tests/test_upgrade_continue_state.py:160: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_upgrade_continue_state.py::test_continue_state_strips_the_state_file_on_the_probe
 FAILED tests/test_upgrade_continue_state.py::test_continue_state_skips_without_the_state_file
 FAILED tests/test_upgrade_continue_state.py::test_continue_state_package_verifies
-3 failed in 0.38s
+3 failed in 0.40s
+pytest-exit=1
 exit=0
