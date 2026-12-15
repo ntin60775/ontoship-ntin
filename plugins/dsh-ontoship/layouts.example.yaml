@@ -70,7 +70,7 @@ routes:
     peak: normal
   - name: cash-plan
     provider: qwen-token-plan-deepseek
-    model: deepseek-v4.1-flash-1017
+    model: deepseek-v4.1-flash-1214
     effort: max
     family: deepseek-flash
     peak: route
@@ -78,7 +78,7 @@ routes:
     peak_windows: [qwen-day-morning, qwen-day-midday, qwen-day-evening, qwen-day-weekend]
   - name: cash-plan-high
     provider: qwen-token-plan-deepseek
-    model: deepseek-v4.1-flash-1017
+    model: deepseek-v4.1-flash-1214
     effort: high
     family: deepseek-flash
     peak: route
@@ -86,7 +86,7 @@ routes:
     peak_windows: [qwen-day-morning, qwen-day-midday, qwen-day-evening, qwen-day-weekend]
   - name: ds-low
     provider: qwen-token-plan-deepseek
-    model: deepseek-v4.1-flash-1017
+    model: deepseek-v4.1-flash-1214
     effort: low
     family: deepseek-flash
     peak: route
