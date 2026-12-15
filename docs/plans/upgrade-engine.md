@@ -3,7 +3,7 @@ node_type: plan
 title: upgrade-engine — движок обновления со старых версий и регламент версий
 service: _platform
 status: active
-unit: open
+unit: done
 updated: 2026-12-15
 tags: [plan, upgrade, versioning, migration, engine, park, deliver]
 links:
