@@ -35,5 +35,5 @@
 - [15 — pytest в корне собирает `tests/` из `.agents/worktrees`](15-pytest-worktree-collection.md) — closed; метки: bug, tests
 - [16 — Миграция старых юнитов без спеки: cli-utf8, norm-fixes, team-profiles](16-old-unit-spec-migration.md) — open; метки: documentation, migration
 - [17 — Валидатор формата спеки: разделы, канонные имена, запрет дат](17-plan-format-validator.md) — open; метки: documentation, tests, migration
-- [18 — install.sh `--check` не видит сломанный pytest-конфиг потребителя](18-deploy-pytest-config-warning.md) — open; метки: deploy, tests
+- [18 — install.sh `--check` не видит сломанный pytest-конфиг потребителя](18-deploy-pytest-config-warning.md) — closed; метки: deploy, tests
 - [19 — Матрица маршрутов: документация описывает новую политику, код — старую](19-matrix-route-policy-gap.md) — open; метки: bug, documentation, roles

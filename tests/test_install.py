@@ -521,6 +521,84 @@ def test_check_warns_about_legacy_entries_without_deleting_them(project: Path) -
     assert tree(project) == before, "--check must not touch a legacy entry"
 
 
+def test_check_warns_about_broken_consumer_pytest_config(project: Path) -> None:
+    """Issue 18: explicit norecursedirs without .* or .agents enters .agents/worktrees."""
+    install = run(project)
+    assert install.returncode == 0, output(install)
+    config = project / "pytest.ini"
+    config.write_text("[pytest]\nnorecursedirs = vendor .scratch\n", encoding="utf-8")
+    before = tree(project)
+    result = run(project, "--check")
+    assert result.returncode == 0, output(result)
+    assert "check: ok" in result.stdout
+    text = output(result)
+    assert "warning: pytest.ini:2: norecursedirs = vendor .scratch" in text
+    assert ".agents/worktrees" in text
+    assert tree(project) == before, "--check must not touch the consumer pytest config"
+
+
+def test_pytest_config_warning_accepts_dot_exclusions_and_testpaths(project: Path) -> None:
+    """Issue 18: .*, .agents or testpaths — silence; dropping .* brings the warning back."""
+    install = run(project)
+    assert install.returncode == 0, output(install)
+    config = project / "pytest.ini"
+    config.write_text("[pytest]\nnorecursedirs = vendor .*\n", encoding="utf-8")
+    quiet = run(project, "--check")
+    assert quiet.returncode == 0, output(quiet)
+    assert "warning: pytest.ini" not in output(quiet)
+
+    config.write_text("[pytest]\nnorecursedirs = vendor .agents\n", encoding="utf-8")
+    quiet = run(project, "--check")
+    assert quiet.returncode == 0, output(quiet)
+    assert "warning: pytest.ini" not in output(quiet)
+
+    config.write_text(
+        "[pytest]\nnorecursedirs = vendor\ntestpaths = tests\n", encoding="utf-8")
+    quiet = run(project, "--check")
+    assert quiet.returncode == 0, output(quiet)
+    assert "warning: pytest.ini" not in output(quiet)
+
+    # Mutation: drop `.*` — the warning must come back.
+    config.write_text("[pytest]\nnorecursedirs = vendor\n", encoding="utf-8")
+    mutated = run(project, "--check")
+    assert mutated.returncode == 0, output(mutated)
+    assert "warning: pytest.ini:2: norecursedirs = vendor" in output(mutated)
+
+
+def test_check_warns_about_broken_pyproject_pytest_config(project: Path) -> None:
+    """Issue 18: pyproject is the fallback only when pytest.ini is absent."""
+    install = run(project)
+    assert install.returncode == 0, output(install)
+    pyproject = project / "pyproject.toml"
+    pyproject.write_text(
+        '[tool.pytest.ini_options]\nnorecursedirs = ["vendor", ".scratch"]\n',
+        encoding="utf-8")
+    result = run(project, "--check")
+    assert result.returncode == 0, output(result)
+    text = output(result)
+    assert "warning: pyproject.toml:2: norecursedirs" in text
+    assert ".agents/worktrees" in text
+
+    # pytest.ini exists and is safe: pytest ignores the pyproject options.
+    (project / "pytest.ini").write_text(
+        "[pytest]\nnorecursedirs = vendor .*\n", encoding="utf-8")
+    quiet = run(project, "--check")
+    assert quiet.returncode == 0, output(quiet)
+    assert "warning: pyproject.toml" not in output(quiet)
+
+
+def test_dry_run_warns_about_broken_pytest_config_without_writing(project: Path) -> None:
+    """Issue 18: the --dry-run preflight reports the broken config and writes nothing."""
+    (project / "pytest.ini").write_text(
+        "[pytest]\nnorecursedirs = vendor .scratch\n", encoding="utf-8")
+    before = tree(project)
+    result = run(project, "--dry-run")
+    assert result.returncode == 0, output(result)
+    assert "warning: pytest.ini:2: norecursedirs = vendor .scratch" in output(result)
+    assert "would link kb-search" in result.stdout
+    assert tree(project) == before
+
+
 def test_install_removes_legacy_symlinks_to_the_producer(
     project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

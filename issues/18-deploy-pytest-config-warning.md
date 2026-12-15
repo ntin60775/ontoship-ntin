@@ -1,6 +1,6 @@
 # Ишью 18 — install.sh `--check` не видит сломанный pytest-конфиг потребителя
 
-Статус: open
+Статус: closed
 Метки: deploy, tests
 Источник: юнит `pytest-corpus` (ишью 15), ship тикета 03
 Проекция: —

@@ -51,12 +51,14 @@ shared by zcode, DSH and Qoder.
              critic, onto-doc, pack, deliver
   --dry-run  print the planned links (or copies with --copy), the planned legacy
              removals, and run the same preflight checks without writing;
-             cannot be combined with --check
+             warn about a consumer pytest config whose norecursedirs drops
+             .* and .agents; cannot be combined with --check
   --copy     copy the skill directories instead (detached install)
   --check    verify the install and validate installed packs; read-only: warn about
-             legacy .dsh/.zcode/.qoder entries (symlinks and real copies) and
-             retired bundles (chain, migrate); exit 1 and name each missing or
-             drifted skill and each invalid pack
+             legacy .dsh/.zcode/.qoder entries (symlinks and real copies),
+             retired bundles (chain, migrate) and a consumer pytest config
+             whose norecursedirs drops .* and .agents; exit 1 and name each
+             missing or drifted skill and each invalid pack
   --pack <source>
              install a standards pack into <project>/.agents/packs/<name>; the
              source must pass the pack contract validator, the name comes from
@@ -159,7 +161,7 @@ if ((pack_requested)); then
     "$pack_source/manifest.json")
 fi
 
-for tool in basename cp date diff find ln mkdir readlink rm; do
+for tool in awk basename cp date diff find ln mkdir readlink rm; do
   command -v "$tool" >/dev/null 2>&1 || die "required tool not found: $tool"
 done
 
@@ -312,10 +314,166 @@ retired_warnings() {
   done
 }
 
+# The consumer's root pytest config decides whether the walk enters .agents:
+# an explicit norecursedirs replaces pytest's defaults, so without `.*` or
+# `.agents` a live .agents/worktrees entry breaks the root run with import
+# file mismatch. pytest.ini wins over pyproject.toml, hence the fallback only
+# when pytest.ini is absent. Report only: the consumer's config is untouched.
+pytest_config_warnings() {
+  local file mode
+  if [[ -f $project/pytest.ini ]]; then
+    file=$project/pytest.ini
+    mode=ini
+  elif [[ -f $project/pyproject.toml ]]; then
+    file=$project/pyproject.toml
+    mode=pyproject
+  else
+    return 0
+  fi
+  awk -v mode="$mode" -v name="${file##*/}" '
+    function trim(s) {
+      sub(/^[ \t]+/, "", s)
+      sub(/[ \t]+$/, "", s)
+      return s
+    }
+    function strip_comment(s,   i, c, q, out) {
+      out = ""
+      q = ""
+      for (i = 1; i <= length(s); i++) {
+        c = substr(s, i, 1)
+        if (q != "") {
+          out = out c
+          if (c == "\\" && q == "\"") { i++; out = out substr(s, i, 1); continue }
+          if (c == q) q = ""
+          continue
+        }
+        if (c == "\"" || c == "\047") { q = c; out = out c; continue }
+        if (c == "#") break
+        out = out c
+      }
+      return out
+    }
+    function bracket_delta(s,   i, c, q, d) {
+      d = 0
+      q = ""
+      for (i = 1; i <= length(s); i++) {
+        c = substr(s, i, 1)
+        if (q != "") {
+          if (c == "\\" && q == "\"") { i++; continue }
+          if (c == q) q = ""
+          continue
+        }
+        if (c == "\"" || c == "\047") { q = c; continue }
+        if (c == "[") d++
+        else if (c == "]") d--
+      }
+      return d
+    }
+    function has_content(s,   t) {
+      t = s
+      gsub(/["\[\],]/, "", t)
+      gsub("\047", "", t)
+      gsub(/[ \t\r\n]/, "", t)
+      return length(t) > 0
+    }
+    function has_exclusion(s,   t, n, i, arr) {
+      t = s
+      gsub(/["\[\],]/, " ", t)
+      gsub("\047", " ", t)
+      gsub(/[\r\n\t]/, " ", t)
+      n = split(t, arr, " ")
+      for (i = 1; i <= n; i++) {
+        if (arr[i] == ".*" || arr[i] == ".agents" || arr[i] == ".agents/") return 1
+      }
+      return 0
+    }
+    function store() {
+      k = trim(cur_key)
+      if (k == "norecursedirs") {
+        no_rec = 1
+        no_rec_line = cur_line
+        no_rec_val = cur_val
+      } else if (k == "testpaths" && has_content(cur_val)) {
+        testpaths = 1
+      }
+      cur_key = ""
+      cur_val = ""
+      collecting = 0
+      depth = 0
+    }
+    {
+      line = $0
+      if (mode == "ini") {
+        if (line ~ /^[ \t]*\[[^]]*\][ \t]*$/) {
+          if (cur_key != "") store()
+          inside = 0
+          sec = line
+          sub(/^[ \t]*\[/, "", sec)
+          sub(/\][ \t]*$/, "", sec)
+          if (trim(sec) == "pytest") inside = 1
+          next
+        }
+        if (!inside) next
+        if (line ~ /^[ \t]*$/) { if (cur_key != "") store(); next }
+        if (line ~ /^[ \t]*[#;]/) next
+        if (line ~ /^[ \t]+/ && cur_key != "") {
+          cur_val = cur_val "\n" line
+          next
+        }
+        if (line ~ /^[ \t]+/) next
+        if (cur_key != "") store()
+        eq = index(line, "=")
+        if (eq > 0) {
+          cur_key = substr(line, 1, eq - 1)
+          cur_line = NR
+          cur_val = substr(line, eq + 1)
+        }
+        next
+      }
+      clean = strip_comment(line)
+      if (collecting) {
+        cur_val = cur_val "\n" clean
+        depth += bracket_delta(clean)
+        if (depth <= 0) store()
+        next
+      }
+      if (clean ~ /^[ \t]*\[[^]]*\][ \t]*$/) {
+        inside = 0
+        sec = clean
+        sub(/^[ \t]*\[/, "", sec)
+        sub(/\][ \t]*$/, "", sec)
+        if (trim(sec) == "tool.pytest.ini_options") inside = 1
+        next
+      }
+      if (!inside) next
+      if (clean ~ /^[ \t]*$/) next
+      if (clean ~ /^[ \t]*[A-Za-z0-9_.-]+[ \t]*=/) {
+        eq = index(clean, "=")
+        cur_key = substr(clean, 1, eq - 1)
+        cur_line = NR
+        cur_val = substr(clean, eq + 1)
+        depth = bracket_delta(cur_val)
+        if (depth > 0) collecting = 1
+        else store()
+      }
+    }
+    END {
+      if (mode == "ini" && cur_key != "") store()
+      if (!no_rec || testpaths || has_exclusion(no_rec_val)) exit
+      shown = no_rec_val
+      gsub(/[ \t\r\n]+/, " ", shown)
+      sub(/^ /, "", shown)
+      sub(/ $/, "", shown)
+      printf "warning: %s:%d: norecursedirs = %s does not exclude .* or .agents — pytest walks .agents/worktrees, and a live worktree there fails the root run with import file mismatch\n", name, no_rec_line, shown
+    }
+  ' "$file" >&2
+}
+
 check() {
   local drift=0 pack_drift=0 name path entry reason
   legacy_warnings
   retired_warnings
+  pytest_config_warnings
   for name in "${SKILLS[@]}"; do
     path=$dest/$name
     if is_link_to "$path" "$REPO/skills/$name"; then
@@ -570,6 +728,9 @@ case $mode in
     check
     ;;
   link | copy)
+    if ((dry_run)); then
+      pytest_config_warnings
+    fi
     if ((pack_requested)); then
       preflight_pack
       if ((dry_run)); then
