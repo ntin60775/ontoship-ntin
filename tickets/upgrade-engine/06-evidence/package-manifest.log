@@ -1,0 +1,25 @@
+### К6.1: манифест continue-state — применимость, skip, ожидания и evidence
+$ cat /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t06/upgrade/packages/continue-state/manifest.yaml
+id: continue-state
+to: v1.0.0
+applies_when:
+  - "test -f docs/ops/continue.md"
+on_inapplicable: skip
+steps:
+  - type: run
+    run: bash "$UPGRADE_PRODUCER/upgrade/packages/continue-state/apply.sh" archive "$UPGRADE_CONSUMER"
+    expect: файл состояния заархивирован под DSH_HOME и снят из проекта
+    evidence: upgrade/packages/continue-state/apply.sh
+  - type: run
+    run: bash "$UPGRADE_PRODUCER/upgrade/packages/continue-state/apply.sh" links "$UPGRADE_CONSUMER"
+    expect: мёртвые ссылки на файл состояния сняты, остатка ссылок нет
+    evidence: upgrade/packages/continue-state/apply.sh
+### verify --package continue-state из чекаута продюсера
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t06 && /tmp/ue06/upgrade verify --package continue-state
+verify: ok
+exit=0
+### шаги скрипта: archive и links
+$ grep -nE '^(archive|links|main)\(\)' /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t06/upgrade/packages/continue-state/apply.sh
+23:archive() {
+42:links() {
+72:main() {

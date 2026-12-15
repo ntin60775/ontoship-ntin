@@ -1,0 +1,58 @@
+### К6.2: на снимке с файлом состояния прогон снимает файл и ссылки
+DSH_HOME=/tmp/ue06/home
+$ cd /tmp/ue06/p1 && /tmp/ue06/upgrade apply --consumer /tmp/ue06/c1
+бриф:
+init: исполни скилл init в вызывающей сессии и продолжи прогон.
+1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin,
+spawn_batch_end и roles_check. Нет хотя бы одного — стоп с названной
+причиной «плагин dsh-ontoship не установлен в профиль <профиль>»; бандл
+плагина лежит в чекауте продюсера: plugins/dsh-ontoship.
+2) Покрытие ролей: вызови roles_check. Пробел покрытия или отказ
+ROLES_GAPS — стоп с названной причиной «непокрытые роли: <роли>,
+профиль <профиль>, раскладка <раскладка>».
+3) init: блок ontoship в AGENTS.md, пять строк .gitignore,
+issues/README.md.
+4) Поле layout печати .agents/ontoship.json — активная раскладка из
+roles_check.
+Затем: upgrade apply --resume.
+exit=4
+$ cd /tmp/ue06/p1 && /tmp/ue06/upgrade apply --consumer /tmp/ue06/c1 --resume
+archived docs/ops/continue.md -> /tmp/ue06/home/state/ontoship/legacy-archive/continue/c1-2026-12-15/docs/ops/continue.md
+removed docs/ops/continue.md
+edited tickets/legacy-unit/01-legacy-step.md
+edited docs/plans/open-unit.md
+edited docs/plans/legacy-unit.md
+edited docs/ops/README.md
+links: остатка ссылок на docs/ops/continue.md нет
+готово: v1.0.0
+exit=0
+### файл ушёл, архив под DSH_HOME
+$ test -f /tmp/ue06/c1/docs/ops/continue.md
+exit=1
+$ find /tmp/ue06/home -type f
+/tmp/ue06/home/state/ontoship/legacy-archive/continue/c1-2026-12-15/docs/ops/continue.md
+### ссылки сняты, фразы остались
+$ git -C /tmp/ue06/c1 diff --stat HEAD~3..HEAD -- docs tickets AGENTS.md
+ docs/ops/README.md                    |  1 -
+ docs/ops/continue.md                  | 35 -----------------------------------
+ docs/plans/legacy-unit.md             |  3 +--
+ docs/plans/open-unit.md               |  4 ++--
+ tickets/legacy-unit/01-legacy-step.md |  2 +-
+ 5 files changed, 4 insertions(+), 41 deletions(-)
+$ grep -rn 'continue.md' /tmp/ue06/c1/docs /tmp/ue06/c1/tickets || true
+/tmp/ue06/c1/docs/decisions/ontoship-core.md:15:`docs/ops/continue.md` — его читает каждая сессия.
+/tmp/ue06/c1/docs/plans/legacy-unit.md:38:**02.11.2026.** Закрыли; карта состояний — `docs/ops/continue.md`.
+### журнал: пакет применён
+$ grep -A3 'continue-state' /tmp/ue06/c1/.agents/upgrade/journal.json | head -8
+      "id": "continue-state",
+      "verdict": "applicable"
+    }
+  ],
+--
+      "package": "continue-state",
+      "index": 1,
+      "type": "run",
+### повтор на целевом состоянии — no-op
+$ cd /tmp/ue06/p1 && /tmp/ue06/upgrade apply --consumer /tmp/ue06/c1
+no-op: потребитель уже на v1.0.0
+exit=0

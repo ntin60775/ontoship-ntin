@@ -1,0 +1,14 @@
+id: continue-state
+to: v1.0.0
+applies_when:
+  - "test -f docs/ops/continue.md"
+on_inapplicable: skip
+steps:
+  - type: run
+    run: bash "$UPGRADE_PRODUCER/upgrade/packages/continue-state/apply.sh" archive "$UPGRADE_CONSUMER"
+    expect: файл состояния заархивирован под DSH_HOME и снят из проекта
+    evidence: upgrade/packages/continue-state/apply.sh
+  - type: run
+    run: bash "$UPGRADE_PRODUCER/upgrade/packages/continue-state/apply.sh" links "$UPGRADE_CONSUMER"
+    expect: мёртвые ссылки на файл состояния сняты, остатка ссылок нет
+    evidence: upgrade/packages/continue-state/apply.sh

@@ -1,0 +1,21 @@
+### на базе тикета (05c19ac) пакета continue-state и снимка нет
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t06 && git ls-tree -r --name-only 05c19ac upgrade/packages
+upgrade/packages/example/evidence.txt
+upgrade/packages/example/manifest.yaml
+exit=0
+### каталога снимка в базе нет: пустой вывод
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t06 && git ls-tree -r --name-only 05c19ac upgrade/probe
+exit=0
+### красная проба: verify --package на дереве базы
+$ cd /tmp/ue06/base && /tmp/ue06/upgrade verify --package continue-state
+upgrade: verify: package continue-state: open /tmp/ue06/base/upgrade/packages/continue-state/manifest.yaml: no such file or directory
+upgrade: verify: package continue-state: open /tmp/ue06/base/upgrade/packages/continue-state/manifest.yaml: no such file or directory
+exit=2
+### красная проба: тест пакета на дереве базы (файл подложен)
+$ cd /tmp/ue06/base && python3 -m pytest tests/test_upgrade_continue_state.py -q 2>&1 | tail -5
+=========================== short test summary info ============================
+FAILED tests/test_upgrade_continue_state.py::test_continue_state_strips_the_state_file_on_the_probe
+FAILED tests/test_upgrade_continue_state.py::test_continue_state_skips_without_the_state_file
+FAILED tests/test_upgrade_continue_state.py::test_continue_state_package_verifies
+3 failed in 0.38s
+exit=0

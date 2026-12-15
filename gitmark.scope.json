@@ -2,6 +2,7 @@
   "exclude_prefixes": [
     "issues/",
     "tickets/",
-    "tests/model-bench/"
+    "tests/model-bench/",
+    "upgrade/"
   ]
 }

@@ -1,0 +1,18 @@
+### К6.3: сборка снимка дважды воспроизводит то же дерево
+$ bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t06/upgrade/probe/build.sh /tmp/ue06/probe-a
+/tmp/ue06/probe-a
+exit=0
+$ bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t06/upgrade/probe/build.sh /tmp/ue06/probe-b
+/tmp/ue06/probe-b
+exit=0
+$ diff -r --exclude=.git /tmp/ue06/probe-a /tmp/ue06/probe-b
+exit=0
+### три маркера снимка в коммите
+$ git -C /tmp/ue06/probe-a ls-files | grep -E 'continue.md|config.toml|legacy-unit.md'
+.agents/config.toml
+docs/ops/continue.md
+docs/plans/legacy-unit.md
+### сборка отказывает на непустом каталоге
+$ bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t06/upgrade/probe/build.sh /tmp/ue06/probe-a
+build: каталог не пуст: /tmp/ue06/probe-a
+exit=1
