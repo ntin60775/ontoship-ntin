@@ -6,11 +6,13 @@ on:
     paths:
       - "upgrade/engine/**"
       - "tools/planformat/**"
+      - "go.work"
       - ".github/workflows/go.yml"
   pull_request:
     paths:
       - "upgrade/engine/**"
       - "tools/planformat/**"
+      - "go.work"
       - ".github/workflows/go.yml"
   workflow_dispatch:
 

@@ -28,7 +28,7 @@ var excludedSpecs = map[string]bool{
 	"review-slices":        true,
 }
 
-var isoDate = regexp.MustCompile(`\b[0-9]{4}-[0-9]{2}-[0-9]{2}\b`)
+var isoDate = regexp.MustCompile(`\b[0-9]{4}-[0-9]{2}-[0-9]{2}(?:T[0-9]{2}:[0-9]{2}(?::[0-9]{2}(?:\.[0-9]+)?)?(?:Z|[+-][0-9]{2}:[0-9]{2})?)?\b`)
 
 const (
 	exitOK      = 0
@@ -165,17 +165,26 @@ func loadSpecs(project string) ([]specFile, error) {
 	return specs, nil
 }
 
-// parseHeadings collects level-2 headings outside fenced code blocks.
+// parseHeadings collects level-2 headings outside fenced code blocks. A
+// fence closes only with the same marker (``` or ~~~) that opened it.
 func parseHeadings(lines []string) []heading {
 	var headings []heading
-	inFence := false
+	fence := ""
 	for i, line := range lines {
 		trim := strings.TrimSpace(line)
-		if strings.HasPrefix(trim, "```") || strings.HasPrefix(trim, "~~~") {
-			inFence = !inFence
-			continue
-		}
-		if inFence {
+		if fence == "" {
+			if strings.HasPrefix(trim, "```") {
+				fence = "```"
+				continue
+			}
+			if strings.HasPrefix(trim, "~~~") {
+				fence = "~~~"
+				continue
+			}
+		} else {
+			if strings.HasPrefix(trim, fence) {
+				fence = ""
+			}
 			continue
 		}
 		if strings.HasPrefix(trim, "## ") {

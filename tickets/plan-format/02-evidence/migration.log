@@ -25,14 +25,14 @@ docs/plans/core-team-boundaries.md:1
 docs/plans/review-slices.md:1
 exit=0
 $ grep -n "core-kb.md#" docs/plans/kb-scope.md
-86:   [core-kb.md#критерии-готовности-4](core-kb.md) «≤ ~1300» меняется на измеренное
+86:   [core-kb.md#критерии-готовности-4](core-kb.md) «≤ ~1300» меняется на
 exit=0
 $ grep -rn "](#[^)]*готово" docs/plans/*.md
 exit=1
-$ git diff --stat -- docs/plans | tail -1
- 35 files changed, 656 insertions(+), 635 deletions(-)
+$ git diff --stat 7cfe7f5615ec4e512c8d92c21a000dd4abe3b535 -- docs/plans | tail -1
+ 35 files changed, 724 insertions(+), 685 deletions(-)
 exit=0
-$ git diff --name-only -- docs/plans/entry-and-continuity.md docs/plans/core-team-boundaries.md docs/plans/review-slices.md
+$ git diff --name-only 7cfe7f5615ec4e512c8d92c21a000dd4abe3b535 -- docs/plans/entry-and-continuity.md docs/plans/core-team-boundaries.md docs/plans/review-slices.md
 exit=0
-$ git diff --name-only -- docs/plans | grep -E "entry-and-continuity|core-team-boundaries|review-slices"
+$ git diff --name-only 7cfe7f5615ec4e512c8d92c21a000dd4abe3b535 -- docs/plans | grep -E "entry-and-continuity|core-team-boundaries|review-slices"
 exit=1

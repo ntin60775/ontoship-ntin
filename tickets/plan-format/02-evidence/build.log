@@ -1,13 +1,14 @@
+# К2.1 — модуль planformat, сборка и CI-пути
 $ go version
 go version go1.27.1 linux/amd64
 exit=0
 $ go build ./tools/planformat
 exit=0
 $ ls -l planformat
--rwxrwxr-x 1 prog7 prog7 3072126 дек 15 17:43 planformat
+-rwxrwxr-x 1 prog7 prog7 3071894 дек 15 18:41 planformat
 exit=0
 $ file planformat
-planformat: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, Go BuildID=Rf0lNWCusO_393N4R1uy/ZTe3o-ZILy0JeY7lBRor/SOA9_yAFzSoVTTXlBeC_/dO4J9C4V28U_66PyM2QH, BuildID[sha1]=60c19a1079ebcbb8a3bec2ec5042aff5692c1b43, with debug_info, not stripped
+planformat: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, Go BuildID=rGsy7yoBOTY8QPSBZKqN/QivEkoAdI1lsiKZY1V1j/OVeXun55DYhEa8f77AWc/uWf6TwEWtYKGAKGW0ZxK, BuildID[sha1]=7bc12bc7c7ceb04401521429e11f283b0283974f, with debug_info, not stripped
 exit=0
 $ ./planformat
 planformat: отказ: usage: planformat <check|migrate> <project>
@@ -18,10 +19,12 @@ exit=2
 $ (cd tools/planformat && go test ./...)
 ok  	ontoship/planformat	(cached)
 exit=0
-$ grep -n 'tools/planformat' .github/workflows/go.yml
+$ grep -n 'tools/planformat\|go.work' .github/workflows/go.yml
 8:      - "tools/planformat/**"
-13:      - "tools/planformat/**"
-37:        working-directory: tools/planformat
+9:      - "go.work"
+14:      - "tools/planformat/**"
+15:      - "go.work"
+39:        working-directory: tools/planformat
 exit=0
 $ grep -n '"build"' tests/test_plan_format.py
 54:        [_go(), "build", "-o", str(target), "."],

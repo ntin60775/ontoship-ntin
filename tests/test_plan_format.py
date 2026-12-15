@@ -193,6 +193,10 @@ def test_mutations_redden(planformat_binary: Path, tmp_path: Path):
         ("iso-date",
          lambda text: text.replace("Цель пробы.", "Цель пробы 2026-12-15.", 1),
          "ISO-дата в теле"),
+        ("iso-datetime",
+         lambda text: text.replace("Цель пробы.",
+                                   "Цель пробы 2026-12-15T10:00.", 1),
+         "ISO-дата в теле"),
     ]
     for name, mutate, expected in cases:
         root = tmp_path / name
@@ -253,6 +257,25 @@ def test_zero_corpus_refuses(planformat_binary: Path, tmp_path: Path):
     assert "нет проверяемых спек" in proc.stderr, proc.stderr
     assert "проверено 35" not in proc.stdout
     assert "чисто" not in proc.stdout
+
+
+def test_read_refusal_returns_code_2(planformat_binary: Path, tmp_path: Path):
+    """spec: docs/plans/plan-format.md#Г2 — отказ входа/чтения: нет
+    `docs/plans` или это не каталог — код 2 и названный отказ."""
+    missing = tmp_path / "missing"
+    missing.mkdir()
+    proc = _run(planformat_binary, missing, "check")
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert "отказ" in proc.stderr
+    assert "нет каталога docs/plans" in proc.stderr
+
+    not_dir = tmp_path / "not-dir"
+    (not_dir / "docs").mkdir(parents=True)
+    (not_dir / "docs" / "plans").write_text("not a directory\n", "utf-8")
+    proc = _run(planformat_binary, not_dir, "check")
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert "отказ" in proc.stderr
+    assert "не каталог" in proc.stderr
 
 
 def test_migrate_renames_and_is_idempotent(planformat_binary: Path,

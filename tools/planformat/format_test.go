@@ -43,12 +43,15 @@ updated: 2026-12-15
 | 1 | проба |
 `
 
+// spec: docs/plans/plan-format.md#Г2 — каноническая спека не даёт нарушений.
 func TestValidateAcceptsCanonicalSpec(t *testing.T) {
 	if got := validate(validSpec); len(got) != 0 {
 		t.Fatalf("validate(validSpec) = %v, want no violations", got)
 	}
 }
 
+// spec: docs/plans/plan-format.md#Г2 — раздел, порядок, имя и ISO-даты,
+// включая суффикс T, дают нарушения.
 func TestValidateReportsSectionOrderNameAndDate(t *testing.T) {
 	missing := strings.Replace(validSpec, "\n## Рамки\n\n- Рамка.\n", "", 1)
 	if got := validate(missing); !hasViolation(got, "нет обязательного раздела «Рамки»") {
@@ -68,10 +71,28 @@ func TestValidateReportsSectionOrderNameAndDate(t *testing.T) {
 		t.Fatalf("name: got %v", got)
 	}
 
-	dated := strings.Replace(validSpec, "Цель пробы.", "Цель пробы 2026-12-15.",
-		1)
-	if got := validate(dated); !hasViolation(got, "ISO-дата в теле") {
-		t.Fatalf("date: got %v", got)
+	for _, date := range []string{"2026-12-15", "2026-12-15T10:00"} {
+		dated := strings.Replace(validSpec, "Цель пробы.",
+			"Цель пробы "+date+".", 1)
+		if got := validate(dated); !hasViolation(got, "ISO-дата в теле") {
+			t.Fatalf("date %q: got %v", date, got)
+		}
+	}
+}
+
+// spec: docs/plans/plan-format.md#Г2 — заголовок внутри ограждения не
+// читается; смешанные ```/~~~ не закрывают чужое ограждение.
+func TestParseHeadingsRespectsMixedFences(t *testing.T) {
+	cases := []string{
+		"~~~text\n```\n## Готово\n```\n~~~",
+		"```text\n~~~\n## Готово\n~~~\n```",
+	}
+	for _, block := range cases {
+		spec := strings.Replace(validSpec, "## Контекст\n\n- Контекст.\n",
+			"## Контекст\n\n"+block+"\n\n- Контекст.\n", 1)
+		if got := validate(spec); len(got) != 0 {
+			t.Fatalf("fenced heading leaked for %q: %v", block, got)
+		}
 	}
 }
 
@@ -84,6 +105,20 @@ func hasViolation(got []violation, needle string) bool {
 	return false
 }
 
+// independentHeadings extracts level-2 headings with the test's own
+// parsing, so the expected order is not computed by the code under test.
+func independentHeadings(text string) []string {
+	var names []string
+	for _, line := range strings.Split(text, "\n") {
+		if strings.HasPrefix(line, "## ") {
+			names = append(names, strings.TrimSpace(strings.TrimPrefix(line, "## ")))
+		}
+	}
+	return names
+}
+
+// spec: docs/plans/plan-format.md#Г3 — переименование, перенос и добавление
+// «Решений» идемпотентны; порядок проверяется независимым извлечением.
 func TestMigrateTextRenamesMovesAddsAndIsIdempotent(t *testing.T) {
 	old := `---
 node_type: plan
@@ -125,11 +160,12 @@ status: active
 	if !strings.Contains(first, "## Критерии готовности") {
 		t.Fatalf("canonical heading missing: %s", first)
 	}
-	lines, _ := splitLines(first)
-	headings := parseHeadings(lines)
-	last := headings[len(headings)-1]
-	if last.name != "Решения" {
-		t.Fatalf("last heading = %q, want Решения", last.name)
+	want := []string{
+		"Цель", "Критерии готовности", "Рамки",
+		"Ограничения", "Контекст", "Решения",
+	}
+	if got := independentHeadings(first); strings.Join(got, ",") != strings.Join(want, ",") {
+		t.Fatalf("headings = %v, want %v", got, want)
 	}
 	if second := migrateText(first); second != first {
 		t.Fatalf("migrateText is not idempotent:\n--- first ---\n%s\n--- second ---\n%s",
@@ -159,6 +195,8 @@ func writeSpec(t *testing.T, root, name, body string) string {
 	return path
 }
 
+// spec: docs/plans/plan-format.md#Г2 — исключения и счётчики check.
+// spec: docs/plans/plan-format.md#Г3 — migrate не трогает исключённые и фикстуры.
 func TestRunCheckAndMigrateHonorExclusionsAndCounts(t *testing.T) {
 	root := t.TempDir()
 	writeSpec(t, root, "README.md", "# Plans\n")
@@ -209,6 +247,7 @@ status: active
 	}
 }
 
+// spec: docs/plans/plan-format.md#Г2 — нулевая выборка даёт код 2.
 func TestRunRefusesZeroCorpus(t *testing.T) {
 	root := t.TempDir()
 	writeSpec(t, root, "README.md", "# Plans\n")
@@ -224,8 +263,8 @@ status: active
 	writeSpec(t, root, "entry-and-continuity.md", old)
 
 	var out, errBuf bytes.Buffer
-	if code := run([]string{"check", root}, &out, &errBuf); code != exitRefuse {
-		t.Fatalf("check zero corpus: code %d, want %d", code, exitRefuse)
+	if code := run([]string{"check", root}, &out, &errBuf); code != 2 {
+		t.Fatalf("check zero corpus: code %d, want 2", code)
 	}
 	if !strings.Contains(errBuf.String(), "нет проверяемых спек") {
 		t.Fatalf("refusal message = %q", errBuf.String())

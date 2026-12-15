@@ -4,7 +4,7 @@ title: План-гейт ask-проходом и ограда молчания
 service: _platform
 status: active
 unit: done
-updated: 2026-12-08
+updated: 2026-12-15
 tags: [skills, grilling, plan-gate, ask-tool, contract-tests]
 links:
   relates_to:
@@ -138,3 +138,10 @@ links:
   рамки без противоречия с записью пробы.
 
 ## Решения
+
+- Носитель формы гейта — только скилл `skills/grilling/SKILL.md` (решение
+  оператора, ask).
+- Нарезка — один тикет «форма гейта + ограда + контрактные пробы» (решение
+  оператора, ask).
+- Оградка памяти проекта 1c-zcode исполнена вне юнита, решение оператора —
+  в срез не входит.

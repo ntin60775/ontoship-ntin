@@ -4,7 +4,7 @@ title: deliver — поставка и обновление ядра в прое
 service: _platform
 status: active
 unit: done
-updated: 2026-12-08
+updated: 2026-12-15
 tags: [plan, deliver, install, update, routing, consumer-registry, rollout]
 links:
   part_of: [README.md]
@@ -194,7 +194,7 @@ links:
 - Живой GUI оператора не перезапускается; пробы маршрутизации —
   изолированный хост (копия профиля без team/stack-строк), уборка
   runtime/credential после пробы обязательна и доказывается записью
-  (Критерии готовности 4, паттерн ctb04).
+  («Критерии готовности» 4, паттерн ctb04).
 - Link-проба несёт поколение клона на момент установки: sha и путь
   link-дерева фиксированы в install-логе; после любой правки дерева
   проба недействительна, check перезапускается; дрейф поколения

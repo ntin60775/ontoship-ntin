@@ -4,7 +4,7 @@ title: kb-scope — настраиваемый корпус KB в движке G
 service: _platform
 status: active
 unit: done
-updated: 2026-12-08
+updated: 2026-12-15
 tags: [engine, gitmark, lint, corpus, scope, i4, i5]
 links:
   relates_to: [core-kb.md, ../decisions/ontoship-core.md]
@@ -83,11 +83,10 @@ links:
    `skills/kb-search/SKILL.md`; `skills/kb-curate/SKILL.md` ссылается на него без
    пересказа; `docs/ontology.md` и его копия `skills/kb-curate/ontology.md` не
    правятся (I4 и I5 остаются текущими текстами); в
-   [core-kb.md#критерии-готовности-4](core-kb.md) «≤ ~1300» меняется на измеренное
-   «≤ ~1450» решением 14. — носитель: контрактный тест скилла сверяет
-   якоря текста,
-   I8 (twin-проверка онтологии) проходит, `git diff` не затрагивает онтологию —
-   проверяется в критерии тикета.
+   [core-kb.md#критерии-готовности-4](core-kb.md) «≤ ~1300» меняется на
+   измеренное «≤ ~1450» решением 14. — носитель: контрактный тест скилла
+   сверяет якоря текста, I8 (twin-проверка онтологии) проходит,
+   `git diff` не затрагивает онтологию — проверяется в критерии тикета.
 
 ## Рамки
 
@@ -154,10 +153,11 @@ $ python3 .agents/skills/kb-search/gitmark.py lint docs/README.md | tail -1
 
 Контракт сужения путей несёт страж `tests/test_lint_paths.py`
 (`test_selection_narrows_only_per_file_checks`) и докстринги `cmd_lint` и
-`_lint_global` в движке; в тексте [core-kb.md](core-kb.md) «Критерии готовности» 3 этой нормы
-нет — названный пробел: durable-текст контракта в KB отсутствует, носитель —
-тест. Выход `lint` — `✓ чисто`/счётчики, `1` при ERR под `--strict`,
-`2` — отказ использования; у `lint` нет `--json` (парсер `lp` в `main`,
+`_lint_global` в движке; в тексте [core-kb.md](core-kb.md)
+«Критерии готовности» 3 этой нормы нет — названный пробел:
+durable-текст контракта в KB отсутствует, носитель — тест. Выход `lint` —
+`✓ чисто`/счётчики, `1` при ERR под `--strict`, `2` — отказ
+использования; у `lint` нет `--json` (парсер `lp` в `main`,
 [gitmark.py](../../skills/kb-search/gitmark.py)). Собственный `lint --strict`
 этого репозитория чист (exit 0, 107 файлов на перездмере).
 
