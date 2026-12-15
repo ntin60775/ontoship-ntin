@@ -142,7 +142,11 @@ PANEL_INTRO_ANCHORS = (
     # list for every role.
     "у каждой роли своя область",
     "раздел «Область» роли",
-    "унифицированного набора «дифф плюс тикет, спека, лог» нет",
+    # panel-routes 2026-12-15: the run roster names the route and effort of
+    # every role that started; the panel report and the ticket file carry it,
+    # otherwise runs cannot be compared on history.
+    "Строка прогона называет маршрут и уровень каждой стартовавшей",
+    "пишется в файл тикета как `Панель: …`",
 )
 
 ONTODOC_CARRIERS = (
