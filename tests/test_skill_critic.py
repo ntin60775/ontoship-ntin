@@ -17,7 +17,7 @@ spec: docs/plans/delegation-presets.md#Г2 —
       мёртвый маршрут выбивает проекцию, кворум двух живых проекций
 invariant: docs/decisions/ontoship-core.md#одно правило качества —
       the contract check can fail
-invariant: docs/plans/harness-agnostic.md#готово — skill texts name no
+invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no
       harness root
 """
 from __future__ import annotations
@@ -85,7 +85,7 @@ FIRST_PASS_PHRASES = (
     "написал свой, бери его",
     "читаются живьём по путям проекта",
     "названный пробел",
-    "каждый пункт «Готово»",
+    "каждый пункт «Критерии готовности»",
     "«Решений», «Рамок» и «Ограничений»",
     "сверяется с корпусом",
     "Нарушение инварианта — P1 по определению",
@@ -126,12 +126,12 @@ FIRST_PASS_PHRASES = (
 # name or a returned «all eight are mandatory» rule reddens the contract.
 LENSES = (
     ("покрытие",
-     "у каждого обещания цели и рамок есть пункт «Готово» с критерием"),
+     "у каждого обещания цели и рамок есть пункт «Критерии готовности» с критерием"),
     ("зависимости",
      "ни один пункт не требует результата более позднего; блокирующие "
      "рёбра нарезки выразимы"),
     ("доказательства",
-     "у каждого «Готово» назван носитель доказательства и его цена"),
+     "у каждого пункта «Критерии готовности» назван носитель доказательства и его цена"),
     ("полномочия",
      "спека не принимает решений, принадлежащих оператору: канон, "
      "публичный API, данные, безопасность, деньги"),
@@ -154,7 +154,8 @@ FOCUS_PHRASES = (
     "минимум четыре",
     "каждый пропуск — с причиной в отчёт гейта",
     "генерирует по брифу на каждую объявленную проекцию",
-    "чек-лист: покрытость «Готово», связность, рёбра, демо-пути, честность "
+    "чек-лист: покрытость раздела «Критерии готовности», связность, рёбра, "
+    "демо-пути, честность "
     "критериев, цена доказательства",
     *LENS_PHRASES,
     "Каждый бриф — весь спек целиком и одна проекция",
@@ -1052,7 +1053,7 @@ def test_every_scoped_phrase_has_a_failing_probe(label: str, heading: str,
 
 
 def test_no_forbidden_harness_root():
-    """invariant: docs/plans/harness-agnostic.md#готово — no harness-specific
+    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific
     skill root in skill texts."""
     text = SKILL.read_text("utf-8")
     for root in (".dsh", ".zcode", ".qoder"):

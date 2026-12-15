@@ -26,7 +26,7 @@ spec: docs/plans/delegation-roles.md#Г5 — «Готово» Г5: блок «В
       несёт правило делегирования, мутация «маршрут выбираешь сам» краснит
 invariant: docs/plans/workflow-skills.md#ограничения — no registry, provenance,
       Reel or acceptance chord
-invariant: docs/plans/harness-agnostic.md#готово — no harness root named
+invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness root named
 """
 from __future__ import annotations
 
@@ -902,7 +902,7 @@ def test_zcode_purge_contract_can_fail():
 
 
 def test_registry_wording_contract_can_fail():
-    """invariant: docs/plans/review-loose-ends.md#готово — the old review
+    """invariant: docs/plans/review-loose-ends.md#критерии-готовности — the old review
     registry phrase does not return, even across a line break."""
     text = SKILL.read_text("utf-8")
     assert _contract_errors(text) == []
@@ -959,7 +959,7 @@ def test_role_count_contract_can_fail():
 
 
 def test_repo_managed_block_matches_the_init_block():
-    """invariant: docs/plans/harness-agnostic.md#готово (п. 6) — собственный
+    """invariant: docs/plans/harness-agnostic.md#критерии-готовности (п. 6) — собственный
     блок репозитория равен DSH-шаблону init."""
     agents = (REPO / "AGENTS.md").read_text("utf-8")
     match = re.search(

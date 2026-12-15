@@ -27,7 +27,7 @@ spec: docs/plans/dry-contract.md#Г1 — Г1: выход grilling — спека
 контрактная зона и зона записей «Решения»; хроника не пишется, даты
 решений — git
 invariant: docs/decisions/ontoship-core.md#три фазы — the agent never answers for the operator
-invariant: docs/plans/harness-agnostic.md#готово — skill texts name no harness root
+invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
 """
 from __future__ import annotations
 
@@ -48,7 +48,7 @@ REQUIRED_PHRASES = (
     "сломал скилл",
     "молчание оператора — не согласие",
     "docs/plans/<slug>.md",
-    "цель, готово, рамки, ограничения, контекст",
+    "цель, критерии готовности, рамки, ограничения, контекст",
     "план-гейт",
     "один вопрос на тикет",
     "ask-инструмент хоста",
@@ -126,7 +126,7 @@ RETIRED_CRITIC_PHRASE = "критик после нарезки"
 GENRE_PHRASES = (
     "жанр спеки",
     "контрактная зона",
-    "цель, готово, рамки, ограничения, контекст",
+    "цель, критерии готовности, рамки, ограничения, контекст",
     "зона записей «решения»",
     "номер/решение/кто",
     "хроника не пишется",
@@ -301,7 +301,7 @@ def test_skill_carries_the_interview_mechanism():
     for phrase in ("дерево дизайна", "фронтир", "рекомендованный ответ",
                    "ask-инструмент хоста",
                    "docs/plans/<slug>.md",
-                   "цель, готово, рамки, ограничения, контекст",
+                   "цель, критерии готовности, рамки, ограничения, контекст",
                    "план-гейт"):
         assert phrase in lowered, f"the mechanism phrase {phrase!r} is missing"
 
@@ -481,7 +481,7 @@ def test_proofread_contract_can_fail():
 
 @pytest.mark.parametrize("root", (".dsh", ".zcode", ".qoder"))
 def test_skill_names_no_harness_root(root: str):
-    """invariant: docs/plans/harness-agnostic.md#готово — no harness-specific skill root in skill texts."""
+    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific skill root in skill texts."""
     text = SKILL.read_text("utf-8")
     assert root not in text
     leaked = text + f"\nInstall into {root}/skills instead.\n"

@@ -75,3 +75,50 @@
 | К1.5 | Г1 | `tickets/plan-format/01-evidence/engine-cap.log` | `pytest tests/test_engine.py::test_engine_cap_reads_both_section_names` | предел движка читается из пункта Г4 под обоими заголовками, число то же; на базовом коммите проба красная |
 | К1.6 | Г1 | `tickets/plan-format/01-evidence/locators.log` | `probe tickets/plan-format/01-evidence/locators.log` | живые `#готово` в скиллах и живых маркерах тестов переведены на `#критерии-готовности`; в `kb-dry-contract`, `upgrade/probe`, deprecated runbook и трёх исключённых спеках `#готово` остались |
 | К1.7 | Г1 | `tickets/plan-format/01-evidence/anchors.log` | `pytest tests/test_canon_sync.py::test_anchor_in_every_carrier` | якорные наборы канона и зеркала обновлены вместе с текстом носителей, паритет зелёный, якорь `Г-ID` не тронут |
+
+## Доказательства
+
+База среза: `e0a28bbbb97c6096952b12f336b52f9c064eb33a`; работа — в ветке
+`pf01-section-name`.
+
+**Красная база.** `tickets/plan-format/01-evidence/red-base.log`: на копии
+базового дерева с новыми пробами (старые парсеры) четыре пробы из
+демо-пути красные: валидатор критериев не находит Г-ID под «Критерии
+готовности» (`нет пунктов «Готово» с ID Г<n>`), трассировка — `no «Готово»
+section`, скан живых секций теряет норму `the live text lost the route
+stop`, предел движка — `TypeError: _engine_cap() takes 0 positional
+arguments`. Там же красная дополнительная проба assertion-diff: новый
+заголовок не даёт единиц. Пять проб зелёные после среза: `parsers.log`,
+`traceability.log`, `review-roles.log`, `engine-cap.log`,
+`assertion-diff.log`.
+
+**Полный контур.** `tickets/plan-format/01-evidence/full-pytest.log` —
+`1129 passed`, `exit=0`; `kb-lint.log` — `lint --strict` чисто, `exit=0`.
+`anchors.log` — `test_anchor_in_every_carrier`: `83 passed`.
+
+**Наблюдения носителей.** `carriers.log` — каждый живой носитель несёт
+«критерии готовности» (канон 3, онтология 1, копия онтологии 1,
+text-style 1, скиллы grilling 3, critic 4, ship 1, method-phases 3,
+to-tickets 2; `## Готово` — 0 в каждом), три исключённые спеки и старые
+фикстуры сохраняют `## Готово`. `locators.log` — живые `#готово` в скиллах
+и тестах переведены на `#критерии-готовности`; старые фикстуры и маркеры
+исключённых спек сохранены. Литерала `#готово` в `kb-dry-contract`,
+deprecated runbook и трёх исключённых спеках не было и до среза — у них
+сохранены старые имена «Готово»; локаторы `#готово` на месте в
+`upgrade/probe` и фикстурах. Тела проверяемых спек (`kb-scope.md`,
+`plan-format.md`) не трогались: их заголовки и локаторы — тикет 02.
+
+**Границы среза.** Заголовки `docs/plans/**` не менялись. Старый пакет
+`kb-dry-contract`, снимок `upgrade/probe`, deprecated runbook и три
+исключённые спеки не менялись. `Г-ID` и якоря `#Г<n>` не тронуты.
+
+**Панель.** Один прогон, четыре роли, пустых областей нет; находки панели
+P1/P2 отсутствуют, P3 закрыты в проходе: хеш базы в тикете и логах,
+подсчёт фикстур в `carriers.log` (включая `test_review_roles.py`),
+трассировка `plan-format#Г1` у расширенной пробы трассировки, независимое
+ожидание в пробе assertion-diff, `updated` у `docs/ontology.md` и
+`docs/reference/text-style.md`. Дополнительная проба assertion-diff вне
+списка четырёх проб названа в доказательствах как проверка G1
+«assertion-diff узнаёт оба имени».
+
+Панель: reviewer-spec → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-tests → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-code → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-kb → q38 (qwen-token-plan/qwen3.8-flash), xhigh.

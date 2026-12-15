@@ -350,7 +350,7 @@ def test_process_state_in_gotovo_reds(tmp_path: Path):
     result = _run(_args(unit, "--check"))
     assert result.returncode == 1, result.stdout
     report = _report(unit, "--check")
-    assert "дата в пункте «Готово»: 2026-12-08" in report
+    assert "дата в пункте «Критерии готовности»: 2026-12-08" in report
     assert "процессное состояние" not in report
 
     zero = tmp_path / "proof-zero"
@@ -411,6 +411,24 @@ def test_output_is_utf8_in_the_c_locale(tmp_path: Path):
     assert "нарушений нет" in result.stdout
 
 
+def test_criteria_validator_accepts_both_section_names(tmp_path: Path):
+    """spec: docs/plans/plan-format.md#Г1 — Г1: имя проверяемой спеки —
+    «Критерии готовности»; парсер критериев узнаёт оба имени, старые
+    фикстуры сохраняют «Готово»."""
+    for name, heading in (("old", "## Готово"),
+                          ("new", "## Критерии готовности")):
+        root = tmp_path / name
+        root.mkdir()
+        unit = _unit(root)
+        spec_text = unit["spec"].read_text("utf-8")
+        assert "## Готово" in spec_text
+        unit["spec"].write_text(spec_text.replace("## Готово", heading, 1),
+                                "utf-8")
+        result = _run(_args(unit, "--check"))
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert "нет пунктов" not in result.stdout
+
+
 def test_spec_item_without_id_reddens_form(tmp_path: Path):
     """spec: docs/plans/formal-convergence.md#Г4 — Г4: пункт «Готово» без
     ID не выпадает молча, а даёт нарушение формы; упоминание Г<n> в
@@ -422,7 +440,7 @@ def test_spec_item_without_id_reddens_form(tmp_path: Path):
     assert result.returncode == 1
     report = _report(unit, "--check")
     assert "| форма |" in report
-    assert "пункт «Готово» без ID" in report
+    assert "пункт «Критерии готовности» без ID" in report
 
 
 def test_foreign_slug_artifact_reddens_artifact(tmp_path: Path):

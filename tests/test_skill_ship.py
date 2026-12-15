@@ -59,7 +59,7 @@ spec: docs/plans/canon-section-in-bundles.md#Г2 — шапка ship назыв�
 spec: docs/plans/delegation-roles.md#Г5 — «Готово» Г5: правило
 делегирования в ship; подмена «маршрут выбираешь сам» краснит
 invariant: docs/decisions/ontoship-core.md#три фазы — one review pass, no convergence loop
-invariant: docs/plans/harness-agnostic.md#готово — skill texts name no harness root
+invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
 """
 from __future__ import annotations
 
@@ -895,7 +895,7 @@ def test_skill_anchors_to_the_bundle_section():
 
 @pytest.mark.parametrize("root", (".dsh", ".zcode", ".qoder"))
 def test_skill_names_no_harness_root(root: str):
-    """invariant: docs/plans/harness-agnostic.md#готово — no harness-specific skill root in skill texts."""
+    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific skill root in skill texts."""
     text = SKILL.read_text("utf-8")
     assert root not in text
     leaked = text + f"\nInstall into {root}/skills instead.\n"
@@ -1296,7 +1296,7 @@ def test_panel_aggregate_is_dry_and_verdict_stays_with_role():
 
 
 def test_verdict_is_the_role_output():
-    """invariant: docs/plans/review-output.md#готово — вердикт остаётся
+    """invariant: docs/plans/review-output.md#критерии-готовности — вердикт остаётся
     выходом роли; игла «вердикт» зелёная на базе, удаление всех вхождений
     красит контракт."""
     text = SKILL.read_text("utf-8")
@@ -1642,7 +1642,7 @@ EXECUTOR_INPUT_ANCHORS = (
     "контракт входа по ролям",
     "каждый работник получает свой контекст",
     "тикет с демо-путём, критериями приёмки и блокирующими рёбрами",
-    "пункты «готово» спеки `docs/plans/<slug>.md` по ссылкам",
+    "пункты «критерии готовности» спеки `docs/plans/<slug>.md` по ссылкам",
     "критериев (к→г)",
     "«рамки» и «ограничения» дословно",
     "инвариант-источник критерия",
