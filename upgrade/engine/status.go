@@ -36,7 +36,7 @@ func buildStatus(root, consumer string) (statusReport, error) {
 	}
 	if stamp != nil {
 		report.Version = stamp.Version
-		report.VersionKnown = stamp.Version != ""
+		report.VersionKnown = parseStampVersion(stamp.Version).known
 		report.Supply = fmt.Sprintf("канал %s, раскладка %s", stamp.Channel, stamp.Layout)
 	}
 	ledger, err := ReadLedger(root)

@@ -186,3 +186,34 @@ func TestStatusCountsExtraInstalledSkillAsDrift(t *testing.T) {
 		t.Fatalf("drift = %#v, want the extra skill only", report.DriftSkills)
 	}
 }
+
+// spec: docs/plans/upgrade-engine.md#Г5 — дрейф — байтовое расхождение
+// установленного ядра с каноном целевой версии: лишний файл внутри скилла
+// тоже расхождение, не только лишний каталог.
+func TestStatusCountsExtraFileInsideSkillAsDrift(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+	})
+	consumer := buildConsumer(t)
+	installed := filepath.Join(consumer, ".agents", "skills", "demo")
+	if err := os.MkdirAll(installed, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(installed, "SKILL.md"), []byte("# demo\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(installed, "EXTRA.md"), []byte("local\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeStamp(consumer, validStamp("v1.0.0")); err != nil {
+		t.Fatal(err)
+	}
+	report, err := buildStatus(producer, consumer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(report.DriftSkills) != 1 || report.DriftSkills[0] != "demo" {
+		t.Fatalf("drift = %#v, want the skill with the extra file", report.DriftSkills)
+	}
+}

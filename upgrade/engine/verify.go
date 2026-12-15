@@ -122,12 +122,13 @@ func convergenceProblems(root, consumer string, ledger *Ledger) ([]string, strin
 		return problems, ""
 	}
 	base, baseOK := parseSemver(ledger.Base)
-	version, versionOK := parseSemver(stamp.Version)
-	if !baseOK || !versionOK {
-		return append(problems, fmt.Sprintf(
-			"печать: версия %q и base %q не сравнимы", stamp.Version, ledger.Base)), ""
+	version := parseStampVersion(stamp.Version)
+	if !baseOK || !version.comparable {
+		note = fmt.Sprintf("печать %s не сравнима с base %s: состояние по предикатам",
+			stamp.Version, ledger.Base)
+		return problems, note
 	}
-	if semverLess(version, base) {
+	if semverLess(version.semver, base) {
 		note = fmt.Sprintf("печать %s старше базы %s", stamp.Version, ledger.Base)
 		return problems, note
 	}

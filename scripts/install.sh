@@ -18,8 +18,10 @@
 # real bundle copies are archived to ~/.dsh/state/ontoship/legacy-archive and
 # removed; symlinked roots pointing elsewhere are never followed. Retired
 # bundles (chain) are reported as warnings and never touched. The install is
-# idempotent; it writes under <project>/.agents (skills and packs) and the
-# legacy archive. It links the skills; it does not run the init skill.
+# idempotent; it writes under <project>/.agents (skills and packs), the version
+# stamp <project>/.agents/ontoship.json and the legacy archive. The stamp is the
+# same form upgrade apply writes (upgrade/stamp.schema.json). It links the
+# skills; it does not run the init skill.
 
 set -euo pipefail
 
@@ -60,9 +62,12 @@ shared by zcode, DSH and Qoder.
              the manifest; link/copy follows the mode; cannot be combined with
              --check
 
-Idempotent; writes under <project>/.agents (skills and packs); clears legacy
-.dsh/.zcode/.qoder entries (symlinks removed, real copies archived to
-~/.dsh/state/ontoship/legacy-archive and removed); never runs the init skill.
+Idempotent; writes under <project>/.agents (skills and packs) and the version
+stamp <project>/.agents/ontoship.json (schema ontoship-stamp/1, layout unknown,
+version from git describe of this checkout); clears legacy .dsh/.zcode/.qoder
+entries (symlinks removed, real copies archived to
+~/.dsh/state/ontoship/legacy-archive and removed); --check and --dry-run write
+no stamp; never runs the init skill.
 EOF
 }
 
@@ -530,6 +535,34 @@ plan_pack() {
   fi
 }
 
+# The version stamp is the same fact upgrade apply writes: the shipped
+# version, the channel, the layout (install.sh writes unknown — the active
+# layout is the calling session's fact, decision 7), the packages and the
+# date. The version is describe of this checkout: a tag, a dev description or
+# a bare sha; a checkout without git names it unknown.
+producer_version() {
+  local value
+  if value=$(git -C "$REPO" describe --tags --always 2>/dev/null) && [[ -n $value ]]; then
+    printf '%s' "$value"
+  else
+    printf 'unknown'
+  fi
+}
+
+write_stamp() {
+  local file=$project/.agents/ontoship.json version date content
+  version=$(producer_version)
+  date=$(date +%F)
+  content=$(printf '{\n  "schema": "ontoship-stamp/1",\n  "version": "%s",\n  "channel": "%s",\n  "layout": "unknown",\n  "packages": [],\n  "date": "%s"\n}\n' \
+    "$version" "$mode" "$date")
+  if [[ -f $file ]] && cmp -s <(printf '%s\n' "$content") "$file"; then
+    printf 'unchanged stamp %s\n' "$file"
+    return 0
+  fi
+  printf '%s\n' "$content" > "$file"
+  printf 'stamped %s (%s)\n' "$file" "$version"
+}
+
 case $mode in
   check)
     check
@@ -556,6 +589,7 @@ case $mode in
         else
           plan_links
         fi
+        printf 'would write %s\n' "$project/.agents/ontoship.json"
       else
         mkdir -p -- "$dest"
         if [[ $mode == copy ]]; then
@@ -563,6 +597,7 @@ case $mode in
         else
           install_links
         fi
+        write_stamp
       fi
     fi
     ;;

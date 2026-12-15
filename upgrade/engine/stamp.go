@@ -46,7 +46,7 @@ func readStamp(consumer string) (*Stamp, error) {
 }
 
 // stampProblems validates the stamp against upgrade/stamp.schema.json: the
-// schema id, the SemVer version, the channel enum, a present layout, package
+// schema id, the version form, the channel enum, a present layout, package
 // ids and the date.
 func stampProblems(stamp Stamp) []string {
 	var problems []string
@@ -54,8 +54,9 @@ func stampProblems(stamp Stamp) []string {
 		problems = append(problems, fmt.Sprintf("схема %q, ожидалась %s",
 			stamp.Schema, stampSchema))
 	}
-	if _, ok := parseSemver(stamp.Version); !ok {
-		problems = append(problems, fmt.Sprintf("version %q не SemVer", stamp.Version))
+	if parsed := parseStampVersion(stamp.Version); !parsed.known {
+		problems = append(problems, fmt.Sprintf(
+			"version %q не тег, не dev-описание, не sha и не unknown", stamp.Version))
 	}
 	switch stamp.Channel {
 	case "copy", "link", "unknown":

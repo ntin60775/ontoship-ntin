@@ -68,8 +68,10 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 		}
 		if stamp != nil && stamp.Version == target {
 			report := applyReport{Result: "no-op", Target: target}
-			emitApply(stdout, opts.json, report,
-				fmt.Sprintf("no-op: потребитель уже на %s\n", target))
+			if err := emitApply(stdout, opts.json, report,
+				fmt.Sprintf("no-op: потребитель уже на %s\n", target)); err != nil {
+				return stop(stderr, err.Error())
+			}
 			return exitOK
 		}
 	}
@@ -132,7 +134,9 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 			report.Executed = append(report.Executed,
 				fmt.Sprintf("%s:%d", step.Package, step.Index))
 		}
-		emitApply(stdout, opts.json, report, lines.String())
+		if err := emitApply(stdout, opts.json, report, lines.String()); err != nil {
+			return stop(stderr, err.Error())
+		}
 		return exitOK
 	}
 	if !opts.resume {
@@ -152,7 +156,9 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 			// an agent brief was executed by the calling session.
 			if step.Step.Type == "ask" {
 				if opts.answer == "" {
-					emitAsk(stdout, opts.json, step.Step.Payload)
+					if err := emitAsk(stdout, opts.json, step.Step.Payload); err != nil {
+						return stop(stderr, err.Error())
+					}
 					return exitAsk
 				}
 				if isRefusal(opts.answer) {
@@ -216,7 +222,10 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 			}
 			report.Result = "ask"
 			report.Paused = journal.Pause
-			emitApply(stdout, opts.json, report, fmt.Sprintf("ask: %s\n", step.Step.Payload))
+			if err := emitApply(stdout, opts.json, report,
+				fmt.Sprintf("ask: %s\n", step.Step.Payload)); err != nil {
+				return stop(stderr, err.Error())
+			}
 			return exitAsk
 		case "agent":
 			journal.Pause = &Pause{Kind: "agent", Package: step.Package,
@@ -226,7 +235,10 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 			}
 			report.Result = "brief"
 			report.Paused = journal.Pause
-			emitApply(stdout, opts.json, report, fmt.Sprintf("бриф: %s\n", step.Step.Payload))
+			if err := emitApply(stdout, opts.json, report,
+				fmt.Sprintf("бриф: %s\n", step.Step.Payload)); err != nil {
+				return stop(stderr, err.Error())
+			}
 			return exitBrief
 		}
 	}
@@ -252,7 +264,10 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 		[]string{".agents/ontoship.json", ".agents/upgrade/journal.json"}); err != nil {
 		return stop(stderr, err.Error())
 	}
-	emitApply(stdout, opts.json, report, fmt.Sprintf("готово: %s\n", target))
+	if err := emitApply(stdout, opts.json, report,
+		fmt.Sprintf("готово: %s\n", target)); err != nil {
+		return stop(stderr, err.Error())
+	}
 	return exitOK
 }
 
@@ -316,9 +331,9 @@ func stepsOf(root string, journal *Journal) ([]runStep, error) {
 }
 
 // emitAsk writes the answer of a repeated ask.
-func emitAsk(stdout io.Writer, asJSON bool, text string) {
+func emitAsk(stdout io.Writer, asJSON bool, text string) error {
 	report := applyReport{Result: "ask", Paused: &Pause{Kind: "ask", Text: text}}
-	emitApply(stdout, asJSON, report, fmt.Sprintf("ask: %s\n", text))
+	return emitApply(stdout, asJSON, report, fmt.Sprintf("ask: %s\n", text))
 }
 
 // recordTouched remembers the paths the run changed, so --abort can tell its
@@ -420,22 +435,25 @@ func abortRun(consumer string, opts applyOptions, stdout, stderr io.Writer) int 
 	report := applyReport{Result: "aborted", Base0: journal.Base0}
 	message := fmt.Sprintf(
 		"откат к BASE0 %s; файлы вне git к BASE0 не возвращаются\n", journal.Base0)
-	emitApply(stdout, opts.json, report, message)
+	if err := emitApply(stdout, opts.json, report, message); err != nil {
+		return stop(stderr, err.Error())
+	}
 	return exitOK
 }
 
-// emitApply writes the answer of apply: text or one JSON document.
-func emitApply(stdout io.Writer, asJSON bool, report applyReport, text string) {
+// emitApply writes the answer of apply: text or one JSON document. A JSON
+// answer that cannot be encoded is an error, never a quiet text fallback.
+func emitApply(stdout io.Writer, asJSON bool, report applyReport, text string) error {
 	if !asJSON {
 		fmt.Fprint(stdout, text)
-		return
+		return nil
 	}
 	data, err := json.MarshalIndent(report, "", "  ")
 	if err != nil {
-		fmt.Fprintf(stdout, "%s", text)
-		return
+		return err
 	}
 	fmt.Fprintf(stdout, "%s\n", data)
+	return nil
 }
 
 // tail keeps the last line of a step's stderr, for a named refusal.

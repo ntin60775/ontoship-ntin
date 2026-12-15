@@ -120,10 +120,20 @@ func skillsCount(count int) string {
 }
 
 // sameTree reports whether two trees hold the same regular files with the
-// same bytes. Symlinks are followed, so the link channel compares content.
+// same bytes, in both directions: a file the canon does not ship is drift too.
+// Symlinks are followed, so the link channel compares content.
 func sameTree(left, right string) bool {
+	if !sameSubtree(left, right) {
+		return false
+	}
+	return sameSubtree(right, left)
+}
+
+// sameSubtree reports whether every regular file under source exists under
+// mirror with the same bytes.
+func sameSubtree(source, mirror string) bool {
 	var mismatch bool
-	err := filepath.Walk(left, func(path string, info os.FileInfo, err error) error {
+	err := filepath.Walk(source, func(path string, info os.FileInfo, err error) error {
 		if err != nil || mismatch {
 			if mismatch {
 				return filepath.SkipAll
@@ -133,7 +143,7 @@ func sameTree(left, right string) bool {
 		if info.IsDir() {
 			return nil
 		}
-		relative, err := filepath.Rel(left, path)
+		relative, err := filepath.Rel(source, path)
 		if err != nil {
 			return err
 		}
@@ -141,7 +151,7 @@ func sameTree(left, right string) bool {
 		if err != nil {
 			return err
 		}
-		got, err := os.ReadFile(filepath.Join(right, relative))
+		got, err := os.ReadFile(filepath.Join(mirror, relative))
 		if err != nil || !bytes.Equal(want, got) {
 			mismatch = true
 			return filepath.SkipAll

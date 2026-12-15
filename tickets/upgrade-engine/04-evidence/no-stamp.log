@@ -1,0 +1,37 @@
+### потребитель без печати: версия неизвестна, дрейф не вычислим
+$ test -e /tmp/ue04/no-stamp/.agents/ontoship.json && echo печать есть || echo печати нет
+печати нет
+$ cd producer && upgrade status --consumer no-stamp
+версия: неизвестна
+поставка: неизвестна
+дрейф: не вычислим
+цель: v1.0.0
+пакет alpha: applicable
+exit=0
+$ cd producer && upgrade plan --consumer no-stamp
+цель: v1.0.0
+alpha: run printf 'alpha\n' >> order.txt — шаг выполнен
+exit=0
+
+### после успешного apply печать — целевая версия
+$ cd producer && upgrade apply --consumer no-stamp
+готово: v1.0.0
+exit=0
+$ cat no-stamp/.agents/ontoship.json
+{
+  "schema": "ontoship-stamp/1",
+  "version": "v1.0.0",
+  "channel": "unknown",
+  "layout": "unknown",
+  "packages": [
+    "alpha"
+  ],
+  "date": "2026-12-15"
+}
+$ cd producer && upgrade status --consumer no-stamp
+версия: v1.0.0
+поставка: канал unknown, раскладка unknown
+дрейф: 1 скилл: demo
+цель: v1.0.0
+пакет alpha: applicable
+exit=0

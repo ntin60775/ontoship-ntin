@@ -30,6 +30,7 @@ invariant: docs/plans/harness-agnostic.md#готово — install writes <proje
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -927,8 +928,9 @@ def test_install_does_not_touch_a_retired_entry(project: Path, tmp_path: Path) -
         assert all(path == ".agents" or path.startswith(".agents/")
                    for path in added), added
         for path, state in before.items():
-            # The skills root gains entries, so its mtime legitimately moves.
-            if path == ".agents/skills":
+            # The skills root gains entries and the stamp lands in .agents, so
+            # these two directories' mtime legitimately moves.
+            if path in (".agents", ".agents/skills"):
                 continue
             assert after[path] == state, f"copy install touched pre-existing {path}"
 
@@ -1262,3 +1264,42 @@ def test_copy_install_carries_the_role_registry(tmp_path: Path) -> None:
 
     registry = project / ".agents" / "skills" / "init" / "roles.py"
     assert registry.is_file(), "the init bundle must carry roles.py"
+
+SCHEMA = REPO / "upgrade" / "stamp.schema.json"
+
+
+def test_install_writes_stamp_once(project: Path) -> None:
+    """spec: docs/plans/upgrade-engine.md#Г5 — install.sh пишет печать
+    `.agents/ontoship.json` схемы `ontoship-stamp/1`; повтор не плодит
+    дубль, поле раскладки — `unknown`; --check и --dry-run печать не пишут.
+    Ожидание формы — `upgrade/stamp.schema.json`, не код установщика."""
+    stamp = project / ".agents" / "ontoship.json"
+    schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
+
+    result = run(project)
+    assert result.returncode == 0, output(result)
+    assert stamp.is_file(), "install.sh did not write the version stamp"
+    written = json.loads(stamp.read_text(encoding="utf-8"))
+    assert sorted(written) == sorted(schema["required"])
+    assert written["schema"] == schema["properties"]["schema"]["const"]
+    assert written["channel"] == "link"
+    assert written["layout"] == "unknown"
+    assert written["packages"] == []
+    assert re.fullmatch(schema["properties"]["version"]["pattern"],
+                        written["version"]), written["version"]
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", written["date"]), written["date"]
+
+    first = stamp.read_bytes()
+    again = run(project)
+    assert again.returncode == 0, output(again)
+    assert stamp.read_bytes() == first, "a second install rewrote the stamp"
+
+    stamp.unlink()
+    check = run(project, "--check")
+    assert check.returncode == 0, output(check)
+    assert not stamp.exists(), "--check wrote the stamp"
+
+    dry = run(project, "--dry-run")
+    assert dry.returncode == 0, output(dry)
+    assert not stamp.exists(), "--dry-run wrote the stamp"
+    assert "would write" in dry.stdout

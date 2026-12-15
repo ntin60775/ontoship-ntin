@@ -1,0 +1,22 @@
+$ python3 -m pytest tests/test_install.py::test_install_writes_stamp_once -q
+.                                                                        [100%]
+1 passed in 0.13s
+
+$ HOME=/tmp/ue04/home scripts/install.sh /tmp/ue04/stamped
+linked deliver -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-04/skills/deliver
+linked migrate -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-04/skills/migrate
+stamped /tmp/ue04/stamped/.agents/ontoship.json (v0.8.0-330-gfc22bbf)
+$ cat /tmp/ue04/stamped/.agents/ontoship.json
+{
+  "schema": "ontoship-stamp/1",
+  "version": "v0.8.0-330-gfc22bbf",
+  "channel": "link",
+  "layout": "unknown",
+  "packages": [],
+  "date": "2026-12-15"
+}
+$ HOME=/tmp/ue04/home scripts/install.sh /tmp/ue04/stamped   # повтор: печать не переписана
+unchanged migrate
+unchanged stamp /tmp/ue04/stamped/.agents/ontoship.json
+$ stat -c "%n mtime=%Y" /tmp/ue04/stamped/.agents/ontoship.json
+/tmp/ue04/stamped/.agents/ontoship.json mtime=1797293615

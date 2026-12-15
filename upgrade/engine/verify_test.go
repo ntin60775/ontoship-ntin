@@ -178,3 +178,24 @@ func TestVerifyNamesAStampOlderThanBase(t *testing.T) {
 		t.Fatalf("stdout = %q", stdout)
 	}
 }
+
+// spec: docs/plans/upgrade-engine.md#Г5 — dev-описание нетегированного
+// чекаута (vX.Y.Z-N-gsha) ниже base — «старше базы», состояние по
+// предикатам, не стоп: печать dev-пина не ломает потребителя.
+func TestVerifyTreatsDevDescriptionAsOlderThanBase(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+	})
+	consumer := buildConsumer(t)
+	if err := writeStamp(consumer, validStamp("v0.8.0-131-g46d4b7c")); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := runEngine(t, producer, "verify", "--consumer", consumer)
+	if code != exitOK {
+		t.Fatalf("exit = %d, stderr = %s", code, stderr)
+	}
+	if !strings.Contains(stdout, "v0.8.0-131-g46d4b7c старше базы") {
+		t.Fatalf("stdout = %q", stdout)
+	}
+}

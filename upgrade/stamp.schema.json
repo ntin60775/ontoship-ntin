@@ -12,8 +12,8 @@
     },
     "version": {
       "type": "string",
-      "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$",
-      "description": "Поставленная версия SemVer; dev-описание vX.Y.Z-N-gsha сюда не пишется."
+      "pattern": "^(v[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9]+-g[0-9a-f]{7,40})?|[0-9a-f]{7,40}|unknown)$",
+      "description": "Версия поставки: тег vX.Y.Z, dev-описание vX.Y.Z-N-gsha нетегированного чекаута, sha без тегов или unknown (чекаут без git)."
     },
     "channel": {
       "enum": ["copy", "link", "unknown"],

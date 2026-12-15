@@ -1,0 +1,38 @@
+### смешанные состояния: реестр ролей снят, файл состояния заархивирован, issues/ нет, печати нет
+$ test -e mixed/.agents/config.toml && echo реестр есть || echo реестр снят
+реестр снят
+$ test -e mixed/docs/ops/continue.md && echo файл состояния есть || echo файл состояния заархивирован
+файл состояния заархивирован
+$ test -d mixed/issues && echo issues есть || echo issues нет
+issues нет
+$ cd producer && upgrade status --consumer mixed
+версия: неизвестна
+поставка: неизвестна
+дрейф: не вычислим
+цель: v1.0.0
+пакет alpha: applicable
+exit=0
+
+### печать ниже base — «старше базы», не стоп (v0.9.0)
+$ cd producer && upgrade verify --consumer mixed
+verify: ok
+verify: печать v0.9.0 старше базы v1.0.0
+exit=0
+
+### dev-описание ниже base — «старше базы», не стоп (v0.8.0-131-g46d4b7c)
+$ cd producer && upgrade verify --consumer mixed
+verify: ok
+verify: печать v0.8.0-131-g46d4b7c старше базы v1.0.0
+exit=0
+$ cd producer && upgrade status --consumer mixed
+версия: v0.8.0-131-g46d4b7c
+поставка: канал copy, раскладка unknown
+дрейф: 1 скилл: demo
+цель: v1.0.0
+пакет alpha: applicable
+exit=0
+
+### расхождение печати и реестра внутри base — стоп с названной причиной (v1.5.0)
+$ cd producer && upgrade verify --consumer mixed
+upgrade: verify: расхождение печати и реестра версий: v1.5.0 не ниже base v1.0.0 без записи
+exit=2
