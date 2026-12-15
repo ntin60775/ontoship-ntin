@@ -99,6 +99,7 @@ ASK_SITES = {
         "Ask-ноги протокола",
     ),
     "ship": (
+        "Делегируй только ролью из активной раскладки",
         "нет записи — проход стоит и идёт вопрос оператору",
         "не ревью. Форма вопроса",
         "Незакрытое или остановка — вопрос оператору",
@@ -209,7 +210,7 @@ def _block_errors(blocks: dict[str, str]) -> list[str]:
         if missing:
             errors.append(f"{skill}: block lost {missing!r}")
     if len(blocks) == len(SKILLS):
-        distinct = {_flat(block) for block in blocks.values() if block}
+        distinct = {block.strip() for block in blocks.values() if block}
         if len(distinct) != 1:
             errors.append("the six ask-form blocks are not identical")
     return errors
@@ -278,6 +279,14 @@ def test_genre_section_and_old_limits():
     assert mutated != text
     assert any("Отчёт фактами и доказательства" in error
                for error in _genre_errors(mutated))
+
+    removed = text.replace(
+        "Поле вопроса — одно решение: 1–2 предложения или короткий список из\n"
+        "  2–3 пунктов, всего до 30 слов; простым языком; ",
+        "", 1)
+    assert removed != text
+    assert any("Поле вопроса — одно решение" in error
+               for error in _genre_errors(removed))
 
     canon = CANON.read_text("utf-8")
     mirror = MIRROR.read_text("utf-8")

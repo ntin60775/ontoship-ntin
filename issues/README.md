@@ -39,3 +39,4 @@
 - [19 — Матрица маршрутов: документация описывает новую политику, код — старую](19-matrix-route-policy-gap.md) — open; метки: bug, documentation, roles
 - [20 — grilling: факт-чек перед план-гейтом не требует первоисточника](20-grilling-fact-check.md) — open; метки: documentation, tests
 - [21 — critic: повтор первого прохода без нового подтверждения оператора](21-critic-first-pass-repeat.md) — open; метки: documentation, tests
+- [22 — Справочники ship и pack не указывают блок «Форма ask-вопроса»](22-ask-form-reference-pointers.md) — open; метки: —

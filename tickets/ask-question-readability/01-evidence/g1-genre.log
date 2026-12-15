@@ -3,19 +3,26 @@ $ python3 -m pytest tests/test_ask_form_sync.py::test_genre_section_and_old_limi
 1 passed in 0.02s
 exit=0
 
-$ git show 3d49821:docs/reference/text-style.md | grep -c "Жанр ask-вопроса"
-0
+$ на базовом коммите 3d49821 (новый тест скопирован в базовое дерево):
+E         
+E         Left contains one more item: "section '## Жанр ask-вопроса' is missing"
+E         Use -v to get more diff
 
-$ git show 3d49821:docs/decisions/ontoship-core.md | tr -s '[:space:]' ' ' | grep -o "одно предложение" | head -1
+tests/test_ask_form_sync.py:269: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_ask_form_sync.py::test_genre_section_and_old_limits - asser...
+1 failed in 0.03s
+
+$ git show 3d49821:docs/decisions/ontoship-core.md | tr -s "[:space:]" " " | grep -o "одно предложение" | head -1
 одно предложение
 
-$ git show 3d49821:docs/decisions/ontoship-core.md | tr -s '[:space:]' ' ' | grep -o "два-три предложения, не отчёт" | head -1
+$ git show 3d49821:docs/decisions/ontoship-core.md | tr -s "[:space:]" " " | grep -o "два-три предложения, не отчёт" | head -1
 два-три предложения, не отчёт
 
-$ git show 3d49821:skills/ship/references/method-phases.md | tr -s '[:space:]' ' ' | grep -o "одно предложение" | head -1
+$ git show 3d49821:skills/ship/references/method-phases.md | tr -s "[:space:]" " " | grep -o "одно предложение" | head -1
 одно предложение
 
 Отметка о прочтении: раздел «Жанр ask-вопроса» прочитан целиком —
 заголовок, поле вопроса, варианты, отчёт до вызова и пример с «Тикет 04».
-Мутации проверяет сам тест: замена поля вопроса на «что угодно»,
-замена строки отчёта, вставка старых лимитов в канон и зеркало.
+Мутации проверяет сам тест: замена поля вопроса, замена строки отчёта,
+удаление поля вопроса и вставка старых лимитов в канон и зеркало.

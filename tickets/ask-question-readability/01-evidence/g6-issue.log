@@ -30,7 +30,7 @@ index 35cb0d7..b146670 100644
  
  ## Проблема
 diff --git a/issues/README.md b/issues/README.md
-index eb4459b..ebe08c1 100644
+index eb4459b..285fee4 100644
 --- a/issues/README.md
 +++ b/issues/README.md
 @@ -25,7 +25,7 @@
@@ -42,3 +42,8 @@ index eb4459b..ebe08c1 100644
  - [09 — закрытые спеки зовут удалённый `docs/ops/continue.md`](09-dead-continue-md-pointers.md) — closed; метки: documentation
  - [10 — dsh-adaptation: «стандартная раскладка» маршрутов против живого реестра](10-role-layout-divergence.md) — closed; метки: bug, documentation
  - [11 — партия A: вне-канонические разделы](11-batch-a-extra-sections.md) — closed; метки: documentation
+@@ -39,3 +39,4 @@
+ - [19 — Матрица маршрутов: документация описывает новую политику, код — старую](19-matrix-route-policy-gap.md) — open; метки: bug, documentation, roles
+ - [20 — grilling: факт-чек перед план-гейтом не требует первоисточника](20-grilling-fact-check.md) — open; метки: documentation, tests
+ - [21 — critic: повтор первого прохода без нового подтверждения оператора](21-critic-first-pass-repeat.md) — open; метки: documentation, tests
++- [22 — Справочники ship и pack не указывают блок «Форма ask-вопроса»](22-ask-form-reference-pointers.md) — open; метки: —
