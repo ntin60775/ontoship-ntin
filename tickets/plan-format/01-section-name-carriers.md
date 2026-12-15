@@ -93,8 +93,8 @@ arguments`. Там же красная дополнительная проба a
 `assertion-diff.log`.
 
 **Полный контур.** `tickets/plan-format/01-evidence/full-pytest.log` —
-`1123 passed`, `exit=0`; `kb-lint.log` — `lint --strict` чисто, `exit=0`.
-`anchors.log` — `test_anchor_in_every_carrier`: `82 passed`.
+`1129 passed`, `exit=0`; `kb-lint.log` — `lint --strict` чисто, `exit=0`.
+`anchors.log` — `test_anchor_in_every_carrier`: `83 passed`.
 
 **Наблюдения носителей.** `carriers.log` — каждый живой носитель несёт
 «критерии готовности» (канон 3, онтология 1, копия онтологии 1,
