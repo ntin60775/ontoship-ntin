@@ -1,0 +1,38 @@
+# К2.8 — 35 проверяемых спек в жанре, исключённые не тронуты
+# База: 7cfe7f5615ec4e512c8d92c21a000dd4abe3b535
+$ ./planformat check .
+проверено 35, исключено 3
+exit=0
+$ grep -n "^## " docs/plans/continue-removal.md
+21:## Цель
+30:## Критерии готовности
+141:## Рамки
+166:## Ограничения
+176:## Контекст
+228:## Решения
+exit=0
+$ grep -n "^## " docs/plans/critic-consilium.md
+20:## Цель
+27:## Критерии готовности
+86:## Рамки
+105:## Ограничения
+129:## Контекст
+175:## Решения
+exit=0
+$ grep -c "^## Готово" docs/plans/entry-and-continuity.md docs/plans/core-team-boundaries.md docs/plans/review-slices.md
+docs/plans/entry-and-continuity.md:1
+docs/plans/core-team-boundaries.md:1
+docs/plans/review-slices.md:1
+exit=0
+$ grep -n "core-kb.md#" docs/plans/kb-scope.md
+86:   [core-kb.md#критерии-готовности-4](core-kb.md) «≤ ~1300» меняется на измеренное
+exit=0
+$ grep -rn "](#[^)]*готово" docs/plans/*.md
+exit=1
+$ git diff --stat -- docs/plans | tail -1
+ 35 files changed, 656 insertions(+), 635 deletions(-)
+exit=0
+$ git diff --name-only -- docs/plans/entry-and-continuity.md docs/plans/core-team-boundaries.md docs/plans/review-slices.md
+exit=0
+$ git diff --name-only -- docs/plans | grep -E "entry-and-continuity|core-team-boundaries|review-slices"
+exit=1

@@ -1,0 +1,37 @@
+# К2.5 — отсутствие Go в PATH: громкий отказ, не skip
+$ python3 -m pytest -q tests/test_plan_format.py::test_missing_go_fails_loudly
+.                                                                        [100%]
+1 passed in 0.33s
+exit=0
+# прямой прогон без Go в PATH (ожидается отказ с названной причиной)
+$ env PATH=/tmp/pf02-empty-path /usr/bin/python3 -m pytest -q -p no:cacheprovider tests/test_plan_format.py::test_current_corpus_is_clean
+E                                                                        [100%]
+==================================== ERRORS ====================================
+________________ ERROR at setup of test_current_corpus_is_clean ________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f71f87323f0>, _basetemp=PosixPath('/tmp/pytest-of-prog7/pytest-538'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def planformat_binary(tmp_path_factory: pytest.TempPathFactory) -> Path:
+        target = tmp_path_factory.mktemp("planformat-bin") / "planformat"
+        proc = subprocess.run(
+>           [_go(), "build", "-o", str(target), "."],
+             ^^^^^
+            cwd=MODULE, capture_output=True, text=True)
+
+tests/test_plan_format.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _go() -> str:
+        go = shutil.which("go")
+        if go is None:
+>           raise AssertionError(
+                "Go не найден в PATH: обязателен Go 1.27.1 для сборки "
+                "tools/planformat; без него контур не запускается")
+E           AssertionError: Go не найден в PATH: обязателен Go 1.27.1 для сборки tools/planformat; без него контур не запускается
+
+tests/test_plan_format.py:44: AssertionError
+=========================== short test summary info ============================
+ERROR tests/test_plan_format.py::test_current_corpus_is_clean - AssertionErro...
+1 error in 0.03s
+exit=1
