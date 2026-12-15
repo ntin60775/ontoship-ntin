@@ -1,0 +1,36 @@
+### К7.3: имена и пути копий в журнале прогона — поле artifacts шага copy
+$ python3 -c "import json;d=json.load(open('/tmp/ue07/ev/c1/.agents/upgrade/journal.json'));print('\n'.join(p for s in d['steps'] for p in s.get('artifacts',[])))"
+/tmp/ue07/ev/home1/state/ontoship/layouts.20261215T072540Z.yaml
+/tmp/ue07/ev/home1/state/ontoship/c1.config.toml.20261215T072540Z.toml
+exit=0
+### копии лежат под DSH_HOME, а не в дереве потребителя
+$ ls -l /tmp/ue07/ev/home1/state/ontoship/
+итого 8
+-rw-rw-r-- 1 prog7 prog7  931 дек 15 09:01 c1.config.toml.20261215T072540Z.toml
+-rw------- 1 prog7 prog7 2424 дек 15 09:25 layouts.20261215T072540Z.yaml
+exit=0
+### копия раскладки равна живому файлу до правки (снимок layouts.old.yaml)
+$ cmp -s /tmp/ue07/ev/home1/state/ontoship/layouts.*.yaml /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07/upgrade/probe/layouts.old.yaml; echo cmp-exit=$?
+cmp-exit=0
+exit=0
+$ sha256sum /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07/upgrade/probe/layouts.old.yaml /tmp/ue07/ev/home1/state/ontoship/layouts.*.yaml
+71e89189209777903a5d563f53c7b6a46f8c455897fcc5d06dec7093923b7662  /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07/upgrade/probe/layouts.old.yaml
+71e89189209777903a5d563f53c7b6a46f8c455897fcc5d06dec7093923b7662  /tmp/ue07/ev/home1/state/ontoship/layouts.20261215T072540Z.yaml
+exit=0
+### копия реестра ролей равна реестру проекта до снятия
+$ cmp -s /tmp/ue07/ev/home1/state/ontoship/c1.config.toml.*.toml /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07/upgrade/probe/tree/.agents/config.toml; echo cmp-exit=$?
+cmp-exit=0
+exit=0
+$ sha256sum /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07/upgrade/probe/tree/.agents/config.toml /tmp/ue07/ev/home1/state/ontoship/c1.config.toml.*.toml
+d8bfd55ee3c5fc946173d79525f779765559b8d090a980fe684043993ea0c654  /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07/upgrade/probe/tree/.agents/config.toml
+d8bfd55ee3c5fc946173d79525f779765559b8d090a980fe684043993ea0c654  /tmp/ue07/ev/home1/state/ontoship/c1.config.toml.20261215T072540Z.toml
+exit=0
+### копии снимаются до правки: шаг copy идёт до seed в манифесте
+$ grep -nE 'copy|seed' /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07/upgrade/packages/roles-layout/manifest.yaml
+16:    run: bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" copy "$UPGRADE_CONSUMER"
+20:    run: bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" seed "$UPGRADE_CONSUMER"
+exit=0
+### акт upgrade пишет движок в Т09 (К9.4): на этом срезе акта нет — названный пробел
+$ grep -rn 'registry.local' /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07/upgrade/engine/*.go || echo 'движок акта не пишет: писателя нет до Т09'
+движок акта не пишет: писателя нет до Т09
+exit=0

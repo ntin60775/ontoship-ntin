@@ -1,0 +1,63 @@
+### на базе тикета (e0f4ba4) пакета roles-layout и фикстуры раскладки нет
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07 && git ls-tree -r --name-only e0f4ba4 upgrade/packages
+upgrade/packages/continue-state/apply.sh
+upgrade/packages/continue-state/manifest.yaml
+upgrade/packages/example/evidence.txt
+upgrade/packages/example/manifest.yaml
+exit=0
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07 && git ls-tree -r --name-only e0f4ba4 upgrade/probe
+upgrade/probe/README.md
+upgrade/probe/build.sh
+upgrade/probe/tree/.agents/config.toml
+upgrade/probe/tree/.gitignore
+upgrade/probe/tree/AGENTS.fixture.md
+upgrade/probe/tree/README.md
+upgrade/probe/tree/docs/README.md
+upgrade/probe/tree/docs/decisions/README.md
+upgrade/probe/tree/docs/decisions/ontoship-core.md
+upgrade/probe/tree/docs/ops/README.md
+upgrade/probe/tree/docs/ops/continue.md
+upgrade/probe/tree/docs/plans/README.md
+upgrade/probe/tree/docs/plans/legacy-unit.md
+upgrade/probe/tree/docs/plans/open-unit.md
+upgrade/probe/tree/docs/plans/stale-unit.md
+upgrade/probe/tree/issues/README.md
+upgrade/probe/tree/tickets/README.md
+upgrade/probe/tree/tickets/legacy-unit/01-legacy-step.md
+upgrade/probe/tree/tickets/stale-unit/01-stale-step.md
+exit=0
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07 && git ls-tree -r --name-only e0f4ba4 upgrade/engine | grep -c 'layout_test.go' || true
+0
+exit=0
+### красная проба: verify --package roles-layout на дереве базы (файлы тестов подложены)
+$ cd /tmp/ue07/base2 && /tmp/ue07/upgrade-base2 verify --package roles-layout
+upgrade: verify: package roles-layout: open /tmp/ue07/base2/upgrade/packages/roles-layout/manifest.yaml: no such file or directory
+upgrade: verify: package roles-layout: open /tmp/ue07/base2/upgrade/packages/roles-layout/manifest.yaml: no such file or directory
+exit=2
+### красная проба: pytest пакета на дереве базы — 4 падения (снимка раскладки и пакета нет)
+$ cd /tmp/ue07/base2 && (python3 -m pytest tests/test_upgrade_roles_layout.py -q 2>&1 | tail -7; echo pytest-exit=${PIPESTATUS[0]})
+tests/test_upgrade_roles_layout.py:311: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_upgrade_roles_layout.py::test_roles_layout_brings_the_host_layout_to_the_matrix
+FAILED tests/test_upgrade_roles_layout.py::test_roles_layout_skips_without_registry_and_equal_matrix
+FAILED tests/test_upgrade_roles_layout.py::test_roles_layout_refuses_a_role_outside_the_matrix
+FAILED tests/test_upgrade_roles_layout.py::test_roles_layout_package_verifies
+4 failed in 0.51s
+pytest-exit=1
+exit=0
+### красная проба: Go-тест пакета на дереве базы не собирается — у JournalStep нет поля Artifacts
+$ cd /tmp/ue07/base2/upgrade/engine && go test -run RolesLayout ./... 2>&1 | tail -5; echo go-exit=${PIPESTATUS[0]}
+# ontoship/upgrade/engine [ontoship/upgrade/engine.test]
+./layout_test.go:151:31: step.Artifacts undefined (type JournalStep has no field or method Artifacts)
+FAIL	ontoship/upgrade/engine [build failed]
+FAIL
+go-exit=1
+exit=0
+### на срезе тикета те же пробы зелёные
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07/upgrade/engine && go test -count=1 -run RolesLayout ./...
+ok  	ontoship/upgrade/engine	0.631s
+exit=0
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07 && python3 -m pytest tests/test_upgrade_roles_layout.py -q
+....                                                                     [100%]
+4 passed in 0.64s
+exit=0

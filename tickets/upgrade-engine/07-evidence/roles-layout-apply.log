@@ -1,0 +1,256 @@
+### К7.2: снимок старого потребителя и изолированный DSH_HOME с раскладкой старой формы
+$ bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07/upgrade/probe/build.sh /tmp/ue07/ev/c1
+build: каталог не пуст: /tmp/ue07/ev/c1
+exit=1
+$ cp /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07/upgrade/probe/layouts.old.yaml /tmp/ue07/ev/home1/ontoship/layouts.yaml && grep -cE 'crisis-dry' /tmp/ue07/ev/home1/ontoship/layouts.yaml
+2
+exit=0
+### план прогона: пакет применим (реестр ролей есть), шаги пакета названы
+$ cd /tmp/ue07/ev/p && DSH_HOME=/tmp/ue07/ev/home1 /tmp/ue07/ev/upgrade plan --consumer /tmp/ue07/ev/c1
+цель: v1.0.0
+supply: run "$UPGRADE_PRODUCER/scripts/install.sh" "$UPGRADE_CONSUMER" — ядро поставлено целевой версией
+supply: agent init: исполни скилл init в вызывающей сессии и продолжи прогон. — бриф init исполнен: блок ontoship в AGENTS.md, строки .gitignore, issues/README.md
+roles-layout: run bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" check "$UPGRADE_CONSUMER" — матрица целевой версии сверена: роли ядра покрыты в каждой раскладке, набор ролей одинаков, crisis-dry нет, окна пика на месте; отчёт roles_check по целевому файлу
+roles-layout: run bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" copy "$UPGRADE_CONSUMER" — раскладка хоста (файл вне git) и реестр ролей сняты именованными копиями до правки; имена копий в журнале прогона
+roles-layout: run bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" seed "$UPGRADE_CONSUMER" — раскладка равна матрице, active и purpose раскладок и роли паков перенесены, реестр ролей снят, roles_check без пробелов
+exit=0
+### apply: бриф init (код 4), затем --resume исполняет шаги пакета
+$ cd /tmp/ue07/ev/p && DSH_HOME=/tmp/ue07/ev/home1 /tmp/ue07/ev/upgrade apply --consumer /tmp/ue07/ev/c1
+linked kb-search -> /tmp/ue07/ev/p/skills/kb-search
+linked kb-curate -> /tmp/ue07/ev/p/skills/kb-curate
+linked init -> /tmp/ue07/ev/p/skills/init
+linked grilling -> /tmp/ue07/ev/p/skills/grilling
+linked to-tickets -> /tmp/ue07/ev/p/skills/to-tickets
+linked ship -> /tmp/ue07/ev/p/skills/ship
+linked testing -> /tmp/ue07/ev/p/skills/testing
+linked critic -> /tmp/ue07/ev/p/skills/critic
+linked onto-doc -> /tmp/ue07/ev/p/skills/onto-doc
+linked pack -> /tmp/ue07/ev/p/skills/pack
+linked deliver -> /tmp/ue07/ev/p/skills/deliver
+linked migrate -> /tmp/ue07/ev/p/skills/migrate
+stamped /tmp/ue07/ev/c1/.agents/ontoship.json (8a0922a)
+бриф:
+init: исполни скилл init в вызывающей сессии и продолжи прогон.
+1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin,
+spawn_batch_end и roles_check. Нет хотя бы одного — стоп с названной
+причиной «плагин dsh-ontoship не установлен в профиль <профиль>»; бандл
+плагина лежит в чекауте продюсера: plugins/dsh-ontoship.
+2) Покрытие ролей: вызови roles_check. Пробел покрытия или отказ
+ROLES_GAPS — стоп с названной причиной «непокрытые роли: <роли>,
+профиль <профиль>, раскладка <раскладка>».
+3) init: блок ontoship в AGENTS.md, пять строк .gitignore,
+issues/README.md.
+4) Поле layout печати .agents/ontoship.json — активная раскладка из
+roles_check.
+Затем: upgrade apply --resume.
+exit=4
+$ cd /tmp/ue07/ev/p && DSH_HOME=/tmp/ue07/ev/home1 /tmp/ue07/ev/upgrade apply --consumer /tmp/ue07/ev/c1 --resume
+matrix: раскладки fresh crisis; ролей в каждой 10; роли ядра 10 покрыты в каждой
+matrix: окна пика 6; маршруты 13; раскладки crisis-dry нет
+live: /tmp/ue07/ev/home1/ontoship/layouts.yaml
+live: снимается раскладка crisis-dry
+live: переносится роль вне матрицы reviewer-kontur-audit: fresh=q38 crisis=cash-pro
+live: purpose раскладок переносится: crisis
+roles_check: раскладка crisis — отчёт пакета roles-layout по файлу /tmp/ue07/ev/home1/ontoship/layouts.yaml
+layout: crisis
+pool: cash, cash-pro
+roles:
+  chairman -> cash (deepseek-account/deepseek-flash, max)
+  critic -> cash-pro (deepseek-account/deepseek-v4-pro, max)
+  curator -> cash (deepseek-account/deepseek-flash, max)
+  mechanic -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-code -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-kb -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-kontur-audit -> cash-pro (deepseek-account/deepseek-v4-pro, max)
+  reviewer-spec -> cash-pro (deepseek-account/deepseek-v4-pro, max)
+  reviewer-tests -> cash (deepseek-account/deepseek-flash, max)
+  scout -> cash (deepseek-account/deepseek-flash, max)
+  worker -> cash (deepseek-account/deepseek-flash, max)
+gaps: none
+copied раскладка: /tmp/ue07/ev/home1/state/ontoship/layouts.20261215T072540Z.yaml
+artifact: /tmp/ue07/ev/home1/state/ontoship/layouts.20261215T072540Z.yaml
+copied реестр ролей: /tmp/ue07/ev/home1/state/ontoship/c1.config.toml.20261215T072540Z.toml
+artifact: /tmp/ue07/ev/home1/state/ontoship/c1.config.toml.20261215T072540Z.toml
+seeded /tmp/ue07/ev/home1/ontoship/layouts.yaml: раскладки fresh crisis
+removed .agents/config.toml: маршруты ролей живут в раскладке хоста
+roles_check: раскладка crisis — отчёт пакета roles-layout по файлу /tmp/ue07/ev/home1/ontoship/layouts.yaml
+layout: crisis
+pool: cash, cash-pro
+roles:
+  chairman -> cash (deepseek-account/deepseek-flash, max)
+  critic -> cash-pro (deepseek-account/deepseek-v4-pro, max)
+  curator -> cash (deepseek-account/deepseek-flash, max)
+  mechanic -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-code -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-kb -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-kontur-audit -> cash-pro (deepseek-account/deepseek-v4-pro, max)
+  reviewer-spec -> cash-pro (deepseek-account/deepseek-v4-pro, max)
+  reviewer-tests -> cash (deepseek-account/deepseek-flash, max)
+  scout -> cash (deepseek-account/deepseek-flash, max)
+  worker -> cash (deepseek-account/deepseek-flash, max)
+gaps: none
+готово: v1.0.0
+exit=0
+### реестр ролей снят, раскладка равна матрице, коммиты потребителя
+$ test -f /tmp/ue07/ev/c1/.agents/config.toml; echo registry-exists=$?
+registry-exists=1
+exit=0
+$ git -C /tmp/ue07/ev/c1 log --oneline
+3beab91 upgrade: печать версии v1.0.0
+7e6da24 upgrade: пакет roles-layout
+92296d7 upgrade: поставка ядра и init
+2994b7d probe: снимок старого потребителя
+exit=0
+$ git -C /tmp/ue07/ev/c1 status --short
+?? .agents/upgrade/lock
+exit=0
+$ awk 'BEGIN{p=0} /^layouts:/{p=1} p' /tmp/ue07/ev/home1/ontoship/layouts.yaml
+layouts:
+  - name: fresh
+    active: false
+    pool: [q38, glm-high, qmax]
+    roles:
+      reviewer-spec: qmax
+      reviewer-tests: cash-plan
+      reviewer-code: cash-plan
+      reviewer-kb: cash-plan-high
+      critic: qmax
+      chairman: cash-latest
+      curator: q38
+      worker: cash-latest
+      mechanic: cash-plan-high
+      scout: ds-low
+      reviewer-kontur-audit: q38
+  - name: crisis
+    active: true
+    pool: [cash, cash-pro]
+    roles:
+      reviewer-spec: cash-pro
+      reviewer-tests: cash
+      reviewer-code: cash
+      reviewer-kb: cash
+      critic: cash-pro
+      chairman: cash
+      curator: cash
+      worker: cash
+      mechanic: cash
+      scout: cash
+      reviewer-kontur-audit: cash-pro
+    purpose: "подписка заканчивается: прямой DeepSeek уже off-peak"
+exit=0
+### crisis-dry снята, окна пика и семейства на месте (голова из матрицы)
+$ grep -cE 'crisis-dry' /tmp/ue07/ev/home1/ontoship/layouts.yaml; grep -cE '^peak_windows:' /tmp/ue07/ev/home1/ontoship/layouts.yaml; grep -cE 'family:' /tmp/ue07/ev/home1/ontoship/layouts.yaml
+0
+1
+13
+exit=0
+### полученный файл проходит схему плагина раскладок (независимая приёмка)
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07/plugins/dsh-ontoship && ln -sfn /home/prog7/home/dev/contrib/forks/ontoship-ntin/plugins/dsh-ontoship/node_modules node_modules && node --input-type=module -e "import { readFileSync } from 'node:fs'; import { parse } from 'yaml'; import { validateLayouts } from './src/schema.ts'; const doc = validateLayouts(parse(readFileSync('/tmp/ue07/ev/home1/ontoship/layouts.yaml','utf8'))); console.log('schema: ok — раскладки ' + doc.layouts.map(l => l.name).join(', '))"
+schema: ok — раскладки fresh, crisis
+exit=0
+$ rm -f /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07/plugins/dsh-ontoship/node_modules
+exit=0
+### повтор на целевом состоянии — no-op
+$ cd /tmp/ue07/ev/p && DSH_HOME=/tmp/ue07/ev/home1 /tmp/ue07/ev/upgrade apply --consumer /tmp/ue07/ev/c1
+no-op: потребитель уже на v1.0.0
+exit=0
+### повтор виден как skip в плане
+$ cd /tmp/ue07/ev/p && DSH_HOME=/tmp/ue07/ev/home1 /tmp/ue07/ev/upgrade plan --consumer /tmp/ue07/ev/c1
+цель: v1.0.0
+supply: run "$UPGRADE_PRODUCER/scripts/install.sh" "$UPGRADE_CONSUMER" — ядро поставлено целевой версией
+supply: agent init: исполни скилл init в вызывающей сессии и продолжи прогон. — бриф init исполнен: блок ontoship в AGENTS.md, строки .gitignore, issues/README.md
+skip: roles-layout — предикат не выполнен: test -f .agents/config.toml || ! bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" equal "$UPGRADE_CONSUMER"
+exit=0
+### журнал прогона: пакет применён, имена копий в поле artifacts шага
+$ python3 -c "import json;d=json.load(open('/tmp/ue07/ev/c1/.agents/upgrade/journal.json'));print(json.dumps({'packages':d['packages'],'steps':[s for s in d['steps'] if s['package']=='roles-layout']},ensure_ascii=False,indent=2))"
+{
+  "packages": [
+    {
+      "id": "roles-layout",
+      "verdict": "applicable"
+    }
+  ],
+  "steps": [
+    {
+      "package": "roles-layout",
+      "index": 1,
+      "type": "run",
+      "status": "done"
+    },
+    {
+      "package": "roles-layout",
+      "index": 2,
+      "type": "run",
+      "status": "done",
+      "artifacts": [
+        "/tmp/ue07/ev/home1/state/ontoship/layouts.20261215T072540Z.yaml",
+        "/tmp/ue07/ev/home1/state/ontoship/c1.config.toml.20261215T072540Z.toml"
+      ]
+    },
+    {
+      "package": "roles-layout",
+      "index": 3,
+      "type": "run",
+      "status": "done"
+    }
+  ]
+}
+exit=0
+### снимок без реестра ролей и с раскладкой, равной матрице: skip в плане
+$ bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07/upgrade/probe/build.sh /tmp/ue07/ev/c2
+/tmp/ue07/ev/c2
+exit=0
+$ rm /tmp/ue07/ev/c2/.agents/config.toml && git -C /tmp/ue07/ev/c2 add -A && git -C /tmp/ue07/ev/c2 -c user.email=probe@ontoship.invalid -c user.name=probe commit -qm 'снимок без реестра ролей'
+exit=0
+$ cd /tmp/ue07/ev/p && DSH_HOME=/tmp/ue07/ev/home1 /tmp/ue07/ev/upgrade plan --consumer /tmp/ue07/ev/c2
+цель: v1.0.0
+supply: run "$UPGRADE_PRODUCER/scripts/install.sh" "$UPGRADE_CONSUMER" — ядро поставлено целевой версией
+supply: agent init: исполни скилл init в вызывающей сессии и продолжи прогон. — бриф init исполнен: блок ontoship в AGENTS.md, строки .gitignore, issues/README.md
+skip: roles-layout — предикат не выполнен: test -f .agents/config.toml || ! bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" equal "$UPGRADE_CONSUMER"
+exit=0
+### тот же снимок: skip в журнале прогона, файл раскладки не меняется
+$ cd /tmp/ue07/ev/p && DSH_HOME=/tmp/ue07/ev/home1 /tmp/ue07/ev/upgrade apply --consumer /tmp/ue07/ev/c2
+linked kb-search -> /tmp/ue07/ev/p/skills/kb-search
+linked kb-curate -> /tmp/ue07/ev/p/skills/kb-curate
+linked init -> /tmp/ue07/ev/p/skills/init
+linked grilling -> /tmp/ue07/ev/p/skills/grilling
+linked to-tickets -> /tmp/ue07/ev/p/skills/to-tickets
+linked ship -> /tmp/ue07/ev/p/skills/ship
+linked testing -> /tmp/ue07/ev/p/skills/testing
+linked critic -> /tmp/ue07/ev/p/skills/critic
+linked onto-doc -> /tmp/ue07/ev/p/skills/onto-doc
+linked pack -> /tmp/ue07/ev/p/skills/pack
+linked deliver -> /tmp/ue07/ev/p/skills/deliver
+linked migrate -> /tmp/ue07/ev/p/skills/migrate
+stamped /tmp/ue07/ev/c2/.agents/ontoship.json (8a0922a)
+бриф:
+init: исполни скилл init в вызывающей сессии и продолжи прогон.
+1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin,
+spawn_batch_end и roles_check. Нет хотя бы одного — стоп с названной
+причиной «плагин dsh-ontoship не установлен в профиль <профиль>»; бандл
+плагина лежит в чекауте продюсера: plugins/dsh-ontoship.
+2) Покрытие ролей: вызови roles_check. Пробел покрытия или отказ
+ROLES_GAPS — стоп с названной причиной «непокрытые роли: <роли>,
+профиль <профиль>, раскладка <раскладка>».
+3) init: блок ontoship в AGENTS.md, пять строк .gitignore,
+issues/README.md.
+4) Поле layout печати .agents/ontoship.json — активная раскладка из
+roles_check.
+Затем: upgrade apply --resume.
+exit=4
+$ cd /tmp/ue07/ev/p && DSH_HOME=/tmp/ue07/ev/home1 /tmp/ue07/ev/upgrade apply --consumer /tmp/ue07/ev/c2 --resume
+готово: v1.0.0
+exit=0
+$ python3 -c "import json;d=json.load(open('/tmp/ue07/ev/c2/.agents/upgrade/journal.json'));print(json.dumps([p for p in d['packages'] if p['id']=='roles-layout'],ensure_ascii=False,indent=2))"
+[
+  {
+    "id": "roles-layout",
+    "verdict": "skip",
+    "reason": "предикат не выполнен: test -f .agents/config.toml || ! bash \"$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh\" equal \"$UPGRADE_CONSUMER\""
+  }
+]
+exit=0
+$ git -C /tmp/ue07/ev/c2 log --oneline -1 && git -C /tmp/ue07/ev/c2 status --short
+5a19aa8 upgrade: печать версии v1.0.0
+?? .agents/upgrade/lock
+exit=0

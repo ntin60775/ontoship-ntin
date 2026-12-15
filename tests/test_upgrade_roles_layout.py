@@ -10,10 +10,9 @@ outside git are recorded in the run journal.
 
 spec: docs/plans/upgrade-engine.md#Г7 — пакет roles-layout: реестр ролей →
       раскладка, сверка с матрицей, crisis-dry, peak_windows, именованные
-      копии, skip.
-spec: docs/plans/upgrade-engine.md#решения (11, 18) — всё, что матрица несёт
-      к выпуску, входит в пакет; копии файлов вне git — предел отката; роли
-      паков и active/purpose живого файла — одобренное отличие оператора
+      копии, skip. Решения 11 и 18 разносят то же поведение: копии файлов вне
+      git — предел отката, а всё, что матрица несёт к выпуску, входит в пакет.
+      Роли паков и active/purpose живого файла — одобренное отличие оператора
       («Разбор расхождений» тикета 07).
 """
 from __future__ import annotations
@@ -217,8 +216,12 @@ def test_roles_layout_brings_the_host_layout_to_the_matrix(
     for role in core:
         assert fresh.get(role), f"роль ядра {role} не покрыта в fresh"
         assert crisis.get(role), f"роль ядра {role} не покрыта в crisis"
-    assert fresh["worker"] == "cash-latest"
-    assert crisis["worker"] == "cash"
+    # Маршруты ролей — из матрицы целевой версии, а не из литерала теста:
+    # живой файл спорить с ней не вправе.
+    matrix = _layouts(MATRIX.read_text("utf-8"))
+    for name, roles in (("fresh", fresh), ("crisis", crisis)):
+        for role, route in matrix[name]["roles"].items():
+            assert roles.get(role) == route, (name, role, roles.get(role), route)
     # Роль пака и данные оператора: маршрут по раскладкам, active не переключён,
     # purpose сохранён.
     assert fresh["reviewer-kontur-audit"] == "q38"

@@ -1,0 +1,71 @@
+### К7.1: манифест roles-layout — условие применимости, skip, шаги с ожиданиями и evidence
+$ cat /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07/upgrade/packages/roles-layout/manifest.yaml
+id: roles-layout
+to: v1.0.0
+# Применимость: реестр ролей проекта ещё есть (его снимает пакет) или живая
+# раскладка расходится с матрицей целевой версии. `equal` — предикат: ноль,
+# когда приводить нечего; отказ сверки считается расхождением, и причину
+# называет шаг `check`, а не тихий skip.
+applies_when:
+  - 'test -f .agents/config.toml || ! bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" equal "$UPGRADE_CONSUMER"'
+on_inapplicable: skip
+steps:
+  - type: run
+    run: bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" check "$UPGRADE_CONSUMER"
+    expect: "матрица целевой версии сверена: роли ядра покрыты в каждой раскладке, набор ролей одинаков, crisis-dry нет, окна пика на месте; отчёт roles_check по целевому файлу"
+    evidence: plugins/dsh-ontoship/layouts.example.yaml
+  - type: run
+    run: bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" copy "$UPGRADE_CONSUMER"
+    expect: раскладка хоста (файл вне git) и реестр ролей сняты именованными копиями до правки; имена копий в журнале прогона
+    evidence: upgrade/packages/roles-layout/apply.sh
+  - type: run
+    run: bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" seed "$UPGRADE_CONSUMER"
+    expect: раскладка равна матрице, active и purpose раскладок и роли паков перенесены, реестр ролей снят, roles_check без пробелов
+    evidence: upgrade/packages/roles-layout/apply.sh
+exit=0
+### verify --package roles-layout из чекаута продюсера
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07 && /tmp/ue07/ev/upgrade verify --package roles-layout
+verify: ok
+exit=0
+### условие «реестр есть или раскладка расходится с матрицей» и skip в манифесте
+$ grep -nE 'applies_when|on_inapplicable|equal|config.toml' /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07/upgrade/packages/roles-layout/manifest.yaml
+4:# раскладка расходится с матрицей целевой версии. `equal` — предикат: ноль,
+7:applies_when:
+8:  - 'test -f .agents/config.toml || ! bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" equal "$UPGRADE_CONSUMER"'
+9:on_inapplicable: skip
+exit=0
+### сверка с матрицей целевой версии на снимке старого потребителя
+$ cd /tmp/ue07/ev/p && DSH_HOME=/tmp/ue07/ev/home0 UPGRADE_PRODUCER=/tmp/ue07/ev/p UPGRADE_CONSUMER=/tmp/ue07/ev/c0 bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07/upgrade/packages/roles-layout/apply.sh check /tmp/ue07/ev/c0
+matrix: раскладки fresh crisis; ролей в каждой 10; роли ядра 10 покрыты в каждой
+matrix: окна пика 6; маршруты 13; раскладки crisis-dry нет
+live: /tmp/ue07/ev/home0/ontoship/layouts.yaml
+live: снимается раскладка crisis-dry
+live: переносится роль вне матрицы reviewer-kontur-audit: fresh=q38 crisis=cash-pro
+live: purpose раскладок переносится: crisis
+roles_check: раскладка crisis — отчёт пакета roles-layout по файлу /tmp/ue07/ev/home0/ontoship/layouts.yaml
+layout: crisis
+pool: cash, cash-pro
+roles:
+  chairman -> cash (deepseek-account/deepseek-flash, max)
+  critic -> cash-pro (deepseek-account/deepseek-v4-pro, max)
+  curator -> cash (deepseek-account/deepseek-flash, max)
+  mechanic -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-code -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-kb -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-kontur-audit -> cash-pro (deepseek-account/deepseek-v4-pro, max)
+  reviewer-spec -> cash-pro (deepseek-account/deepseek-v4-pro, max)
+  reviewer-tests -> cash (deepseek-account/deepseek-flash, max)
+  scout -> cash (deepseek-account/deepseek-flash, max)
+  worker -> cash (deepseek-account/deepseek-flash, max)
+gaps: none
+exit=0
+### роли ядра сверяются с машинным источником: CORE_ROLES из skills/init/roles.py
+$ grep -n 'CORE_ROLES' /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07/skills/init/roles.py
+17:CORE_ROLES = ("reviewer-spec", "reviewer-tests", "reviewer-code", "reviewer-kb", "critic",
+exit=0
+### окна пика и маршруты приходят из матрицы: голова файла матрицы дословно
+$ grep -nE '^peak_windows:|^routes:|^layouts:' /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t07/plugins/dsh-ontoship/layouts.example.yaml
+8:peak_windows:
+46:routes:
+134:layouts:
+exit=0

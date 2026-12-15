@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"testing"
@@ -117,6 +118,31 @@ func roleNames(roles map[string]string) []string {
 	return names
 }
 
+// coreRoles reads the core roles from the machine source of the role registry:
+// the test must not keep its own copy of the list.
+func coreRoles(t *testing.T) []string {
+	t.Helper()
+	body, err := os.ReadFile(filepath.Join(repoRoot(t), "skills", "init", "roles.py"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	block := string(body)
+	start := strings.Index(block, "CORE_ROLES = (")
+	if start < 0 {
+		t.Fatal("roles.py: CORE_ROLES не найден")
+	}
+	block = block[start:]
+	end := strings.Index(block, ")")
+	if end < 0 {
+		t.Fatal("roles.py: CORE_ROLES без закрывающей скобки")
+	}
+	var roles []string
+	for _, match := range regexp.MustCompile(`"([a-z0-9][a-z0-9-]*)"`).FindAllStringSubmatch(block[:end], -1) {
+		roles = append(roles, match[1])
+	}
+	return roles
+}
+
 // journalArtifacts lists the artifacts the run recorded, by package.
 func journalArtifacts(journal *Journal, packageID string) []string {
 	var paths []string
@@ -131,9 +157,9 @@ func journalArtifacts(journal *Journal, packageID string) []string {
 // spec: docs/plans/upgrade-engine.md#Г7 — пакет roles-layout на снимке с
 // реестром ролей: раскладка приведена к матрице целевой версии, реестр снят,
 // повтор — skip, имена копий в журнале.
-// spec: docs/plans/upgrade-engine.md#решения (11, 18) — всё, что матрица несёт
-// к выпуску, входит в пакет; копии файлов вне git — предел отката. Роли паков
-// и active/purpose живого файла — одобренное отличие оператора, правило — в
+// Решения 11 и 18 разносят то же поведение: копии файлов вне git — предел
+// отката, всё, что матрица несёт к выпуску, входит в пакет. Роли паков и
+// active/purpose живого файла — одобренное отличие оператора, правило — в
 // «Разборе расхождений» тикета 07.
 func TestRolesLayoutSeedsTheMatrixOnTheProbe(t *testing.T) {
 	producer := layoutsProducer(t, "roles-layout")
@@ -201,10 +227,13 @@ func TestRolesLayoutSeedsTheMatrixOnTheProbe(t *testing.T) {
 			t.Fatalf("роль %s = %q, want %q из матрицы", role, fresh[role], route)
 		}
 	}
-	// Реестр ролей на месте ролей ядра: покрытие проверяется машинным
-	// источником, а не счётом из критерия.
-	for _, role := range []string{"reviewer-spec", "reviewer-tests", "reviewer-code",
-		"reviewer-kb", "critic", "chairman", "curator", "worker", "mechanic", "scout"} {
+	// Роли ядра — из машинного источника, а не из списка в тесте: покрытие
+	// проверяется тем же файлом, что читает пакет.
+	core := coreRoles(t)
+	if len(core) == 0 {
+		t.Fatal("роли ядра не прочитаны из skills/init/roles.py")
+	}
+	for _, role := range core {
 		if fresh[role] == "" || crisis[role] == "" {
 			t.Fatalf("роль ядра %s не покрыта: fresh=%q crisis=%q", role, fresh[role], crisis[role])
 		}
