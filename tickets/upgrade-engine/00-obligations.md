@@ -9,13 +9,6 @@
 
 ## Отложенные тест-иды
 
-отложено: К1.1 → pytest tests/test_versioning.py::test_versioning_names_semver_meaning_and_unit
-отложено: К1.2 → pytest tests/test_versioning.py::test_upgrade_ops_skeleton_links_regulation
-отложено: К1.3 → pytest tests/test_upgrade_ledger.py::test_ledger_shape_and_base
-отложено: К1.4 → pytest tests/test_upgrade_ledger.py::test_ledger_red_fixtures
-отложено: К3.5 → pytest tests/test_upgrade_cli.py::test_upgrade_cli_json_contract
-отложено: К4.1 → pytest tests/test_install.py::test_install_writes_stamp_once
-отложено: К8.4 → pytest tests/test_retired_skills.py::test_retired_migrate_bundle_is_gone
 отложено: К9.2 → pytest tests/test_skill_deliver.py::test_deliver_update_calls_engine
 
 ## Покрытие

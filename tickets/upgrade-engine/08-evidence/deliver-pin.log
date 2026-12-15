@@ -1,0 +1,7 @@
+### К8.5: пин упоминания файла состояния зелёный; deliver до переписывания протокола (Т09) не тронут
+$ python3 -m pytest tests/test_no_session_state.py::test_deliver_mentions_file_once -q
+.                                                                        [100%]
+1 passed in 0.02s
+exit=0
+$ grep -c 'continue.md' skills/deliver/SKILL.md
+1

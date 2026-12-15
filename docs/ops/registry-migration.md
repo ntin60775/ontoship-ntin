@@ -2,8 +2,8 @@
 node_type: runbook
 title: Перенос реестра ролей в раскладку DSH
 service: _platform
-status: active
-updated: 2026-12-14
+status: deprecated
+updated: 2026-12-15
 tags: [runbook, migration, layouts, roles, plugin, registry]
 links:
   part_of: [README.md]
@@ -16,6 +16,11 @@ links:
 ---
 
 # Перенос реестра ролей в раскладку DSH
+
+> **Заменено.** Процедура исполняется пакетом перехода
+> [`roles-layout`](../../upgrade/packages/roles-layout/manifest.yaml)
+> движка обновления; вход оператора — [upgrade.md](upgrade.md). Текст
+> остаётся историей и не переписывается.
 
 Процедура переносит маршруты ролей из проекта в общую раскладку хоста.
 Реестр `.agents/config.toml` — проектный файл под git; раскладка —

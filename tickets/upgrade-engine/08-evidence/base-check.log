@@ -1,0 +1,37 @@
+### на базе тикета (44b825c) пакета kb-dry-contract, записи v1.0.0 и тестов вывода нет
+$ git ls-tree -r --name-only 44b825c upgrade/packages
+upgrade/packages/continue-state/apply.sh
+upgrade/packages/continue-state/manifest.yaml
+upgrade/packages/example/evidence.txt
+upgrade/packages/example/manifest.yaml
+upgrade/packages/roles-layout/apply.sh
+upgrade/packages/roles-layout/manifest.yaml
+exit=0
+$ git show 44b825c:upgrade/ledger.yaml | tail -2
+base: v1.0.0
+versions: []
+### verify --package на дереве базы: манифеста нет, гейт красный
+$ cd /tmp/ue08/base && /tmp/ue08/upgrade-base verify --package kb-dry-contract
+upgrade: verify: package kb-dry-contract: open /tmp/ue08/base/upgrade/packages/kb-dry-contract/manifest.yaml: no such file or directory
+upgrade: verify: package kb-dry-contract: open /tmp/ue08/base/upgrade/packages/kb-dry-contract/manifest.yaml: no such file or directory
+exit=2
+### тест пакета на дереве базы (новые файлы подложены в ту же раскладку): красный
+$ cd /tmp/ue08/base && python3 -m pytest tests/test_upgrade_kb_dry_contract.py tests/test_retired_skills.py -q
+
+tests/test_retired_skills.py:143: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_upgrade_kb_dry_contract.py::test_verify_package_is_green_and_manifest_declares_the_work
+FAILED tests/test_upgrade_kb_dry_contract.py::test_scan_names_the_old_genre_and_passes_the_converted_tree
+FAILED tests/test_upgrade_kb_dry_contract.py::test_scan_refuses_an_address_to_a_missing_item
+FAILED tests/test_upgrade_kb_dry_contract.py::test_superseded_spec_gets_ids_but_keeps_its_text
+FAILED tests/test_retired_skills.py::test_retired_migrate_bundle_is_gone - As...
+5 failed, 1 passed in 0.96s
+### бандл migrate в базе есть и поставляется — вывод ещё не сделан
+$ git ls-tree -r --name-only 44b825c skills/migrate
+skills/migrate/SKILL.md
+$ git show 44b825c:scripts/install.sh | grep -n 'readonly SKILLS=\|readonly RETIRED_SKILLS='
+28:readonly SKILLS=(kb-search kb-curate init grilling to-tickets ship testing critic onto-doc pack deliver migrate)
+32:readonly RETIRED_SKILLS=(chain)
+### Go-тест пакета и цепочки на базе отсутствует
+$ git ls-tree -r --name-only 44b825c upgrade/engine | grep drycontract
+exit=1 (пусто — файла нет)

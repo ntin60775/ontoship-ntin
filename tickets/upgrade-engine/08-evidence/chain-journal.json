@@ -1,0 +1,92 @@
+{
+  "schema": "ontoship-upgrade-journal/1",
+  "base0": "736893297122bb45effac09fc4c65079d8754978",
+  "target": "v1.0.0",
+  "packages": [
+    {
+      "id": "continue-state",
+      "verdict": "applicable"
+    },
+    {
+      "id": "roles-layout",
+      "verdict": "applicable"
+    },
+    {
+      "id": "kb-dry-contract",
+      "verdict": "applicable"
+    }
+  ],
+  "steps": [
+    {
+      "package": "supply",
+      "index": 1,
+      "type": "run",
+      "status": "done"
+    },
+    {
+      "package": "supply",
+      "index": 2,
+      "type": "agent",
+      "status": "done"
+    },
+    {
+      "package": "continue-state",
+      "index": 1,
+      "type": "agent",
+      "status": "done"
+    },
+    {
+      "package": "continue-state",
+      "index": 2,
+      "type": "run",
+      "status": "done"
+    },
+    {
+      "package": "continue-state",
+      "index": 3,
+      "type": "run",
+      "status": "done"
+    },
+    {
+      "package": "roles-layout",
+      "index": 1,
+      "type": "run",
+      "status": "done"
+    },
+    {
+      "package": "roles-layout",
+      "index": 2,
+      "type": "run",
+      "status": "done",
+      "artifacts": [
+        "/tmp/ue08/home/state/ontoship/layouts.20261215T083209Z.yaml",
+        "/tmp/ue08/home/state/ontoship/chain.config.toml.20261215T083209Z.toml"
+      ]
+    },
+    {
+      "package": "roles-layout",
+      "index": 3,
+      "type": "run",
+      "status": "done"
+    },
+    {
+      "package": "kb-dry-contract",
+      "index": 1,
+      "type": "run",
+      "status": "done"
+    },
+    {
+      "package": "kb-dry-contract",
+      "index": 2,
+      "type": "agent",
+      "status": "done"
+    },
+    {
+      "package": "kb-dry-contract",
+      "index": 3,
+      "type": "check",
+      "status": "done"
+    }
+  ],
+  "finished": true
+}

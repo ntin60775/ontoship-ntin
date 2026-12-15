@@ -1,0 +1,5 @@
+### К8.4: файла бандла migrate нет, имя в RETIRED_SKILLS
+$ python3 -m pytest tests/test_retired_skills.py::test_retired_migrate_bundle_is_gone -q
+.                                                                        [100%]
+1 passed in 0.12s
+exit=0

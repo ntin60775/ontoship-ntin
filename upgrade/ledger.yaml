@@ -2,4 +2,8 @@
 # Регламент — docs/reference/versioning.md.
 schema: ontoship-ledger/1
 base: v1.0.0
-versions: []
+versions:
+  - version: v1.0.0
+    tag: v1.0.0
+    packages: [continue-state, roles-layout, kb-dry-contract]
+    reason: первый выпуск движка обновления; три перехода прежних версий исполняются пакетами

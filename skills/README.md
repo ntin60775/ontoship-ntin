@@ -17,8 +17,9 @@ links:
 фазы метода — `grilling`, `to-tickets`, `ship`; правило качества —
 `testing`; проекционная валидация спеки — `critic`; док-часть —
 `onto-doc`; контракт паков стандартов — `pack`; поставка и обновление
-ядра в проекте — `deliver`; миграция KB потребителя на dry-contract —
-`migrate`.
+ядра в проекте — `deliver`; переходы потребителя (файл состояния, реестр
+ролей, жанр dry-contract) исполняет движок `upgrade` пакетами, не бандл:
+бандл `migrate` выведен.
 
 - [kb-search/](kb-search/SKILL.md) — движок GitMark и поиск по KB.
 - [kb-curate/](kb-curate/SKILL.md) — CREATE, UPDATE, DEPRECATE, LINK,
@@ -42,12 +43,11 @@ links:
   пак.
 - [deliver/](deliver/SKILL.md) — поставка и обновление ядра в проекте:
   протокол, коннектор к реестру потребителей, контракт акта rollout.
-- [migrate/](migrate/SKILL.md) — миграция KB потребителя на
-  dry-contract: история, установка, вычистка закрытых спек, трассировка,
-  `--check`, акт; deliver не трогается.
 
 Новый скилл появляется бандлом в `scripts/install.sh`, строкой здесь,
 кортежем в `tests/test_install.py` и пином состава в
 `tests/test_pack_channel.py` — одним коммитом; паритет держит тот же
-тест.
+тест. Вывод бандла — имя в `RETIRED_SKILLS` установщика, снятые строка
+здесь и кортеж в `tests/test_install.py`, пин состава — тем же
+изменением; вывод сторожит `tests/test_retired_skills.py`.
 Строка «Раскладки» в `AGENTS.md` ведёт сюда.

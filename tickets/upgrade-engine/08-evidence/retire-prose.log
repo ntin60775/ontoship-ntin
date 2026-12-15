@@ -1,0 +1,111 @@
+### К8.2: бандла migrate нет, имя в RETIRED_SKILLS установщика
+$ ls skills/
+critic
+deliver
+grilling
+init
+kb-curate
+kb-search
+onto-doc
+pack
+README.md
+ship
+testing
+to-tickets
+$ git ls-files skills/migrate
+exit=0 (пусто — бандла нет ни в дереве, ни в индексе)
+$ grep -n 'readonly SKILLS=\|readonly RETIRED_SKILLS=' scripts/install.sh
+29:readonly SKILLS=(kb-search kb-curate init grilling to-tickets ship testing critic onto-doc pack deliver)
+33:readonly RETIRED_SKILLS=(chain migrate)
+$ grep -n 'retired bundles' scripts/install.sh
+58:             retired bundles (chain, migrate); exit 1 and name each missing or
+
+### runbook'и помечены выводом: status deprecated и «Заменено.» на пакет
+$ sed -n '1,26p' docs/ops/migration-dry-contract.md
+---
+node_type: runbook
+title: Миграция KB потребителя на dry-contract
+service: _platform
+status: deprecated
+updated: 2026-12-15
+tags: [runbook, migration, dry-contract, spec, park, offline]
+links:
+  part_of: [README.md]
+  relates_to:
+    - ../plans/dry-contract.md
+    - ../decisions/ontoship-core.md
+    - ../reference/testing.md
+    - ../../upgrade/packages/kb-dry-contract/manifest.yaml
+---
+
+# Миграция KB потребителя на dry-contract
+
+> **Заменено.** Процедура исполняется пакетом перехода
+> [`kb-dry-contract`](../../upgrade/packages/kb-dry-contract/manifest.yaml)
+> движка обновления; вход оператора — [upgrade.md](upgrade.md), реестр
+> версий и гейт выпуска — [versioning.md](../reference/versioning.md).
+> Текст остаётся историей и не переписывается.
+
+Процедура переводит базу знаний проекта-потребителя на жанр dry-contract:
+спека — текущая правда и контракт, история — git, инцидент — ишью.
+$ sed -n '1,22p' docs/ops/registry-migration.md
+---
+node_type: runbook
+title: Перенос реестра ролей в раскладку DSH
+service: _platform
+status: deprecated
+updated: 2026-12-15
+tags: [runbook, migration, layouts, roles, plugin, registry]
+links:
+  part_of: [README.md]
+  relates_to:
+    - ../plans/delegation-presets.md
+    - ../reference/review-roles.md
+    - ../../skills/deliver/SKILL.md
+    - ../../plugins/dsh-ontoship/README.md
+    - ../../plugins/dsh-ontoship/layouts.example.yaml
+---
+
+# Перенос реестра ролей в раскладку DSH
+
+> **Заменено.** Процедура исполняется пакетом перехода
+> [`roles-layout`](../../upgrade/packages/roles-layout/manifest.yaml)
+> движка обновления; вход оператора — [upgrade.md](upgrade.md). Текст
+
+### живой вход один: upgrade.md заменяет оба runbook'а (supersedes)
+$ grep -n -A2 'supersedes' docs/ops/upgrade.md
+10:  supersedes: [migration-dry-contract.md, registry-migration.md]
+11-  relates_to: [../reference/versioning.md, ../plans/upgrade-engine.md]
+12----
+$ sed -n '/## Переходы/,/## Запуск/p' docs/ops/upgrade.md
+## Переходы
+
+Три перехода прежних версий — пакеты `upgrade/packages/`:
+`continue-state` (снять файл состояния и мёртвые ссылки), `roles-layout`
+(реестр ролей → раскладка по матрице целевой версии) и `kb-dry-contract`
+(жанр спеки, адреса `#Г<n>`, вычистка хроники). Прогон исполняет их в
+порядке записи реестра версий и останавливается на брифе или ask; текст
+процедур здесь не дублируется.
+
+## Запуск
+
+### индексы согласованы: ops называет оба выведенными, skills без строки migrate
+$ grep -n 'migration-dry-contract\|registry-migration' docs/ops/README.md
+28:- [migration-dry-contract.md](migration-dry-contract.md) — выведен:
+31:- [registry-migration.md](registry-migration.md) — выведен: перенос
+$ grep -n 'migrate' skills/README.md
+22:бандл `migrate` выведен.
+
+### мёртвых ссылок на снятый бандл нет в живом корпусе
+$ grep -rn --exclude=test_retired_skills.py --exclude-dir=__pycache__ 'skills/migrate' docs skills scripts tests plugins upgrade AGENTS.md README.md
+exit=1 (совпадений нет; сам гвард выводов носит строку по делу)
+
+### тесты вывода: файл теста снятого скилла ушёл, вывод сторожит новый
+$ git ls-files tests/test_skill_migrate.py
+exit=0 (пусто)
+$ ls tests/test_retired_skills.py
+tests/test_retired_skills.py
+$ python3 -m pytest tests/test_retired_skills.py -q
+..                                                                       [100%]
+2 passed in 0.07s
+exit=0

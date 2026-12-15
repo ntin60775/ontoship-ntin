@@ -1,0 +1,33 @@
+### контур 1: Go-тесты движка (единственный локальный контур движка, CI в репозитории нет)
+$ cd upgrade/engine && go vet ./... && go test -count=1 ./...
+ok  	ontoship/upgrade/engine	6.395s
+exit=0
+$ cd upgrade/engine && gofmt -l .
+exit=0 (пусто — форматирование чисто)
+
+### контур 2: тесты пакета и вывода (pytest)
+$ python3 -m pytest tests/test_upgrade_kb_dry_contract.py tests/test_retired_skills.py -q
+......                                                                   [100%]
+6 passed in 0.84s
+exit=0
+
+### контур 2: весь pytest-набор
+$ python3 -m pytest -q | tail -3
+........................................................................ [ 97%]
+.......................                                                  [100%]
+1103 passed in 19.85s
+exit=0
+
+### гигиена KB: индекс и lint --strict
+$ python3 skills/kb-search/gitmark.py index && python3 skills/kb-search/gitmark.py lint --strict
+✓ index: 79 файлов · 658 чанков · 187 ссылок · trigram=on → .gitmark/index.db
+
+scope: 580 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (79 файлов · —)
+exit=0
+
+### валидатор критериев юнита --check
+$ python3 skills/to-tickets/validate_criteria.py --check --spec docs/plans/upgrade-engine.md --tickets tickets/upgrade-engine
+нарушений нет
+запись: tickets/upgrade-engine/00-obligations.md
+exit=0

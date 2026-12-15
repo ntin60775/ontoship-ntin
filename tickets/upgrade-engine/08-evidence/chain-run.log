@@ -1,0 +1,393 @@
+
+### снимок старого потребителя и изолированный DSH_HOME с раскладкой старой формы
+
+$ bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08/upgrade/probe/build.sh /tmp/ue08/chain
+/tmp/ue08/chain
+exit=0
+
+$ mkdir -p /tmp/ue08/home/ontoship && cp /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08/upgrade/probe/layouts.old.yaml /tmp/ue08/home/ontoship/layouts.yaml
+exit=0
+
+$ cd /tmp/ue08/chain && git log --oneline -1 && git status --short
+7368932 probe: снимок старого потребителя
+exit=0
+
+### план: три пакета применимы, бриф init первым
+
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08 && DSH_HOME=/tmp/ue08/home /tmp/ue08/upgrade plan --consumer /tmp/ue08/chain
+цель: v1.0.0
+supply: run "$UPGRADE_PRODUCER/scripts/install.sh" "$UPGRADE_CONSUMER" — ядро поставлено целевой версией
+supply: agent init: исполни скилл init в вызывающей сессии и продолжи прогон. — бриф init исполнен: блок ontoship в AGENTS.md, строки .gitignore, issues/README.md
+continue-state: agent Перенос карты состояний: файл docs/ops/continue.md прочитай до удаления. — карта перенесена: unit: у планов и Статус: у тикетов по карте
+continue-state: run bash "$UPGRADE_PRODUCER/upgrade/packages/continue-state/apply.sh" archive "$UPGRADE_CONSUMER" — файл состояния заархивирован под DSH_HOME и снят из проекта
+continue-state: run bash "$UPGRADE_PRODUCER/upgrade/packages/continue-state/apply.sh" links "$UPGRADE_CONSUMER" — мёртвые ссылки на файл состояния сняты, остатка ссылок нет
+roles-layout: run bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" check "$UPGRADE_CONSUMER" — матрица целевой версии сверена: роли ядра покрыты в каждой раскладке, набор ролей одинаков, crisis-dry нет, окна пика на месте; отчёт roles_check по целевому файлу
+roles-layout: run bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" copy "$UPGRADE_CONSUMER" — раскладка хоста (файл вне git) и реестр ролей сняты именованными копиями до правки; имена копий в журнале прогона
+roles-layout: run bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" seed "$UPGRADE_CONSUMER" — раскладка равна матрице, active и purpose раскладок и роли паков перенесены, реестр ролей снят, roles_check без пробелов
+kb-dry-contract: run bash "$UPGRADE_PRODUCER/upgrade/packages/kb-dry-contract/apply.sh" corpus "$UPGRADE_CONSUMER" — корпус назван: закрытые спеки, маркеры старого жанра в каждой (дата в теле, Ревизия/Тикеты, раздел вне жанра, процессное состояние в «Готово», пункт без Г-ID) и не-Г адреса трассировки
+kb-dry-contract: agent Вычистка закрытых спек до жанра dry-contract. Файл не переписывай — закрытые спеки слиты: Г-ID 1:1, адреса #Г<n>, хроника удалена, инцидент с durable-следствием — в issues/, assertion-diff без потери нормы
+kb-dry-contract: check bash "$UPGRADE_PRODUCER/upgrade/packages/kb-dry-contract/apply.sh" scan "$UPGRADE_CONSUMER" — нулевой скан: дат в теле, Ревизии, Тикетов, разделов вне жанра и процессного состояния нет; каждый пункт «Готово» несёт Г-ID; не-Г адресов и битых адресов в живом корпусе нет
+exit=0
+
+### status до прогона: версия неизвестна, дрейф не вычислим
+
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08 && DSH_HOME=/tmp/ue08/home /tmp/ue08/upgrade status --consumer /tmp/ue08/chain
+версия: неизвестна
+поставка: неизвестна
+дрейф: не вычислим
+цель: v1.0.0
+пакет continue-state: applicable
+пакет roles-layout: applicable
+пакет kb-dry-contract: applicable
+exit=0
+
+### apply #1: поставка ядра шагом run, затем бриф init (код 4)
+
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08 && DSH_HOME=/tmp/ue08/home /tmp/ue08/upgrade apply --consumer /tmp/ue08/chain
+linked kb-search -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08/skills/kb-search
+linked kb-curate -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08/skills/kb-curate
+linked init -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08/skills/init
+linked grilling -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08/skills/grilling
+linked to-tickets -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08/skills/to-tickets
+linked ship -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08/skills/ship
+linked testing -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08/skills/testing
+linked critic -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08/skills/critic
+linked onto-doc -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08/skills/onto-doc
+linked pack -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08/skills/pack
+linked deliver -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08/skills/deliver
+stamped /tmp/ue08/chain/.agents/ontoship.json (v0.8.0-344-g44b825c)
+бриф:
+init: исполни скилл init в вызывающей сессии и продолжи прогон.
+1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin,
+spawn_batch_end и roles_check. Нет хотя бы одного — стоп с названной
+причиной «плагин dsh-ontoship не установлен в профиль <профиль>»; бандл
+плагина лежит в чекауте продюсера: plugins/dsh-ontoship.
+2) Покрытие ролей: вызови roles_check. Пробел покрытия или отказ
+ROLES_GAPS — стоп с названной причиной «непокрытые роли: <роли>,
+профиль <профиль>, раскладка <раскладка>».
+3) init: блок ontoship в AGENTS.md, пять строк .gitignore,
+issues/README.md.
+4) Поле layout печати .agents/ontoship.json — активная раскладка из
+roles_check.
+Затем: upgrade apply --resume.
+exit=4
+
+### бриф исполнен вызывающей сессией: init: плагин раскладок в сессии есть (spawn_role, spawn_batch_begin, spawn_batch_end, roles_check); пять строк .gitignore уже стоят, issues/README.md в снимке есть; блок ontoship в AGENTS.md ставится по шаблону скилла init
+
+$ printf '\n' >> /tmp/ue08/chain/AGENTS.md && sed -n '/<!-- BEGIN ontoship -->/,/<!-- END ontoship -->/p' /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08/skills/init/SKILL.md >> /tmp/ue08/chain/AGENTS.md
+exit=0
+
+$ grep -c '^<!-- BEGIN ontoship -->$' /tmp/ue08/chain/AGENTS.md; grep -c '^<!-- END ontoship -->$' /tmp/ue08/chain/AGENTS.md; grep -cE '^\.gitmark/$|^\*-map\.html$|^\.scratch/$|^\.agents/skills/$|^\.agents/packs/$' /tmp/ue08/chain/.gitignore
+2
+2
+5
+exit=0
+
+$ python3 - <<'PY'
+import json
+path = '/tmp/ue08/chain/.agents/ontoship.json'
+stamp = json.load(open(path))
+stamp['layout'] = 'crisis'
+open(path, 'w').write(json.dumps(stamp, ensure_ascii=False, indent=2) + chr(10))
+print('layout:', stamp['layout'])
+PY
+layout: crisis
+exit=0
+
+### apply #2: init закрыт, дальше бриф переноса карты (код 4)
+
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08 && DSH_HOME=/tmp/ue08/home /tmp/ue08/upgrade apply --consumer /tmp/ue08/chain --resume
+бриф:
+Перенос карты состояний: файл docs/ops/continue.md прочитай до удаления.
+1) unit:: план, который карта называет открытым, получает unit: open;
+   остальные планы юнитов — unit: done; поле status: страницы не меняется.
+2) Статус: влит <дата>: тикетам, где карта называет слияние, — строка
+   «Статус: влит <дата>» с датой из карты; hash не пишется.
+3) Фразы и контракты не переписывай: переносятся только состояния.
+Файл снимет следующий шаг пакета; затем upgrade apply --resume.
+
+exit=4
+
+### бриф исполнен вызывающей сессией: continue-state: карта называет stale-unit закрытым, тикет влитым 2026-11-10; open-unit остаётся открытым
+
+$ cd /tmp/ue08/chain && sed -i -E 's/^unit: open$/unit: done/' docs/plans/stale-unit.md && printf '\nСтатус: влит 2026-11-10.\n' >> tickets/stale-unit/01-stale-step.md && grep -n '^unit:' docs/plans/*.md && tail -2 tickets/stale-unit/01-stale-step.md
+docs/plans/legacy-unit.md:6:unit: done
+docs/plans/open-unit.md:6:unit: open
+docs/plans/stale-unit.md:6:unit: done
+
+Статус: влит 2026-11-10.
+exit=0
+
+### apply #3: архив и ссылки continue-state, раскладка roles-layout, разбор корпуса kb-dry-contract, затем бриф жанра (код 4)
+
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08 && DSH_HOME=/tmp/ue08/home /tmp/ue08/upgrade apply --consumer /tmp/ue08/chain --resume
+archived docs/ops/continue.md -> /tmp/ue08/home/state/ontoship/legacy-archive/continue/chain-2026-12-15/docs/ops/continue.md
+removed docs/ops/continue.md
+edited tickets/stale-unit/01-stale-step.md
+edited tickets/legacy-unit/01-legacy-step.md
+edited docs/plans/stale-unit.md
+edited docs/plans/open-unit.md
+edited docs/plans/legacy-unit.md
+edited docs/ops/README.md
+links: остатка ссылок на docs/ops/continue.md нет вне .agents (установленное ядро не сканируется)
+matrix: раскладки fresh crisis; ролей в каждой 10; роли ядра 10 покрыты в каждой
+matrix: окна пика 6; маршруты 13; раскладки crisis-dry нет
+live: /tmp/ue08/home/ontoship/layouts.yaml
+live: снимается раскладка crisis-dry
+live: переносится роль вне матрицы reviewer-kontur-audit: fresh=q38 crisis=cash-pro
+live: purpose раскладок переносится: crisis
+roles_check: раскладка crisis — отчёт пакета roles-layout по файлу /tmp/ue08/home/ontoship/layouts.yaml
+layout: crisis
+pool: cash, cash-pro
+roles:
+  chairman -> cash (deepseek-account/deepseek-flash, max)
+  critic -> cash-pro (deepseek-account/deepseek-v4-pro, max)
+  curator -> cash (deepseek-account/deepseek-flash, max)
+  mechanic -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-code -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-kb -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-kontur-audit -> cash-pro (deepseek-account/deepseek-v4-pro, max)
+  reviewer-spec -> cash-pro (deepseek-account/deepseek-v4-pro, max)
+  reviewer-tests -> cash (deepseek-account/deepseek-flash, max)
+  scout -> cash (deepseek-account/deepseek-flash, max)
+  worker -> cash (deepseek-account/deepseek-flash, max)
+gaps: none
+copied раскладка: /tmp/ue08/home/state/ontoship/layouts.20261215T083209Z.yaml
+artifact: /tmp/ue08/home/state/ontoship/layouts.20261215T083209Z.yaml
+copied реестр ролей: /tmp/ue08/home/state/ontoship/chain.config.toml.20261215T083209Z.toml
+artifact: /tmp/ue08/home/state/ontoship/chain.config.toml.20261215T083209Z.toml
+seeded /tmp/ue08/home/ontoship/layouts.yaml: раскладки fresh crisis
+removed .agents/config.toml: маршруты ролей живут в раскладке хоста
+roles_check: раскладка crisis — отчёт пакета roles-layout по файлу /tmp/ue08/home/ontoship/layouts.yaml
+layout: crisis
+pool: cash, cash-pro
+roles:
+  chairman -> cash (deepseek-account/deepseek-flash, max)
+  critic -> cash-pro (deepseek-account/deepseek-v4-pro, max)
+  curator -> cash (deepseek-account/deepseek-flash, max)
+  mechanic -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-code -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-kb -> cash (deepseek-account/deepseek-flash, max)
+  reviewer-kontur-audit -> cash-pro (deepseek-account/deepseek-v4-pro, max)
+  reviewer-spec -> cash-pro (deepseek-account/deepseek-v4-pro, max)
+  reviewer-tests -> cash (deepseek-account/deepseek-flash, max)
+  scout -> cash (deepseek-account/deepseek-flash, max)
+  worker -> cash (deepseek-account/deepseek-flash, max)
+gaps: none
+корпус: закрытых спек 2
+находок: 7
+находка: docs/plans/legacy-unit.md: пункт «Готово» без Г-ID: - **Переход сделан.** Файл состояния читается до удаления, т
+находка: docs/plans/legacy-unit.md: пункт «Готово» без Г-ID: - **Доказательство.** Прогон на копии проекта, лог в тикете
+находка: docs/plans/legacy-unit.md: раздел вне жанра: ## Хроника
+находка: docs/plans/stale-unit.md: пункт «Готово» без Г-ID: - **Шаг сделан.** Влит 2026-11-10, доказательство — тикет.
+находка: docs/plans/stale-unit.md: дата в теле (строка 11): - **Шаг сделан.** Влит 2026-11-10, доказательство — тикет.
+находка: docs/plans/stale-unit.md: раздел вне жанра: ## Хроника
+находка: tests/test_legacy_step.py:6: адрес не на пункт «Готово»: #готово
+бриф:
+Вычистка закрытых спек до жанра dry-contract. Файл не переписывай
+целиком: жанр — текущая правда, история остаётся в git.
+1) Нумерация «Готово»: каждому пункту закрытой спеки — Г-ID по
+   порядку, 1:1, без разбиения и переформулирования. ID вставляется
+   в существующий жирный пролёт, пунктуация пункта не меняется.
+   Уже нумерованные ID не меняются, номера не переиспользуются.
+2) Адреса трассировки: `spec: docs/plans/<slug>.md#<секция>` живого
+   корпуса (tests/, docs/, skills/, scripts/; tickets/ и .scratch/
+   не считаются) — на пункт «Готово» того же юнита: `#Г<n>`. Адрес —
+   пункт, чьё поведение доказывает тест; прочитай тест и пункт, не
+   угадывай по имени файла. Нет такого пункта — ближайший пункт того
+   же поведения, слабая атрибуция — в отчёт. `invariant:` и `target:`
+   не трогаются; `spec:` на канон и справочники остаются секционными.
+3) Слияние и чистка: часть-ревизия сливается в действующий текст,
+   приписка удаляется; хроника удаляется (датированные приписки,
+   нарративы инцидентов, матрицы проб, журналы тикетов, процессные
+   состояния). Инцидент с durable-следствием — локальный ишью в
+   issues/ (файл и строка в issues/README.md), без следствия — git.
+   «Термины» и «Факты» переносятся в «Контекст» дословно. Пометка
+   вытеснения сохраняется; вытесненные и архивные спеки получают
+   только Г-ID и адреса, текст не переписывается.
+4) `updated:` во frontmatter — дата миграции. Противоречие, найденное
+   чисткой, не решается исполнителем: пункт остаётся, зацепка — в
+   отчёт вызывающей сессии.
+5) Assertion-diff по каждой спеке до и после: потеря утверждения —
+   вернуть текст; клауза, снятая механизмом, — строка выведения с
+   обоснованием; неясно — стоп и вопрос оператору.
+Разбор корпуса — вывод шага `corpus`; повторный разбор — следующий
+шаг пакета. Затем: upgrade apply --resume.
+
+exit=4
+
+### бриф исполнен вызывающей сессией: kb-dry-contract: Г-ID 1:1, адрес на пункт «Готово», хроника и процессное состояние уходят; история остаётся в git
+
+$ cd /tmp/ue08/chain && sed -i -E 's/^- \*\*Переход сделан\.\*\*/- **Г1 — Переход сделан.**/; s/^- \*\*Доказательство\.\*\*/- **Г2 — Доказательство.**/; s/^updated: .*/updated: 2026-12-15/' docs/plans/legacy-unit.md
+exit=0
+
+$ cd /tmp/ue08/chain && awk '/^## Хроника$/{exit} {print}' docs/plans/legacy-unit.md > /tmp/ue08/legacy.tmp && mv /tmp/ue08/legacy.tmp docs/plans/legacy-unit.md
+exit=0
+
+$ cd /tmp/ue08/chain && sed -i -E 's/^- \*\*Шаг сделан\.\*\* Влит 2026-11-10, доказательство — тикет\./- **Г1 — Шаг сделан.** Доказательство — тикет./; s/^updated: .*/updated: 2026-12-15/' docs/plans/stale-unit.md
+exit=0
+
+$ cd /tmp/ue08/chain && awk '/^## Хроника$/{exit} {print}' docs/plans/stale-unit.md > /tmp/ue08/stale.tmp && mv /tmp/ue08/stale.tmp docs/plans/stale-unit.md
+exit=0
+
+$ cd /tmp/ue08/chain && sed -i 's|legacy-unit.md#готово|legacy-unit.md#Г1|' tests/test_legacy_step.py && grep -n 'legacy-unit.md#' tests/test_legacy_step.py
+6:spec: docs/plans/legacy-unit.md#Г1
+exit=0
+
+$ cd /tmp/ue08/chain && DSH_HOME=/tmp/ue08/home /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08/upgrade/packages/kb-dry-contract/apply.sh corpus /tmp/ue08/chain
+корпус: закрытых спек 2
+start: приводить нечего — жанр, адреса и Г-ID в порядке
+exit=0
+
+### apply #4: шаг check пакета — нулевой скан, печать v1.0.0, прогон закрыт
+
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08 && DSH_HOME=/tmp/ue08/home /tmp/ue08/upgrade apply --consumer /tmp/ue08/chain --resume
+корпус: закрытых спек 2
+готово: v1.0.0
+exit=0
+
+### status и verify на целевом состоянии
+
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08 && DSH_HOME=/tmp/ue08/home /tmp/ue08/upgrade status --consumer /tmp/ue08/chain
+версия: v1.0.0
+поставка: канал link, раскладка crisis
+дрейф: нет
+цель: v1.0.0
+пакет continue-state: skip — предикат не выполнен: test -f docs/ops/continue.md
+пакет roles-layout: skip — предикат не выполнен: test -f .agents/config.toml || ! bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" equal "$UPGRADE_CONSUMER"
+пакет kb-dry-contract: skip — предикат не выполнен: ! bash "$UPGRADE_PRODUCER/upgrade/packages/kb-dry-contract/apply.sh" scan "$UPGRADE_CONSUMER"
+exit=0
+
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08 && DSH_HOME=/tmp/ue08/home /tmp/ue08/upgrade verify --consumer /tmp/ue08/chain
+verify: ok
+exit=0
+
+### план на целевом состоянии: пакеты — skip, приводить нечего
+
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08 && DSH_HOME=/tmp/ue08/home /tmp/ue08/upgrade plan --consumer /tmp/ue08/chain
+цель: v1.0.0
+supply: run "$UPGRADE_PRODUCER/scripts/install.sh" "$UPGRADE_CONSUMER" — ядро поставлено целевой версией
+supply: agent init: исполни скилл init в вызывающей сессии и продолжи прогон. — бриф init исполнен: блок ontoship в AGENTS.md, строки .gitignore, issues/README.md
+skip: continue-state — предикат не выполнен: test -f docs/ops/continue.md
+skip: roles-layout — предикат не выполнен: test -f .agents/config.toml || ! bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" equal "$UPGRADE_CONSUMER"
+skip: kb-dry-contract — предикат не выполнен: ! bash "$UPGRADE_PRODUCER/upgrade/packages/kb-dry-contract/apply.sh" scan "$UPGRADE_CONSUMER"
+exit=0
+
+### журнал прогона: три брифa — init и по одному на пакет с agent-шагом
+
+$ cd /tmp/ue08/chain && git show --stat --oneline HEAD && python3 -c "import json;d=json.load(open('.agents/upgrade/journal.json'));print('target', d['target'], 'finished', d['finished']);print('packages', [(p['id'], p['verdict']) for p in d['packages']]);print('briefs', [(s['package'], s['type']) for s in d['steps'] if s['type']=='agent']);print('steps', len(d['steps']))"
+d030ce8 upgrade: печать версии v1.0.0
+ .agents/ontoship.json        | 8 ++++++--
+ .agents/upgrade/journal.json | 7 +------
+ 2 files changed, 7 insertions(+), 8 deletions(-)
+target v1.0.0 finished True
+packages [('continue-state', 'applicable'), ('roles-layout', 'applicable'), ('kb-dry-contract', 'applicable')]
+briefs [('supply', 'agent'), ('continue-state', 'agent'), ('kb-dry-contract', 'agent')]
+steps 11
+exit=0
+
+### печать версии и дерево потребителя
+
+$ cd /tmp/ue08/chain && cat .agents/ontoship.json && git status --short && git log --oneline
+{
+  "schema": "ontoship-stamp/1",
+  "version": "v1.0.0",
+  "channel": "link",
+  "layout": "crisis",
+  "packages": [
+    "continue-state",
+    "roles-layout",
+    "kb-dry-contract"
+  ],
+  "date": "2026-12-15"
+}
+?? .agents/upgrade/lock
+d030ce8 upgrade: печать версии v1.0.0
+a1e7b10 upgrade: пакет kb-dry-contract
+7adbf4a upgrade: пакет roles-layout
+52cd8ce upgrade: пакет continue-state
+1018d6a upgrade: поставка ядра и init
+7368932 probe: снимок старого потребителя
+exit=0
+
+### повторный apply на целевом состоянии — no-op, коммита нет
+
+$ cd /tmp/ue08/chain && git rev-parse --short HEAD && git status --short
+d030ce8
+?? .agents/upgrade/lock
+exit=0
+
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08 && DSH_HOME=/tmp/ue08/home /tmp/ue08/upgrade apply --consumer /tmp/ue08/chain
+no-op: потребитель уже на v1.0.0
+exit=0
+
+$ cd /tmp/ue08/chain && git rev-parse --short HEAD && git status --short && git log --oneline
+d030ce8
+?? .agents/upgrade/lock
+d030ce8 upgrade: печать версии v1.0.0
+a1e7b10 upgrade: пакет kb-dry-contract
+7adbf4a upgrade: пакет roles-layout
+52cd8ce upgrade: пакет continue-state
+1018d6a upgrade: поставка ядра и init
+7368932 probe: снимок старого потребителя
+exit=0
+
+### готовые спеки: жанр dry-contract после брифа
+
+$ cd /tmp/ue08/chain && sed -n '1,40p' docs/plans/legacy-unit.md
+---
+node_type: plan
+title: legacy-unit — старый юнит с летописью
+service: _platform
+status: active
+unit: done
+updated: 2026-12-15
+tags: [plan, legacy]
+links:
+  part_of: [README.md]
+  relates_to:
+    - ../decisions/ontoship-core.md
+---
+
+# legacy-unit — старый юнит с летописью
+
+## Цель
+
+Старый жанр: цель, летопись и факты живут в одном файле. Старт сессии —
+карта состояний.
+
+## Готово
+
+- **Г1 — Переход сделан.** Файл состояния читается до удаления, тикеты получают
+  статус, архив называет путь.
+- **Г2 — Доказательство.** Прогон на копии проекта, лог в тикете
+  `tickets/legacy-unit/01-legacy-step.md`.
+
+exit=0
+
+$ cd /tmp/ue08/chain && sed -n '1,30p' docs/plans/stale-unit.md
+---
+node_type: plan
+title: stale-unit — план, отставший от карты
+service: _platform
+status: active
+unit: done
+updated: 2026-12-15
+tags: [plan]
+links:
+  part_of: [README.md]
+  relates_to: []
+---
+
+# stale-unit — план, отставший от карты
+
+## Цель
+
+Контроль переноса карты: карта называет юнит закрытым, а файл плана —
+открытым. Состояние живёт в файле, и перенос обязан его поправить.
+
+## Готово
+
+- **Г1 — Шаг сделан.** Доказательство — тикет.
+
+exit=0

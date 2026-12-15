@@ -17,19 +17,20 @@
 # (.dsh, .zcode, .qoder): symlinks pointing into this repository are removed,
 # real bundle copies are archived to ~/.dsh/state/ontoship/legacy-archive and
 # removed; symlinked roots pointing elsewhere are never followed. Retired
-# bundles (chain) are reported as warnings and never touched. The install is
-# idempotent; it writes under <project>/.agents (skills and packs), the version
-# stamp <project>/.agents/ontoship.json and the legacy archive. The stamp is the
-# same form upgrade apply writes (upgrade/stamp.schema.json). It links the
-# skills; it does not run the init skill.
+# bundles (chain, migrate) are reported as warnings and never touched. The
+# install is idempotent; it writes under <project>/.agents (skills and
+# packs), the version stamp <project>/.agents/ontoship.json and the legacy
+# archive. The stamp is the same form upgrade apply writes
+# (upgrade/stamp.schema.json). It links the skills; it does not run the init
+# skill.
 
 set -euo pipefail
 
-readonly SKILLS=(kb-search kb-curate init grilling to-tickets ship testing critic onto-doc pack deliver migrate)
+readonly SKILLS=(kb-search kb-curate init grilling to-tickets ship testing critic onto-doc pack deliver)
 readonly LEGACY_ROOTS=(.dsh .zcode .qoder)
 # Bundles the core no longer ships. An old install may still carry one;
 # a retired entry is reported by --check and never touched.
-readonly RETIRED_SKILLS=(chain)
+readonly RETIRED_SKILLS=(chain migrate)
 # A copy is content, not this machine's bytecode and not VCS internals:
 # neither is compared, nor does either stay in a fresh copy (issue #4).
 readonly EXCLUDES=(-x __pycache__ -x '*.pyc' -x .git)
@@ -47,15 +48,15 @@ shared by zcode, DSH and Qoder.
 
   (default)  symlink the skill bundles to this repository:
              kb-search, kb-curate, init, grilling, to-tickets, ship, testing,
-             critic, onto-doc, pack, deliver, migrate
+             critic, onto-doc, pack, deliver
   --dry-run  print the planned links (or copies with --copy), the planned legacy
              removals, and run the same preflight checks without writing;
              cannot be combined with --check
   --copy     copy the skill directories instead (detached install)
   --check    verify the install and validate installed packs; read-only: warn about
              legacy .dsh/.zcode/.qoder entries (symlinks and real copies) and
-             retired bundles (chain); exit 1 and name each missing or drifted
-             skill and each invalid pack
+             retired bundles (chain, migrate); exit 1 and name each missing or
+             drifted skill and each invalid pack
   --pack <source>
              install a standards pack into <project>/.agents/packs/<name>; the
              source must pass the pack contract validator, the name comes from

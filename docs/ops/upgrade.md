@@ -7,7 +7,8 @@ updated: 2026-12-15
 tags: [upgrade, runbook, operator, versioning]
 links:
   part_of: [README.md]
-  relates_to: [../reference/versioning.md]
+  supersedes: [migration-dry-contract.md, registry-migration.md]
+  relates_to: [../reference/versioning.md, ../plans/upgrade-engine.md]
 ---
 
 # Обновление потребителя движком upgrade
@@ -16,6 +17,15 @@ links:
 переходов и пакетов принадлежит этому же runbook по мере готовности
 движка; правила версии и выпуска — в регламенте версий
 [versioning.md](../reference/versioning.md).
+
+## Переходы
+
+Три перехода прежних версий — пакеты `upgrade/packages/`:
+`continue-state` (снять файл состояния и мёртвые ссылки), `roles-layout`
+(реестр ролей → раскладка по матрице целевой версии) и `kb-dry-contract`
+(жанр спеки, адреса `#Г<n>`, вычистка хроники). Прогон исполняет их в
+порядке записи реестра версий и останавливается на брифе или ask; текст
+процедур здесь не дублируется.
 
 ## Запуск
 
