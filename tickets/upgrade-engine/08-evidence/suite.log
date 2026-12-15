@@ -1,21 +1,21 @@
 ### контур 1: Go-тесты движка (единственный локальный контур движка, CI в репозитории нет)
 $ cd upgrade/engine && go vet ./... && go test -count=1 ./...
-ok  	ontoship/upgrade/engine	6.395s
+ok  	ontoship/upgrade/engine	4.718s
 exit=0
 $ cd upgrade/engine && gofmt -l .
 exit=0 (пусто — форматирование чисто)
 
 ### контур 2: тесты пакета и вывода (pytest)
 $ python3 -m pytest tests/test_upgrade_kb_dry_contract.py tests/test_retired_skills.py -q
-......                                                                   [100%]
-6 passed in 0.84s
+........                                                                 [100%]
+8 passed in 0.56s
 exit=0
 
 ### контур 2: весь pytest-набор
 $ python3 -m pytest -q | tail -3
 ........................................................................ [ 97%]
-.......................                                                  [100%]
-1103 passed in 19.85s
+.........................                                                [100%]
+1105 passed in 32.41s
 exit=0
 
 ### гигиена KB: индекс и lint --strict

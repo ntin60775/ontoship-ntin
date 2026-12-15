@@ -48,5 +48,5 @@ steps:
     evidence: docs/plans/dry-contract.md
   - type: check
     check: bash "$UPGRADE_PRODUCER/upgrade/packages/kb-dry-contract/apply.sh" scan "$UPGRADE_CONSUMER"
-    expect: "нулевой скан: дат в теле, Ревизии, Тикетов, разделов вне жанра и процессного состояния нет; каждый пункт «Готово» несёт Г-ID; не-Г адресов и битых адресов в живом корпусе нет"
-    evidence: skills/to-tickets/validate_criteria.py
+    expect: "нулевой скан: у вычищенных спек нет дат в теле, Ревизии, Тикетов, разделов вне жанра и процессного состояния, каждый пункт «Готово» несёт Г-ID; вытесненные и архивные несут только Г-ID; не-Г и битых адресов живого корпуса нет"
+    evidence: upgrade/packages/kb-dry-contract/apply.sh

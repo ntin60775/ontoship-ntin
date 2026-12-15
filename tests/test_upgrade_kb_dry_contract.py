@@ -223,17 +223,53 @@ def test_superseded_spec_gets_ids_but_keeps_its_text(tmp_path: Path) -> None:
     считается."""
     consumer = _consumer(tmp_path)
     note = "> **Заменено.** Другой контракт.\n"
-    old = OLD_SPEC.replace("# unit — старый жанр\n",
-                           "# unit — старый жанр\n\n" + note, 1)
+    old = CHRONICLE_SPEC.replace("# unit — старый жанр\n",
+                                 "# unit — старый жанр\n\n" + note, 1)
     (consumer / "docs" / "plans" / "unit.md").write_text(old, "utf-8")
     _write_test(consumer / "tests" / "test_unit.py", DRY_TEST)
     scan = _run("scan", consumer)
     assert scan.returncode == 1, scan.stdout + scan.stderr
     assert "без Г-ID" in scan.stderr, scan.stderr
     assert "дата в теле" not in scan.stderr, scan.stderr
+    assert "процессное состояние" not in scan.stderr, scan.stderr
     assert "раздел вне жанра" not in scan.stderr, scan.stderr
 
     dry = DRY_SPEC.replace("# unit — старый жанр\n",
                            "# unit — старый жанр\n\n" + note, 1)
     (consumer / "docs" / "plans" / "unit.md").write_text(dry, "utf-8")
     assert _run("scan", consumer).returncode == 0
+
+
+CHRONICLE_SPEC = OLD_SPEC.replace(
+    "- **Переход сделан.** Файл снят.",
+    "- **Переход сделан.** Гейт пройден, файл снят.").replace(
+    "**12.10.2026.** Начали.", "**2026-10-12.** Начали.").replace(
+    "## Хроника\n",
+    "## Ревизия\n\nПравка формулировки.\n\n## Тикеты\n\n- 01.\n\n## Хроника\n",
+    1)
+
+
+def test_scan_names_chronicle_process_state_and_dates(tmp_path: Path) -> None:
+    """Процессное состояние, ISO-дата и разделы хроники — находки; `Ревизия`
+    и `Тикеты` называются один раз (хроника), а не вторым «разделом вне
+    жанра»."""
+    consumer = _consumer(tmp_path)
+    (consumer / "docs" / "plans" / "unit.md").write_text(CHRONICLE_SPEC, "utf-8")
+    scan = _run("scan", consumer)
+    assert scan.returncode == 1, scan.stdout + scan.stderr
+    assert "процессное состояние" in scan.stderr, scan.stderr
+    assert "дата в теле" in scan.stderr, scan.stderr
+    assert "раздел хроники: Ревизия/Тикеты — 2" in scan.stderr, scan.stderr
+    assert "## Хроника" in scan.stderr, scan.stderr
+    assert "## Ревизия" not in scan.stderr, "хроника названа дважды"
+
+
+def test_scan_accepts_an_address_with_trailing_punctuation(tmp_path: Path) -> None:
+    """`#Г1.` в конце адреса — тот же адрес: хвостовая пунктуация не
+    превращает его в находку."""
+    consumer = _consumer(tmp_path)
+    (consumer / "docs" / "plans" / "unit.md").write_text(DRY_SPEC, "utf-8")
+    _write_test(consumer / "tests" / "test_unit.py",
+                DRY_TEST.replace("#Г1 —", "#Г1."))
+    scan = _run("scan", consumer)
+    assert scan.returncode == 0, scan.stderr

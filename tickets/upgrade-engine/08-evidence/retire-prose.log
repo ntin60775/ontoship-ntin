@@ -44,10 +44,10 @@ links:
 > [`kb-dry-contract`](../../upgrade/packages/kb-dry-contract/manifest.yaml)
 > движка обновления; вход оператора — [upgrade.md](upgrade.md), реестр
 > версий и гейт выпуска — [versioning.md](../reference/versioning.md).
-> Текст остаётся историей и не переписывается.
+> Текст остаётся историей; отсылки на снятый бандл `migrate` переведены
+> на пакет.
 
 Процедура переводит базу знаний проекта-потребителя на жанр dry-contract:
-спека — текущая правда и контракт, история — git, инцидент — ишью.
 $ sed -n '1,22p' docs/ops/registry-migration.md
 ---
 node_type: runbook
@@ -90,21 +90,37 @@ $ sed -n '/## Переходы/,/## Запуск/p' docs/ops/upgrade.md
 ## Запуск
 
 ### индексы согласованы: ops называет оба выведенными, skills без строки migrate
-$ grep -n 'migration-dry-contract\|registry-migration' docs/ops/README.md
-28:- [migration-dry-contract.md](migration-dry-contract.md) — выведен:
-31:- [registry-migration.md](registry-migration.md) — выведен: перенос
+$ sed -n '15,35p' docs/ops/README.md
+непрерывности, которую выполняет оператор.
+
+Файла состояния сессии здесь нет и не будет: состояние выводится из файлов.
+Что в работе — план с `unit: open`; что дальше — минимальный тикет без
+строки `Статус:`, все `Блокеры:` которого влиты; где стоим — последняя
+запись гейта и последний влитый тикет. Правила ведения — `tickets/README.md`.
+
+Живой вход обновления один — [upgrade.md](upgrade.md). Две из трёх
+записей ниже выведены: текст остаётся историей, процедура исполняется
+пакетами движка.
+
+- [upgrade.md](upgrade.md) — вход оператора в обновление движком
+  `upgrade`: запуск, ask и бриф; ссылка на регламент версий.
+- [migration-dry-contract.md](migration-dry-contract.md) — выведен:
+  миграция KB потребителя на жанр dry-contract исполняется пакетом
+  `kb-dry-contract`.
+- [registry-migration.md](registry-migration.md) — выведен: перенос
+  реестра ролей в раскладку DSH исполняется пакетом `roles-layout`.
+
+Новый runbook добавляй строкой в этот индекс.
 $ grep -n 'migrate' skills/README.md
 22:бандл `migrate` выведен.
 
 ### мёртвых ссылок на снятый бандл нет в живом корпусе
-$ grep -rn --exclude=test_retired_skills.py --exclude-dir=__pycache__ 'skills/migrate' docs skills scripts tests plugins upgrade AGENTS.md README.md
-exit=1 (совпадений нет; сам гвард выводов носит строку по делу)
+$ grep -rn --exclude=test_retired_skills.py --exclude-dir=__pycache__ 'skills/migrate' docs skills scripts tests plugins upgrade issues AGENTS.md README.md
+exit=1 (1 — совпадений нет)
 
 ### тесты вывода: файл теста снятого скилла ушёл, вывод сторожит новый
 $ git ls-files tests/test_skill_migrate.py
 exit=0 (пусто)
-$ ls tests/test_retired_skills.py
-tests/test_retired_skills.py
 $ python3 -m pytest tests/test_retired_skills.py -q
 ..                                                                       [100%]
 2 passed in 0.07s

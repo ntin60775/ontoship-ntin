@@ -1,6 +1,6 @@
 {
   "schema": "ontoship-upgrade-journal/1",
-  "base0": "736893297122bb45effac09fc4c65079d8754978",
+  "base0": "e70caddb0c743994cc0f91b7872b2dcb89771a37",
   "target": "v1.0.0",
   "packages": [
     {
@@ -59,8 +59,8 @@
       "type": "run",
       "status": "done",
       "artifacts": [
-        "/tmp/ue08/home/state/ontoship/layouts.20261215T083209Z.yaml",
-        "/tmp/ue08/home/state/ontoship/chain.config.toml.20261215T083209Z.toml"
+        "/tmp/ue08/home/state/ontoship/layouts.20261215T084725Z.yaml",
+        "/tmp/ue08/home/state/ontoship/chain.config.toml.20261215T084725Z.toml"
       ]
     },
     {

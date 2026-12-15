@@ -15,23 +15,34 @@ $ cd /tmp/ue08/base && /tmp/ue08/upgrade-base verify --package kb-dry-contract
 upgrade: verify: package kb-dry-contract: open /tmp/ue08/base/upgrade/packages/kb-dry-contract/manifest.yaml: no such file or directory
 upgrade: verify: package kb-dry-contract: open /tmp/ue08/base/upgrade/packages/kb-dry-contract/manifest.yaml: no such file or directory
 exit=2
-### тест пакета на дереве базы (новые файлы подложены в ту же раскладку): красный
+### pytest на дереве базы (новые файлы подложены в ту же раскладку): красный
 $ cd /tmp/ue08/base && python3 -m pytest tests/test_upgrade_kb_dry_contract.py tests/test_retired_skills.py -q
-
-tests/test_retired_skills.py:143: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_upgrade_kb_dry_contract.py::test_verify_package_is_green_and_manifest_declares_the_work
 FAILED tests/test_upgrade_kb_dry_contract.py::test_scan_names_the_old_genre_and_passes_the_converted_tree
 FAILED tests/test_upgrade_kb_dry_contract.py::test_scan_refuses_an_address_to_a_missing_item
 FAILED tests/test_upgrade_kb_dry_contract.py::test_superseded_spec_gets_ids_but_keeps_its_text
+FAILED tests/test_upgrade_kb_dry_contract.py::test_scan_names_chronicle_process_state_and_dates
+FAILED tests/test_upgrade_kb_dry_contract.py::test_scan_accepts_an_address_with_trailing_punctuation
 FAILED tests/test_retired_skills.py::test_retired_migrate_bundle_is_gone - As...
-5 failed, 1 passed in 0.96s
+7 failed, 1 passed in 0.87s
+### Go-тесты пакета и цепочки на дереве базы: красные с названной причиной
+$ cd /tmp/ue08/base/upgrade/engine && go test -run 'KbDryContract|ProbeChain' -count=1 .
+--- FAIL: TestKbDryContractVerifyPackageIsGreen (0.01s)
+    drycontract_test.go:176: exit = 2, stderr = upgrade: verify: package kb-dry-contract: open /tmp/ue08/base/upgrade/packages/kb-dry-contract/manifest.yaml: no such file or directory
+        upgrade: verify: package kb-dry-contract: open /tmp/ue08/base/upgrade/packages/kb-dry-contract/manifest.yaml: no such file or directory
+--- FAIL: TestKbDryContractScanNamesTheOldGenreAndPassesTheConvertedTree (0.05s)
+    drycontract_test.go:221: corpus exit = 127, stderr = bash: /tmp/ue08/base/upgrade/packages/kb-dry-contract/apply.sh: Нет такого файла или каталога
+--- FAIL: TestKbDryContractStopsWhenTheBriefWasNotExecuted (0.04s)
+    drycontract_test.go:265: брифы = []string(nil), want []string{"supply", "continue-state", "kb-dry-contract"}
+--- FAIL: TestProbeChainReachesTheTargetAndRepeatsAsNoop (0.03s)
+    drycontract_test.go:283: прогон = 2, stdout = , stderr = upgrade: реестр версий без записей: цель обновления не названа
+FAIL
+FAIL	ontoship/upgrade/engine	0.140s
+FAIL
 ### бандл migrate в базе есть и поставляется — вывод ещё не сделан
 $ git ls-tree -r --name-only 44b825c skills/migrate
 skills/migrate/SKILL.md
 $ git show 44b825c:scripts/install.sh | grep -n 'readonly SKILLS=\|readonly RETIRED_SKILLS='
 28:readonly SKILLS=(kb-search kb-curate init grilling to-tickets ship testing critic onto-doc pack deliver migrate)
 32:readonly RETIRED_SKILLS=(chain)
-### Go-тест пакета и цепочки на базе отсутствует
-$ git ls-tree -r --name-only 44b825c upgrade/engine | grep drycontract
-exit=1 (пусто — файла нет)

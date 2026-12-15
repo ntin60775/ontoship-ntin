@@ -800,7 +800,9 @@ def test_chain_is_retired_from_the_core() -> None:
     """spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3, критерий 1:
     ядро не поставляет chain: каталога skills/chain нет, массив установщика и
     кортеж этого файла его не несут; паритет носителей сторожит _parity_errors,
-    уникальная часть — отсутствие каталога и имя в машинном источнике."""
+    уникальная часть — отсутствие каталога и имя в машинном источнике.
+    spec: docs/plans/upgrade-engine.md#Г7 — migrate выведен тем же
+    механизмом: имя в RETIRED_SKILLS, строки носителей сняты."""
     assert not (REPO / "skills" / "chain").exists(), \
         "skills/chain must be removed from the core"
     source = INSTALL.read_text("utf-8")

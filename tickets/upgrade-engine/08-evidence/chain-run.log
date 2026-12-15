@@ -9,7 +9,7 @@ $ mkdir -p /tmp/ue08/home/ontoship && cp /home/prog7/home/dev/contrib/forks/onto
 exit=0
 
 $ cd /tmp/ue08/chain && git log --oneline -1 && git status --short
-7368932 probe: снимок старого потребителя
+e70cadd probe: снимок старого потребителя
 exit=0
 
 ### план: три пакета применимы, бриф init первым
@@ -26,7 +26,7 @@ roles-layout: run bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh
 roles-layout: run bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" seed "$UPGRADE_CONSUMER" — раскладка равна матрице, active и purpose раскладок и роли паков перенесены, реестр ролей снят, roles_check без пробелов
 kb-dry-contract: run bash "$UPGRADE_PRODUCER/upgrade/packages/kb-dry-contract/apply.sh" corpus "$UPGRADE_CONSUMER" — корпус назван: закрытые спеки, маркеры старого жанра в каждой (дата в теле, Ревизия/Тикеты, раздел вне жанра, процессное состояние в «Готово», пункт без Г-ID) и не-Г адреса трассировки
 kb-dry-contract: agent Вычистка закрытых спек до жанра dry-contract. Файл не переписывай — закрытые спеки слиты: Г-ID 1:1, адреса #Г<n>, хроника удалена, инцидент с durable-следствием — в issues/, assertion-diff без потери нормы
-kb-dry-contract: check bash "$UPGRADE_PRODUCER/upgrade/packages/kb-dry-contract/apply.sh" scan "$UPGRADE_CONSUMER" — нулевой скан: дат в теле, Ревизии, Тикетов, разделов вне жанра и процессного состояния нет; каждый пункт «Готово» несёт Г-ID; не-Г адресов и битых адресов в живом корпусе нет
+kb-dry-contract: check bash "$UPGRADE_PRODUCER/upgrade/packages/kb-dry-contract/apply.sh" scan "$UPGRADE_CONSUMER" — нулевой скан: у вычищенных спек нет дат в теле, Ревизии, Тикетов, разделов вне жанра и процессного состояния, каждый пункт «Готово» несёт Г-ID; вытесненные и архивные несут только Г-ID; не-Г и битых адресов живого корпуса нет
 exit=0
 
 ### status до прогона: версия неизвестна, дрейф не вычислим
@@ -55,7 +55,7 @@ linked critic -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktr
 linked onto-doc -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08/skills/onto-doc
 linked pack -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08/skills/pack
 linked deliver -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t08/skills/deliver
-stamped /tmp/ue08/chain/.agents/ontoship.json (v0.8.0-344-g44b825c)
+stamped /tmp/ue08/chain/.agents/ontoship.json (v0.8.0-345-g6171c5d)
 бриф:
 init: исполни скилл init в вызывающей сессии и продолжи прогон.
 1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin,
@@ -152,10 +152,10 @@ roles:
   scout -> cash (deepseek-account/deepseek-flash, max)
   worker -> cash (deepseek-account/deepseek-flash, max)
 gaps: none
-copied раскладка: /tmp/ue08/home/state/ontoship/layouts.20261215T083209Z.yaml
-artifact: /tmp/ue08/home/state/ontoship/layouts.20261215T083209Z.yaml
-copied реестр ролей: /tmp/ue08/home/state/ontoship/chain.config.toml.20261215T083209Z.toml
-artifact: /tmp/ue08/home/state/ontoship/chain.config.toml.20261215T083209Z.toml
+copied раскладка: /tmp/ue08/home/state/ontoship/layouts.20261215T084725Z.yaml
+artifact: /tmp/ue08/home/state/ontoship/layouts.20261215T084725Z.yaml
+copied реестр ролей: /tmp/ue08/home/state/ontoship/chain.config.toml.20261215T084725Z.toml
+artifact: /tmp/ue08/home/state/ontoship/chain.config.toml.20261215T084725Z.toml
 seeded /tmp/ue08/home/ontoship/layouts.yaml: раскладки fresh crisis
 removed .agents/config.toml: маршруты ролей живут в раскладке хоста
 roles_check: раскладка crisis — отчёт пакета roles-layout по файлу /tmp/ue08/home/ontoship/layouts.yaml
@@ -178,10 +178,10 @@ gaps: none
 находок: 7
 находка: docs/plans/legacy-unit.md: пункт «Готово» без Г-ID: - **Переход сделан.** Файл состояния читается до удаления, т
 находка: docs/plans/legacy-unit.md: пункт «Готово» без Г-ID: - **Доказательство.** Прогон на копии проекта, лог в тикете
-находка: docs/plans/legacy-unit.md: раздел вне жанра: ## Хроника
+находка: docs/plans/legacy-unit.md: раздел вне жанра (строка 29): ## Хроника
 находка: docs/plans/stale-unit.md: пункт «Готово» без Г-ID: - **Шаг сделан.** Влит 2026-11-10, доказательство — тикет.
-находка: docs/plans/stale-unit.md: дата в теле (строка 11): - **Шаг сделан.** Влит 2026-11-10, доказательство — тикет.
-находка: docs/plans/stale-unit.md: раздел вне жанра: ## Хроника
+находка: docs/plans/stale-unit.md: дата в теле (строка 23): - **Шаг сделан.** Влит 2026-11-10, доказательство — тикет.
+находка: docs/plans/stale-unit.md: раздел вне жанра (строка 25): ## Хроника
 находка: tests/test_legacy_step.py:6: адрес не на пункт «Готово»: #готово
 бриф:
 Вычистка закрытых спек до жанра dry-contract. Файл не переписывай
@@ -276,7 +276,7 @@ exit=0
 ### журнал прогона: три брифa — init и по одному на пакет с agent-шагом
 
 $ cd /tmp/ue08/chain && git show --stat --oneline HEAD && python3 -c "import json;d=json.load(open('.agents/upgrade/journal.json'));print('target', d['target'], 'finished', d['finished']);print('packages', [(p['id'], p['verdict']) for p in d['packages']]);print('briefs', [(s['package'], s['type']) for s in d['steps'] if s['type']=='agent']);print('steps', len(d['steps']))"
-d030ce8 upgrade: печать версии v1.0.0
+4abbbcf upgrade: печать версии v1.0.0
  .agents/ontoship.json        | 8 ++++++--
  .agents/upgrade/journal.json | 7 +------
  2 files changed, 7 insertions(+), 8 deletions(-)
@@ -302,18 +302,18 @@ $ cd /tmp/ue08/chain && cat .agents/ontoship.json && git status --short && git l
   "date": "2026-12-15"
 }
 ?? .agents/upgrade/lock
-d030ce8 upgrade: печать версии v1.0.0
-a1e7b10 upgrade: пакет kb-dry-contract
-7adbf4a upgrade: пакет roles-layout
-52cd8ce upgrade: пакет continue-state
-1018d6a upgrade: поставка ядра и init
-7368932 probe: снимок старого потребителя
+4abbbcf upgrade: печать версии v1.0.0
+03d9858 upgrade: пакет kb-dry-contract
+df7e249 upgrade: пакет roles-layout
+87feea9 upgrade: пакет continue-state
+c1c3e65 upgrade: поставка ядра и init
+e70cadd probe: снимок старого потребителя
 exit=0
 
 ### повторный apply на целевом состоянии — no-op, коммита нет
 
 $ cd /tmp/ue08/chain && git rev-parse --short HEAD && git status --short
-d030ce8
+4abbbcf
 ?? .agents/upgrade/lock
 exit=0
 
@@ -322,14 +322,14 @@ no-op: потребитель уже на v1.0.0
 exit=0
 
 $ cd /tmp/ue08/chain && git rev-parse --short HEAD && git status --short && git log --oneline
-d030ce8
+4abbbcf
 ?? .agents/upgrade/lock
-d030ce8 upgrade: печать версии v1.0.0
-a1e7b10 upgrade: пакет kb-dry-contract
-7adbf4a upgrade: пакет roles-layout
-52cd8ce upgrade: пакет continue-state
-1018d6a upgrade: поставка ядра и init
-7368932 probe: снимок старого потребителя
+4abbbcf upgrade: печать версии v1.0.0
+03d9858 upgrade: пакет kb-dry-contract
+df7e249 upgrade: пакет roles-layout
+87feea9 upgrade: пакет continue-state
+c1c3e65 upgrade: поставка ядра и init
+e70cadd probe: снимок старого потребителя
 exit=0
 
 ### готовые спеки: жанр dry-contract после брифа

@@ -13,16 +13,23 @@
 #          пакета); код 2 — разбор не выполнен. Отказ разбора не равен
 #          «чисто»: предикат применимости на код 2 срабатывает, и шаг
 #          `corpus` называет причину.
+#
+# Вытесненные и архивные спеки (`status: archived|deprecated` или пометка
+# `> **Заменено.**` / `> Superseded:`) получают только Г-ID и адреса:
+# текст не переписывается, даты, разделы и процессное состояние в них
+# нормой не считаются (проза 4.1–4.4).
 set -euo pipefail
 
-readonly head_re='^## (Цель|Готово|Рамки|Ограничения|Контекст|Решения).*$'
+readonly genre_re='^[0-9]+:## (Цель|Готово|Рамки|Ограничения|Контекст|Решения)'
 readonly date_re='[0-9]{4}-[0-9]{2}-[0-9]{2}'
 readonly item_re='^[-*][[:space:]]'
-readonly id_re='Г[0-9]+'
+# Г-ID стоит в начале пункта, а не упоминается в его тексте.
+readonly id_re='^[-*][[:space:]]+\*\*Г[0-9]+'
+readonly superseded_re='^> (\*\*Заменено\.\*\*|Superseded:)'
 # Предикат процессного состояния — тот же, что у валидатора критериев
 # (`skills/to-tickets/validate_criteria.py`, PROCESS_STATE_RE/QUOTED_RE):
-# упоминание правила в «ёлочках» строкой доказательства не считается.
-readonly state_re='принят[аоы]?|исполнение (впереди|в работе)|включается после|следующий шаг|нарезка (пройдена|впереди|позади)|гейт пройден'
+# границы слова, «ёлочки» снимаются до проверки.
+readonly state_re='\bпринят[аоы]?\b|\bисполнение (впереди|в работе)\b|\bвключается после\b|\bследующий шаг\b|\bнарезка (пройдена|впереди|позади)\b|\bгейт пройден\b'
 readonly address_re='spec:[[:space:]]*docs/plans/[^#[:space:]]+#[^[:space:]]+'
 
 findings=()
@@ -47,25 +54,29 @@ frontmatter_field() {
   ' "$file"
 }
 
-# body печатает документ без frontmatter.
+# body печатает документ без frontmatter; строки вне тела — пустые, поэтому
+# `grep -n` даёт номер строки файла, а не вырезки.
 body() {
-  awk 'BEGIN { block = 0 } /^---$/ { block++; next } block >= 2 { print }' "$1"
+  awk 'BEGIN { block = 0 }
+    /^---$/ { block++; print ""; next }
+    { if (block >= 2) print; else print "" }' "$1"
 }
 
-# gotovo печатает раздел «Готово» до следующего `## `.
+# gotovo печатает раздел «Готово» до следующего `## ` тем же способом:
+# нумерация строк остаётся файловой.
 gotovo() {
-  awk '
-    BEGIN { inside = 0 }
-    /^## Готово[[:space:]]*$/ { inside = 1; next }
-    inside && /^## / { exit }
-    inside { print }
-  ' "$1"
+  awk 'BEGIN { inside = 0 }
+    /^## Готово[[:space:]]*$/ { inside = 1; print ""; next }
+    inside && /^## / { inside = 0; print ""; next }
+    inside { print; next }
+    { print "" }' "$1"
 }
 
-# scan_spec разбирает одну закрытую спеку. clean=false — вытесненные и
-# архивные: им ставятся только Г-ID, текст не переписывается (проза 4.1–4.2).
+# scan_spec разбирает одну закрытую спеку. clean=false — вытесненная или
+# архивная: ей ставятся только Г-ID, текст не переписывается.
 scan_spec() {
   local file=$1 rel=$2 clean=$3 text item count=0 hits line
+  [[ -r $file ]] || die "спека не читается: $rel"
   if ! grep -qE '^## Готово[[:space:]]*$' "$file"; then
     add "$rel" "нет раздела «Готово»"
   else
@@ -77,25 +88,25 @@ scan_spec() {
     ((count > 0)) || add "$rel" "раздел «Готово» без пунктов"
   fi
 
+  [[ $clean == true ]] || return 0
+  text=$(body "$file")
+
   hits=$(gotovo "$file" | sed -E 's/«[^»]*»//g' \
     | grep -inE -- "$state_re" | head -1 || true)
   if [[ -n $hits ]]; then
     add "$rel" "процессное состояние в «Готово» (строка ${hits%%:*}): ${hits#*:}"
   fi
 
-  [[ $clean == true ]] || return 0
-  text=$(body "$file") || die "разбор не выполнен: $rel"
-
   while IFS= read -r line; do
     add "$rel" "дата в теле (строка ${line%%:*}): ${line#*:}"
   done < <(printf '%s\n' "$text" | grep -nE -- "$date_re" | head -5 || true)
 
   while IFS= read -r line; do
-    add "$rel" "раздел вне жанра: $line"
-  done < <(printf '%s\n' "$text" \
-    | grep -E '^## ' | grep -vE -- "$head_re" | cut -c1-70 || true)
+    add "$rel" "раздел вне жанра (строка ${line%%:*}): ${line#*:}"
+  done < <(printf '%s\n' "$text" | grep -nE '^## ' | grep -vE -- "$genre_re" \
+    | grep -vE '^[0-9]+:## (Ревизия|Тикеты)[[:space:]]*$' | head -5 || true)
 
-  hits=$(printf '%s\n' "$text" | grep -cE '^## (Ревизия|Тикеты)' || true)
+  hits=$(printf '%s\n' "$text" | grep -cE '^## (Ревизия|Тикеты)[[:space:]]*$' || true)
   ((hits == 0)) || add "$rel" "раздел хроники: Ревизия/Тикеты — $hits"
 }
 
@@ -103,13 +114,20 @@ scan_spec() {
 # своей спеки, а не секция. Исторические трекеры (`tickets/`, `.scratch/`)
 # — записи прошлых прогонов, они адресов не считают (проза 4.3).
 scan_addresses() {
-  local consumer=$1 hit file rest line spec anchor target n
+  local consumer=$1 hit file rest line spec anchor target n status=0 listing
   local -a hits=()
-  mapfile -t hits < <(grep -RnoE \
+  listing=$(mktemp) || die "временный файл списка не создан"
+  grep -RnoE \
     --include='*.py' --include='*.md' --include='*.go' --include='*.sh' \
     --exclude-dir=.git --exclude-dir=.agents --exclude-dir=.gitmark \
     --exclude-dir=tickets --exclude-dir=.scratch --exclude-dir=vendor \
-    -- "$address_re" "$consumer" || true)
+    -- "$address_re" "$consumer" >"$listing" || status=$?
+  if ((status > 1)); then
+    rm -f -- "$listing"
+    die "адреса не прочитаны: $consumer (код $status)"
+  fi
+  mapfile -t hits <"$listing"
+  rm -f -- "$listing"
   for hit in "${hits[@]}"; do
     file=${hit%%:*}
     rest=${hit#*:}
@@ -117,6 +135,8 @@ scan_addresses() {
     spec=${rest#*:}
     file=${file#"$consumer"/}
     anchor=${spec##*#}
+    # Хвостовая пунктуация — не часть адреса: `#Г1.` и `#Г1)` читаются.
+    anchor=${anchor%%[.,;:!?»]*}
     [[ $anchor == *'<'* ]] && continue
     if [[ ! $anchor =~ ^Г([0-9]+)$ ]]; then
       add "$file:$line" "адрес не на пункт «Готово»: #$anchor"
@@ -133,31 +153,28 @@ scan_addresses() {
   done
 }
 
-# collect разбирает корпус потребителя; отсутствие KB — не находка, но и не
-# прочитанный корпус: corpus это называет, scan выходит 0 только с названной
-# причиной.
+# collect разбирает корпус потребителя; отсутствие KB — не находка, но
+# адреса живого корпуса проверяются и без него: битый адрес остаётся битым.
 collect() {
   local consumer=$1 file rel unit status clean closed=0
   if [[ ! -d $consumer/docs/plans ]]; then
-    printf 'KB нет: docs/plans не найден — переводить нечего\n'
-    return 0
+    printf 'KB нет: docs/plans не найден — спеки не читаются, адреса проверяются\n'
+  else
+    while IFS= read -r -d '' file; do
+      unit=$(frontmatter_field "$file" unit)
+      [[ $unit == done ]] || continue
+      status=$(frontmatter_field "$file" status)
+      rel=${file#"$consumer"/}
+      clean=true
+      case $status in archived | deprecated) clean=false ;; esac
+      if grep -qE -- "$superseded_re" "$file"; then
+        clean=false
+      fi
+      closed=$((closed + 1))
+      scan_spec "$file" "$rel" "$clean"
+    done < <(find "$consumer/docs/plans" -maxdepth 1 -type f -name '*.md' -print0)
+    printf 'корпус: закрытых спек %d\n' "$closed"
   fi
-  while IFS= read -r -d '' file; do
-    unit=$(frontmatter_field "$file" unit)
-    [[ $unit == done ]] || continue
-    status=$(frontmatter_field "$file" status)
-    rel=${file#"$consumer"/}
-    clean=true
-    case $status in archived | deprecated) clean=false ;; esac
-    # Вытеснение заменяет контракт документа целиком: текст остаётся
-    # историей, ставятся только Г-ID и адреса (проза 4.1–4.3).
-    if grep -qE '^> (\*\*Заменено\.\*\*|Superseded:)' "$file"; then
-      clean=false
-    fi
-    closed=$((closed + 1))
-    scan_spec "$file" "$rel" "$clean"
-  done < <(find "$consumer/docs/plans" -maxdepth 1 -type f -name '*.md' -print0)
-  printf 'корпус: закрытых спек %d\n' "$closed"
   scan_addresses "$consumer"
 }
 

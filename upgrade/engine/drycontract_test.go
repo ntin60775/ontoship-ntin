@@ -6,6 +6,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"os"
 	"os/exec"
@@ -115,7 +116,8 @@ func executeGenreBrief(t *testing.T, consumer string) {
 
 // sessionApply runs apply the way the calling session does: the run stops on
 // a brief, the session executes it and answers with --resume. An ask or a
-// stop ends the loop and is returned as is.
+// stop ends the loop and is returned as is. Unlike applyWithBriefs it never
+// resumes silently: a chain test must execute the brief's work.
 func sessionApply(t *testing.T, producer, consumer string,
 	execute func(packageID string)) (int, []string, string, string) {
 	t.Helper()
@@ -159,21 +161,11 @@ func probeSession(t *testing.T, consumer string) func(string) {
 
 // isolatedHome gives the run its own DSH_HOME with the old-shape live layout
 // the snapshot carries beside its tree.
-func isolatedHome(t *testing.T) string {
+func isolatedHome(t *testing.T) {
 	t.Helper()
 	home := t.TempDir()
-	if err := os.MkdirAll(filepath.Join(home, "ontoship"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	data, err := os.ReadFile(filepath.Join(repoRoot(t), "upgrade", "probe", "layouts.old.yaml"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(home, "ontoship", "layouts.yaml"), data, 0o644); err != nil {
-		t.Fatal(err)
-	}
+	seedHostLayout(t, home)
 	t.Setenv("DSH_HOME", home)
-	return home
 }
 
 // spec: docs/plans/upgrade-engine.md#Г7 — манифест объявляет жанр, адреса,
@@ -322,13 +314,19 @@ func TestProbeChainReachesTheTargetAndRepeatsAsNoop(t *testing.T) {
 		t.Fatalf("адрес трассировки не переведён на пункт:\n%s", marker)
 	}
 
-	code, statusOut, stderr := runEngine(t, producer, "status", "--consumer", consumer)
+	code, statusOut, stderr := runEngine(t, producer, "status", "--json", "--consumer", consumer)
 	if code != exitOK {
 		t.Fatalf("status exit = %d, stderr = %s", code, stderr)
 	}
-	if !strings.Contains(statusOut, "версия: v1.0.0") ||
-		strings.Contains(statusOut, "незавершённый прогон") {
-		t.Fatalf("status = %q", statusOut)
+	var status statusReport
+	if err := json.Unmarshal([]byte(statusOut), &status); err != nil {
+		t.Fatalf("status --json: %v: %q", err, statusOut)
+	}
+	if status.Version != "v1.0.0" || !status.VersionKnown || status.Target != "v1.0.0" {
+		t.Fatalf("status = %#v, want the target version", status)
+	}
+	if status.Unfinished != "" || status.Drift != "нет" {
+		t.Fatalf("status = %#v, want a finished run and no drift", status)
 	}
 	code, verifyOut, stderr := runEngine(t, producer, "verify", "--consumer", consumer)
 	if code != exitOK || !strings.Contains(verifyOut, "verify: ok") {
