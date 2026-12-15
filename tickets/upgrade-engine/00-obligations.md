@@ -9,7 +9,7 @@
 
 ## Отложенные тест-иды
 
-отложено: К9.2 → pytest tests/test_skill_deliver.py::test_deliver_update_calls_engine
+отложенных нет
 
 ## Покрытие
 

@@ -61,3 +61,5 @@
 - **Пометки замены.** Уже стоят в четырёх спеках коммитом гейта
   `96ac3c9`; срез Т09 их сохраняет и перепроверяет, закрытый текст не
   переписывает.
+
+Панель: reviewer-spec → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-tests → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-code → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-kb → q38 (qwen-token-plan/qwen3.8-flash), xhigh.
