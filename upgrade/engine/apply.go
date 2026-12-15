@@ -1,0 +1,380 @@
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"strings"
+)
+
+const (
+	exitAsk   = 3
+	exitBrief = 4
+)
+
+// applyOptions are the flags of upgrade apply.
+type applyOptions struct {
+	dryRun bool
+	resume bool
+	abort  bool
+	answer string
+	json   bool
+}
+
+// applyReport is the machine answer of upgrade apply --json.
+type applyReport struct {
+	Result   string          `json:"result"`
+	Target   string          `json:"target,omitempty"`
+	Executed []string        `json:"executed,omitempty"`
+	Paused   *Pause          `json:"paused,omitempty"`
+	Skipped  []statusPackage `json:"skipped,omitempty"`
+	Base0    string          `json:"base0,omitempty"`
+}
+
+// applyRun executes a fresh run or continues an unfinished one.
+func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer) int {
+	if opts.abort {
+		return abortRun(consumer, opts, stdout, stderr)
+	}
+	ledger, err := ReadLedger(root)
+	if err != nil {
+		return stop(stderr, err.Error())
+	}
+	tags, err := Tags(root)
+	if err != nil {
+		return stop(stderr, err.Error())
+	}
+	if problems := ValidateLedger(ledger, root, tags); len(problems) > 0 {
+		return stop(stderr, "реестр версий невалиден: "+strings.Join(problems, "; "))
+	}
+	target, err := ledger.Target()
+	if err != nil {
+		return stop(stderr, err.Error())
+	}
+	journal, err := readJournal(consumer)
+	if err != nil {
+		return stop(stderr, err.Error())
+	}
+	if opts.resume {
+		if journal == nil || journal.Finished {
+			return stop(stderr, "незавершённого прогона нет: --resume нечего продолжать")
+		}
+	} else {
+		if journal != nil && !journal.Finished {
+			return stop(stderr, "незавершённый прогон: продолжи --resume или откатись --abort")
+		}
+		stamp, err := readStamp(consumer)
+		if err != nil {
+			return stop(stderr, err.Error())
+		}
+		if stamp != nil && stamp.Version == target {
+			report := applyReport{Result: "no-op", Target: target}
+			emitApply(stdout, opts.json, report,
+				fmt.Sprintf("no-op: потребитель уже на %s\n", target))
+			return exitOK
+		}
+	}
+	if !opts.resume {
+		if err := requireCleanTree(consumer); err != nil {
+			return stop(stderr, err.Error())
+		}
+		if _, err := requireWorkBranch(consumer); err != nil {
+			return stop(stderr, err.Error())
+		}
+	}
+	if !opts.dryRun {
+		lock, err := lockRun(consumer)
+		if err != nil {
+			return stop(stderr, err.Error())
+		}
+		defer unlockRun(lock)
+	}
+
+	report := applyReport{Result: "done", Target: target}
+	var run []runStep
+	if opts.resume {
+		run, err = stepsOf(root, journal)
+		if err != nil {
+			return stop(stderr, err.Error())
+		}
+		report.Base0 = journal.Base0
+	} else {
+		verdicts, err := packageVerdicts(root, consumer, ledger)
+		if err != nil {
+			return stop(stderr, err.Error())
+		}
+		journal, run, err = newJournal(consumer, target, verdicts)
+		if err != nil {
+			return stop(stderr, err.Error())
+		}
+		report.Base0 = journal.Base0
+		for _, verdict := range verdicts {
+			if verdict.Verdict != "applicable" {
+				report.Skipped = append(report.Skipped, statusPackage{
+					ID: verdict.ID, Verdict: verdict.Verdict, Reason: verdict.Reason})
+			}
+		}
+		for _, verdict := range verdicts {
+			if verdict.Verdict == "stop" {
+				return stop(stderr, fmt.Sprintf("пакет %s: %s", verdict.ID, verdict.Reason))
+			}
+		}
+	}
+	if opts.dryRun {
+		report.Result = "dry-run"
+		var lines strings.Builder
+		fmt.Fprintf(&lines, "цель: %s\n", target)
+		for _, skipped := range report.Skipped {
+			fmt.Fprintf(&lines, "skip: %s — %s\n", skipped.ID, skipped.Reason)
+		}
+		for _, step := range run {
+			fmt.Fprintf(&lines, "would %s: %s:%d %s\n",
+				step.Step.Type, step.Package, step.Index, step.Step.Payload)
+			report.Executed = append(report.Executed,
+				fmt.Sprintf("%s:%d", step.Package, step.Index))
+		}
+		emitApply(stdout, opts.json, report, lines.String())
+		return exitOK
+	}
+	if !opts.resume {
+		if err := writeJournal(consumer, journal); err != nil {
+			return stop(stderr, err.Error())
+		}
+	}
+	if opts.resume && journal.Pause != nil {
+		if code := resolvePause(journal, opts.answer, stdout, stderr); code != exitOK {
+			return code
+		}
+		if err := writeJournal(consumer, journal); err != nil {
+			return stop(stderr, err.Error())
+		}
+	}
+	for index := 0; index < len(run); index++ {
+		step := run[index]
+		state := &journal.Steps[index]
+		if state.Status == "done" {
+			continue
+		}
+		switch step.Step.Type {
+		case "run", "check":
+			var out, errOut bytes.Buffer
+			err := runShell(consumer, root, step.Step.Payload, &out, &errOut)
+			stdout.Write(out.Bytes())
+			if err != nil {
+				journal.Finished = true
+				writeJournal(consumer, journal)
+				return stop(stderr, fmt.Sprintf("шаг %s:%d (%s) не выполнен: %s%s",
+					step.Package, step.Index, step.Step.Type, err, tail(errOut.String())))
+			}
+			stderr.Write(errOut.Bytes())
+			state.Status = "done"
+			report.Executed = append(report.Executed,
+				fmt.Sprintf("%s:%d", step.Package, step.Index))
+			if err := writeJournal(consumer, journal); err != nil {
+				return stop(stderr, err.Error())
+			}
+			if lastStepOfPackage(run, index) {
+				if err := commitPackage(consumer, step.Package); err != nil {
+					return stop(stderr, err.Error())
+				}
+			}
+		case "ask":
+			journal.Pause = &Pause{Kind: "ask", Package: step.Package,
+				Index: step.Index, Text: step.Step.Payload}
+			if err := writeJournal(consumer, journal); err != nil {
+				return stop(stderr, err.Error())
+			}
+			report.Result = "ask"
+			report.Paused = journal.Pause
+			emitApply(stdout, opts.json, report, fmt.Sprintf("ask: %s\n", step.Step.Payload))
+			return exitAsk
+		case "agent":
+			journal.Pause = &Pause{Kind: "agent", Package: step.Package,
+				Index: step.Index, Text: step.Step.Payload}
+			if err := writeJournal(consumer, journal); err != nil {
+				return stop(stderr, err.Error())
+			}
+			report.Result = "brief"
+			report.Paused = journal.Pause
+			emitApply(stdout, opts.json, report, fmt.Sprintf("бриф: %s\n", step.Step.Payload))
+			return exitBrief
+		}
+	}
+	stamp, err := readStamp(consumer)
+	if err != nil {
+		return stop(stderr, err.Error())
+	}
+	applied := []string{}
+	for _, pkg := range journal.Packages {
+		if pkg.Verdict == "applicable" {
+			applied = append(applied, pkg.ID)
+		}
+	}
+	if err := writeStamp(consumer, newStamp(stamp, target, applied)); err != nil {
+		return stop(stderr, err.Error())
+	}
+	journal.Finished = true
+	journal.Pause = nil
+	if err := writeJournal(consumer, journal); err != nil {
+		return stop(stderr, err.Error())
+	}
+	if err := commitPaths(consumer, "upgrade: печать версии "+target,
+		[]string{".agents/ontoship.json", ".agents/upgrade/journal.json"}); err != nil {
+		return stop(stderr, err.Error())
+	}
+	emitApply(stdout, opts.json, report, fmt.Sprintf("готово: %s\n", target))
+	return exitOK
+}
+
+// runStep pairs a journal step with its manifest step.
+type runStep struct {
+	Package string
+	Index   int
+	Step    Step
+}
+
+// newJournal builds the journal of a fresh run: BASE0 is the consumer HEAD,
+// the steps are those of the applicable packages in ledger order.
+func newJournal(consumer, target string, verdicts []Verdict) (*Journal, []runStep, error) {
+	base0, err := head(consumer)
+	if err != nil {
+		return nil, nil, err
+	}
+	journal := &Journal{Schema: journalSchema, Base0: base0, Target: target}
+	var run []runStep
+	for _, verdict := range verdicts {
+		journal.Packages = append(journal.Packages, JournalPackage{
+			ID: verdict.ID, Verdict: verdict.Verdict, Reason: verdict.Reason})
+		if verdict.Verdict != "applicable" {
+			continue
+		}
+		for index, step := range verdict.Manifest.Steps {
+			journal.Steps = append(journal.Steps, JournalStep{
+				Package: verdict.ID, Index: index + 1, Type: step.Type, Status: "pending"})
+			run = append(run, runStep{Package: verdict.ID, Index: index + 1, Step: step})
+		}
+	}
+	return journal, run, nil
+}
+
+// stepsOf rebuilds the run steps of an unfinished journal from the recorded
+// package order and the manifests; a broken manifest is a stop.
+func stepsOf(root string, journal *Journal) ([]runStep, error) {
+	manifests := map[string]*Manifest{}
+	var run []runStep
+	for _, state := range journal.Steps {
+		manifest, ok := manifests[state.Package]
+		if !ok {
+			loaded, err := ValidatePackage(root, state.Package)
+			if err != nil {
+				return nil, err
+			}
+			manifests[state.Package] = loaded
+			manifest = loaded
+		}
+		if state.Index < 1 || state.Index > len(manifest.Steps) {
+			return nil, fmt.Errorf("журнал: пакет %s не несёт шага %d",
+				state.Package, state.Index)
+		}
+		run = append(run, runStep{
+			Package: state.Package,
+			Index:   state.Index,
+			Step:    manifest.Steps[state.Index-1],
+		})
+	}
+	return run, nil
+}
+
+// resolvePause answers the pause of an unfinished run: an ask needs an answer,
+// an agent brief is executed by the calling session and resumed.
+func resolvePause(journal *Journal, answer string, stdout, stderr io.Writer) int {
+	pause := journal.Pause
+	for index := range journal.Steps {
+		state := &journal.Steps[index]
+		if state.Package != pause.Package || state.Index != pause.Index {
+			continue
+		}
+		if pause.Kind == "ask" {
+			if answer == "" {
+				fmt.Fprintf(stdout, "ask: %s\n", pause.Text)
+				return exitAsk
+			}
+			state.Answer = answer
+		}
+		state.Status = "done"
+		journal.Pause = nil
+		return exitOK
+	}
+	return stop(stderr, fmt.Sprintf(
+		"журнал не знает паузы %s:%d", pause.Package, pause.Index))
+}
+
+// lastStepOfPackage reports whether the step is the last one of its package.
+func lastStepOfPackage(run []runStep, index int) bool {
+	if index+1 >= len(run) {
+		return true
+	}
+	return run[index+1].Package != run[index].Package
+}
+
+// commitPackage commits the changes of one package by name.
+func commitPackage(consumer, packageID string) error {
+	paths, err := dirtyPaths(consumer)
+	if err != nil {
+		return err
+	}
+	return commitPaths(consumer, "upgrade: пакет "+packageID, paths)
+}
+
+// abortRun returns the consumer to BASE0, the run's start commit.
+func abortRun(consumer string, opts applyOptions, stdout, stderr io.Writer) int {
+	journal, err := readJournal(consumer)
+	if err != nil {
+		return stop(stderr, err.Error())
+	}
+	if journal == nil {
+		return stop(stderr, "незавершённого прогона нет: --abort нечего откатывать")
+	}
+	if err := requireCleanTree(consumer); err != nil {
+		return stop(stderr, err.Error())
+	}
+	if _, err := requireWorkBranch(consumer); err != nil {
+		return stop(stderr, err.Error())
+	}
+	if _, err := git(consumer, "reset", "--hard", journal.Base0); err != nil {
+		return stop(stderr, err.Error())
+	}
+	if err := removeJournal(consumer); err != nil {
+		return stop(stderr, err.Error())
+	}
+	report := applyReport{Result: "aborted", Base0: journal.Base0}
+	message := fmt.Sprintf(
+		"откат к BASE0 %s; файлы вне git к BASE0 не возвращаются\n", journal.Base0)
+	emitApply(stdout, opts.json, report, message)
+	return exitOK
+}
+
+// emitApply writes the answer of apply: text or one JSON document.
+func emitApply(stdout io.Writer, asJSON bool, report applyReport, text string) {
+	if !asJSON {
+		fmt.Fprint(stdout, text)
+		return
+	}
+	data, err := json.MarshalIndent(report, "", "  ")
+	if err != nil {
+		fmt.Fprintf(stdout, "%s", text)
+		return
+	}
+	fmt.Fprintf(stdout, "%s\n", data)
+}
+
+// tail keeps the last line of a step's stderr, for a named refusal.
+func tail(text string) string {
+	lines := strings.Split(strings.TrimSpace(text), "\n")
+	last := strings.TrimSpace(lines[len(lines)-1])
+	if last == "" {
+		return ""
+	}
+	return ": " + last
+}

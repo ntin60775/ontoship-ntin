@@ -1,0 +1,382 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// spec: docs/plans/upgrade-engine.md#Г4 — apply идёт в порядке записи реестра,
+// ведёт журнал, умеет resume и abort, требует чистого дерева, различает коды
+// выхода 0, 2, 3 и 4.
+
+func TestApplyRunsStepsInLedgerOrder(t *testing.T) {
+	ledger := ledgerOf("v1.0.0",
+		record("v1.0.0", []string{"first", "second"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"first": manifest("first", "v1.0.0", "stop", nil,
+			step("run", `printf 'first\n' >> order.txt`)),
+		"second": manifest("second", "v1.0.0", "stop", nil,
+			step("run", `printf 'second\n' >> order.txt`)),
+	})
+	consumer := buildConsumer(t)
+
+	code, stdout, stderr := applyConsumer(t, producer, consumer)
+	if code != exitOK {
+		t.Fatalf("exit = %d, stderr = %s", code, stderr)
+	}
+	if !strings.Contains(stdout, "готово: v1.0.0") {
+		t.Fatalf("stdout = %q", stdout)
+	}
+	order, _ := readFile(t, consumer, "order.txt")
+	if order != "first\nsecond\n" {
+		t.Fatalf("order = %q, want ledger record order", order)
+	}
+	stamp, err := readStamp(consumer)
+	if err != nil || stamp == nil {
+		t.Fatalf("stamp = %#v, err = %v", stamp, err)
+	}
+	if stamp.Version != "v1.0.0" {
+		t.Fatalf("stamp version = %q", stamp.Version)
+	}
+	if len(stamp.Packages) != 2 || stamp.Packages[0] != "first" {
+		t.Fatalf("stamp packages = %#v", stamp.Packages)
+	}
+	// The run lock lives in .agents/upgrade/lock and must not leave the tree
+	// dirty: the next run would stop on its own lock.
+	if dirty, err := dirtyPaths(consumer); err != nil || len(dirty) > 0 {
+		t.Fatalf("tree after apply = %#v, err = %v", dirty, err)
+	}
+}
+
+func TestApplyNoOpOnTargetState(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+			step("run", "printf 'once\\n' >> order.txt")),
+	})
+	consumer := buildConsumer(t)
+
+	if code, _, stderr := applyConsumer(t, producer, consumer); code != exitOK {
+		t.Fatalf("first apply exit = %d, stderr = %s", code, stderr)
+	}
+	headBefore, err := head(consumer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := applyConsumer(t, producer, consumer)
+	if code != exitOK {
+		t.Fatalf("second apply exit = %d, stderr = %s", code, stderr)
+	}
+	if !strings.Contains(stdout, "no-op") {
+		t.Fatalf("stdout = %q, want no-op", stdout)
+	}
+	order, _ := readFile(t, consumer, "order.txt")
+	if order != "once\n" {
+		t.Fatalf("order = %q, want one run", order)
+	}
+	headAfter, err := head(consumer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if headBefore != headAfter {
+		t.Fatalf("no-op committed a change: %s -> %s", headBefore, headAfter)
+	}
+}
+
+func TestApplyStopsOnDirtyTreeBeforeFirstStep(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+			step("run", "printf 'ran\\n' >> order.txt")),
+	})
+	consumer := buildConsumer(t)
+	if err := os.WriteFile(filepath.Join(consumer, "dirty.txt"), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	code, stdout, stderr := applyConsumer(t, producer, consumer)
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d", code, exitStop)
+	}
+	if !strings.Contains(stderr, "грязное дерево") || !strings.Contains(stderr, "dirty.txt") {
+		t.Fatalf("stderr = %q, want a named dirty tree", stderr)
+	}
+	if stdout != "" {
+		t.Fatalf("stdout = %q, want empty", stdout)
+	}
+	if _, ok := readFile(t, consumer, "order.txt"); ok {
+		t.Fatal("a step ran on a dirty tree")
+	}
+}
+
+func TestApplyAskPausesAndResumeContinues(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+			step("run", `printf 'a\n' >> order.txt`),
+			step("ask", "Продолжить?"),
+			step("run", `printf 'b\n' >> order.txt`)),
+	})
+	consumer := buildConsumer(t)
+
+	code, stdout, _ := applyConsumer(t, producer, consumer)
+	if code != exitAsk {
+		t.Fatalf("exit = %d, want %d (ask)", code, exitAsk)
+	}
+	if !strings.Contains(stdout, "ask: Продолжить?") {
+		t.Fatalf("stdout = %q", stdout)
+	}
+	journal, err := readJournal(consumer)
+	if err != nil || journal == nil {
+		t.Fatalf("journal = %#v, err = %v", journal, err)
+	}
+	if journal.Pause == nil || journal.Pause.Kind != "ask" {
+		t.Fatalf("pause = %#v", journal.Pause)
+	}
+	order, _ := readFile(t, consumer, "order.txt")
+	if order != "a\n" {
+		t.Fatalf("order before resume = %q", order)
+	}
+
+	code, stdout, stderr := applyConsumer(t, producer, consumer, "--resume", "--answer", "да")
+	if code != exitOK {
+		t.Fatalf("resume exit = %d, stderr = %s", code, stderr)
+	}
+	if !strings.Contains(stdout, "готово: v1.0.0") {
+		t.Fatalf("stdout = %q", stdout)
+	}
+	order, _ = readFile(t, consumer, "order.txt")
+	if order != "a\nb\n" {
+		t.Fatalf("order after resume = %q, want only the unfinished step", order)
+	}
+	journal, err = readJournal(consumer)
+	if err != nil || journal == nil || !journal.Finished {
+		t.Fatalf("journal after resume = %#v, err = %v", journal, err)
+	}
+	if journal.Steps[1].Answer != "да" {
+		t.Fatalf("ask answer = %q", journal.Steps[1].Answer)
+	}
+}
+
+func TestApplyAskWithoutAnswerAsksAgain(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+			step("ask", "Продолжить?")),
+	})
+	consumer := buildConsumer(t)
+	if code, _, _ := applyConsumer(t, producer, consumer); code != exitAsk {
+		t.Fatalf("exit = %d, want ask", code)
+	}
+	code, stdout, _ := applyConsumer(t, producer, consumer, "--resume")
+	if code != exitAsk {
+		t.Fatalf("resume without answer exit = %d, want ask", code)
+	}
+	if !strings.Contains(stdout, "ask: Продолжить?") {
+		t.Fatalf("stdout = %q, want the ask again", stdout)
+	}
+}
+
+func TestApplyAgentPausesWithBrief(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+			step("agent", "Исполнить бриф init"),
+			step("run", `printf 'after-brief\n' >> order.txt`)),
+	})
+	consumer := buildConsumer(t)
+
+	code, stdout, _ := applyConsumer(t, producer, consumer)
+	if code != exitBrief {
+		t.Fatalf("exit = %d, want %d (brief)", code, exitBrief)
+	}
+	if !strings.Contains(stdout, "бриф: Исполнить бриф init") {
+		t.Fatalf("stdout = %q", stdout)
+	}
+	if _, ok := readFile(t, consumer, "order.txt"); ok {
+		t.Fatal("a step after the brief ran before the resume")
+	}
+	code, _, stderr := applyConsumer(t, producer, consumer, "--resume")
+	if code != exitOK {
+		t.Fatalf("resume exit = %d, stderr = %s", code, stderr)
+	}
+	order, _ := readFile(t, consumer, "order.txt")
+	if order != "after-brief\n" {
+		t.Fatalf("order = %q", order)
+	}
+}
+
+func TestApplyAbortReturnsToBase0(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+			step("run", "printf 'made\\n' > made.txt")),
+	})
+	consumer := buildConsumer(t)
+	base0, err := head(consumer)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if code, _, stderr := applyConsumer(t, producer, consumer); code != exitOK {
+		t.Fatalf("apply exit = %d, stderr = %s", code, stderr)
+	}
+	if _, ok := readFile(t, consumer, "made.txt"); !ok {
+		t.Fatal("the run step did not make made.txt")
+	}
+
+	code, stdout, stderr := applyConsumer(t, producer, consumer, "--abort")
+	if code != exitOK {
+		t.Fatalf("abort exit = %d, stderr = %s", code, stderr)
+	}
+	if !strings.Contains(stdout, "откат к BASE0") {
+		t.Fatalf("stdout = %q", stdout)
+	}
+	after, err := head(consumer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if after != base0 {
+		t.Fatalf("head after abort = %s, want BASE0 %s", after, base0)
+	}
+	if _, ok := readFile(t, consumer, "made.txt"); ok {
+		t.Fatal("abort left the run's file behind")
+	}
+	if journal, err := readJournal(consumer); err != nil || journal != nil {
+		t.Fatalf("journal after abort = %#v, err = %v", journal, err)
+	}
+}
+
+func TestApplyAbortRequiresARun(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+			step("run", "true")),
+	})
+	consumer := buildConsumer(t)
+	code, _, stderr := applyConsumer(t, producer, consumer, "--abort")
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d", code, exitStop)
+	}
+	if !strings.Contains(stderr, "незавершённого прогона нет") {
+		t.Fatalf("stderr = %q", stderr)
+	}
+}
+
+func TestApplyRejectsDetachedHead(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+			step("run", "true")),
+	})
+	consumer := buildConsumer(t)
+	if _, err := git(consumer, "checkout", "--detach"); err != nil {
+		t.Fatal(err)
+	}
+	code, _, stderr := applyConsumer(t, producer, consumer)
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d", code, exitStop)
+	}
+	if !strings.Contains(stderr, "detached HEAD") {
+		t.Fatalf("stderr = %q", stderr)
+	}
+}
+
+func TestApplyStopsOnFailedRunStep(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+			step("run", "exit 7")),
+	})
+	consumer := buildConsumer(t)
+	code, _, stderr := applyConsumer(t, producer, consumer)
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d", code, exitStop)
+	}
+	if !strings.Contains(stderr, "не выполнен") {
+		t.Fatalf("stderr = %q", stderr)
+	}
+}
+
+func TestApplyStopsOnFalsePredicate(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop",
+			[]string{"test -f absent.txt"},
+			step("run", "true")),
+	})
+	consumer := buildConsumer(t)
+	code, _, stderr := applyConsumer(t, producer, consumer)
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d", code, exitStop)
+	}
+	if !strings.Contains(stderr, "предикат не выполнен") {
+		t.Fatalf("stderr = %q", stderr)
+	}
+}
+
+func TestApplySkipsInapplicablePackage(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha", "beta"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "skip",
+			[]string{"test -f absent.txt"},
+			step("run", "printf 'alpha\\n' >> order.txt")),
+		"beta": manifest("beta", "v1.0.0", "stop", nil,
+			step("run", "printf 'beta\\n' >> order.txt")),
+	})
+	consumer := buildConsumer(t)
+
+	code, stdout, stderr := applyConsumer(t, producer, consumer, "--json")
+	if code != exitOK {
+		t.Fatalf("exit = %d, stderr = %s", code, stderr)
+	}
+	if !strings.Contains(stdout, `"verdict": "skip"`) {
+		t.Fatalf("stdout = %q, want the skip verdict", stdout)
+	}
+	order, _ := readFile(t, consumer, "order.txt")
+	if order != "beta\n" {
+		t.Fatalf("order = %q, want only the applicable package", order)
+	}
+}
+
+func TestApplyDryRunNamesStepsWithoutExecuting(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+			step("run", "printf 'ran\\n' >> order.txt")),
+	})
+	consumer := buildConsumer(t)
+	code, stdout, stderr := applyConsumer(t, producer, consumer, "--dry-run")
+	if code != exitOK {
+		t.Fatalf("exit = %d, stderr = %s", code, stderr)
+	}
+	if !strings.Contains(stdout, "would run: alpha:1") {
+		t.Fatalf("stdout = %q, want the named step", stdout)
+	}
+	if _, ok := readFile(t, consumer, "order.txt"); ok {
+		t.Fatal("--dry-run executed a step")
+	}
+	if journal, err := readJournal(consumer); err != nil || journal != nil {
+		t.Fatalf("dry-run wrote a journal: %#v, err = %v", journal, err)
+	}
+	if dirty, err := dirtyPaths(consumer); err != nil || len(dirty) > 0 {
+		t.Fatalf("dry-run left the tree dirty: %#v, err = %v", dirty, err)
+	}
+}
+
+func TestApplyResumeWithoutRun(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+	})
+	consumer := buildConsumer(t)
+	code, _, stderr := applyConsumer(t, producer, consumer, "--resume")
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d", code, exitStop)
+	}
+	if !strings.Contains(stderr, "незавершённого прогона нет") {
+		t.Fatalf("stderr = %q", stderr)
+	}
+}

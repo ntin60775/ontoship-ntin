@@ -1,0 +1,178 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// spec: docs/plans/upgrade-engine.md#Г4 — verify сверяет печать, реестр и
+// дерево, проверяет evidence-пути, а verify --release красный на записи без
+// пакетов и на теге без записи.
+
+// tagProducer commits the producer tree and puts the named tags on it.
+func tagProducer(t *testing.T, root string, tags ...string) {
+	t.Helper()
+	for key, value := range map[string]string{
+		"user.email": "test@example.com",
+		"user.name":  "test",
+	} {
+		if _, err := git(root, "config", key, value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := git(root, "add", "-A"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := git(root, "commit", "-m", "producer"); err != nil {
+		t.Fatal(err)
+	}
+	for _, tag := range tags {
+		if _, err := git(root, "tag", tag); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestVerifyReleaseGreenOnRecordWithPackages(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+	})
+	tagProducer(t, producer, "v1.0.0")
+	consumer := buildConsumer(t)
+
+	code, stdout, stderr := runEngine(t, producer,
+		"verify", "--release", "--consumer", consumer)
+	if code != exitOK {
+		t.Fatalf("exit = %d, stderr = %s", code, stderr)
+	}
+	if !strings.Contains(stdout, "verify: ok") {
+		t.Fatalf("stdout = %q", stdout)
+	}
+}
+
+func TestVerifyReleaseRedOnRecordWithoutPackages(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", nil, ""))
+	producer := buildProducer(t, ledger, map[string]string{})
+	tagProducer(t, producer, "v1.0.0")
+	consumer := buildConsumer(t)
+
+	code, _, stderr := runEngine(t, producer,
+		"verify", "--release", "--consumer", consumer)
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d", code, exitStop)
+	}
+	if !strings.Contains(stderr, "reason обязателен при пустом packages") {
+		t.Fatalf("stderr = %q", stderr)
+	}
+}
+
+func TestVerifyReleaseRedOnTagWithoutRecord(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+	})
+	tagProducer(t, producer, "v1.0.0", "v1.1.0")
+	consumer := buildConsumer(t)
+
+	code, _, stderr := runEngine(t, producer,
+		"verify", "--release", "--consumer", consumer)
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d", code, exitStop)
+	}
+	if !strings.Contains(stderr, "дыра: тег v1.1.0") {
+		t.Fatalf("stderr = %q, want the named hole", stderr)
+	}
+}
+
+func TestVerifyReleaseRedOnOrphanPackage(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"beta":  manifest("beta", "v1.0.0", "stop", nil, step("run", "true")),
+	})
+	tagProducer(t, producer, "v1.0.0")
+	consumer := buildConsumer(t)
+
+	code, _, stderr := runEngine(t, producer,
+		"verify", "--release", "--consumer", consumer)
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d", code, exitStop)
+	}
+	if !strings.Contains(stderr, "пакет-сирота: beta") {
+		t.Fatalf("stderr = %q", stderr)
+	}
+}
+
+func TestVerifyPackageChecksEvidencePath(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+	})
+	if err := os.Remove(filepath.Join(producer, "upgrade", "evidence.txt")); err != nil {
+		t.Fatal(err)
+	}
+	consumer := buildConsumer(t)
+	code, _, stderr := runEngine(t, producer,
+		"verify", "--package", "alpha", "--consumer", consumer)
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d", code, exitStop)
+	}
+	if !strings.Contains(stderr, "evidence не найден") {
+		t.Fatalf("stderr = %q", stderr)
+	}
+}
+
+func TestVerifyWithoutStampIsNotAStop(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+	})
+	consumer := buildConsumer(t)
+	code, stdout, stderr := runEngine(t, producer,
+		"verify", "--consumer", consumer)
+	if code != exitOK {
+		t.Fatalf("exit = %d, stderr = %s", code, stderr)
+	}
+	if !strings.Contains(stdout, "печати нет") {
+		t.Fatalf("stdout = %q", stdout)
+	}
+}
+
+func TestVerifyStopsOnStampOutsideLedger(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+	})
+	consumer := buildConsumer(t)
+	if err := writeStamp(consumer, Stamp{Schema: stampSchema, Version: "v1.5.0"}); err != nil {
+		t.Fatal(err)
+	}
+	code, _, stderr := runEngine(t, producer, "verify", "--consumer", consumer)
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d", code, exitStop)
+	}
+	if !strings.Contains(stderr, "расхождение печати и реестра версий") {
+		t.Fatalf("stderr = %q", stderr)
+	}
+}
+
+func TestVerifyNamesAStampOlderThanBase(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+	})
+	consumer := buildConsumer(t)
+	if err := writeStamp(consumer, Stamp{Schema: stampSchema, Version: "v0.9.0"}); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := runEngine(t, producer, "verify", "--consumer", consumer)
+	if code != exitOK {
+		t.Fatalf("exit = %d, stderr = %s", code, stderr)
+	}
+	if !strings.Contains(stdout, "старше базы") {
+		t.Fatalf("stdout = %q", stdout)
+	}
+}

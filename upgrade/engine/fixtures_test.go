@@ -1,0 +1,144 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// buildProducer writes a producer checkout with the ledger, one evidence
+// file, a skills directory and the named packages, then makes it a git repo
+// (the ledger hole check reads git tags).
+func buildProducer(t *testing.T, ledger string, packages map[string]string) string {
+	t.Helper()
+	root := t.TempDir()
+	files := map[string]string{
+		"upgrade/ledger.yaml":  ledger,
+		"upgrade/evidence.txt": "evidence\n",
+		"skills/demo/SKILL.md": "# demo\n",
+	}
+	for id, manifest := range packages {
+		files[filepath.Join("upgrade", "packages", id, "manifest.yaml")] = manifest
+	}
+	for relative, body := range files {
+		path := filepath.Join(root, relative)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := git(root, "init", "-q"); err != nil {
+		t.Fatal(err)
+	}
+	return root
+}
+
+// buildConsumer writes a clean git repository with one commit: the consumer
+// project the engine updates.
+func buildConsumer(t *testing.T) string {
+	t.Helper()
+	consumer := t.TempDir()
+	if _, err := git(consumer, "init", "-q"); err != nil {
+		t.Fatal(err)
+	}
+	for key, value := range map[string]string{
+		"user.email": "test@example.com",
+		"user.name":  "test",
+	} {
+		if _, err := git(consumer, "config", key, value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(consumer, "README.md"), []byte("consumer\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := git(consumer, "add", "-A"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := git(consumer, "commit", "-m", "init"); err != nil {
+		t.Fatal(err)
+	}
+	return consumer
+}
+
+// step writes one manifest step of the named type.
+func step(stepType, payload string) string {
+	return fmt.Sprintf("  - type: %s\n    %s: %s\n    expect: шаг %s выполнен\n    evidence: upgrade/evidence.txt\n",
+		stepType, stepType, payload, stepType)
+}
+
+// manifest writes a package manifest with the given predicates and steps.
+func manifest(id, to, onInapplicable string, predicates []string, steps ...string) string {
+	body := fmt.Sprintf("id: %s\nto: %s\n", id, to)
+	if len(predicates) == 0 {
+		body += "applies_when: []\n"
+	} else {
+		body += "applies_when:\n"
+		for _, predicate := range predicates {
+			body += fmt.Sprintf("  - %s\n", predicate)
+		}
+	}
+	body += "on_inapplicable: " + onInapplicable + "\nsteps:\n"
+	for _, line := range steps {
+		body += line
+	}
+	return body
+}
+
+// ledgerOf writes a ledger record list.
+func ledgerOf(base string, records ...string) string {
+	body := "schema: ontoship-ledger/1\nbase: " + base + "\n"
+	if len(records) == 0 {
+		return body + "versions: []\n"
+	}
+	body += "versions:\n"
+	for _, record := range records {
+		body += record
+	}
+	return body
+}
+
+// record writes one ledger record.
+func record(version string, packages []string, reason string) string {
+	body := fmt.Sprintf("  - version: %s\n    tag: %s\n", version, version)
+	if len(packages) == 0 {
+		body += "    packages: []\n"
+	} else {
+		body += "    packages: [" + packages[0]
+		for _, name := range packages[1:] {
+			body += ", " + name
+		}
+		body += "]\n"
+	}
+	if reason != "" {
+		body += "    reason: " + reason + "\n"
+	}
+	return body
+}
+
+// runEngine runs one engine invocation from the producer root.
+func runEngine(t *testing.T, root string, args ...string) (int, string, string) {
+	t.Helper()
+	return runCLI(args, root)
+}
+
+// applyConsumer runs upgrade apply against the consumer.
+func applyConsumer(t *testing.T, root, consumer string, args ...string) (int, string, string) {
+	t.Helper()
+	full := append([]string{"apply", "--consumer", consumer}, args...)
+	return runEngine(t, root, full...)
+}
+
+// readFile reads a consumer file; a missing file is returned as an empty
+// string with ok=false.
+func readFile(t *testing.T, consumer, relative string) (string, bool) {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(consumer, relative))
+	if err != nil {
+		return "", false
+	}
+	return string(data), true
+}

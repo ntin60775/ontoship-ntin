@@ -1,0 +1,110 @@
+### бриф: агентский шаг даёт код 4, шаг после него не исполнен
+$ cd producer-agent && upgrade apply --consumer consumer-agent
+бриф: Исполнить бриф init в вызывающей сессии
+exit=4
+$ cat consumer-agent/.agents/upgrade/journal.json
+{
+  "schema": "ontoship-upgrade-journal/1",
+  "base0": "2155000456832397dd8bdafe9ab6e3b46a7bd334",
+  "target": "v1.0.0",
+  "packages": [
+    {
+      "id": "briefer",
+      "verdict": "applicable"
+    }
+  ],
+  "steps": [
+    {
+      "package": "briefer",
+      "index": 1,
+      "type": "agent",
+      "status": "pending"
+    },
+    {
+      "package": "briefer",
+      "index": 2,
+      "type": "run",
+      "status": "pending"
+    }
+  ],
+  "pause": {
+    "kind": "agent",
+    "package": "briefer",
+    "index": 1,
+    "text": "Исполнить бриф init в вызывающей сессии"
+  },
+  "finished": false
+}
+$ test -e consumer-agent/order.txt && echo шаг после брифа выполнен || echo шаг после брифа не выполнен
+шаг после брифа не выполнен
+
+### resume после брифа: исполняет только незавершённый шаг
+$ cd producer-agent && upgrade apply --consumer consumer-agent --resume
+готово: v1.0.0
+exit=0
+$ cat consumer-agent/order.txt
+after-brief
+
+### --json: машине один документ
+$ cd producer && upgrade apply --consumer consumer-json --json
+{
+  "result": "ask",
+  "target": "v1.0.0",
+  "executed": [
+    "asker:1"
+  ],
+  "paused": {
+    "kind": "ask",
+    "package": "asker",
+    "index": 2,
+    "text": "Продолжить обновление?"
+  },
+  "skipped": [
+    {
+      "id": "skipper",
+      "verdict": "skip",
+      "reason": "предикат не выполнен: test -f absent.txt"
+    }
+  ],
+  "base0": "2155000456832397dd8bdafe9ab6e3b46a7bd334"
+}
+exit=3
+$ cd producer && upgrade status --consumer consumer-json --json
+{
+  "version": "неизвестна",
+  "version_known": false,
+  "supply": "неизвестна",
+  "drift": "не вычислим",
+  "target": "v1.0.0",
+  "packages": [
+    {
+      "id": "skipper",
+      "verdict": "skip",
+      "reason": "предикат не выполнен: test -f absent.txt"
+    },
+    {
+      "id": "asker",
+      "verdict": "applicable"
+    }
+  ],
+  "unfinished_run": "ask на пакете asker, шаг 2: Продолжить обновление?"
+}
+exit=0
+$ cd producer && upgrade verify --consumer consumer-json --json
+{
+  "ok": true,
+  "note": "печати нет: версия неизвестна, дрейф не вычислим"
+}
+exit=0
+
+### --json на завершённом прогоне: result done
+$ cd producer && upgrade apply --consumer consumer-json --resume --answer yes --json
+{
+  "result": "done",
+  "target": "v1.0.0",
+  "executed": [
+    "asker:3"
+  ],
+  "base0": "2155000456832397dd8bdafe9ab6e3b46a7bd334"
+}
+exit=0

@@ -1,0 +1,156 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// spec: docs/plans/upgrade-engine.md#Г4 — status называет версию из печати или
+// «неизвестна», дрейф или «не вычислим», пакеты с вердиктами и незавершённый
+// прогон; plan идёт в порядке записи реестра и показывает skip.
+
+func TestStatusWithoutStamp(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "skip",
+			[]string{"test -f absent.txt"}, step("run", "true")),
+	})
+	consumer := buildConsumer(t)
+
+	code, stdout, stderr := runEngine(t, producer,
+		"status", "--consumer", consumer, "--json")
+	if code != exitOK {
+		t.Fatalf("exit = %d, stderr = %s", code, stderr)
+	}
+	for _, want := range []string{
+		`"version": "неизвестна"`,
+		`"version_known": false`,
+		`"drift": "не вычислим"`,
+		`"target": "v1.0.0"`,
+		`"verdict": "skip"`,
+	} {
+		if !strings.Contains(stdout, want) {
+			t.Fatalf("status json misses %s: %s", want, stdout)
+		}
+	}
+}
+
+func TestStatusReportsDriftAgainstProducerCanon(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+	})
+	consumer := buildConsumer(t)
+	// The installed copy of the demo skill differs from the producer canon.
+	installed := filepath.Join(consumer, ".agents", "skills", "demo")
+	if err := os.MkdirAll(installed, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(installed, "SKILL.md"), []byte("# old\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeStamp(consumer, Stamp{
+		Schema: stampSchema, Version: "v1.0.0", Channel: "copy",
+		Layout: "unknown", Date: "2026-12-15"}); err != nil {
+		t.Fatal(err)
+	}
+
+	code, stdout, stderr := runEngine(t, producer,
+		"status", "--consumer", consumer, "--json")
+	if code != exitOK {
+		t.Fatalf("exit = %d, stderr = %s", code, stderr)
+	}
+	if !strings.Contains(stdout, `"drift": "1 скиллов: demo"`) {
+		t.Fatalf("status json = %s, want one drifted skill", stdout)
+	}
+}
+
+func TestStatusNamesUnfinishedRun(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+			step("ask", "Продолжить?")),
+	})
+	consumer := buildConsumer(t)
+	if code, _, _ := applyConsumer(t, producer, consumer); code != exitAsk {
+		t.Fatalf("exit = %d, want ask", code)
+	}
+	code, stdout, stderr := runEngine(t, producer,
+		"status", "--consumer", consumer)
+	if code != exitOK {
+		t.Fatalf("exit = %d, stderr = %s", code, stderr)
+	}
+	if !strings.Contains(stdout, "незавершённый прогон: ask на пакете alpha") {
+		t.Fatalf("status = %q", stdout)
+	}
+}
+
+func TestPlanListsStepsInRecordOrderAndSkips(t *testing.T) {
+	ledger := ledgerOf("v1.0.0",
+		record("v1.0.0", []string{"alpha", "beta"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "skip",
+			[]string{"test -f absent.txt"},
+			step("run", "first"), step("check", "second")),
+		"beta": manifest("beta", "v1.0.0", "stop", nil, step("run", "third")),
+	})
+	consumer := buildConsumer(t)
+
+	code, stdout, stderr := runEngine(t, producer,
+		"plan", "--consumer", consumer)
+	if code != exitOK {
+		t.Fatalf("exit = %d, stderr = %s", code, stderr)
+	}
+	lines := strings.Split(strings.TrimSpace(stdout), "\n")
+	if lines[0] != "цель: v1.0.0" {
+		t.Fatalf("plan = %q", stdout)
+	}
+	if !strings.HasPrefix(lines[1], "skip: alpha — предикат не выполнен") {
+		t.Fatalf("plan misses the skip line: %q", stdout)
+	}
+	if !strings.Contains(stdout, "beta: run third") {
+		t.Fatalf("plan misses the beta step: %q", stdout)
+	}
+}
+
+func TestStampRoundTripAndSchema(t *testing.T) {
+	consumer := buildConsumer(t)
+	stamp := newStamp(nil, "v1.0.0", []string{"alpha"})
+	if stamp.Schema != stampSchema || stamp.Channel != "unknown" || stamp.Layout != "unknown" {
+		t.Fatalf("stamp = %#v", stamp)
+	}
+	if err := writeStamp(consumer, stamp); err != nil {
+		t.Fatal(err)
+	}
+	read, err := readStamp(consumer)
+	if err != nil || read == nil {
+		t.Fatalf("readStamp = %#v, err = %v", read, err)
+	}
+	if read.Version != "v1.0.0" || len(read.Packages) != 1 {
+		t.Fatalf("stamp = %#v", read)
+	}
+
+	broken := Stamp{Schema: "ontoship-stamp/2", Version: "v1.0.0"}
+	if err := writeStamp(consumer, broken); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := readStamp(consumer); err == nil ||
+		!strings.Contains(err.Error(), "ontoship-stamp/1") {
+		t.Fatalf("readStamp accepted a foreign schema: %v", err)
+	}
+}
+
+func TestRunLockRefusesASecondRun(t *testing.T) {
+	consumer := buildConsumer(t)
+	first, err := lockRun(consumer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer unlockRun(first)
+	if _, err := lockRun(consumer); err == nil ||
+		!strings.Contains(err.Error(), "замок прогона занят") {
+		t.Fatalf("second lock = %v, want a named refusal", err)
+	}
+}

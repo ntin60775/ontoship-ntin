@@ -1,0 +1,39 @@
+### verify: сходимость печати, реестра и дерева
+$ cd producer && upgrade verify --consumer consumer-json
+verify: ok
+exit=0
+$ cd producer && upgrade verify --consumer consumer-json --json
+{
+  "ok": true
+}
+exit=0
+
+### verify --package: манифест и evidence-путь
+$ cd producer && upgrade verify --package asker
+verify: ok
+exit=0
+
+### verify --release: зелёный гейт на валидном реестре версий
+$ cd producer && upgrade verify --release
+verify: ok
+exit=0
+
+### skip виден в plan
+$ cd producer && upgrade plan --consumer consumer-json
+цель: v1.0.0
+skip: skipper — предикат не выполнен: test -f absent.txt
+asker: run printf 'before\n' >> order.txt — шаг выполнен
+asker: ask Продолжить обновление? — оператор ответил
+asker: run printf 'after\n' >> order.txt — шаг выполнен
+exit=0
+
+### verify --release красный: запись без пакетов и без reason
+$ cd bad-record && upgrade verify --release
+upgrade: verify: запись v1.0.0: reason обязателен при пустом packages
+upgrade: verify: пакет-сирота: alpha
+exit=2
+
+### verify --release красный: тег v1.1.0 не ниже base без записи (дыра)
+$ cd hole && upgrade verify --release
+upgrade: verify: дыра: тег v1.1.0 не ниже base v1.0.0 без записи
+exit=2

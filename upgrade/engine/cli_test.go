@@ -22,12 +22,18 @@ func producerRoot(t *testing.T, packages map[string]string) string {
 	if err := os.WriteFile(filepath.Join(root, "upgrade", "ledger.yaml"), []byte(ledger), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := git(root, "init", "-q"); err != nil {
+		t.Fatal(err)
+	}
 	for id, manifest := range packages {
 		dir := filepath.Join(root, "upgrade", "packages", id)
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			t.Fatal(err)
 		}
 		if err := os.WriteFile(filepath.Join(dir, "manifest.yaml"), []byte(manifest), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "evidence.md"), []byte("evidence\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -49,7 +55,7 @@ func TestVerifyPackageAcceptsExamplePackage(t *testing.T) {
 	if stderr != "" {
 		t.Fatalf("stderr = %q, want empty", stderr)
 	}
-	if !strings.Contains(stdout, "package example: ok") {
+	if !strings.Contains(stdout, "verify: ok") {
 		t.Fatalf("stdout = %q", stdout)
 	}
 }
@@ -63,7 +69,7 @@ func TestVerifyPackageAcceptsRepoExample(t *testing.T) {
 	if code != exitOK {
 		t.Fatalf("exit = %d, stderr = %q", code, stderr)
 	}
-	if !strings.Contains(stdout, "package example: ok") {
+	if !strings.Contains(stdout, "verify: ok") {
 		t.Fatalf("stdout = %q", stdout)
 	}
 }
@@ -150,7 +156,7 @@ func TestVerifyPackageRejectsOutsideProducerCheckout(t *testing.T) {
 	if code != exitStop {
 		t.Fatalf("exit = %d, want %d", code, exitStop)
 	}
-	if !strings.Contains(stderr, "upgrade/ledger.yaml not found") {
+	if !strings.Contains(stderr, "не внутри чекаута продюсера") {
 		t.Fatalf("stderr = %q, want named root refusal", stderr)
 	}
 }

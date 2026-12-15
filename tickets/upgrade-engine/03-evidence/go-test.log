@@ -1,0 +1,107 @@
+$ cd upgrade/engine && go test -count=1 ./...
+ok  	ontoship/upgrade/engine	0.629s
+
+$ cd upgrade/engine && go test -count=1 -v ./... | grep -E "^(=== RUN|--- (PASS|FAIL)|PASS|FAIL|ok)"
+=== RUN   TestApplyRunsStepsInLedgerOrder
+--- PASS: TestApplyRunsStepsInLedgerOrder (0.05s)
+=== RUN   TestApplyNoOpOnTargetState
+--- PASS: TestApplyNoOpOnTargetState (0.04s)
+=== RUN   TestApplyStopsOnDirtyTreeBeforeFirstStep
+--- PASS: TestApplyStopsOnDirtyTreeBeforeFirstStep (0.02s)
+=== RUN   TestApplyAskPausesAndResumeContinues
+--- PASS: TestApplyAskPausesAndResumeContinues (0.06s)
+=== RUN   TestApplyAskWithoutAnswerAsksAgain
+--- PASS: TestApplyAskWithoutAnswerAsksAgain (0.02s)
+=== RUN   TestApplyAgentPausesWithBrief
+--- PASS: TestApplyAgentPausesWithBrief (0.04s)
+=== RUN   TestApplyAbortReturnsToBase0
+--- PASS: TestApplyAbortReturnsToBase0 (0.05s)
+=== RUN   TestApplyAbortRequiresARun
+--- PASS: TestApplyAbortRequiresARun (0.01s)
+=== RUN   TestApplyRejectsDetachedHead
+--- PASS: TestApplyRejectsDetachedHead (0.02s)
+=== RUN   TestApplyStopsOnFailedRunStep
+--- PASS: TestApplyStopsOnFailedRunStep (0.03s)
+=== RUN   TestApplyStopsOnFalsePredicate
+--- PASS: TestApplyStopsOnFalsePredicate (0.02s)
+=== RUN   TestApplySkipsInapplicablePackage
+--- PASS: TestApplySkipsInapplicablePackage (0.05s)
+=== RUN   TestApplyDryRunNamesStepsWithoutExecuting
+--- PASS: TestApplyDryRunNamesStepsWithoutExecuting (0.02s)
+=== RUN   TestApplyResumeWithoutRun
+--- PASS: TestApplyResumeWithoutRun (0.02s)
+=== RUN   TestVerifyPackageAcceptsExamplePackage
+--- PASS: TestVerifyPackageAcceptsExamplePackage (0.01s)
+=== RUN   TestVerifyPackageAcceptsRepoExample
+--- PASS: TestVerifyPackageAcceptsRepoExample (0.00s)
+=== RUN   TestVerifyPackageRejectsBrokenManifest
+--- PASS: TestVerifyPackageRejectsBrokenManifest (0.00s)
+=== RUN   TestVerifyPackageRejectsStepWithoutExpect
+--- PASS: TestVerifyPackageRejectsStepWithoutExpect (0.00s)
+=== RUN   TestVerifyPackageRejectsMismatchedID
+--- PASS: TestVerifyPackageRejectsMismatchedID (0.00s)
+=== RUN   TestVerifyPackageRejectsMissingPackage
+--- PASS: TestVerifyPackageRejectsMissingPackage (0.00s)
+=== RUN   TestFindProducerRootWalksUp
+--- PASS: TestFindProducerRootWalksUp (0.00s)
+=== RUN   TestRunRejectsMissingCommand
+--- PASS: TestRunRejectsMissingCommand (0.00s)
+=== RUN   TestVerifyPackageRejectsOutsideProducerCheckout
+--- PASS: TestVerifyPackageRejectsOutsideProducerCheckout (0.00s)
+=== RUN   TestParseManifestValid
+--- PASS: TestParseManifestValid (0.00s)
+=== RUN   TestParseManifestDefaultsOnInapplicableToStop
+--- PASS: TestParseManifestDefaultsOnInapplicableToStop (0.00s)
+=== RUN   TestParseManifestRejectsBrokenManifest
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_id
+=== RUN   TestParseManifestRejectsBrokenManifest/bad_id
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_to
+=== RUN   TestParseManifestRejectsBrokenManifest/bad_to
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_applies_when
+=== RUN   TestParseManifestRejectsBrokenManifest/bad_on_inapplicable
+=== RUN   TestParseManifestRejectsBrokenManifest/unknown_field
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_steps
+=== RUN   TestParseManifestRejectsBrokenManifest/empty_steps
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_step_type
+=== RUN   TestParseManifestRejectsBrokenManifest/unknown_step_type
+=== RUN   TestParseManifestRejectsBrokenManifest/wrong_payload
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_payload
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_expect
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_evidence
+--- PASS: TestParseManifestRejectsBrokenManifest (0.00s)
+=== RUN   TestParseManifestRejectsStepWithoutExpect
+--- PASS: TestParseManifestRejectsStepWithoutExpect (0.00s)
+=== RUN   TestExampleManifestInRepo
+--- PASS: TestExampleManifestInRepo (0.00s)
+=== RUN   TestStampSchemaMatchesStampStruct
+--- PASS: TestStampSchemaMatchesStampStruct (0.00s)
+=== RUN   TestStatusWithoutStamp
+--- PASS: TestStatusWithoutStamp (0.01s)
+=== RUN   TestStatusReportsDriftAgainstProducerCanon
+--- PASS: TestStatusReportsDriftAgainstProducerCanon (0.01s)
+=== RUN   TestStatusNamesUnfinishedRun
+--- PASS: TestStatusNamesUnfinishedRun (0.02s)
+=== RUN   TestPlanListsStepsInRecordOrderAndSkips
+--- PASS: TestPlanListsStepsInRecordOrderAndSkips (0.02s)
+=== RUN   TestStampRoundTripAndSchema
+--- PASS: TestStampRoundTripAndSchema (0.01s)
+=== RUN   TestRunLockRefusesASecondRun
+--- PASS: TestRunLockRefusesASecondRun (0.01s)
+=== RUN   TestVerifyReleaseGreenOnRecordWithPackages
+--- PASS: TestVerifyReleaseGreenOnRecordWithPackages (0.02s)
+=== RUN   TestVerifyReleaseRedOnRecordWithoutPackages
+--- PASS: TestVerifyReleaseRedOnRecordWithoutPackages (0.02s)
+=== RUN   TestVerifyReleaseRedOnTagWithoutRecord
+--- PASS: TestVerifyReleaseRedOnTagWithoutRecord (0.03s)
+=== RUN   TestVerifyReleaseRedOnOrphanPackage
+--- PASS: TestVerifyReleaseRedOnOrphanPackage (0.03s)
+=== RUN   TestVerifyPackageChecksEvidencePath
+--- PASS: TestVerifyPackageChecksEvidencePath (0.01s)
+=== RUN   TestVerifyWithoutStampIsNotAStop
+--- PASS: TestVerifyWithoutStampIsNotAStop (0.01s)
+=== RUN   TestVerifyStopsOnStampOutsideLedger
+--- PASS: TestVerifyStopsOnStampOutsideLedger (0.01s)
+=== RUN   TestVerifyNamesAStampOlderThanBase
+--- PASS: TestVerifyNamesAStampOlderThanBase (0.01s)
+PASS
+ok  	ontoship/upgrade/engine	0.713s

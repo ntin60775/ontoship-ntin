@@ -1,0 +1,10 @@
+$ git show 6b24f42:tests/test_upgrade_cli.py   # на базе тикета
+fatal: path 'tests/test_upgrade_cli.py' exists on disk, but not in '6b24f42'
+$ git show 6b24f42:upgrade/engine/status.go   # на базе тикета
+fatal: path 'upgrade/engine/status.go' exists on disk, but not in '6b24f42'
+$ git show 6b24f42:upgrade/engine/apply.go   # на базе тикета
+fatal: path 'upgrade/engine/apply.go' exists on disk, but not in '6b24f42'
+$ git show 6b24f42:upgrade/stamp.schema.json   # на базе тикета
+fatal: path 'upgrade/stamp.schema.json' exists on disk, but not in '6b24f42'
+$ git show 6b24f42:upgrade/engine/cli.go | grep -c status   # команд status/plan/apply на базе нет
+0

@@ -1,0 +1,114 @@
+### dry-run: шаги названы, ничего не исполнено
+$ cd producer && upgrade apply --consumer consumer --dry-run
+цель: v1.0.0
+skip: skipper — предикат не выполнен: test -f absent.txt
+would run: asker:1 printf 'before\n' >> order.txt
+would ask: asker:2 Продолжить обновление?
+would run: asker:3 printf 'after\n' >> order.txt
+exit=0
+$ ls -A /tmp/ue03/consumer
+.git
+README.md
+
+### ask: движок останавливается с кодом 3
+$ cd producer && upgrade apply --consumer consumer
+ask: Продолжить обновление?
+exit=3
+$ cat consumer/order.txt
+before
+$ cat consumer/.agents/upgrade/journal.json
+{
+  "schema": "ontoship-upgrade-journal/1",
+  "base0": "966dd496971ca7d8119a26b7a02cc006a9d7b5e4",
+  "target": "v1.0.0",
+  "packages": [
+    {
+      "id": "skipper",
+      "verdict": "skip",
+      "reason": "предикат не выполнен: test -f absent.txt"
+    },
+    {
+      "id": "asker",
+      "verdict": "applicable"
+    }
+  ],
+  "steps": [
+    {
+      "package": "asker",
+      "index": 1,
+      "type": "run",
+      "status": "done"
+    },
+    {
+      "package": "asker",
+      "index": 2,
+      "type": "ask",
+      "status": "pending"
+    },
+    {
+      "package": "asker",
+      "index": 3,
+      "type": "run",
+      "status": "pending"
+    }
+  ],
+  "pause": {
+    "kind": "ask",
+    "package": "asker",
+    "index": 2,
+    "text": "Продолжить обновление?"
+  },
+  "finished": false
+}
+
+### resume без ответа: ask повторяется
+$ cd producer && upgrade apply --consumer consumer --resume
+ask: Продолжить обновление?
+exit=3
+
+### resume с ответом: только незавершённый шаг
+$ cd producer && upgrade apply --consumer consumer --resume --answer yes
+готово: v1.0.0
+exit=0
+$ cat consumer/order.txt
+before
+after
+$ cat consumer/.agents/ontoship.json
+{
+  "schema": "ontoship-stamp/1",
+  "version": "v1.0.0",
+  "channel": "unknown",
+  "layout": "unknown",
+  "packages": [
+    "asker"
+  ],
+  "date": "2026-12-15"
+}
+$ git -C consumer log --oneline
+7423d01 upgrade: печать версии v1.0.0
+41c25d5 upgrade: пакет asker
+966dd49 init
+$ git -C consumer status --porcelain
+
+### повтор на целевом состоянии: no-op
+$ cd producer && upgrade apply --consumer consumer
+no-op: потребитель уже на v1.0.0
+exit=0
+
+### abort: возврат к BASE0
+$ cd producer && upgrade apply --consumer consumer --abort
+откат к BASE0 966dd496971ca7d8119a26b7a02cc006a9d7b5e4; файлы вне git к BASE0 не возвращаются
+exit=0
+$ git -C consumer log --oneline
+966dd49 init
+$ test -e consumer/order.txt && echo order.txt есть || echo order.txt снят
+order.txt снят
+$ test -e consumer/.agents/upgrade/journal.json && echo журнал есть || echo журнал снят
+журнал снят
+
+### грязное дерево: стоп до первого шага (код 2)
+$ cd producer && upgrade apply --consumer consumer
+upgrade: грязное дерево потребителя: dirty.txt
+exit=2
+$ test -e consumer/order.txt && echo order.txt есть || echo шаг не выполнен
+шаг не выполнен

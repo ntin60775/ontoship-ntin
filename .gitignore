@@ -22,3 +22,5 @@ __pycache__/
 .agents/registry.local.json
 .agents/registry.local.json.lock
 plugins/dsh-ontoship/node_modules/
+# go build leaves the module binary in place
+upgrade/engine/engine

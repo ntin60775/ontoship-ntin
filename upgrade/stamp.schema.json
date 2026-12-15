@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontoship.invalid/schemas/stamp/1",
+  "title": "OntoShip stamp .agents/ontoship.json",
+  "description": "След поставки потребителя: версия, канал, раскладка, применённые пакеты и дата. Пишут scripts/install.sh и upgrade apply; один формат содержимого.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "channel", "layout", "packages", "date"],
+  "properties": {
+    "schema": {
+      "const": "ontoship-stamp/1"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Поставленная версия SemVer; dev-описание vX.Y.Z-N-gsha сюда не пишется."
+    },
+    "channel": {
+      "enum": ["copy", "link", "unknown"],
+      "description": "Канал поставки по правилу deliver; unknown — до первой поставки."
+    },
+    "layout": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Активная раскладка из roles_check; install.sh пишет unknown."
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+      },
+      "description": "Применённые пакеты перехода в порядке применения."
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Дата поставки, YYYY-MM-DD."
+    }
+  }
+}

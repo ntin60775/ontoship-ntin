@@ -1,0 +1,71 @@
+$ cd /tmp/ue03/producer && upgrade status --consumer /tmp/ue03/consumer
+версия: неизвестна
+поставка: неизвестна
+дрейф: не вычислим
+цель: v1.0.0
+пакет skipper: skip — предикат не выполнен: test -f absent.txt
+пакет asker: applicable
+exit=0
+
+$ cd /tmp/ue03/producer && upgrade status --json
+{
+  "version": "неизвестна",
+  "version_known": false,
+  "supply": "неизвестна",
+  "drift": "не вычислим",
+  "target": "v1.0.0",
+  "packages": [
+    {
+      "id": "skipper",
+      "verdict": "skip",
+      "reason": "предикат не выполнен: test -f absent.txt"
+    },
+    {
+      "id": "asker",
+      "verdict": "applicable"
+    }
+  ]
+}
+exit=0
+
+$ cd /tmp/ue03/producer && upgrade plan
+цель: v1.0.0
+skip: skipper — предикат не выполнен: test -f absent.txt
+asker: run printf 'before\n' >> order.txt — шаг выполнен
+asker: ask Продолжить обновление? — оператор ответил
+asker: run printf 'after\n' >> order.txt — шаг выполнен
+exit=0
+
+$ cd /tmp/ue03/producer && upgrade plan --json
+{
+  "target": "v1.0.0",
+  "steps": [
+    {
+      "kind": "skip",
+      "package": "skipper",
+      "reason": "предикат не выполнен: test -f absent.txt"
+    },
+    {
+      "kind": "step",
+      "package": "asker",
+      "type": "run",
+      "payload": "printf 'before\\n' \u003e\u003e order.txt",
+      "expect": "шаг выполнен"
+    },
+    {
+      "kind": "step",
+      "package": "asker",
+      "type": "ask",
+      "payload": "Продолжить обновление?",
+      "expect": "оператор ответил"
+    },
+    {
+      "kind": "step",
+      "package": "asker",
+      "type": "run",
+      "payload": "printf 'after\\n' \u003e\u003e order.txt",
+      "expect": "шаг выполнен"
+    }
+  ]
+}
+exit=0

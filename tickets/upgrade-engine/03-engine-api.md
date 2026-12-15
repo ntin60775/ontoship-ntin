@@ -26,3 +26,12 @@
 | К3.4 | Г4 | `tickets/upgrade-engine/03-evidence/verify.log` | `probe tickets/upgrade-engine/03-evidence/verify.log` | `verify` сверяет печать, реестр и дерево; `verify --package` проверяет манифест и проверки пакета и что `evidence`-путь шага существует; `skip` виден в `plan`; `verify --release` красный на записи без пакетов и на теге без записи |
 | К3.5 | Г4 | `tickets/upgrade-engine/03-evidence/cli-pytest.log` | `pytest tests/test_upgrade_cli.py::test_upgrade_cli_json_contract` | pytest собирает бинарь и проверяет `--json`; тест зелёный |
 | К3.6 | Г4 | `tickets/upgrade-engine/03-evidence/stamp-schema.log` | `probe tickets/upgrade-engine/03-evidence/stamp-schema.log` | `upgrade/stamp.schema.json` создан со схемой `ontoship-stamp/1`; `status` и `verify` читают печать по ней |
+
+## Разбор расхождений
+
+- `apply --dry-run` создавал `.agents/upgrade/lock` и оставлял дерево
+  грязным: следующий `apply` упирался в «грязное дерево» на собственном
+  замке. Дефект правки, снят в том же проходе: dry-run замок не берёт,
+  путь `.agents/upgrade/lock` исключён из проверки дерева; тесты
+  `TestApplyRunsStepsInLedgerOrder` и `TestApplyDryRunNamesStepsWithoutExecuting`
+  держат дерево чистым после прогона.
