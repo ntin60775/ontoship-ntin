@@ -3,7 +3,7 @@ node_type: index
 title: Планы
 service: _platform
 status: active
-updated: 2026-12-14
+updated: 2026-12-15
 links:
   part_of: [../README.md]
 ---
@@ -31,6 +31,7 @@ links:
 - [install-dry-run.md](install-dry-run.md)
 - [kb-scope.md](kb-scope.md)
 - [onto-doc.md](onto-doc.md)
+- [plan-format.md](plan-format.md)
 - [plan-gate-ask.md](plan-gate-ask.md)
 - [pytest-corpus.md](pytest-corpus.md)
 - [registry-source.md](registry-source.md)
