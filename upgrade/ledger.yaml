@@ -7,3 +7,7 @@ versions:
     tag: v1.0.0
     packages: [continue-state, roles-layout, kb-dry-contract]
     reason: первый выпуск движка обновления; три перехода прежних версий исполняются пакетами
+  - version: v1.1.0
+    tag: v1.1.0
+    packages: []
+    reason: "worker — high по замеру, новый маршрут cash-latest-high; --check/--dry-run предупреждают о сломанном pytest-конфиге (ишью 18); перехода потребителей нет"
