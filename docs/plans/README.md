@@ -44,4 +44,5 @@ links:
 - [to-tickets-agent.md](to-tickets-agent.md)
 - [understanding-check.md](understanding-check.md)
 - [upgrade-engine.md](upgrade-engine.md)
+- [worker-route-high.md](worker-route-high.md)
 - [workflow-skills.md](workflow-skills.md)
