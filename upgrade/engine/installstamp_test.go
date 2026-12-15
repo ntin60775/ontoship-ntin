@@ -52,16 +52,23 @@ func installStamp(t *testing.T, mode string) map[string]any {
 	return stamp
 }
 
-// stampKeys names the JSON fields of the engine's stamp.
-func stampKeys(t *testing.T) []string {
+// schemaRequired names the required fields of upgrade/stamp.schema.json: the
+// independent source both writers are compared against.
+func schemaRequired(t *testing.T) []string {
 	t.Helper()
-	typ := reflect.TypeOf(Stamp{})
-	var keys []string
-	for index := 0; index < typ.NumField(); index++ {
-		keys = append(keys, typ.Field(index).Tag.Get("json"))
+	data, err := os.ReadFile("../stamp.schema.json")
+	if err != nil {
+		t.Fatalf("stamp.schema.json: %v", err)
 	}
-	sort.Strings(keys)
-	return keys
+	var schema struct {
+		Required []string `json:"required"`
+	}
+	if err := json.Unmarshal(data, &schema); err != nil {
+		t.Fatalf("stamp.schema.json: %v", err)
+	}
+	required := append([]string{}, schema.Required...)
+	sort.Strings(required)
+	return required
 }
 
 func TestInstallStampHasTheEngineForm(t *testing.T) {
@@ -71,7 +78,7 @@ func TestInstallStampHasTheEngineForm(t *testing.T) {
 		keys = append(keys, key)
 	}
 	sort.Strings(keys)
-	if want := stampKeys(t); !reflect.DeepEqual(keys, want) {
+	if want := schemaRequired(t); !reflect.DeepEqual(keys, want) {
 		t.Fatalf("install stamp keys %v, engine stamp %v", keys, want)
 	}
 	if stamp["schema"] != stampSchema {
@@ -126,5 +133,17 @@ func TestEngineStampPassesTheSchemaRules(t *testing.T) {
 	broken := newStamp(nil, "1.0.0", nil)
 	if problems := stampProblems(broken); len(problems) == 0 {
 		t.Fatal("a non-version was accepted")
+	}
+}
+
+func TestStampUnknownAndBareShaAreAccepted(t *testing.T) {
+	for _, version := range []string{"unknown", "46d4b7c"} {
+		stamp := newStamp(nil, version, nil)
+		if problems := stampProblems(stamp); len(problems) > 0 {
+			t.Fatalf("stamp version %q rejected: %v", version, problems)
+		}
+	}
+	if problems := stampProblems(newStamp(nil, "v1.2.3-rc1", nil)); len(problems) == 0 {
+		t.Fatal("a pre-release tag was accepted: the schema allows only tag, dev, sha, unknown")
 	}
 }

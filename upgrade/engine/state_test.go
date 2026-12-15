@@ -187,9 +187,9 @@ func TestStatusCountsExtraInstalledSkillAsDrift(t *testing.T) {
 	}
 }
 
-// spec: docs/plans/upgrade-engine.md#Г5 — дрейф — байтовое расхождение
-// установленного ядра с каноном целевой версии: лишний файл внутри скилла
-// тоже расхождение, не только лишний каталог.
+// spec: docs/plans/upgrade-engine.md#решения — решение 12: дрейф — байтовое
+// расхождение установленного ядра с каноном целевой версии; лишний файл
+// внутри скилла тоже расхождение, не только лишний каталог.
 func TestStatusCountsExtraFileInsideSkillAsDrift(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
@@ -216,4 +216,45 @@ func TestStatusCountsExtraFileInsideSkillAsDrift(t *testing.T) {
 	if len(report.DriftSkills) != 1 || report.DriftSkills[0] != "demo" {
 		t.Fatalf("drift = %#v, want the skill with the extra file", report.DriftSkills)
 	}
+}
+
+// spec: docs/plans/upgrade-engine.md#Г5 — смешанное состояние без печати:
+// версия неизвестна, дрейф не вычислим, план строится по предикатам, а
+// dev-печать ниже base читается как «старше базы», не стоп.
+func TestMixedStateWithoutStampPlansByPredicates(t *testing.T) {
+	ledger := ledgerOf("v1.0.0",
+		record("v1.0.0", []string{"state-file", "role-registry"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"state-file": manifest("state-file", "v1.0.0", "skip",
+			[]string{"test -f docs/ops/continue.md"}, step("run", "true")),
+		"role-registry": manifest("role-registry", "v1.0.0", "skip",
+			[]string{"test -f .agents/config.toml"}, step("run", "true")),
+	})
+	// The consumer already went through the transitions: the state file is
+	// archived, the role registry is gone, issues/ never existed, no stamp.
+	consumer := buildConsumer(t)
+	plan, err := buildPlan(producer, consumer, mustLedger(t, producer))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(plan.Steps) != 2 || plan.Steps[0].Kind != "skip" {
+		t.Fatalf("plan = %#v, want two skips", plan.Steps)
+	}
+	status, err := buildStatus(producer, consumer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if status.VersionKnown || status.Drift != "не вычислим" {
+		t.Fatalf("status = %#v", status)
+	}
+}
+
+// mustLedger reads the producer ledger for tests that build a plan by hand.
+func mustLedger(t *testing.T, producer string) *Ledger {
+	t.Helper()
+	ledger, err := ReadLedger(producer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return ledger
 }

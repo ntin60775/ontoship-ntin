@@ -1,0 +1,11 @@
+$ git show fc22bbf:scripts/install.sh | grep -c ontoship.json   # на базе тикета печати нет
+0
+$ git show fc22bbf:tests/test_install.py | grep -c test_install_writes_stamp_once
+0
+$ git show fc22bbf:upgrade/engine/version.go   # разбора версии печати нет
+fatal: path 'upgrade/engine/version.go' exists on disk, but not in 'fc22bbf'
+$ git show fc22bbf:upgrade/stamp.schema.json | grep "pattern"   # схема базы запрещает dev-описание
+      "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$",
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+$ git show fc22bbf:upgrade/engine/stamp.go | grep -n "version .* SemVer"   # база отвергает dev как не-SemVer
+58:		problems = append(problems, fmt.Sprintf("version %q не SemVer", stamp.Version))

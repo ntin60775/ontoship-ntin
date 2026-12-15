@@ -60,7 +60,8 @@ shared by zcode, DSH and Qoder.
              install a standards pack into <project>/.agents/packs/<name>; the
              source must pass the pack contract validator, the name comes from
              the manifest; link/copy follows the mode; cannot be combined with
-             --check
+             --check; a pack-only run writes no version stamp — the core
+             version does not change
 
 Idempotent; writes under <project>/.agents (skills and packs) and the version
 stamp <project>/.agents/ontoship.json (schema ontoship-stamp/1, layout unknown,

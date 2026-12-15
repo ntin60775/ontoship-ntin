@@ -26,8 +26,11 @@ type stampVersion struct {
 // description, a bare sha or unknown.
 func parseStampVersion(value string) stampVersion {
 	value = strings.TrimSpace(value)
-	if _, ok := parseSemver(value); ok {
-		parsed, _ := parseSemver(value)
+	if value == "unknown" {
+		// A checkout without git: the stamp is present, the version is not.
+		return stampVersion{known: true}
+	}
+	if parsed, ok := parseSemver(value); ok {
 		return stampVersion{semver: parsed, comparable: true, known: true}
 	}
 	if match := devRe.FindStringSubmatch(value); match != nil {
@@ -38,10 +41,4 @@ func parseStampVersion(value string) stampVersion {
 		return stampVersion{known: true}
 	}
 	return stampVersion{}
-}
-
-// describesDev reports an untagged checkout: its version is «старше базы» by
-// decision 9, not a stop.
-func describesDev(value string) bool {
-	return parseStampVersion(value).dev
 }

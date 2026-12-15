@@ -1,0 +1,8 @@
+$ python3 -m pytest tests/test_install.py -q
+.............................................                            [100%]
+45 passed in 1.91s
+$ python3 -m pytest -q
+.............                                                            [100%]
+1093 passed in 16.91s
+$ cd upgrade/engine && go test -count=1 ./...
+ok  	ontoship/upgrade/engine	0.673s
