@@ -8,7 +8,7 @@ $ cd producer && upgrade verify --consumer consumer-json --json
 }
 exit=0
 
-### verify --package: манифест и evidence-путь
+### verify --package: манифест и evidence-путь на месте — зелёный
 $ cd producer && upgrade verify --package asker
 verify: ok
 exit=0
@@ -26,6 +26,14 @@ asker: run printf 'before\n' >> order.txt — шаг выполнен
 asker: ask Продолжить обновление? — оператор ответил
 asker: run printf 'after\n' >> order.txt — шаг выполнен
 exit=0
+
+### verify --package красный: evidence-путь шага не существует
+$ mv producer/upgrade/evidence.txt producer/upgrade/evidence.moved
+$ cd producer && upgrade verify --package asker
+upgrade: verify: пакет asker, шаг 1: evidence не найден: upgrade/evidence.txt
+upgrade: verify: пакет asker, шаг 2: evidence не найден: upgrade/evidence.txt
+upgrade: verify: пакет asker, шаг 3: evidence не найден: upgrade/evidence.txt
+exit=2
 
 ### verify --release красный: запись без пакетов и без reason
 $ cd bad-record && upgrade verify --release

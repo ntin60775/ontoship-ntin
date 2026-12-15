@@ -159,6 +159,8 @@ func TestVerifyStopsOnStampOutsideLedger(t *testing.T) {
 	}
 }
 
+// spec: docs/plans/upgrade-engine.md#Г5 — версия печати ниже base — «старше
+// базы», состояние по предикатам, не стоп.
 func TestVerifyNamesAStampOlderThanBase(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{

@@ -1,4 +1,13 @@
-### status: версия из печати или «неизвестна», дрейф, вердикты, незавершённый прогон
+### фикстура реестра версий: пакеты в записи, порядок записей
+$ cat producer/upgrade/ledger.yaml
+schema: ontoship-ledger/1
+base: v1.0.0
+versions:
+  - version: v1.0.0
+    tag: v1.0.0
+    packages: [skipper, asker]
+
+### status: версия из печати или «неизвестна», дрейф, вердикты
 $ cd producer && upgrade status --consumer consumer
 версия: неизвестна
 поставка: неизвестна
@@ -68,4 +77,21 @@ $ cd producer && upgrade plan --consumer consumer --json
     }
   ]
 }
+exit=0
+
+### status: незавершённый прогон назван
+$ cd producer && upgrade apply --consumer consumer   # пауза на ask
+ask: Продолжить обновление?
+exit=3
+$ cd producer && upgrade status --consumer consumer
+версия: неизвестна
+поставка: неизвестна
+дрейф: не вычислим
+цель: v1.0.0
+пакет skipper: skip — предикат не выполнен: test -f absent.txt
+пакет asker: applicable
+незавершённый прогон: ask на пакете asker, шаг 2: Продолжить обновление?
+exit=0
+$ cd producer && upgrade apply --consumer consumer --abort   # вернуть фикстуру в BASE0
+откат к BASE0 d8a017fa23d40e67106dc34b8505be7d2b780393; файлы вне git к BASE0 не возвращаются
 exit=0

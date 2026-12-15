@@ -23,11 +23,32 @@ func git(dir string, args ...string) (string, error) {
 	return stdout.String(), nil
 }
 
-// dirtyPaths lists the consumer's uncommitted changes; empty means clean.
+// dirtyPaths lists the consumer's uncommitted changes without the engine's own
+// files; empty means the state the engine compares is clean.
 func dirtyPaths(consumer string) ([]string, error) {
-	// -uall lists untracked files one by one: the engine's own journal and
-	// lock are excluded by path, and a collapsed .agents/ entry would hide
-	// the engine's files behind one directory line.
+	paths, err := dirtyPathsAll(consumer)
+	if err != nil {
+		return nil, err
+	}
+	var kept []string
+	for _, path := range paths {
+		if !engineOwned(path) {
+			kept = append(kept, path)
+		}
+	}
+	return kept, nil
+}
+
+// engineOwned are the paths the engine keeps in the consumer tree: the lock
+// stays by design, the journal is committed with its package.
+func engineOwned(path string) bool {
+	return path == ".agents/upgrade/lock" || path == ".agents/upgrade/journal.json"
+}
+
+// dirtyPathsAll lists every uncommitted path exactly as git sees it.
+func dirtyPathsAll(consumer string) ([]string, error) {
+	// -uall lists untracked files one by one: a collapsed .agents/ entry would
+	// hide the engine's files behind one directory line.
 	out, err := git(consumer, "status", "--porcelain", "-uall")
 	if err != nil {
 		return nil, err
@@ -40,12 +61,6 @@ func dirtyPaths(consumer string) ([]string, error) {
 		path := strings.TrimSpace(line[3:])
 		if index := strings.LastIndex(path, " -> "); index >= 0 {
 			path = path[index+4:]
-		}
-		// The run lock and the run journal live in the consumer tree and are
-		// the engine's own files: they are not part of the state it compares.
-		if path == filepath.Join(".agents", "upgrade", "lock") ||
-			path == filepath.Join(".agents", "upgrade", "journal.json") {
-			continue
 		}
 		paths = append(paths, path)
 	}

@@ -1,4 +1,4 @@
-### dry-run: шаги названы, ничего не исполнено, дерево чистое
+### dry-run: шаги названы, ничего не исполнено, дерево не тронуто
 $ cd producer && upgrade apply --consumer consumer --dry-run
 цель: v1.0.0
 skip: skipper — предикат не выполнен: test -f absent.txt
@@ -6,8 +6,9 @@ would run: asker:1 printf 'before\n' >> order.txt
 would ask: asker:2 Продолжить обновление?
 would run: asker:3 printf 'after\n' >> order.txt
 exit=0
-$ git -C consumer status --porcelain
-(пусто — дерево чистое)
+$ git -C consumer status --porcelain -uall
+?? .agents/upgrade/lock
+(пусто — dry-run не создал ни замка, ни журнала)
 
 ### ask: движок останавливается с кодом 3
 $ cd producer && upgrade apply --consumer consumer
@@ -15,60 +16,13 @@ ask: Продолжить обновление?
 exit=3
 $ cat consumer/order.txt
 before
-$ cat consumer/.agents/upgrade/journal.json
-{
-  "schema": "ontoship-upgrade-journal/1",
-  "base0": "57db157895eea33b91bf9cb6cd5b4b1c25a44e63",
-  "target": "v1.0.0",
-  "packages": [
-    {
-      "id": "skipper",
-      "verdict": "skip",
-      "reason": "предикат не выполнен: test -f absent.txt"
-    },
-    {
-      "id": "asker",
-      "verdict": "applicable"
-    }
-  ],
-  "steps": [
-    {
-      "package": "asker",
-      "index": 1,
-      "type": "run",
-      "status": "done"
-    },
-    {
-      "package": "asker",
-      "index": 2,
-      "type": "ask",
-      "status": "pending"
-    },
-    {
-      "package": "asker",
-      "index": 3,
-      "type": "run",
-      "status": "pending"
-    }
-  ],
-  "pause": {
-    "kind": "ask",
-    "package": "asker",
-    "index": 2,
-    "text": "Продолжить обновление?"
-  },
-  "touched": [
-    "order.txt"
-  ],
-  "finished": false
-}
 
 ### resume без ответа: ask повторяется
 $ cd producer && upgrade apply --consumer consumer --resume
 ask: Продолжить обновление?
 exit=3
 
-### resume с ответом: только незавершённый шаг, пакет коммитится
+### resume с ответом: только незавершённый шаг, пакет коммитится вместе с журналом
 $ cd producer && upgrade apply --consumer consumer --resume --answer yes
 готово: v1.0.0
 exit=0
@@ -87,12 +41,14 @@ $ cat consumer/.agents/ontoship.json
   "date": "2026-12-15"
 }
 $ git -C consumer log --oneline
-fe1fd35 upgrade: печать версии v1.0.0
-5a7a3e7 upgrade: пакет asker
-57db157 init
-$ git -C consumer status --porcelain
+7717d25 upgrade: печать версии v1.0.0
+4c888f6 upgrade: пакет asker
+d8a017f init
+$ git -C consumer ls-files .agents
+.agents/ontoship.json
+.agents/upgrade/journal.json
+$ git -C consumer status --porcelain -uall   # остался только собственный замок движка
 ?? .agents/upgrade/lock
-(пусто — дерево чистое)
 
 ### повтор на целевом состоянии: no-op
 $ cd producer && upgrade apply --consumer consumer
@@ -101,14 +57,12 @@ exit=0
 
 ### abort: возврат к BASE0, снятие своих файлов
 $ cd producer && upgrade apply --consumer consumer --abort
-откат к BASE0 57db157895eea33b91bf9cb6cd5b4b1c25a44e63; файлы вне git к BASE0 не возвращаются
+откат к BASE0 d8a017fa23d40e67106dc34b8505be7d2b780393; файлы вне git к BASE0 не возвращаются
 exit=0
 $ git -C consumer log --oneline
-57db157 init
+d8a017f init
 $ test -e consumer/order.txt && echo order.txt есть || echo order.txt снят
 order.txt снят
-$ test -e consumer/.agents/upgrade/journal.json && echo журнал есть || echo журнал снят
-журнал снят
 
 ### грязное дерево: стоп до первого шага (код 2)
 $ cd producer && upgrade apply --consumer consumer

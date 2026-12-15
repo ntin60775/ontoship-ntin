@@ -12,13 +12,15 @@ import (
 // выхода 0, 2, 3 и 4.
 
 func TestApplyRunsStepsInLedgerOrder(t *testing.T) {
+	// The record order is deliberately not alphabetical: a sort anywhere in
+	// the engine would show up as a wrong order file.
 	ledger := ledgerOf("v1.0.0",
-		record("v1.0.0", []string{"first", "second"}, ""))
+		record("v1.0.0", []string{"zulu", "alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"first": manifest("first", "v1.0.0", "stop", nil,
-			step("run", `printf 'first\n' >> order.txt`)),
-		"second": manifest("second", "v1.0.0", "stop", nil,
-			step("run", `printf 'second\n' >> order.txt`)),
+		"zulu": manifest("zulu", "v1.0.0", "stop", nil,
+			step("run", `printf 'zulu\n' >> order.txt`)),
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+			step("run", `printf 'alpha\n' >> order.txt`)),
 	})
 	consumer := buildConsumer(t)
 
@@ -30,7 +32,7 @@ func TestApplyRunsStepsInLedgerOrder(t *testing.T) {
 		t.Fatalf("stdout = %q", stdout)
 	}
 	order, _ := readFile(t, consumer, "order.txt")
-	if order != "first\nsecond\n" {
+	if order != "zulu\nalpha\n" {
 		t.Fatalf("order = %q, want ledger record order", order)
 	}
 	stamp, err := readStamp(consumer)
@@ -40,13 +42,21 @@ func TestApplyRunsStepsInLedgerOrder(t *testing.T) {
 	if stamp.Version != "v1.0.0" {
 		t.Fatalf("stamp version = %q", stamp.Version)
 	}
-	if len(stamp.Packages) != 2 || stamp.Packages[0] != "first" {
+	if len(stamp.Packages) != 2 || stamp.Packages[0] != "zulu" {
 		t.Fatalf("stamp packages = %#v", stamp.Packages)
 	}
-	// The run lock lives in .agents/upgrade/lock and must not leave the tree
-	// dirty: the next run would stop on its own lock.
-	if dirty, err := dirtyPaths(consumer); err != nil || len(dirty) > 0 {
-		t.Fatalf("tree after apply = %#v, err = %v", dirty, err)
+	// Only the engine's own lock may stay behind: any other uncommitted path
+	// means the package commit missed a file.
+	for _, path := range rawDirty(t, consumer) {
+		if path != ".agents/upgrade/lock" {
+			t.Fatalf("uncommitted path after apply: %s", path)
+		}
+	}
+	if tracked, err := git(consumer, "ls-files", "upgrade"); err != nil || tracked != "" {
+		t.Fatalf("unexpected tracked upgrade path: %q, %v", tracked, err)
+	}
+	if _, err := git(consumer, "ls-files", "--error-unmatch", ".agents/upgrade/journal.json"); err != nil {
+		t.Fatalf("the journal is not committed with the package: %v", err)
 	}
 }
 
@@ -361,8 +371,8 @@ func TestApplyDryRunNamesStepsWithoutExecuting(t *testing.T) {
 	if journal, err := readJournal(consumer); err != nil || journal != nil {
 		t.Fatalf("dry-run wrote a journal: %#v, err = %v", journal, err)
 	}
-	if dirty, err := dirtyPaths(consumer); err != nil || len(dirty) > 0 {
-		t.Fatalf("dry-run left the tree dirty: %#v, err = %v", dirty, err)
+	if dirty := rawDirty(t, consumer); len(dirty) > 0 {
+		t.Fatalf("dry-run left the tree dirty: %#v", dirty)
 	}
 }
 
@@ -399,8 +409,10 @@ func TestApplyCommitsPackageEndingWithAskOnResume(t *testing.T) {
 	}
 	// The package's last step is the ask: its commit must happen on resume,
 	// otherwise the tree stays dirty and the next run stops on its own work.
-	if dirty, err := dirtyPaths(consumer); err != nil || len(dirty) > 0 {
-		t.Fatalf("tree after resume = %#v, err = %v", dirty, err)
+	for _, path := range rawDirty(t, consumer) {
+		if path != ".agents/upgrade/lock" {
+			t.Fatalf("uncommitted path after resume: %s", path)
+		}
 	}
 	if _, err := git(consumer, "show", "--stat", "--oneline", "HEAD"); err != nil {
 		t.Fatalf("no commit after the package: %v", err)
@@ -487,6 +499,8 @@ func TestApplyRefusalIsTerminal(t *testing.T) {
 	}
 }
 
+// spec: docs/plans/upgrade-engine.md#Г4 — упавший шаг не закрывает прогон:
+// журнал называет отказ и держит незавершённый шаг для --resume.
 func TestApplyFailureKeepsTheRunResumable(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{

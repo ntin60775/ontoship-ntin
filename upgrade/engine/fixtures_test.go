@@ -132,6 +132,18 @@ func applyConsumer(t *testing.T, root, consumer string, args ...string) (int, st
 	return runEngine(t, root, full...)
 }
 
+// rawDirty lists the consumer's uncommitted paths exactly as git sees them,
+// including the engine's own lock and journal: the tests must not hide a
+// leaked file behind the engine's exclusion list.
+func rawDirty(t *testing.T, consumer string) []string {
+	t.Helper()
+	paths, err := dirtyPathsAll(consumer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return paths
+}
+
 // validStamp is a stamp that passes the schema checks: copy channel, a
 // layout name and a date.
 func validStamp(version string) Stamp {

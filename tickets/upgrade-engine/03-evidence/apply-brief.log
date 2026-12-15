@@ -5,7 +5,7 @@ exit=4
 $ cat consumer-agent/.agents/upgrade/journal.json
 {
   "schema": "ontoship-upgrade-journal/1",
-  "base0": "57db157895eea33b91bf9cb6cd5b4b1c25a44e63",
+  "base0": "d8a017fa23d40e67106dc34b8505be7d2b780393",
   "target": "v1.0.0",
   "packages": [
     {
@@ -35,20 +35,18 @@ $ cat consumer-agent/.agents/upgrade/journal.json
   },
   "finished": false
 }
-$ test -e consumer-agent/order.txt && echo шаг после брифа выполнен || echo шаг после брифа не выполнен
-шаг после брифа не выполнен
 
-### resume после брифа: исполняет только незавершённый шаг
+### resume после брифа: исполняет только незавершённый шаг, пакет коммитится
 $ cd producer-agent && upgrade apply --consumer consumer-agent --resume
 готово: v1.0.0
 exit=0
 $ cat consumer-agent/order.txt
 after-brief
-$ git -C consumer-agent status --porcelain
+$ git -C consumer-agent status --porcelain -uall
 ?? .agents/upgrade/lock
-(пусто — пакет закоммичен при снятии брифа)
+(остался только замок движка)
 
-### --json: машине один документ
+### --json: машине один документ; код 3 на ask
 $ cd producer && upgrade apply --consumer consumer-json --json
 {
   "result": "ask",
@@ -69,7 +67,7 @@ $ cd producer && upgrade apply --consumer consumer-json --json
       "reason": "предикат не выполнен: test -f absent.txt"
     }
   ],
-  "base0": "57db157895eea33b91bf9cb6cd5b4b1c25a44e63"
+  "base0": "d8a017fa23d40e67106dc34b8505be7d2b780393"
 }
 exit=3
 
@@ -81,31 +79,6 @@ $ cd producer && upgrade apply --consumer consumer-json --resume --answer yes --
   "executed": [
     "asker:3"
   ],
-  "base0": "57db157895eea33b91bf9cb6cd5b4b1c25a44e63"
-}
-exit=0
-
-### status после прогона: версия из печати, дрейф назван
-$ cd producer && upgrade status --consumer consumer-json --json
-{
-  "version": "v1.0.0",
-  "version_known": true,
-  "supply": "канал unknown, раскладка unknown",
-  "drift": "1 скилл: demo",
-  "drift_skills": [
-    "demo"
-  ],
-  "target": "v1.0.0",
-  "packages": [
-    {
-      "id": "skipper",
-      "verdict": "skip",
-      "reason": "предикат не выполнен: test -f absent.txt"
-    },
-    {
-      "id": "asker",
-      "verdict": "applicable"
-    }
-  ]
+  "base0": "d8a017fa23d40e67106dc34b8505be7d2b780393"
 }
 exit=0

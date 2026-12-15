@@ -1,9 +1,9 @@
 $ cd upgrade/engine && go test -count=1 ./...
-ok  	ontoship/upgrade/engine	0.567s
+ok  	ontoship/upgrade/engine	0.629s
 
 $ cd upgrade/engine && go test -count=1 -v ./... | grep -E "^(=== RUN|--- (PASS|FAIL)|PASS|FAIL|ok)"
 === RUN   TestApplyRunsStepsInLedgerOrder
---- PASS: TestApplyRunsStepsInLedgerOrder (0.03s)
+--- PASS: TestApplyRunsStepsInLedgerOrder (0.05s)
 === RUN   TestApplyNoOpOnTargetState
 --- PASS: TestApplyNoOpOnTargetState (0.03s)
 === RUN   TestApplyStopsOnDirtyTreeBeforeFirstStep
@@ -11,15 +11,15 @@ $ cd upgrade/engine && go test -count=1 -v ./... | grep -E "^(=== RUN|--- (PASS|
 === RUN   TestApplyAskPausesAndResumeContinues
 --- PASS: TestApplyAskPausesAndResumeContinues (0.03s)
 === RUN   TestApplyAskWithoutAnswerAsksAgain
---- PASS: TestApplyAskWithoutAnswerAsksAgain (0.01s)
+--- PASS: TestApplyAskWithoutAnswerAsksAgain (0.02s)
 === RUN   TestApplyAgentPausesWithBrief
 --- PASS: TestApplyAgentPausesWithBrief (0.03s)
 === RUN   TestApplyAbortReturnsToBase0
---- PASS: TestApplyAbortReturnsToBase0 (0.04s)
+--- PASS: TestApplyAbortReturnsToBase0 (0.03s)
 === RUN   TestApplyAbortRequiresARun
 --- PASS: TestApplyAbortRequiresARun (0.01s)
 === RUN   TestApplyRejectsDetachedHead
---- PASS: TestApplyRejectsDetachedHead (0.02s)
+--- PASS: TestApplyRejectsDetachedHead (0.01s)
 === RUN   TestApplyStopsOnFailedRunStep
 --- PASS: TestApplyStopsOnFailedRunStep (0.01s)
 === RUN   TestApplyStopsOnFalsePredicate
@@ -31,11 +31,11 @@ $ cd upgrade/engine && go test -count=1 -v ./... | grep -E "^(=== RUN|--- (PASS|
 === RUN   TestApplyResumeWithoutRun
 --- PASS: TestApplyResumeWithoutRun (0.01s)
 === RUN   TestApplyCommitsPackageEndingWithAskOnResume
---- PASS: TestApplyCommitsPackageEndingWithAskOnResume (0.03s)
+--- PASS: TestApplyCommitsPackageEndingWithAskOnResume (0.04s)
 === RUN   TestApplyAbortAfterPauseAllowsOwnChanges
 --- PASS: TestApplyAbortAfterPauseAllowsOwnChanges (0.02s)
 === RUN   TestApplyAbortRefusesForeignChanges
---- PASS: TestApplyAbortRefusesForeignChanges (0.01s)
+--- PASS: TestApplyAbortRefusesForeignChanges (0.02s)
 === RUN   TestApplyRefusalIsTerminal
 --- PASS: TestApplyRefusalIsTerminal (0.02s)
 === RUN   TestApplyFailureKeepsTheRunResumable
@@ -116,4 +116,4 @@ $ cd upgrade/engine && go test -count=1 -v ./... | grep -E "^(=== RUN|--- (PASS|
 === RUN   TestVerifyNamesAStampOlderThanBase
 --- PASS: TestVerifyNamesAStampOlderThanBase (0.01s)
 PASS
-ok  	ontoship/upgrade/engine	0.588s
+ok  	ontoship/upgrade/engine	0.631s

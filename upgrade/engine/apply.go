@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"os"
+	"path/filepath"
 	"strings"
 )
 
@@ -357,11 +359,16 @@ func lastStepOfPackage(run []runStep, index int) bool {
 	return run[index+1].Package != run[index].Package
 }
 
-// commitPackage commits the changes of one package by name.
+// commitPackage commits the changes of one package by name, the run journal
+// included: the journal is the resume and abort carrier, not a local file.
 func commitPackage(consumer, packageID string) error {
 	paths, err := dirtyPaths(consumer)
 	if err != nil {
 		return err
+	}
+	journal := filepath.Join(".agents", "upgrade", "journal.json")
+	if _, err := os.Stat(filepath.Join(consumer, journal)); err == nil {
+		paths = append(paths, journal)
 	}
 	return commitPaths(consumer, "upgrade: пакет "+packageID, paths)
 }
