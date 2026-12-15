@@ -18,7 +18,7 @@ const (
 
   status  version from the stamp, supply, drift, package verdicts, unfinished run
   plan    steps in ledger record order; a skipped package is a skip line
-  apply   run the steps; --dry-run, --resume, --abort, --answer, --json
+  apply   run the steps; --dry-run, --resume, --abort, --answer, --profile, --roles-check, --json
   verify  stamp, ledger and tree; --package <id>, --release, --json`
 )
 
@@ -166,6 +166,8 @@ func runApplyCommand(args []string, cwd string, stdout, stderr io.Writer) int {
 	flags.BoolVar(&opts.resume, "resume", false, "continue an unfinished run")
 	flags.BoolVar(&opts.abort, "abort", false, "return the consumer to BASE0")
 	flags.StringVar(&opts.answer, "answer", "", "answer to the pending ask")
+	flags.StringVar(&opts.profile, "profile", "", "active profile from roles_check for the act")
+	flags.StringVar(&opts.rolesCheck, "roles-check", "", "roles_check result for the act")
 	flags.BoolVar(&opts.json, "json", false, "machine answer")
 	if err := flags.Parse(args); err != nil {
 		return stop(stderr, fmt.Sprintf("apply: %v; %s", err, usage))

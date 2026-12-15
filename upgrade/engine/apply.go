@@ -17,11 +17,13 @@ const (
 
 // applyOptions are the flags of upgrade apply.
 type applyOptions struct {
-	dryRun bool
-	resume bool
-	abort  bool
-	answer string
-	json   bool
+	dryRun     bool
+	resume     bool
+	abort      bool
+	answer     string
+	profile    string
+	rolesCheck string
+	json       bool
 }
 
 // applyReport is the machine answer of upgrade apply --json.
@@ -252,6 +254,13 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 	}
 	stamp, err := readStamp(consumer)
 	if err != nil {
+		return stop(stderr, err.Error())
+	}
+	layout := "unknown"
+	if stamp != nil {
+		layout = stamp.Layout
+	}
+	if err := writeUpgradeAct(root, consumer, target, opts.profile, opts.rolesCheck, layout); err != nil {
 		return stop(stderr, err.Error())
 	}
 	applied := []string{}

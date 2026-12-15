@@ -1,0 +1,70 @@
+### фикстура: продюсер с ledger v1.0.0, потребитель с печатью v0.9.0 (copy, раскладка crisis), реестр потребителей с записью demo
+$ upgrade apply --consumer /tmp/ue09/consumer
+{
+  "result": "brief",
+  "target": "v1.0.0",
+  "executed": [
+    "supply:1"
+  ],
+  "paused": {
+    "kind": "agent",
+    "package": "supply",
+    "index": 2,
+    "text": "init: исполни скилл init в вызывающей сессии и продолжи прогон.\n1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin,\nspawn_batch_end и roles_check. Нет хотя бы одного — стоп с названной\nпричиной «плагин dsh-ontoship не установлен в профиль \u003cпрофиль\u003e»; бандл\nплагина лежит в чекауте продюсера: plugins/dsh-ontoship.\n2) Покрытие ролей: вызови roles_check. Пробел покрытия или отказ\nROLES_GAPS — стоп с названной причиной «непокрытые роли: \u003cроли\u003e,\nпрофиль \u003cпрофиль\u003e, раскладка \u003cраскладка\u003e».\n3) init: блок ontoship в AGENTS.md, пять строк .gitignore,\nissues/README.md.\n4) Поле layout печати .agents/ontoship.json — активная раскладка из\nroles_check.\nЗатем: upgrade apply --resume --profile \u003cпрофиль\u003e --roles-check\n\u003cрезультат roles_check\u003e."
+  },
+  "base0": "b98294bdb945deb85682954591cfd387f6400066"
+}
+exit=4
+### бриф init исполнен сессией: печать дополнена раскладкой crisis, факты профиля и roles_check переданы на --resume
+$ upgrade apply --consumer /tmp/ue09/consumer --resume --profile web --roles-check "gaps: none" --json
+{
+  "result": "done",
+  "target": "v1.0.0",
+  "executed": [
+    "alpha:1"
+  ],
+  "base0": "b98294bdb945deb85682954591cfd387f6400066"
+}
+exit=0
+### реестр после акта
+schema: consumer-registry/1
+consumer: {
+  "name": "demo",
+  "kind": "project",
+  "path": "/tmp/ue09/consumer",
+  "version": "v1.0.0",
+  "state": "active",
+  "note": "прежняя запись Обновление движком upgrade: профиль web, раскладка crisis, roles_check: gaps: none."
+}
+act: {
+  "at": "2026-12-15T12:25:01+02:00",
+  "actor": "upgrade",
+  "action": "upgrade",
+  "consumer": "demo",
+  "from": "v0.9.0",
+  "to": "v1.0.0",
+  "result": "ok",
+  "followups": [
+    {
+      "kind": "consumer-fresh-session",
+      "owner": "consumer:demo",
+      "done": false,
+      "note": "Свежая сессия demo после v1.0.0: профиль web, раскладка crisis, roles_check: gaps: none."
+    }
+  ]
+}
+### замок реестра
+-rw-r--r-- 1 prog7 prog7 0 дек 15 12:25 /tmp/ue09/producer/.agents/registry.local.json.lock
+### валидатор реестра бандла
+OK: /tmp/ue09/producer/.agents/registry.local.json (consumer-registry/1)
+validator exit=0
+### схема реестра не изменена (sha256 до/после)
+68b6f897e5ba612bc41188e62b563b0d2e3d3edefe2fdb8b56b03101c80ded01  /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t09/.agents/skills/consumer-registry/templates/registry.schema.json
+68b6f897e5ba612bc41188e62b563b0d2e3d3edefe2fdb8b56b03101c80ded01  /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t09/.agents/skills/consumer-registry/templates/registry.schema.json
+
+### источник записи акта: замок реестра и атомарная запись
+70:func writeUpgradeAct(root, consumer, target, profile, rolesCheck, layout string) error {
+172:func lockRegistry(path string) (*os.File, error) {
+173:	lockPath := path + ".lock"
+180:		err := syscall.Flock(int(file.Fd()), syscall.LOCK_EX|syscall.LOCK_NB)
+200:	syscall.Flock(int(file.Fd()), syscall.LOCK_UN)

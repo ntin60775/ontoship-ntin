@@ -1,0 +1,24 @@
+### красная база тикета (1811bd0): новый контракт deliver проверяется на дереве базы
+$ python3 -m pytest tests/test_skill_deliver.py::test_deliver_update_calls_engine -q
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________________ test_deliver_update_calls_engine _______________________
+
+    def test_deliver_update_calls_engine():
+        """spec: docs/plans/upgrade-engine.md#Г8 — К9.1/К9.2: обновление зовёт
+        движок (`upgrade apply`) и исполняет его брифы и ask'и; свежая раскатка
+        остаётся прежней; шаги пакетов и действие `update` в тексте отсутствуют."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["protocol: m...код 4)'", ...] == []
+E         
+E         Left contains 19 more items, first extra item: "protocol: missing 'Дерево решает: `.agents/skills` есть — обновление'"
+E         Use -v to get more diff
+
+tests/test_skill_deliver.py:318: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_deliver.py::test_deliver_update_calls_engine - assert...
+1 failed in 0.04s
+exit=1
+### движок базы акта не пишет: писателя нет
+registry.go в базе отсутствует

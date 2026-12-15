@@ -1,4 +1,9 @@
-"""Contract for the deliver skill (deliver unit, ticket 01).
+"""Contract for the deliver skill (deliver unit, ticket 01; upgrade-engine T09).
+
+The update path moved to the upgrade engine: an installed project takes
+`upgrade apply` with the session executing briefs and asks, the engine writes
+the `upgrade` act under flock, and the fresh rollout protocol stays as it was.
+
 
 The bundle is the intent carrier «поставить/обновить OntoShip в проекте»:
 the full delivery/update protocol lives in the skill, the init block only
@@ -81,10 +86,20 @@ PROTOCOL_NEEDLES = (
     "реальные legacy-копии бандлов сносит сам с архивом",
     "миграция знаний из архива — решением оператора",
     "выведенные бандлы не трогает — называй и спрашивай",
-    "После свежей установки и при обновлении — скилл init",
+    "Дерево решает: `.agents/skills` есть — обновление",
+    "нет — свежая раскатка, смешанное состояние — обновление",
+    "`upgrade status --consumer <X>` называет",
+    "`upgrade plan --consumer <X>`",
+    "`upgrade apply --consumer <X>` исполняет поставку ядра",
+    "бриф (код 4)",
+    "ask (код 3)",
+    "`--resume --answer <ответ>`",
+    "`--profile <профиль>` и `--roles-check <результат roles_check>`",
+    "Акт `upgrade` движок пишет сам в реестр потребителей под",
+    "протокол шаги пакетов не повторяет",
+    "После свежей установки — скилл init",
     "только между маркерами ontoship",
     "install.sh сам init не запускает",
-    "переводятся пакетами движка обновления — `upgrade apply`",
     "бандл реестра `consumer-registry` в чекауте ядра",
     ".agents/skills/consumer-registry/",
     "Каталог сессии роли не играет",
@@ -122,7 +137,7 @@ STATE_MAP_FORBIDDEN = ("continue.md", "legacy-archive/continue",
 
 # The act contract («Контракт акта», triage G-6/G-7): every field rule.
 CONTRACT_NEEDLES = (
-    "`action` = `rollout` (свежая поставка) | `update` (обновление)",
+    "`action` = `rollout` (свежая поставка); обновление пишет акт",
     "`actor` = сессия deliver",
     "тег link-дерева, иначе `git describe`",
     "для copy — версия фактически поставленного снимка",
@@ -137,6 +152,24 @@ CONTRACT_NEEDLES = (
     "followup «свежая сессия потребителя»",
     "`acceptance[]` не ведётся",
     "deployed.json не заводится",
+    "Акт `upgrade` движка несёт `action` = `upgrade`",
+    "профиль, раскладку и результат `roles_check`",
+    "`action` в реестре — свободная строка",
+    "схема реестра не меняется",
+)
+
+# T09: the retired act action and the package steps of the engine must not
+# come back into the deliver protocol (Г8).
+UPDATE_ACTION_FORBIDDEN = (
+    "`action` = `rollout` (свежая поставка) | `update` (обновление)",
+    "`update` (обновление)",
+)
+PACKAGE_STEPS_FORBIDDEN = (
+    "continue-state",
+    "roles-layout",
+    "kb-dry-contract",
+    "upgrade/packages/",
+    "apply.sh",
 )
 
 # Project facts never ship in a bundle (text-style, «Смысловое направление»
@@ -211,6 +244,12 @@ def _contract_errors(text: str) -> list[str]:
     for phrase in STATE_MAP_FORBIDDEN:
         if phrase in flat:
             errors.append(f"state map: withdrawn prose is back {phrase!r}")
+    for phrase in UPDATE_ACTION_FORBIDDEN:
+        if phrase in flat:
+            errors.append(f"update action: retired clause {phrase!r}")
+    for phrase in PACKAGE_STEPS_FORBIDDEN:
+        if phrase in flat:
+            errors.append(f"package steps: protocol repeats {phrase!r}")
     lowered = flat.lower()
     for phrase in CONNECTOR_FORBIDDEN:
         if phrase in lowered:
@@ -269,6 +308,59 @@ def test_description_carries_intent_without_paraphrase_literals():
     assert injected != text
     assert any("paraphrase literal" in error
                for error in _contract_errors(injected))
+
+
+def test_deliver_update_calls_engine():
+    """spec: docs/plans/upgrade-engine.md#Г8 — К9.1/К9.2: обновление зовёт
+    движок (`upgrade apply`) и исполняет его брифы и ask'и; свежая раскатка
+    остаётся прежней; шаги пакетов и действие `update` в тексте отсутствуют."""
+    text = SKILL.read_text("utf-8")
+    assert _contract_errors(text) == []
+    flat = re.sub(r"\s+", " ", text)
+
+    # Update: the engine is the single entry, the session executes its pauses.
+    for needle in (
+        "`upgrade apply --consumer <X>` исполняет поставку ядра",
+        "бриф (код 4)",
+        "ask (код 3)",
+        "`upgrade apply --consumer <X> --resume`",
+        "`--resume --answer <ответ>`",
+        "Акт `upgrade` движок пишет сам в реестр потребителей под `flock`",
+        "протокол шаги пакетов не повторяет",
+    ):
+        assert needle in flat, f"update path lost {needle!r}"
+    assert "Дерево решает: `.agents/skills` есть — обновление" in flat
+
+    # Rollout: the install, plugin gate, init and rollout act stay unchanged.
+    for needle in (
+        "`scripts/install.sh` лежит в корне репо ядра, не в бандле",
+        "останови поставку до записи акта",
+        "После свежей установки — скилл init",
+        "Акт rollout пишется только для свежей раскатки",
+    ):
+        assert needle in flat, f"rollout path lost {needle!r}"
+
+    # Retired update action is gone; package steps are not repeated.
+    for phrase in UPDATE_ACTION_FORBIDDEN:
+        assert phrase not in flat, f"retired update action: {phrase!r}"
+    for phrase in PACKAGE_STEPS_FORBIDDEN:
+        assert phrase not in flat, f"package step leaked: {phrase!r}"
+
+    # Every clause is a live contract: removing the engine call, injecting
+    # the retired action or a package step must redden the checker.
+    for needle in ("`upgrade apply --consumer <X>` исполняет поставку ядра",
+                   "бриф (код 4)", "Акт `upgrade` движок пишет сам"):
+        mutated = _drop_phrase(text, needle)
+        assert mutated != text, needle
+        assert any("protocol: missing" in error
+                   for error in _contract_errors(mutated)), (needle, _contract_errors(mutated))
+    for phrase, error in (
+        ("`action` = `rollout` (свежая поставка) | `update` (обновление)",
+         "update action:"),
+        ("continue-state", "package steps:"),
+    ):
+        mutated = text + f"\n{phrase}\n"
+        assert any(error in item for item in _contract_errors(mutated)), (phrase, error)
 
 
 def test_contract_can_fail():

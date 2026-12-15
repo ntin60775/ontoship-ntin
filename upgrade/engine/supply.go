@@ -31,7 +31,8 @@ ROLES_GAPS — стоп с названной причиной «непокры�
 issues/README.md.
 4) Поле layout печати .agents/ontoship.json — активная раскладка из
 roles_check.
-Затем: upgrade apply --resume.`
+Затем: upgrade apply --resume --profile <профиль> --roles-check
+<результат roles_check>.`
 
 // supplySteps are the delivery steps of a run: the install script as a run
 // step, then the init brief as an agent step. The channel of the installed
