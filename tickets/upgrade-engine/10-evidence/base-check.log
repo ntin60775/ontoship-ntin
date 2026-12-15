@@ -1,0 +1,9 @@
+### красная база тикета dae498a: example всё ещё в каталоге пакетов
+continue-state
+example
+kb-dry-contract
+roles-layout
+
+$ cd /tmp/ue10-base && upgrade verify --release --consumer /tmp/ue10-base
+upgrade: verify: пакет-сирота: example
+exit=2

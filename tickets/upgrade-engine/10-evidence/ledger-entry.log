@@ -1,0 +1,15 @@
+### запись v1.0.0 в реестре версий
+6:  - version: v1.0.0
+7-    tag: v1.0.0
+8-    packages: [continue-state, roles-layout, kb-dry-contract]
+9-    reason: первый выпуск движка обновления; три перехода прежних версий исполняются пакетами
+
+### каталог перехода: example-фикстура перенесена в upgrade/engine/testdata/example
+continue-state
+kb-dry-contract
+roles-layout
+upgrade/packages/example: отсутствует
+
+$ /tmp/upgrade-t10 verify --release --consumer .
+verify: ok
+exit=0

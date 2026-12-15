@@ -60,9 +60,18 @@ func TestVerifyPackageAcceptsExamplePackage(t *testing.T) {
 	}
 }
 
-func TestVerifyPackageAcceptsRepoExample(t *testing.T) {
-	root, err := filepath.Abs(filepath.Join("..", ".."))
+func TestVerifyPackageAcceptsExampleFixture(t *testing.T) {
+	manifest, err := os.ReadFile("testdata/example/manifest.yaml")
 	if err != nil {
+		t.Fatal(err)
+	}
+	evidence, err := os.ReadFile("testdata/example/evidence.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := producerRoot(t, map[string]string{"example": string(manifest)})
+	packageDir := filepath.Join(root, "upgrade", "packages", "example")
+	if err := os.WriteFile(filepath.Join(packageDir, "evidence.txt"), evidence, 0o644); err != nil {
 		t.Fatal(err)
 	}
 	code, stdout, stderr := runCLI([]string{"verify", "--package", "example"}, root)

@@ -22,10 +22,6 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 LEDGER = REPO / "upgrade" / "ledger.yaml"
 PACKAGES = REPO / "upgrade" / "packages"
-# upgrade-engine Т02: пример-пакет валидатора, не пакет перехода и не запись
-# реестра версий; каталог реальных пакетов сверяется с записями, когда они есть.
-SAMPLE_PACKAGES = {"example"}
-
 SEMVER_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 REQUIRED_FIELDS = ("version", "tag", "packages", "reason")
 
@@ -172,7 +168,7 @@ def test_ledger_shape_and_base(tmp_path: Path) -> None:
         validate_ledger(data, declared, []))
     if data["versions"] and PACKAGES.is_dir():
         actual = {path.name for path in PACKAGES.iterdir()
-                  if path.is_dir()} - SAMPLE_PACKAGES
+                  if path.is_dir()}
         assert not actual - declared_packages, (
             f"пакет-сирота: {sorted(actual - declared_packages)}")
         for package in sorted(declared_packages):

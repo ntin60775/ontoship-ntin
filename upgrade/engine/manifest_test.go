@@ -122,8 +122,8 @@ func TestParseManifestRejectsStepWithoutExpect(t *testing.T) {
 	}
 }
 
-func TestExampleManifestInRepo(t *testing.T) {
-	data, err := os.ReadFile("../packages/example/manifest.yaml")
+func TestExampleManifestFixture(t *testing.T) {
+	data, err := os.ReadFile("testdata/example/manifest.yaml")
 	if err != nil {
 		t.Fatalf("example manifest: %v", err)
 	}
