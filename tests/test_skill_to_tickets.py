@@ -67,7 +67,7 @@ REQUIRED_PHRASES = (
     ".scratch/<slug>/issues/",
     "один вопрос на тикет",
     "принять как предложено",
-    "два-три предложения, не отчёт",
+    "одно решение",
     # bundle reference with the guard phrase (bundle-references ticket 01)
     "../testing/references/quality-rule.md",
     "файл бандла — первоисточник",
@@ -407,7 +407,7 @@ def test_slicing_handoff_follows_the_canon():
         assert phrase in lowered, \
             f"the slicing-decision phrase {phrase!r} is missing"
     assert "один вопрос на тикет" in lowered
-    assert "выдержка в два-три предложения, не отчёт" in lowered
+    assert "одно решение" in lowered
     assert "принять как предложено" in lowered
     assert "изменить формулировку" in lowered
     assert "режут план; тикет принимают или нет" in lowered
@@ -825,10 +825,10 @@ def test_contract_check_can_fail():
     assert any("проверяем на дереве" in error
                for error in _contract_errors(weakened))
 
-    unbounded = text.replace("выдержка в два-три предложения, не отчёт",
+    unbounded = text.replace("одно решение",
                              "выдержка любой длины", 1)
     assert unbounded != text
-    assert any("два-три предложения, не отчёт" in error
+    assert any("одно решение" in error
                for error in _contract_errors(unbounded))
 
 

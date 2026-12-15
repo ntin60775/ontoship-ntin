@@ -505,8 +505,9 @@ def test_contract_check_can_fail():
     assert missing_phrase != text
     assert any("дерево дизайна" in error for error in _contract_errors(missing_phrase))
 
-    stuffed = text.replace("Поле вопроса несёт само решение",
-                           "Поле вопроса несёт отчёт и доказательства", 1)
+    stuffed = re.sub(r"поле\s+вопроса\s+несёт\s+само\s+решение",
+                     "Поле вопроса несёт отчёт и доказательства",
+                     text, flags=re.IGNORECASE)
     assert stuffed != text
     assert any("поле вопроса несёт само решение" in error
                for error in _contract_errors(stuffed))

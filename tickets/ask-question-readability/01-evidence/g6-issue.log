@@ -1,0 +1,53 @@
+$ grep -n "Статус:" issues/08-ask-question-readability.md
+3:Статус: closed
+
+$ grep -n "ask-question-readability" issues/08-ask-question-readability.md
+8:Реализовано в юните ask-question-readability; спека —
+9:[ask-question-readability.md](../docs/plans/ask-question-readability.md).
+102:- Спека юнита — [ask-question-readability.md](../docs/plans/ask-question-readability.md).
+
+$ grep -n "08 —" issues/README.md
+28:- [08 — Человечная читаемость вопросов на подтверждение (ask-инструмент)](08-ask-question-readability.md) — closed; метки: enhancement
+
+$ git diff 3d49821 -- issues/08-ask-question-readability.md issues/README.md
+diff --git a/issues/08-ask-question-readability.md b/issues/08-ask-question-readability.md
+index 35cb0d7..b146670 100644
+--- a/issues/08-ask-question-readability.md
++++ b/issues/08-ask-question-readability.md
+@@ -1,11 +1,12 @@
+ # Ишью 08 — Человечная читаемость вопросов на подтверждение (ask-инструмент)
+ 
+-Статус: open
++Статус: closed
+ Метки: enhancement
+ Источник: GitHub #17
+ Проекция: https://github.com/ntin60775/ontoship-ntin/issues/17
+ 
+-Вне юнита dry-contract. Отдельный юнит — когда возьмут в работу.
++Реализовано в юните ask-question-readability; спека —
++[ask-question-readability.md](../docs/plans/ask-question-readability.md).
+ Повод: прямая жалоба оператора в сессии dry-contract (2026-12-08).
+ 
+ ## Проблема
+diff --git a/issues/README.md b/issues/README.md
+index eb4459b..d85cbce 100644
+--- a/issues/README.md
++++ b/issues/README.md
+@@ -25,7 +25,7 @@
+ - [05 — init: шаблоны блока AGENTS.md и скелета continue.md ломают verify-md-wrap в DSH-проектах](05-init-block-wrap-md-wrap.md) — closed; метки: bug
+ - [06 — continue.md разрастается в хронику: скелет init предписывает закрытые юниты, у файла нет владельца](06-continue-runbook-chronicle.md) — closed; метки: bug, documentation
+ - [07 — Матрица ролей: перевести GLM-маршрут на glm-5.4](07-role-matrix-glm-5-4.md) — closed; метки: enhancement
+-- [08 — Человечная читаемость вопросов на подтверждение (ask-инструмент)](08-ask-question-readability.md) — open; метки: enhancement
++- [08 — Человечная читаемость вопросов на подтверждение (ask-инструмент)](08-ask-question-readability.md) — closed; метки: enhancement
+ - [09 — закрытые спеки зовут удалённый `docs/ops/continue.md`](09-dead-continue-md-pointers.md) — closed; метки: documentation
+ - [10 — dsh-adaptation: «стандартная раскладка» маршрутов против живого реестра](10-role-layout-divergence.md) — closed; метки: bug, documentation
+ - [11 — партия A: вне-канонические разделы](11-batch-a-extra-sections.md) — closed; метки: documentation
+@@ -37,5 +37,6 @@
+ - [17 — Валидатор формата спеки: разделы, канонные имена, запрет дат](17-plan-format-validator.md) — open; метки: documentation, tests, migration
+ - [18 — install.sh `--check` не видит сломанный pytest-конфиг потребителя](18-deploy-pytest-config-warning.md) — closed; метки: deploy, tests
+ - [19 — Матрица маршрутов: документация описывает новую политику, код — старую](19-matrix-route-policy-gap.md) — open; метки: bug, documentation, roles
+-- [20 — grilling: факт-чек перед план-гейтом не требует первоисточника](20-grilling-fact-check.md) — open; метки: documentation, tests
+-- [21 — critic: повтор первого прохода без нового подтверждения оператора](21-critic-first-pass-repeat.md) — open; метки: documentation, tests
++- [20 — grilling: факт-чек перед план-гейтом не требует первоисточника](20-grilling-fact-check.md) — closed; метки: documentation, tests
++- [21 — critic: повтор первого прохода без нового подтверждения оператора](21-critic-first-pass-repeat.md) — closed; метки: documentation, tests
++- [22 — Справочники ship и pack не указывают блок «Форма ask-вопроса»](22-ask-form-reference-pointers.md) — open; метки: —

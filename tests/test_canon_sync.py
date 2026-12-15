@@ -198,6 +198,9 @@ TRIVIALITY_ANCHORS = (
 # carries the self-sufficiency norm alone (BOUNDARIES_ANCHORS).
 METHOD_ANCHORS = (
     "Факты — работа агента; решения — работа оператора",
+    # ask-question-readability Г1: канон и зеркало называют жанр ask-вопроса
+    # дословно; паритет держит тот же набор METHOD_ANCHORS.
+    "жанр ask-вопроса",
     "Никаких якорей `file:line` — они гниют",
     "`to-tickets` **вызывает агент**",
     "один прогон ревью (панель специалистов параллельно, один отчёт)",
