@@ -1,0 +1,12 @@
+$ grep -n "cash-latest-high\|worker:" plugins/dsh-ontoship/layouts.example.yaml
+115:  - name: cash-latest-high
+154:      worker: cash-latest-high
+168:      worker: cash
+
+$ npm --prefix plugins/dsh-ontoship test
+ℹ pass 123
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1114.11035

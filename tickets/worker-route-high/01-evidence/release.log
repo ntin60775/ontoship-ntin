@@ -1,0 +1,15 @@
+$ grep -n -A3 "version: v1.1.0" upgrade/ledger.yaml
+10:  - version: v1.1.0
+11-    tag: v1.1.0
+12-    packages: []
+13-    reason: "worker — high по замеру, новый маршрут cash-latest-high; --check/--dry-run предупреждают о сломанном pytest-конфиге (ишью 18); перехода потребителей нет"
+
+$ (cd upgrade/engine && go run . verify --release --consumer ../..)
+verify: ok
+
+$ git rev-parse v1.1.0
+751af7b48576fd1b2365623fc1512ad4d0fcbf2f
+$ git rev-parse HEAD
+751af7b48576fd1b2365623fc1512ad4d0fcbf2f
+$ git ls-remote --tags origin v1.1.0
+751af7b48576fd1b2365623fc1512ad4d0fcbf2f	refs/tags/v1.1.0

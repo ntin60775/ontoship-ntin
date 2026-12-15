@@ -3,7 +3,7 @@ node_type: plan
 title: worker-route-high — маршрут worker на high по замеру
 service: _platform
 status: active
-unit: open
+unit: done
 updated: 2026-12-15
 tags: [plan, roles, route, worker, versioning]
 links:
