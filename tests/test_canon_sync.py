@@ -198,6 +198,7 @@ TRIVIALITY_ANCHORS = (
 # carries the self-sufficiency norm alone (BOUNDARIES_ANCHORS).
 METHOD_ANCHORS = (
     "Факты — работа агента; решения — работа оператора",
+    "жанр ask-вопроса",
     "Никаких якорей `file:line` — они гниют",
     "`to-tickets` **вызывает агент**",
     "один прогон ревью (панель специалистов параллельно, один отчёт)",

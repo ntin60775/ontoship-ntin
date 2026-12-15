@@ -1,0 +1,21 @@
+$ python3 -m pytest tests/test_ask_form_sync.py::test_genre_section_and_old_limits -q
+.                                                                        [100%]
+1 passed in 0.02s
+exit=0
+
+$ git show 3d49821:docs/reference/text-style.md | grep -c "Жанр ask-вопроса"
+0
+
+$ git show 3d49821:docs/decisions/ontoship-core.md | tr -s '[:space:]' ' ' | grep -o "одно предложение" | head -1
+одно предложение
+
+$ git show 3d49821:docs/decisions/ontoship-core.md | tr -s '[:space:]' ' ' | grep -o "два-три предложения, не отчёт" | head -1
+два-три предложения, не отчёт
+
+$ git show 3d49821:skills/ship/references/method-phases.md | tr -s '[:space:]' ' ' | grep -o "одно предложение" | head -1
+одно предложение
+
+Отметка о прочтении: раздел «Жанр ask-вопроса» прочитан целиком —
+заголовок, поле вопроса, варианты, отчёт до вызова и пример с «Тикет 04».
+Мутации проверяет сам тест: замена поля вопроса на «что угодно»,
+замена строки отчёта, вставка старых лимитов в канон и зеркало.

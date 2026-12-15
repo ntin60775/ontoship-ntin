@@ -1,0 +1,44 @@
+$ grep -n "Статус:" issues/08-ask-question-readability.md
+3:Статус: closed
+
+$ grep -n "ask-question-readability" issues/08-ask-question-readability.md
+8:Реализовано в юните ask-question-readability; спека —
+9:[ask-question-readability.md](../docs/plans/ask-question-readability.md).
+102:- Спека юнита — [ask-question-readability.md](../docs/plans/ask-question-readability.md).
+
+$ grep -n "08 —" issues/README.md
+28:- [08 — Человечная читаемость вопросов на подтверждение (ask-инструмент)](08-ask-question-readability.md) — closed; метки: enhancement
+
+$ git diff 3d49821 -- issues/08-ask-question-readability.md issues/README.md
+diff --git a/issues/08-ask-question-readability.md b/issues/08-ask-question-readability.md
+index 35cb0d7..b146670 100644
+--- a/issues/08-ask-question-readability.md
++++ b/issues/08-ask-question-readability.md
+@@ -1,11 +1,12 @@
+ # Ишью 08 — Человечная читаемость вопросов на подтверждение (ask-инструмент)
+ 
+-Статус: open
++Статус: closed
+ Метки: enhancement
+ Источник: GitHub #17
+ Проекция: https://github.com/ntin60775/ontoship-ntin/issues/17
+ 
+-Вне юнита dry-contract. Отдельный юнит — когда возьмут в работу.
++Реализовано в юните ask-question-readability; спека —
++[ask-question-readability.md](../docs/plans/ask-question-readability.md).
+ Повод: прямая жалоба оператора в сессии dry-contract (2026-12-08).
+ 
+ ## Проблема
+diff --git a/issues/README.md b/issues/README.md
+index eb4459b..ebe08c1 100644
+--- a/issues/README.md
++++ b/issues/README.md
+@@ -25,7 +25,7 @@
+ - [05 — init: шаблоны блока AGENTS.md и скелета continue.md ломают verify-md-wrap в DSH-проектах](05-init-block-wrap-md-wrap.md) — closed; метки: bug
+ - [06 — continue.md разрастается в хронику: скелет init предписывает закрытые юниты, у файла нет владельца](06-continue-runbook-chronicle.md) — closed; метки: bug, documentation
+ - [07 — Матрица ролей: перевести GLM-маршрут на glm-5.4](07-role-matrix-glm-5-4.md) — closed; метки: enhancement
+-- [08 — Человечная читаемость вопросов на подтверждение (ask-инструмент)](08-ask-question-readability.md) — open; метки: enhancement
++- [08 — Человечная читаемость вопросов на подтверждение (ask-инструмент)](08-ask-question-readability.md) — closed; метки: enhancement
+ - [09 — закрытые спеки зовут удалённый `docs/ops/continue.md`](09-dead-continue-md-pointers.md) — closed; метки: documentation
+ - [10 — dsh-adaptation: «стандартная раскладка» маршрутов против живого реестра](10-role-layout-divergence.md) — closed; метки: bug, documentation
+ - [11 — партия A: вне-канонические разделы](11-batch-a-extra-sections.md) — closed; метки: documentation

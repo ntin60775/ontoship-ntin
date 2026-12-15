@@ -1,0 +1,7 @@
+$ python3 -m pytest tests/test_ask_form_sync.py::test_old_limits_gone_and_core_anchors_kept -q
+.                                                                        [100%]
+1 passed in 0.03s
+exit=0
+
+Мутации в тесте: вставка старого лимита в grilling, to-tickets и ship
+краснит; удаление фразы сути в grilling краснит.

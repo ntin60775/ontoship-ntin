@@ -1,0 +1,7 @@
+$ python3 -m pytest tests/test_skill_to_tickets.py::test_contract_check_can_fail -q
+.                                                                        [100%]
+1 passed in 0.03s
+exit=0
+
+Мутационная проба переписана на литерал «одно решение»;
+удаление нового лимита в to-tickets краснит контрактный тест.

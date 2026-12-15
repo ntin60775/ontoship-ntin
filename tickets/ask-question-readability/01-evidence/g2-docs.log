@@ -1,0 +1,7 @@
+$ python3 -m pytest tests/test_ask_form_sync.py::test_blocks_have_no_docs_paths -q
+.                                                                        [100%]
+1 passed in 0.01s
+exit=0
+
+Мутации в тесте: путь docs/reference/text-style.md в блоке critic
+и в ссылке зеркала краснят; блок и ссылка самодостаточны.

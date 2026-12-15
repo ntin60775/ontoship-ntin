@@ -1,0 +1,9 @@
+$ python3 -m pytest tests/test_ask_form_sync.py::test_agents_digest_line -q
+.                                                                        [100%]
+1 passed in 0.01s
+exit=0
+
+$ grep -n "жанр ask-вопроса" AGENTS.md
+52:- **Ask-вопрос** — жанр ask-вопроса: заголовок 2–4 слова, поле вопроса —
+
+Мутация «жанр ask-вопроса» → «жанр вопроса» краснит.
