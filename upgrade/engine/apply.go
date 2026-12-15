@@ -70,12 +70,18 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 			return stop(stderr, err.Error())
 		}
 		if stamp != nil && stamp.Version == target {
-			report := applyReport{Result: "no-op", Target: target}
-			if err := emitApply(stdout, opts.json, report,
-				fmt.Sprintf("no-op: потребитель уже на %s\n", target)); err != nil {
+			drift, err := driftSkills(root, consumer)
+			if err != nil {
 				return stop(stderr, err.Error())
 			}
-			return exitOK
+			if len(drift) == 0 {
+				report := applyReport{Result: "no-op", Target: target}
+				if err := emitApply(stdout, opts.json, report,
+					fmt.Sprintf("no-op: потребитель уже на %s\n", target)); err != nil {
+					return stop(stderr, err.Error())
+				}
+				return exitOK
+			}
 		}
 	}
 	if !opts.resume {

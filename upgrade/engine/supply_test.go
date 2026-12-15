@@ -62,6 +62,10 @@ func TestSupplyRunsInstallThenHandsTheInitBrief(t *testing.T) {
 	}
 }
 
+// spec: docs/plans/upgrade-engine.md#Г9 — К11.2: apply asks before installing
+// on a drifted copy; spec: Г6 — the supply keeps its channel across resume.
+// target: живой дрейф erp-demo — install до ask падал «copy differs».
+//
 // TestSupplyAsksToRemoveDriftThenInstalls closes the live drift path: an
 // installed old copy is a destructive replacement, so the run asks first;
 // after the answer it removes the named entries and installs the canon. The
@@ -69,6 +73,22 @@ func TestSupplyRunsInstallThenHandsTheInitBrief(t *testing.T) {
 func TestSupplyAsksToRemoveDriftThenInstalls(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", nil, "без переходов"))
 	producer := buildProducer(t, ledger, map[string]string{})
+	// A real installer refuses an existing drifted copy; the stub mirrors
+	// that so the test proves the removal ran before the install.
+	refusing := `#!/usr/bin/env bash
+set -euo pipefail
+printf '%s\n' "$*" >> "$UPGRADE_PRODUCER/install-args.log"
+if [ -e "$UPGRADE_CONSUMER/.agents/skills/demo" ]; then
+  echo "copy differs: demo" >&2
+  exit 1
+fi
+mkdir -p "$UPGRADE_CONSUMER/.agents/skills"
+cp -R "$UPGRADE_PRODUCER/skills/." "$UPGRADE_CONSUMER/.agents/skills/"
+`
+	installPath := filepath.Join(producer, "scripts", "install.sh")
+	if err := os.WriteFile(installPath, []byte(refusing), 0o755); err != nil {
+		t.Fatal(err)
+	}
 	consumer := buildConsumer(t)
 	skill := filepath.Join(consumer, ".agents", "skills", "demo", "SKILL.md")
 	if err := os.MkdirAll(filepath.Dir(skill), 0o755); err != nil {
@@ -132,6 +152,75 @@ func TestSupplyAsksToRemoveDriftThenInstalls(t *testing.T) {
 	journal, err = readJournal(consumer)
 	if err != nil || journal == nil || !journal.Finished {
 		t.Fatalf("journal = %#v, err = %v", journal, err)
+	}
+}
+
+// spec: docs/plans/upgrade-engine.md#Г9 — печать целевой версии не делает
+// apply no-op, если установленное ядро разошлось с каноном.
+func TestApplyOnTargetWithDriftIsNotNoOp(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", nil, "без переходов"))
+	producer := buildProducer(t, ledger, map[string]string{})
+	consumer := buildConsumer(t)
+	if code, _, stderr := applyWithBriefs(t, producer, consumer); code != exitOK {
+		t.Fatalf("first apply exit = %d, stderr = %s", code, stderr)
+	}
+	skill := filepath.Join(consumer, ".agents", "skills", "demo", "SKILL.md")
+	if err := os.WriteFile(skill, []byte("# drifted after target\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := git(consumer, "add", "-A"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := git(consumer, "commit", "-m", "drift after target"); err != nil {
+		t.Fatal(err)
+	}
+
+	code, stdout, stderr := applyConsumer(t, producer, consumer)
+	if code != exitAsk {
+		t.Fatalf("exit = %d, want ask; stdout = %q, stderr = %s", code, stdout, stderr)
+	}
+	if !strings.Contains(stdout, "Дрейф установленного ядра") {
+		t.Fatalf("stdout = %q, want drift ask", stdout)
+	}
+}
+
+// spec: docs/plans/upgrade-engine.md#Г9 — driftedInstalled не зовёт ask за
+// служебный байткод: install.sh сверяет деревья без __pycache__ и *.pyc.
+func TestSupplyIgnoresBytecodeDrift(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", nil, "без переходов"))
+	producer := buildProducer(t, ledger, map[string]string{})
+	consumer := buildConsumer(t)
+	source, err := os.ReadFile(filepath.Join(producer, "skills", "demo", "SKILL.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	skill := filepath.Join(consumer, ".agents", "skills", "demo", "SKILL.md")
+	if err := os.MkdirAll(filepath.Dir(skill), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(skill, source, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cache := filepath.Join(consumer, ".agents", "skills", "demo", "__pycache__")
+	if err := os.MkdirAll(cache, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(cache, "x.pyc"), []byte("bytecode"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := git(consumer, "add", "-A"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := git(consumer, "commit", "-m", "same core with bytecode"); err != nil {
+		t.Fatal(err)
+	}
+
+	code, stdout, stderr := applyConsumer(t, producer, consumer)
+	if code != exitBrief {
+		t.Fatalf("exit = %d, want brief; stdout = %q, stderr = %s", code, stdout, stderr)
+	}
+	if strings.Contains(stdout, "Дрейф установленного ядра") {
+		t.Fatalf("bytecode asked as drift: %s", stdout)
 	}
 }
 

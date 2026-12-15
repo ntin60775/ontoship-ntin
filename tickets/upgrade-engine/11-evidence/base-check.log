@@ -1,10 +1,20 @@
 ### база тикета d42a889: в дерево подложен только новый тест upgrade/engine/supply_test.go, реализация не подкладывалась
 $ cd upgrade/engine && go test -run TestSupplyAsksToRemoveDriftThenInstalls ./...
 # ontoship/upgrade/engine [ontoship/upgrade/engine.test]
-./supply_test.go:110:26: journal.DriftSkills undefined (type *Journal has no field or method DriftSkills)
-./supply_test.go:111:11: journal.SupplyChannel undefined (type *Journal has no field or method SupplyChannel)
-./supply_test.go:112:54: journal.DriftSkills undefined (type *Journal has no field or method DriftSkills)
-./supply_test.go:112:75: journal.SupplyChannel undefined (type *Journal has no field or method SupplyChannel)
+./supply_test.go:130:26: journal.DriftSkills undefined (type *Journal has no field or method DriftSkills)
+./supply_test.go:131:11: journal.SupplyChannel undefined (type *Journal has no field or method SupplyChannel)
+./supply_test.go:132:54: journal.DriftSkills undefined (type *Journal has no field or method DriftSkills)
+./supply_test.go:132:75: journal.SupplyChannel undefined (type *Journal has no field or method SupplyChannel)
 FAIL	ontoship/upgrade/engine [build failed]
 FAIL
 exit=1
+
+### базовый движок на фикстуре с дрейфующей copy-установкой: install до ask падает copy differs
+$ cd /tmp/ue11-fixture/producer && upgrade apply --consumer /tmp/ue11-fixture/consumer
+upgrade: шаг supply:1 (run) не выполнен: exit status 1: copy differs: demo
+exit=2
+
+### движок Т11 на той же фикстуре: сначала ask удаления дрейфа
+$ cd /tmp/ue11-fixture/producer && upgrade apply --consumer /tmp/ue11-fixture/consumer
+ask: Дрейф установленного ядра: байтовое расхождение с каноном — demo. Удалить дрейфующие скиллы и поставить канон заново? Ответ «нет» — стоп.
+exit=3

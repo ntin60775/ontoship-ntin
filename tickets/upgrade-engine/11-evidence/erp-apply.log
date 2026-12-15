@@ -75,3 +75,46 @@ issues/README.md: created
 e00c5de1a upgrade: поставка ядра и init
 45a937db6 test(e2e): GUI-соло набор — один клиент платформы (solo_base)
 fd998a24e docs(bus-mapping): путь сайта-партнёра — sites/rusbread-prod
+
+### журнал прогона: ask отвечен, шаг удаления дрейфа выполнен, список и канал сохранены
+{
+  "steps": [
+    {
+      "package": "supply",
+      "index": 1,
+      "type": "ask",
+      "status": "done",
+      "answer": "да"
+    },
+    {
+      "package": "supply",
+      "index": 2,
+      "type": "run",
+      "status": "done"
+    },
+    {
+      "package": "supply",
+      "index": 3,
+      "type": "run",
+      "status": "done"
+    },
+    {
+      "package": "supply",
+      "index": 4,
+      "type": "agent",
+      "status": "done"
+    }
+  ],
+  "drift_skills": [
+    "critic",
+    "deliver",
+    "grilling",
+    "init",
+    "kb-curate",
+    "onto-doc",
+    "pack",
+    "ship",
+    "to-tickets"
+  ],
+  "supply_channel": "copy"
+}

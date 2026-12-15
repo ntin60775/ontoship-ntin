@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"sort"
+	"strings"
 )
 
 // Verdict is the result of a package's applicability predicates.
@@ -70,35 +71,58 @@ func packageVerdicts(root, consumer string, ledger *Ledger) ([]Verdict, error) {
 }
 
 // driftSkills compares the installed core (.agents/skills) with the producer
-// canon: the byte difference of every installed skill. A missing install
-// directory drifts as a whole. A link-channel entry is compared by the bytes
-// it resolves to: drift is a content difference, not a channel difference.
+// canon: the byte difference of every installed skill plus target skills the
+// consumer lacks. A missing install directory drifts as a whole. A
+// link-channel entry is compared by the bytes it resolves to: drift is a
+// content difference, not a channel difference.
 func driftSkills(root, consumer string) ([]string, error) {
+	return driftNames(root, consumer, true)
+}
+
+// driftedInstalled lists the installed skill entries whose bytes differ from
+// the producer canon, plus installed entries the target does not ship. A
+// missing target skill is not listed: the install step adds it, so there is
+// nothing to remove and asking would be noise.
+func driftedInstalled(root, consumer string) ([]string, error) {
+	return driftNames(root, consumer, false)
+}
+
+// driftNames is the single traversal behind both drift views: canon skills
+// are the target directory names; an installed entry not in the canon is an
+// extra drift, and includeMissing adds target skills the consumer lacks.
+func driftNames(root, consumer string, includeMissing bool) ([]string, error) {
 	producerSkills := filepath.Join(root, "skills")
-	consumerSkills := filepath.Join(consumer, ".agents", "skills")
-	entries, err := os.ReadDir(producerSkills)
+	canon, err := os.ReadDir(producerSkills)
 	if err != nil {
 		return nil, fmt.Errorf("канон целевой версии: %w", err)
 	}
-	drifted := map[string]bool{}
-	for _, entry := range entries {
-		if !entry.IsDir() {
-			continue
-		}
-		name := entry.Name()
-		if !sameTree(filepath.Join(producerSkills, name),
-			resolvePath(filepath.Join(consumerSkills, name))) {
-			drifted[name] = true
+	canonSkills := map[string]bool{}
+	for _, entry := range canon {
+		if entry.IsDir() {
+			canonSkills[entry.Name()] = true
 		}
 	}
-	// An installed skill the target version does not ship is drift too.
+	consumerSkills := filepath.Join(consumer, ".agents", "skills")
 	installed, err := os.ReadDir(consumerSkills)
 	if err != nil && !os.IsNotExist(err) {
 		return nil, fmt.Errorf("установленное ядро: %w", err)
 	}
+	drifted := map[string]bool{}
+	seen := map[string]bool{}
 	for _, entry := range installed {
-		if _, err := os.Stat(filepath.Join(producerSkills, entry.Name())); err != nil {
-			drifted[entry.Name()] = true
+		name := entry.Name()
+		seen[name] = true
+		if !canonSkills[name] ||
+			!sameTree(filepath.Join(producerSkills, name),
+				resolvePath(filepath.Join(consumerSkills, name))) {
+			drifted[name] = true
+		}
+	}
+	if includeMissing {
+		for name := range canonSkills {
+			if !seen[name] {
+				drifted[name] = true
+			}
 		}
 	}
 	names := make([]string, 0, len(drifted))
@@ -107,37 +131,6 @@ func driftSkills(root, consumer string) ([]string, error) {
 	}
 	sort.Strings(names)
 	return names, nil
-}
-
-// driftedInstalled lists the installed skill entries whose bytes differ from
-// the producer canon, plus installed entries the target does not ship. A
-// missing target skill is not listed: the install step adds it, so there is
-// nothing to remove and asking would be noise.
-func driftedInstalled(root, consumer string) ([]string, error) {
-	producerSkills := filepath.Join(root, "skills")
-	consumerSkills := filepath.Join(consumer, ".agents", "skills")
-	entries, err := os.ReadDir(consumerSkills)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return nil, nil
-		}
-		return nil, fmt.Errorf("установленное ядро: %w", err)
-	}
-	var drifted []string
-	for _, entry := range entries {
-		name := entry.Name()
-		target := filepath.Join(producerSkills, name)
-		info, statErr := os.Stat(target)
-		if statErr != nil || !info.IsDir() {
-			drifted = append(drifted, name)
-			continue
-		}
-		if !sameTree(target, resolvePath(filepath.Join(consumerSkills, name))) {
-			drifted = append(drifted, name)
-		}
-	}
-	sort.Strings(drifted)
-	return drifted, nil
 }
 
 // resolvePath follows a symlinked install entry to the bytes it carries. A
@@ -183,6 +176,12 @@ func sameSubtree(source, mirror string) bool {
 			return err
 		}
 		if info.IsDir() {
+			if info.Name() == "__pycache__" || info.Name() == ".git" {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if strings.HasSuffix(info.Name(), ".pyc") {
 			return nil
 		}
 		relative, err := filepath.Rel(source, path)

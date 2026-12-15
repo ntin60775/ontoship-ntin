@@ -4,7 +4,7 @@ title: upgrade-engine — движок обновления со старых в
 service: _platform
 status: active
 unit: open
-updated: 2026-12-10
+updated: 2026-12-15
 tags: [plan, upgrade, versioning, migration, engine, park, deliver]
 links:
   part_of: [README.md]
