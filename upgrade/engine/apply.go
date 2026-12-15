@@ -207,6 +207,7 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 			}
 			stderr.Write(errOut.Bytes())
 			state.Status = "done"
+			state.Artifacts = artifactsOf(out.String())
 			report.Executed = append(report.Executed,
 				fmt.Sprintf("%s:%d", step.Package, step.Index))
 			if err := recordTouched(consumer, journal); err != nil {
@@ -363,6 +364,27 @@ func stepsOf(root, consumer string, journal *Journal) ([]runStep, error) {
 		})
 	}
 	return run, nil
+}
+
+// artifactPrefix marks a step output line that names a file the step keeps
+// outside the consumer tree: a named copy taken before the edit (decision 11,
+// «предел отката»). The line is printed to the operator as is, and the path is
+// recorded in the journal, where the act of the delivery finds it.
+const artifactPrefix = "artifact: "
+
+// artifactsOf collects the artifact paths a step declared in its output.
+func artifactsOf(output string) []string {
+	var paths []string
+	for _, line := range strings.Split(output, "\n") {
+		if !strings.HasPrefix(line, artifactPrefix) {
+			continue
+		}
+		path := strings.TrimSpace(strings.TrimPrefix(line, artifactPrefix))
+		if path != "" {
+			paths = append(paths, path)
+		}
+	}
+	return paths
 }
 
 // emitAsk writes the answer of a repeated ask.

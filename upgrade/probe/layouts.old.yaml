@@ -1,0 +1,83 @@
+version: 1
+
+# Раскладка старого потребителя: окон пика, семейства `family` и рабочих
+# ролей ещё нет, DeepSeek-роли сидят на подписке напрямую, третья раскладка
+# `crisis-dry` заведена под кончившийся план. Роль `reviewer-kontur-audit`
+# добавлена оператором из пака: в матрице её нет, маршрут — есть.
+routes:
+  - name: qmax
+    provider: qwen-token-plan-max
+    model: qwen4-max
+    effort: medium
+  - name: glm-high
+    provider: qwen-token-plan-glm
+    model: glm-5.4
+    effort: high
+  - name: q38
+    provider: qwen-token-plan
+    model: qwen3.8-flash
+    effort: xhigh
+  - name: cash-plan
+    provider: qwen-token-plan-deepseek
+    model: deepseek-v4.1-flash-1017
+    effort: max
+  - name: cash-plan-high
+    provider: qwen-token-plan-deepseek
+    model: deepseek-v4.1-flash-1017
+    effort: high
+  - name: ds-low
+    provider: qwen-token-plan-deepseek
+    model: deepseek-v4.1-flash-1017
+    effort: low
+  - name: cash
+    provider: deepseek-account
+    model: deepseek-flash
+    effort: max
+  - name: cash-pro
+    provider: deepseek-account
+    model: deepseek-v4-pro
+    effort: max
+  - name: cash-wait
+    provider: deepseek-account
+    model: deepseek-flash
+    effort: max
+
+layouts:
+  - name: fresh
+    active: true
+    pool: [q38, glm-high, qmax]
+    roles:
+      reviewer-spec: qmax
+      reviewer-tests: cash-plan
+      reviewer-code: cash-plan
+      reviewer-kb: cash-plan-high
+      critic: glm-high
+      chairman: cash-plan
+      curator: q38
+      reviewer-kontur-audit: q38
+  - name: crisis
+    active: false
+    pool: [cash, cash-pro]
+    roles:
+      reviewer-spec: cash-pro
+      reviewer-tests: cash
+      reviewer-code: cash
+      reviewer-kb: cash
+      critic: cash-pro
+      chairman: cash
+      curator: cash
+      reviewer-kontur-audit: cash-pro
+    purpose: подписка заканчивается раньше периода
+  - name: crisis-dry
+    active: false
+    pool: [cash, cash-pro]
+    roles:
+      reviewer-spec: cash-pro
+      reviewer-tests: cash
+      reviewer-code: cash
+      reviewer-kb: cash
+      critic: cash-pro
+      chairman: cash
+      curator: cash
+      reviewer-kontur-audit: cash-pro
+    purpose: план исчерпан: только прямой DeepSeek

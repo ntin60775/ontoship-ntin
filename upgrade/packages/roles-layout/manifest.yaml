@@ -1,0 +1,22 @@
+id: roles-layout
+to: v1.0.0
+# Применимость: реестр ролей проекта ещё есть (его снимает пакет) или живая
+# раскладка расходится с матрицей целевой версии. `equal` — предикат: ноль,
+# когда приводить нечего; отказ сверки считается расхождением, и причину
+# называет шаг `check`, а не тихий skip.
+applies_when:
+  - 'test -f .agents/config.toml || ! bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" equal "$UPGRADE_CONSUMER"'
+on_inapplicable: skip
+steps:
+  - type: run
+    run: bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" check "$UPGRADE_CONSUMER"
+    expect: "матрица целевой версии сверена: роли ядра покрыты в каждой раскладке, набор ролей одинаков, crisis-dry нет, окна пика на месте; отчёт roles_check по целевому файлу"
+    evidence: plugins/dsh-ontoship/layouts.example.yaml
+  - type: run
+    run: bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" copy "$UPGRADE_CONSUMER"
+    expect: файлы вне git (раскладка хоста, реестр ролей) сняты именованными копиями до правки; имена копий в журнале прогона
+    evidence: upgrade/packages/roles-layout/apply.sh
+  - type: run
+    run: bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" seed "$UPGRADE_CONSUMER"
+    expect: раскладка равна матрице, active и purpose раскладок и роли паков перенесены, реестр ролей снят, roles_check без пробелов
+    evidence: upgrade/packages/roles-layout/apply.sh

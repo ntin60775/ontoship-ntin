@@ -38,6 +38,10 @@ type JournalStep struct {
 	Type    string `json:"type"`
 	Status  string `json:"status"`
 	Answer  string `json:"answer,omitempty"`
+	// Artifacts are the files the step named as kept outside the consumer
+	// tree (named copies of the layout host file): the run journal carries
+	// them, and the act of the delivery reads its paths from here.
+	Artifacts []string `json:"artifacts,omitempty"`
 }
 
 // Pause is an ask or an agent brief the run stopped on.

@@ -10,7 +10,16 @@
 1. **Файл состояния** `docs/ops/continue.md` — карта состояний до `v1.0.0`; её
    снимает пакет `continue-state`, мёртвые ссылки на него уходят.
 2. **Реестр ролей** `.agents/config.toml` — проектные маршруты ролей;
-   его переносит в раскладку пакет `roles-layout`.
+   его переносит в раскладку пакет `roles-layout`. Сама раскладка —
+   файл хоста вне проекта, поэтому её старая форма лежит рядом со
+   снимком: `layouts.old.yaml` (снятие `crisis-dry`, окон пика ещё нет,
+   роль пака `reviewer-kontur-audit`, `purpose` у `crisis`). Проба кладёт
+   его в `$DSH_HOME/ontoship/layouts.yaml` изолированного дома.
+
+   ```sh
+   mkdir -p "$DSH_HOME/ontoship"
+   cp upgrade/probe/layouts.old.yaml "$DSH_HOME/ontoship/layouts.yaml"
+   ```
 3. **Закрытая спека старого жанра** `docs/plans/legacy-unit.md` — летопись
    с датами и без Г-ID; её вычищает пакет `kb-dry-contract`.
    Открытый `docs/plans/open-unit.md` рядом — контроль: ни один переход
@@ -40,5 +49,6 @@ bash upgrade/probe/build.sh <каталог>
 ## Изоляция
 
 Прогон идёт с `DSH_HOME=<временный каталог>`: архив снятого файла
-состояния попадает туда (`state/ontoship/legacy-archive/continue/`),
+состояния и именованные копии раскладки с реестром попадают туда
+(`state/ontoship/legacy-archive/continue/`, `state/ontoship/layouts.<штамп>.yaml`),
 настоящий `~/.dsh` не трогается. `HOME` снимку не нужен.
