@@ -80,3 +80,7 @@
 По правилу `docs/reference/testing.md`, «Артефакт доказательства»:
 
 не было
+
+## Панель
+
+Панель: reviewer-spec → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-tests → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-code → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-kb → q38 (qwen-token-plan/qwen3.8-flash), xhigh.
