@@ -3,7 +3,7 @@ node_type: reference
 title: Модель онтологии
 service: _platform
 status: active
-updated: 2026-12-08
+updated: 2026-12-15
 tags: [ontology, kb, curation, invariants, node-types]
 links:
   part_of: [README.md]

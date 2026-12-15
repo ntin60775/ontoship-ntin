@@ -3,7 +3,7 @@ node_type: reference
 title: Канон текстов — скиллы, правила, справочники, сообщения гейтов
 service: _platform
 status: active
-updated: 2026-12-10
+updated: 2026-12-15
 tags: [text-style, canon, skills, gates, typography]
 links:
   part_of: [README.md]

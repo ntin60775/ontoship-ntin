@@ -1,5 +1,5 @@
 # К1.1 — живые носители жанра и старое имя вне их
-# База: e0a28bbb97c6096952b12f336b52f9c064eb33a
+# База: e0a28bbbb97c6096952b12f336b52f9c064eb33a
 
 $ grep -ci "критерии готовности" <живой носитель>; grep -c "## Готово" <живой носитель>
 docs/decisions/ontoship-core.md: критерии готовности=3, "## Готово"=0
@@ -33,11 +33,15 @@ $ grep -ni "критерии готовности" <живой носитель>
 92:   покрытие раздела «Критерии готовности» (каждый пункт закрыт критерием,
 104:- Не выдумывай критерии: каждый берётся из раздела «Критерии готовности»
 
-$ grep -c "^## Готово" <три исключённые спеки + фикстуры>
+$ grep -c "^## Готово" <три исключённые спеки>
 docs/plans/entry-and-continuity.md:1
 docs/plans/core-team-boundaries.md:1
 docs/plans/review-slices.md:1
-tests/test_ticket_criteria.py:1
-tests/test_traceability.py:0
-tests/test_assertion_diff.py:4
+
+$ grep -c "## Готово" <старые фикстуры и пробы старого имени>   # строки в фикстурах бывают внутри литерала
+tests/test_ticket_criteria.py:4
+tests/test_traceability.py:2
+tests/test_assertion_diff.py:5
+tests/test_review_roles.py:2
+tests/test_engine.py:2
 tests/test_upgrade_kb_dry_contract.py:3

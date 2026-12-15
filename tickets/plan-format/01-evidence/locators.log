@@ -1,5 +1,5 @@
 # К1.6 — живые секционные локаторы #готово
-# База: e0a28bbb97c6096952b12f336b52f9c064eb33a
+# База: e0a28bbbb97c6096952b12f336b52f9c064eb33a
 
 $ grep -rl "#критерии-готовности" skills tests --include=*.py
 skills/pack/run_gates.py
@@ -67,9 +67,9 @@ tests/test_skill_to_tickets.py:762:    """invariant: docs/plans/harness-agnostic
 $ grep -rn "#готово" skills tests --include=*.py   # остались старые фикстуры и исключённые спеки
 tests/test_install.py:362:    """invariant: docs/plans/core-team-boundaries.md#готово — «Готово» 1,
 tests/test_install.py:965:    """invariant: docs/plans/core-team-boundaries.md#готово — «Готово» 3,
-tests/test_traceability.py:306:    адрес `#готово`, несуществующий `#Г99` и пункт без ID краснят."""
-tests/test_traceability.py:314:        [("spec", "docs/plans/deliver.md#готово — x")], plan_ids))
-tests/test_traceability.py:321:                  "docs/plans/standards-autoship.md#готово — x")], plan_ids))
+tests/test_traceability.py:306:    адрес `#готово`, несуществующий `#Г99` и пункт без ID краснят.
+tests/test_traceability.py:317:        [("spec", "docs/plans/deliver.md#готово — x")], plan_ids))
+tests/test_traceability.py:324:                  "docs/plans/standards-autoship.md#готово — x")], plan_ids))
 tests/test_upgrade_kb_dry_contract.py:184:    for want in ("пункт «Готово» без Г-ID", "#готово", "## Хроника",
 tests/test_upgrade_kb_dry_contract.py:79:{marker}: docs/plans/unit.md#готово — адрес на секцию
 

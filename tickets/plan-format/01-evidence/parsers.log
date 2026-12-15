@@ -1,5 +1,5 @@
 # К1.2 — валидатор критериев читает оба имени заголовка
 $ python3 -m pytest -q tests/test_ticket_criteria.py::test_criteria_validator_accepts_both_section_names
 .                                                                        [100%]
-1 passed in 0.09s
+1 passed in 0.14s
 exit=0

@@ -239,10 +239,13 @@ def test_extract_and_compare_contract(tool, tmp_path):
 def test_contract_section_reads_both_names(tool):
     """spec: docs/plans/plan-format.md#Г1 — Г1: assertion-diff узнаёт раздел
     под обоими именами — «Критерии готовности» и старым «Готово»."""
-    old = tool.extract_units(BEFORE)
     new = tool.extract_units(
         BEFORE.replace("## Готово", "## Критерии готовности", 1))
-    assert [unit.text for unit in new] == [unit.text for unit in old]
+    texts = [unit.text for unit in new]
+    assert any(text.startswith("Г1") and "первый пункт" in text
+               for text in texts), texts
+    assert any(text.startswith("Г2") and "второй пункт" in text
+               for text in texts), texts
 
 
 def test_seeded_loss_reddens_and_reformulation_passes(tmp_path):

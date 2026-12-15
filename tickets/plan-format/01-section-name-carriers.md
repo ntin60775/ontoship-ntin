@@ -78,7 +78,7 @@
 
 ## Доказательства
 
-База среза: `e0a28bbb97c6096952b12f336b52f9c064eb33a`; работа — в ветке
+База среза: `e0a28bbbb97c6096952b12f336b52f9c064eb33a`; работа — в ветке
 `pf01-section-name`.
 
 **Красная база.** `tickets/plan-format/01-evidence/red-base.log`: на копии
@@ -111,3 +111,14 @@ deprecated runbook и трёх исключённых спеках не было
 **Границы среза.** Заголовки `docs/plans/**` не менялись. Старый пакет
 `kb-dry-contract`, снимок `upgrade/probe`, deprecated runbook и три
 исключённые спеки не менялись. `Г-ID` и якоря `#Г<n>` не тронуты.
+
+**Панель.** Один прогон, четыре роли, пустых областей нет; находки панели
+P1/P2 отсутствуют, P3 закрыты в проходе: хеш базы в тикете и логах,
+подсчёт фикстур в `carriers.log` (включая `test_review_roles.py`),
+трассировка `plan-format#Г1` у расширенной пробы трассировки, независимое
+ожидание в пробе assertion-diff, `updated` у `docs/ontology.md` и
+`docs/reference/text-style.md`. Дополнительная проба assertion-diff вне
+списка четырёх проб названа в доказательствах как проверка G1
+«assertion-diff узнаёт оба имени».
+
+Панель: reviewer-spec → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-tests → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-code → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-kb → q38 (qwen-token-plan/qwen3.8-flash), xhigh.

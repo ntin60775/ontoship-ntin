@@ -303,7 +303,10 @@ def test_spec_markers_use_gotovo_id():
     """spec: docs/plans/dry-contract.md#Г3 — ноль не-Г spec:-якорей на
     docs/plans/: у каждого плана пункты «Готово» несут уникальные Г-ID, и
     каждый маркер на план адресует существующий `#Г<n>`. Мутации: секционный
-    адрес `#готово`, несуществующий `#Г99` и пункт без ID краснят."""
+    адрес `#готово`, несуществующий `#Г99` и пункт без ID краснят.
+    spec: docs/plans/plan-format.md#Г1 — Г1: Г-ID извлекаются под обоими
+    заголовками — «Критерии готовности» и «Готово»; старые фикстуры
+    сохраняют «Готово»."""
     plan_ids, markers = _plans_and_markers()
     assert _plan_anchor_errors(markers, plan_ids) == []
     for name in plan_ids:
