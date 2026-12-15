@@ -3,6 +3,7 @@
 **Спека:** [docs/plans/plan-format.md](../../docs/plans/plan-format.md)
 
 Блокеры: нет.
+Статус: влит 2026-12-15.
 
 **Что построить.**
 
