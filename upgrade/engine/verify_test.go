@@ -147,7 +147,7 @@ func TestVerifyStopsOnStampOutsideLedger(t *testing.T) {
 		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
 	})
 	consumer := buildConsumer(t)
-	if err := writeStamp(consumer, Stamp{Schema: stampSchema, Version: "v1.5.0"}); err != nil {
+	if err := writeStamp(consumer, validStamp("v1.5.0")); err != nil {
 		t.Fatal(err)
 	}
 	code, _, stderr := runEngine(t, producer, "verify", "--consumer", consumer)
@@ -165,7 +165,7 @@ func TestVerifyNamesAStampOlderThanBase(t *testing.T) {
 		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
 	})
 	consumer := buildConsumer(t)
-	if err := writeStamp(consumer, Stamp{Schema: stampSchema, Version: "v0.9.0"}); err != nil {
+	if err := writeStamp(consumer, validStamp("v0.9.0")); err != nil {
 		t.Fatal(err)
 	}
 	code, stdout, stderr := runEngine(t, producer, "verify", "--consumer", consumer)

@@ -380,3 +380,139 @@ func TestApplyResumeWithoutRun(t *testing.T) {
 		t.Fatalf("stderr = %q", stderr)
 	}
 }
+
+func TestApplyCommitsPackageEndingWithAskOnResume(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+			step("run", `printf 'work\n' > made.txt`),
+			step("ask", "Принять результат?")),
+	})
+	consumer := buildConsumer(t)
+
+	if code, _, stderr := applyConsumer(t, producer, consumer); code != exitAsk {
+		t.Fatalf("exit = %d, want ask: %s", code, stderr)
+	}
+	if code, _, stderr := applyConsumer(t, producer, consumer,
+		"--resume", "--answer", "да"); code != exitOK {
+		t.Fatalf("resume exit = %d, stderr = %s", code, stderr)
+	}
+	// The package's last step is the ask: its commit must happen on resume,
+	// otherwise the tree stays dirty and the next run stops on its own work.
+	if dirty, err := dirtyPaths(consumer); err != nil || len(dirty) > 0 {
+		t.Fatalf("tree after resume = %#v, err = %v", dirty, err)
+	}
+	if _, err := git(consumer, "show", "--stat", "--oneline", "HEAD"); err != nil {
+		t.Fatalf("no commit after the package: %v", err)
+	}
+}
+
+func TestApplyAbortAfterPauseAllowsOwnChanges(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+			step("run", `printf 'work\n' > made.txt`),
+			step("ask", "Принять результат?")),
+	})
+	consumer := buildConsumer(t)
+	base0, err := head(consumer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if code, _, _ := applyConsumer(t, producer, consumer); code != exitAsk {
+		t.Fatalf("exit = %d, want ask", code)
+	}
+	code, _, stderr := applyConsumer(t, producer, consumer, "--abort")
+	if code != exitOK {
+		t.Fatalf("abort exit = %d, stderr = %s", code, stderr)
+	}
+	after, err := head(consumer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if after != base0 {
+		t.Fatalf("head after abort = %s, want %s", after, base0)
+	}
+	if _, ok := readFile(t, consumer, "made.txt"); ok {
+		t.Fatal("abort left the run's file behind")
+	}
+}
+
+func TestApplyAbortRefusesForeignChanges(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+			step("ask", "Принять результат?")),
+	})
+	consumer := buildConsumer(t)
+	if code, _, _ := applyConsumer(t, producer, consumer); code != exitAsk {
+		t.Fatalf("exit = %d, want ask", code)
+	}
+	if err := os.WriteFile(filepath.Join(consumer, "foreign.txt"), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, _, stderr := applyConsumer(t, producer, consumer, "--abort")
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d", code, exitStop)
+	}
+	if !strings.Contains(stderr, "чужие правки") || !strings.Contains(stderr, "foreign.txt") {
+		t.Fatalf("stderr = %q", stderr)
+	}
+}
+
+func TestApplyRefusalIsTerminal(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+			step("ask", "Продолжить?")),
+	})
+	consumer := buildConsumer(t)
+	if code, _, _ := applyConsumer(t, producer, consumer); code != exitAsk {
+		t.Fatalf("exit = %d, want ask", code)
+	}
+	code, _, stderr := applyConsumer(t, producer, consumer,
+		"--resume", "--answer", "нет")
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d", code, exitStop)
+	}
+	if !strings.Contains(stderr, "ask отклонён оператором") {
+		t.Fatalf("stderr = %q", stderr)
+	}
+	if stamp, err := readStamp(consumer); err != nil || stamp != nil {
+		t.Fatalf("refused run wrote a stamp: %#v, err = %v", stamp, err)
+	}
+	// A repeated apply asks again (decision 10).
+	if code, _, stderr := applyConsumer(t, producer, consumer); code != exitAsk {
+		t.Fatalf("repeated apply exit = %d, want ask: %s", code, stderr)
+	}
+}
+
+func TestApplyFailureKeepsTheRunResumable(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+			step("run", "true"),
+			step("run", "exit 7")),
+	})
+	consumer := buildConsumer(t)
+	code, _, stderr := applyConsumer(t, producer, consumer)
+	if code != exitStop {
+		t.Fatalf("exit = %d, stderr = %s", code, stderr)
+	}
+	if !strings.Contains(stderr, "не выполнен") {
+		t.Fatalf("stderr = %q", stderr)
+	}
+	journal, err := readJournal(consumer)
+	if err != nil || journal == nil {
+		t.Fatalf("journal = %#v, err = %v", journal, err)
+	}
+	if journal.Failed == "" {
+		t.Fatal("the journal does not name the failed step")
+	}
+	if journal.Finished {
+		t.Fatal("a failed run was closed as finished")
+	}
+	if journal.Steps[0].Status != "done" || journal.Steps[1].Status != "pending" {
+		t.Fatalf("steps = %#v", journal.Steps)
+	}
+}

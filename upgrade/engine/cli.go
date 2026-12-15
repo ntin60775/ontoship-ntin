@@ -138,11 +138,7 @@ func runPlan(args []string, cwd string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return stop(stderr, err.Error())
 	}
-	tags, err := Tags(root)
-	if err != nil {
-		return stop(stderr, err.Error())
-	}
-	if problems := ValidateLedger(ledger, root, tags); len(problems) > 0 {
+	if problems := ValidateLedger(ledger, root); len(problems) > 0 {
 		return stop(stderr, "реестр версий невалиден: "+summaryLine(problems))
 	}
 	report, err := buildPlan(root, resolved, ledger)

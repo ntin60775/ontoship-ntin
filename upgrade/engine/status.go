@@ -57,8 +57,8 @@ func buildStatus(root, consumer string) (statusReport, error) {
 		if len(drifted) == 0 {
 			report.Drift = "нет"
 		} else {
-			report.Drift = fmt.Sprintf("%d скиллов: %s",
-				len(drifted), strings.Join(drifted, ", "))
+			report.Drift = fmt.Sprintf("%s: %s",
+				skillsCount(len(drifted)), strings.Join(drifted, ", "))
 		}
 	}
 	verdicts, err := packageVerdicts(root, consumer, ledger)

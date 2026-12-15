@@ -25,7 +25,10 @@ func git(dir string, args ...string) (string, error) {
 
 // dirtyPaths lists the consumer's uncommitted changes; empty means clean.
 func dirtyPaths(consumer string) ([]string, error) {
-	out, err := git(consumer, "status", "--porcelain")
+	// -uall lists untracked files one by one: the engine's own journal and
+	// lock are excluded by path, and a collapsed .agents/ entry would hide
+	// the engine's files behind one directory line.
+	out, err := git(consumer, "status", "--porcelain", "-uall")
 	if err != nil {
 		return nil, err
 	}
@@ -38,9 +41,10 @@ func dirtyPaths(consumer string) ([]string, error) {
 		if index := strings.LastIndex(path, " -> "); index >= 0 {
 			path = path[index+4:]
 		}
-		// The run lock lives in the consumer tree and is never committed:
-		// it is not part of the state the engine compares.
-		if path == filepath.Join(".agents", "upgrade", "lock") {
+		// The run lock and the run journal live in the consumer tree and are
+		// the engine's own files: they are not part of the state it compares.
+		if path == filepath.Join(".agents", "upgrade", "lock") ||
+			path == filepath.Join(".agents", "upgrade", "journal.json") {
 			continue
 		}
 		paths = append(paths, path)
@@ -58,6 +62,29 @@ func requireCleanTree(consumer string) error {
 	}
 	if len(paths) > 0 {
 		return fmt.Errorf("грязное дерево потребителя: %s", strings.Join(paths, ", "))
+	}
+	return nil
+}
+
+// requireOwnChangesOnly allows --abort on the run's own changes and stops on
+// anyone else's: BASE0 reset must not destroy a path the engine never wrote.
+func requireOwnChangesOnly(consumer string, journal *Journal) error {
+	paths, err := dirtyPaths(consumer)
+	if err != nil {
+		return err
+	}
+	own := map[string]bool{}
+	for _, path := range journal.Touched {
+		own[path] = true
+	}
+	var foreign []string
+	for _, path := range paths {
+		if !own[path] {
+			foreign = append(foreign, path)
+		}
+	}
+	if len(foreign) > 0 {
+		return fmt.Errorf("чужие правки в дереве потребителя: %s", strings.Join(foreign, ", "))
 	}
 	return nil
 }
@@ -109,7 +136,8 @@ func commitPaths(consumer, message string, paths []string) error {
 	return err
 }
 
-// writeJSON writes an indented JSON document.
+// writeJSON writes an indented JSON document atomically: a temp file in the
+// same directory then a rename, so a lost journal is never half-written.
 func writeJSON(path string, value any) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
@@ -119,7 +147,22 @@ func writeJSON(path string, value any) error {
 		return err
 	}
 	data = append(data, '\n')
-	return os.WriteFile(path, data, 0o644)
+	temp, err := os.CreateTemp(filepath.Dir(path), ".tmp-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(temp.Name())
+	if _, err := temp.Write(data); err != nil {
+		temp.Close()
+		return err
+	}
+	if err := temp.Close(); err != nil {
+		return err
+	}
+	if err := os.Chmod(temp.Name(), 0o644); err != nil {
+		return err
+	}
+	return os.Rename(temp.Name(), path)
 }
 
 // readJSON decodes a JSON document; a missing file returns fs.ErrNotExist.

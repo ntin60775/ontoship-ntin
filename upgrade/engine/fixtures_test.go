@@ -132,6 +132,13 @@ func applyConsumer(t *testing.T, root, consumer string, args ...string) (int, st
 	return runEngine(t, root, full...)
 }
 
+// validStamp is a stamp that passes the schema checks: copy channel, a
+// layout name and a date.
+func validStamp(version string) Stamp {
+	return Stamp{Schema: stampSchema, Version: version, Channel: "copy",
+		Layout: "unknown", Date: "2026-12-15"}
+}
+
 // readFile reads a consumer file; a missing file is returned as an empty
 // string with ok=false.
 func readFile(t *testing.T, consumer, relative string) (string, bool) {

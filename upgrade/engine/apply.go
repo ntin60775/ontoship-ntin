@@ -41,11 +41,7 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 	if err != nil {
 		return stop(stderr, err.Error())
 	}
-	tags, err := Tags(root)
-	if err != nil {
-		return stop(stderr, err.Error())
-	}
-	if problems := ValidateLedger(ledger, root, tags); len(problems) > 0 {
+	if problems := ValidateLedger(ledger, root); len(problems) > 0 {
 		return stop(stderr, "реестр версий невалиден: "+strings.Join(problems, "; "))
 	}
 	target, err := ledger.Target()
@@ -142,18 +138,43 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 			return stop(stderr, err.Error())
 		}
 	}
-	if opts.resume && journal.Pause != nil {
-		if code := resolvePause(journal, opts.answer, stdout, stderr); code != exitOK {
-			return code
-		}
-		if err := writeJournal(consumer, journal); err != nil {
-			return stop(stderr, err.Error())
-		}
-	}
 	for index := 0; index < len(run); index++ {
 		step := run[index]
 		state := &journal.Steps[index]
 		if state.Status == "done" {
+			continue
+		}
+		if journal.Pause != nil && journal.Pause.Package == step.Package &&
+			journal.Pause.Index == step.Index {
+			// --resume answers the pause: an ask needs the operator's answer,
+			// an agent brief was executed by the calling session.
+			if step.Step.Type == "ask" {
+				if opts.answer == "" {
+					emitAsk(stdout, opts.json, step.Step.Payload)
+					return exitAsk
+				}
+				if isRefusal(opts.answer) {
+					journal.Pause = nil
+					journal.Finished = true
+					journal.Failed = fmt.Sprintf("ask отклонён оператором: %s", step.Step.Payload)
+					if err := writeJournal(consumer, journal); err != nil {
+						return stop(stderr, err.Error())
+					}
+					return stop(stderr, "ask отклонён оператором: "+step.Step.Payload)
+				}
+				state.Answer = opts.answer
+			}
+			state.Status = "done"
+			journal.Pause = nil
+			if err := writeJournal(consumer, journal); err != nil {
+				return stop(stderr, err.Error())
+			}
+			if lastStepOfPackage(run, index) {
+				if err := commitPackage(consumer, step.Package); err != nil {
+					return stop(stderr, err.Error())
+				}
+				journal.Touched = nil
+			}
 			continue
 		}
 		switch step.Step.Type {
@@ -162,15 +183,20 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 			err := runShell(consumer, root, step.Step.Payload, &out, &errOut)
 			stdout.Write(out.Bytes())
 			if err != nil {
-				journal.Finished = true
-				writeJournal(consumer, journal)
-				return stop(stderr, fmt.Sprintf("шаг %s:%d (%s) не выполнен: %s%s",
-					step.Package, step.Index, step.Step.Type, err, tail(errOut.String())))
+				journal.Failed = fmt.Sprintf("шаг %s:%d (%s) не выполнен: %s%s",
+					step.Package, step.Index, step.Step.Type, err, tail(errOut.String()))
+				if writeErr := writeJournal(consumer, journal); writeErr != nil {
+					return stop(stderr, journal.Failed+"; журнал не записан: "+writeErr.Error())
+				}
+				return stop(stderr, journal.Failed)
 			}
 			stderr.Write(errOut.Bytes())
 			state.Status = "done"
 			report.Executed = append(report.Executed,
 				fmt.Sprintf("%s:%d", step.Package, step.Index))
+			if err := recordTouched(consumer, journal); err != nil {
+				return stop(stderr, err.Error())
+			}
 			if err := writeJournal(consumer, journal); err != nil {
 				return stop(stderr, err.Error())
 			}
@@ -178,6 +204,7 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 				if err := commitPackage(consumer, step.Package); err != nil {
 					return stop(stderr, err.Error())
 				}
+				journal.Touched = nil
 			}
 		case "ask":
 			journal.Pause = &Pause{Kind: "ask", Package: step.Package,
@@ -286,28 +313,40 @@ func stepsOf(root string, journal *Journal) ([]runStep, error) {
 	return run, nil
 }
 
-// resolvePause answers the pause of an unfinished run: an ask needs an answer,
-// an agent brief is executed by the calling session and resumed.
-func resolvePause(journal *Journal, answer string, stdout, stderr io.Writer) int {
-	pause := journal.Pause
-	for index := range journal.Steps {
-		state := &journal.Steps[index]
-		if state.Package != pause.Package || state.Index != pause.Index {
-			continue
-		}
-		if pause.Kind == "ask" {
-			if answer == "" {
-				fmt.Fprintf(stdout, "ask: %s\n", pause.Text)
-				return exitAsk
-			}
-			state.Answer = answer
-		}
-		state.Status = "done"
-		journal.Pause = nil
-		return exitOK
+// emitAsk writes the answer of a repeated ask.
+func emitAsk(stdout io.Writer, asJSON bool, text string) {
+	report := applyReport{Result: "ask", Paused: &Pause{Kind: "ask", Text: text}}
+	emitApply(stdout, asJSON, report, fmt.Sprintf("ask: %s\n", text))
+}
+
+// recordTouched remembers the paths the run changed, so --abort can tell its
+// own changes from someone else's.
+func recordTouched(consumer string, journal *Journal) error {
+	paths, err := dirtyPaths(consumer)
+	if err != nil {
+		return err
 	}
-	return stop(stderr, fmt.Sprintf(
-		"журнал не знает паузы %s:%d", pause.Package, pause.Index))
+	known := map[string]bool{}
+	for _, path := range journal.Touched {
+		known[path] = true
+	}
+	for _, path := range paths {
+		if !known[path] {
+			journal.Touched = append(journal.Touched, path)
+			known[path] = true
+		}
+	}
+	return nil
+}
+
+// isRefusal reports an ask answer that refuses the transition: the refusal is
+// terminal, the run ends and a repeated apply asks again.
+func isRefusal(answer string) bool {
+	switch strings.ToLower(strings.TrimSpace(answer)) {
+	case "нет", "no", "n", "отказ":
+		return true
+	}
+	return false
 }
 
 // lastStepOfPackage reports whether the step is the last one of its package.
@@ -336,11 +375,34 @@ func abortRun(consumer string, opts applyOptions, stdout, stderr io.Writer) int 
 	if journal == nil {
 		return stop(stderr, "незавершённого прогона нет: --abort нечего откатывать")
 	}
-	if err := requireCleanTree(consumer); err != nil {
+	if err := requireOwnChangesOnly(consumer, journal); err != nil {
 		return stop(stderr, err.Error())
 	}
 	if _, err := requireWorkBranch(consumer); err != nil {
 		return stop(stderr, err.Error())
+	}
+	// --abort returns the tracked tree to BASE0 and removes the run's own
+	// untracked files; reset --hard alone leaves them behind.
+	untracked, err := git(consumer, "ls-files", "--others", "--exclude-standard")
+	if err != nil {
+		return stop(stderr, err.Error())
+	}
+	own := map[string]bool{}
+	for _, path := range journal.Touched {
+		own[path] = true
+	}
+	var remove []string
+	for _, path := range strings.Split(strings.TrimSpace(untracked), "\n") {
+		path = strings.TrimSpace(path)
+		if path != "" && own[path] {
+			remove = append(remove, path)
+		}
+	}
+	if len(remove) > 0 {
+		args := append([]string{"clean", "-f", "--"}, remove...)
+		if _, err := git(consumer, args...); err != nil {
+			return stop(stderr, err.Error())
+		}
 	}
 	if _, err := git(consumer, "reset", "--hard", journal.Base0); err != nil {
 		return stop(stderr, err.Error())

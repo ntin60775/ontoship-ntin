@@ -5,7 +5,7 @@ exit=4
 $ cat consumer-agent/.agents/upgrade/journal.json
 {
   "schema": "ontoship-upgrade-journal/1",
-  "base0": "2155000456832397dd8bdafe9ab6e3b46a7bd334",
+  "base0": "57db157895eea33b91bf9cb6cd5b4b1c25a44e63",
   "target": "v1.0.0",
   "packages": [
     {
@@ -44,6 +44,9 @@ $ cd producer-agent && upgrade apply --consumer consumer-agent --resume
 exit=0
 $ cat consumer-agent/order.txt
 after-brief
+$ git -C consumer-agent status --porcelain
+?? .agents/upgrade/lock
+(пусто — пакет закоммичен при снятии брифа)
 
 ### --json: машине один документ
 $ cd producer && upgrade apply --consumer consumer-json --json
@@ -66,15 +69,32 @@ $ cd producer && upgrade apply --consumer consumer-json --json
       "reason": "предикат не выполнен: test -f absent.txt"
     }
   ],
-  "base0": "2155000456832397dd8bdafe9ab6e3b46a7bd334"
+  "base0": "57db157895eea33b91bf9cb6cd5b4b1c25a44e63"
 }
 exit=3
+
+### --json на завершённом прогоне: result done
+$ cd producer && upgrade apply --consumer consumer-json --resume --answer yes --json
+{
+  "result": "done",
+  "target": "v1.0.0",
+  "executed": [
+    "asker:3"
+  ],
+  "base0": "57db157895eea33b91bf9cb6cd5b4b1c25a44e63"
+}
+exit=0
+
+### status после прогона: версия из печати, дрейф назван
 $ cd producer && upgrade status --consumer consumer-json --json
 {
-  "version": "неизвестна",
-  "version_known": false,
-  "supply": "неизвестна",
-  "drift": "не вычислим",
+  "version": "v1.0.0",
+  "version_known": true,
+  "supply": "канал unknown, раскладка unknown",
+  "drift": "1 скилл: demo",
+  "drift_skills": [
+    "demo"
+  ],
   "target": "v1.0.0",
   "packages": [
     {
@@ -86,25 +106,6 @@ $ cd producer && upgrade status --consumer consumer-json --json
       "id": "asker",
       "verdict": "applicable"
     }
-  ],
-  "unfinished_run": "ask на пакете asker, шаг 2: Продолжить обновление?"
-}
-exit=0
-$ cd producer && upgrade verify --consumer consumer-json --json
-{
-  "ok": true,
-  "note": "печати нет: версия неизвестна, дрейф не вычислим"
-}
-exit=0
-
-### --json на завершённом прогоне: result done
-$ cd producer && upgrade apply --consumer consumer-json --resume --answer yes --json
-{
-  "result": "done",
-  "target": "v1.0.0",
-  "executed": [
-    "asker:3"
-  ],
-  "base0": "2155000456832397dd8bdafe9ab6e3b46a7bd334"
+  ]
 }
 exit=0

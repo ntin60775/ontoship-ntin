@@ -79,20 +79,44 @@ func driftSkills(root, consumer string) ([]string, error) {
 	if err != nil {
 		return nil, fmt.Errorf("канон целевой версии: %w", err)
 	}
-	var drifted []string
+	drifted := map[string]bool{}
 	for _, entry := range entries {
 		if !entry.IsDir() {
 			continue
 		}
 		name := entry.Name()
-		if sameTree(filepath.Join(producerSkills, name),
+		if !sameTree(filepath.Join(producerSkills, name),
 			filepath.Join(consumerSkills, name)) {
-			continue
+			drifted[name] = true
 		}
-		drifted = append(drifted, name)
 	}
-	sort.Strings(drifted)
-	return drifted, nil
+	// An installed skill the target version does not ship is drift too.
+	installed, err := os.ReadDir(consumerSkills)
+	if err != nil && !os.IsNotExist(err) {
+		return nil, fmt.Errorf("установленное ядро: %w", err)
+	}
+	for _, entry := range installed {
+		if _, err := os.Stat(filepath.Join(producerSkills, entry.Name())); err != nil {
+			drifted[entry.Name()] = true
+		}
+	}
+	names := make([]string, 0, len(drifted))
+	for name := range drifted {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	return names, nil
+}
+
+// skillsCount names a skill count in Russian: 1 скилл, 2 скилла, 5 скиллов.
+func skillsCount(count int) string {
+	word := "скиллов"
+	if count%10 == 1 && count%100 != 11 {
+		word = "скилл"
+	} else if count%10 >= 2 && count%10 <= 4 && (count%100 < 12 || count%100 > 14) {
+		word = "скилла"
+	}
+	return fmt.Sprintf("%d %s", count, word)
 }
 
 // sameTree reports whether two trees hold the same regular files with the

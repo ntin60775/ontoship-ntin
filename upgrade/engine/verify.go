@@ -35,7 +35,7 @@ func verifyRun(root, consumer string, opts verifyOptions, stdout, stderr io.Writ
 		return stop(stderr, err.Error())
 	}
 	report := verifyReport{OK: true}
-	report.Problems = append(report.Problems, ValidateLedger(ledger, root, tags)...)
+	report.Problems = append(report.Problems, ValidateLedger(ledger, root)...)
 	switch {
 	case opts.packageID != "":
 		if _, err := ValidatePackage(root, opts.packageID); err != nil {
@@ -44,7 +44,7 @@ func verifyRun(root, consumer string, opts verifyOptions, stdout, stderr io.Writ
 		report.Problems = append(report.Problems,
 			evidenceProblems(root, opts.packageID)...)
 	case opts.release:
-		report.Problems = ReleaseProblems(ledger, root, tags)
+		report.Problems = append(report.Problems, ReleaseProblems(ledger, root, tags)...)
 		report.Problems = append(report.Problems,
 			CheckReferencedPackages(ledger, root)...)
 		for _, name := range ledger.PackagesInOrder() {

@@ -1,4 +1,4 @@
-### dry-run: шаги названы, ничего не исполнено
+### dry-run: шаги названы, ничего не исполнено, дерево чистое
 $ cd producer && upgrade apply --consumer consumer --dry-run
 цель: v1.0.0
 skip: skipper — предикат не выполнен: test -f absent.txt
@@ -6,9 +6,8 @@ would run: asker:1 printf 'before\n' >> order.txt
 would ask: asker:2 Продолжить обновление?
 would run: asker:3 printf 'after\n' >> order.txt
 exit=0
-$ ls -A /tmp/ue03/consumer
-.git
-README.md
+$ git -C consumer status --porcelain
+(пусто — дерево чистое)
 
 ### ask: движок останавливается с кодом 3
 $ cd producer && upgrade apply --consumer consumer
@@ -19,7 +18,7 @@ before
 $ cat consumer/.agents/upgrade/journal.json
 {
   "schema": "ontoship-upgrade-journal/1",
-  "base0": "966dd496971ca7d8119a26b7a02cc006a9d7b5e4",
+  "base0": "57db157895eea33b91bf9cb6cd5b4b1c25a44e63",
   "target": "v1.0.0",
   "packages": [
     {
@@ -58,6 +57,9 @@ $ cat consumer/.agents/upgrade/journal.json
     "index": 2,
     "text": "Продолжить обновление?"
   },
+  "touched": [
+    "order.txt"
+  ],
   "finished": false
 }
 
@@ -66,7 +68,7 @@ $ cd producer && upgrade apply --consumer consumer --resume
 ask: Продолжить обновление?
 exit=3
 
-### resume с ответом: только незавершённый шаг
+### resume с ответом: только незавершённый шаг, пакет коммитится
 $ cd producer && upgrade apply --consumer consumer --resume --answer yes
 готово: v1.0.0
 exit=0
@@ -85,22 +87,24 @@ $ cat consumer/.agents/ontoship.json
   "date": "2026-12-15"
 }
 $ git -C consumer log --oneline
-7423d01 upgrade: печать версии v1.0.0
-41c25d5 upgrade: пакет asker
-966dd49 init
+fe1fd35 upgrade: печать версии v1.0.0
+5a7a3e7 upgrade: пакет asker
+57db157 init
 $ git -C consumer status --porcelain
+?? .agents/upgrade/lock
+(пусто — дерево чистое)
 
 ### повтор на целевом состоянии: no-op
 $ cd producer && upgrade apply --consumer consumer
 no-op: потребитель уже на v1.0.0
 exit=0
 
-### abort: возврат к BASE0
+### abort: возврат к BASE0, снятие своих файлов
 $ cd producer && upgrade apply --consumer consumer --abort
-откат к BASE0 966dd496971ca7d8119a26b7a02cc006a9d7b5e4; файлы вне git к BASE0 не возвращаются
+откат к BASE0 57db157895eea33b91bf9cb6cd5b4b1c25a44e63; файлы вне git к BASE0 не возвращаются
 exit=0
 $ git -C consumer log --oneline
-966dd49 init
+57db157 init
 $ test -e consumer/order.txt && echo order.txt есть || echo order.txt снят
 order.txt снят
 $ test -e consumer/.agents/upgrade/journal.json && echo журнал есть || echo журнал снят

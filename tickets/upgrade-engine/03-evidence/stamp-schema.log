@@ -41,8 +41,8 @@ $ cat upgrade/stamp.schema.json
   }
 }
 
-$ cd upgrade/engine && go test -run TestStampSchemaMatchesStampStruct -v ./...
+$ cd upgrade/engine && go test -count=1 -run TestStampSchemaMatchesStampStruct -v ./...
 === RUN   TestStampSchemaMatchesStampStruct
 --- PASS: TestStampSchemaMatchesStampStruct (0.00s)
 PASS
-ok  	ontoship/upgrade/engine	0.004s
+ok  	ontoship/upgrade/engine	0.002s

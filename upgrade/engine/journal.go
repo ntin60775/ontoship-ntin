@@ -17,7 +17,11 @@ type Journal struct {
 	Packages []JournalPackage `json:"packages"`
 	Steps    []JournalStep    `json:"steps"`
 	Pause    *Pause           `json:"pause,omitempty"`
-	Finished bool             `json:"finished"`
+	// Touched are the paths the run changed since its last package commit;
+	// --abort resets only when the dirty tree is exactly this set.
+	Touched  []string `json:"touched,omitempty"`
+	Failed   string   `json:"failed,omitempty"`
+	Finished bool     `json:"finished"`
 }
 
 // JournalPackage is a package of the run with its applicability verdict.

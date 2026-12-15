@@ -1,4 +1,5 @@
-$ cd /tmp/ue03/producer && upgrade status --consumer /tmp/ue03/consumer
+### status: версия из печати или «неизвестна», дрейф, вердикты, незавершённый прогон
+$ cd producer && upgrade status --consumer consumer
 версия: неизвестна
 поставка: неизвестна
 дрейф: не вычислим
@@ -6,8 +7,7 @@ $ cd /tmp/ue03/producer && upgrade status --consumer /tmp/ue03/consumer
 пакет skipper: skip — предикат не выполнен: test -f absent.txt
 пакет asker: applicable
 exit=0
-
-$ cd /tmp/ue03/producer && upgrade status --json
+$ cd producer && upgrade status --consumer consumer --json
 {
   "version": "неизвестна",
   "version_known": false,
@@ -28,15 +28,15 @@ $ cd /tmp/ue03/producer && upgrade status --json
 }
 exit=0
 
-$ cd /tmp/ue03/producer && upgrade plan
+### plan: шаги в порядке записи реестра, skip виден
+$ cd producer && upgrade plan --consumer consumer
 цель: v1.0.0
 skip: skipper — предикат не выполнен: test -f absent.txt
 asker: run printf 'before\n' >> order.txt — шаг выполнен
 asker: ask Продолжить обновление? — оператор ответил
 asker: run printf 'after\n' >> order.txt — шаг выполнен
 exit=0
-
-$ cd /tmp/ue03/producer && upgrade plan --json
+$ cd producer && upgrade plan --consumer consumer --json
 {
   "target": "v1.0.0",
   "steps": [

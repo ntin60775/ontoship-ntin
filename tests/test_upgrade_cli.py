@@ -16,10 +16,8 @@ spec: docs/plans/upgrade-engine.md#Г4 — CLI: status/plan/apply/verify,
 from __future__ import annotations
 
 import json
-import os
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
@@ -127,7 +125,7 @@ def test_upgrade_cli_json_contract(binary: Path, workspace) -> None:
     assert after["version"] == "v1.0.0"
     # Т03 пишет печать, но ядро ставит шаг поставки Т05: установленный
     # скилл всё ещё расходится с каноном целевой версии и назван в дрейфе.
-    assert after["drift"] == "1 скиллов: demo"
+    assert after["drift"] == "1 скилл: demo"
 
     verified = _run(binary, producer, "verify", "--consumer", str(consumer),
                     "--json")

@@ -12,14 +12,16 @@ import (
 // создаётся здесь, status и verify читают печать по ней: одно поле — один
 // носитель, форма схемы и формы структуры не расходятся.
 
+type stampProperty struct {
+	Const string   `json:"const"`
+	Enum  []string `json:"enum"`
+}
+
 type schemaFile struct {
-	Schema     string   `json:"$schema"`
-	ID         string   `json:"$id"`
-	Required   []string `json:"required"`
-	Properties map[string]struct {
-		Const string   `json:"const"`
-		Enum  []string `json:"enum"`
-	} `json:"properties"`
+	Schema     string                   `json:"$schema"`
+	ID         string                   `json:"$id"`
+	Required   []string                 `json:"required"`
+	Properties map[string]stampProperty `json:"properties"`
 }
 
 func TestStampSchemaMatchesStampStruct(t *testing.T) {

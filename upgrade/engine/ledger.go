@@ -117,7 +117,7 @@ func semverLess(a, b [3]int) bool {
 
 // ValidateLedger returns the structural violations of the ledger; empty means
 // valid. The release-gate rules (hole, orphan) live in ReleaseProblems.
-func ValidateLedger(ledger *Ledger, root string, tags []string) []string {
+func ValidateLedger(ledger *Ledger, root string) []string {
 	var problems []string
 	if ledger.Schema != "ontoship-ledger/1" {
 		problems = append(problems, fmt.Sprintf(
@@ -166,11 +166,11 @@ func ValidateLedger(ledger *Ledger, root string, tags []string) []string {
 	return problems
 }
 
-// ReleaseProblems are the release-gate rules on top of the structural ones:
-// a hole (a tag not below base without a record) and an orphan package (a
-// package directory no record declares).
+// ReleaseProblems are the release-gate rules on top of the structural ones
+// (the caller adds ValidateLedger): a hole (a tag not below base without a
+// record) and an orphan package (a package directory no record declares).
 func ReleaseProblems(ledger *Ledger, root string, tags []string) []string {
-	problems := ValidateLedger(ledger, root, tags)
+	var problems []string
 	declared := map[string]bool{}
 	recorded := map[string]bool{}
 	for _, record := range ledger.Versions {

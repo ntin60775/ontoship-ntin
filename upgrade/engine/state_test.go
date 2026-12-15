@@ -51,9 +51,7 @@ func TestStatusReportsDriftAgainstProducerCanon(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(installed, "SKILL.md"), []byte("# old\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := writeStamp(consumer, Stamp{
-		Schema: stampSchema, Version: "v1.0.0", Channel: "copy",
-		Layout: "unknown", Date: "2026-12-15"}); err != nil {
+	if err := writeStamp(consumer, validStamp("v1.0.0")); err != nil {
 		t.Fatal(err)
 	}
 
@@ -62,7 +60,7 @@ func TestStatusReportsDriftAgainstProducerCanon(t *testing.T) {
 	if code != exitOK {
 		t.Fatalf("exit = %d, stderr = %s", code, stderr)
 	}
-	if !strings.Contains(stdout, `"drift": "1 скиллов: demo"`) {
+	if !strings.Contains(stdout, `"drift": "1 скилл: demo"`) {
 		t.Fatalf("status json = %s, want one drifted skill", stdout)
 	}
 }
@@ -132,7 +130,8 @@ func TestStampRoundTripAndSchema(t *testing.T) {
 		t.Fatalf("stamp = %#v", read)
 	}
 
-	broken := Stamp{Schema: "ontoship-stamp/2", Version: "v1.0.0"}
+	broken := validStamp("v1.0.0")
+	broken.Schema = "ontoship-stamp/2"
 	if err := writeStamp(consumer, broken); err != nil {
 		t.Fatal(err)
 	}
@@ -152,5 +151,38 @@ func TestRunLockRefusesASecondRun(t *testing.T) {
 	if _, err := lockRun(consumer); err == nil ||
 		!strings.Contains(err.Error(), "замок прогона занят") {
 		t.Fatalf("second lock = %v, want a named refusal", err)
+	}
+}
+
+func TestStatusCountsExtraInstalledSkillAsDrift(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+	})
+	consumer := buildConsumer(t)
+	// The consumer carries demo equal to the canon and a skill the target
+	// version does not ship: only the extra one is drift.
+	installed := filepath.Join(consumer, ".agents", "skills")
+	for _, name := range []string{"demo", "migrate"} {
+		if err := os.MkdirAll(filepath.Join(installed, name), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	body := "# demo\n"
+	if err := os.WriteFile(filepath.Join(installed, "demo", "SKILL.md"), []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(installed, "migrate", "SKILL.md"), []byte("# old\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeStamp(consumer, validStamp("v1.0.0")); err != nil {
+		t.Fatal(err)
+	}
+	report, err := buildStatus(producer, consumer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(report.DriftSkills) != 1 || report.DriftSkills[0] != "migrate" {
+		t.Fatalf("drift = %#v, want the extra skill only", report.DriftSkills)
 	}
 }

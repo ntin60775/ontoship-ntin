@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -38,11 +39,41 @@ func readStamp(consumer string) (*Stamp, error) {
 	if err != nil {
 		return nil, fmt.Errorf("печать %s: %w", path, err)
 	}
-	if stamp.Schema != stampSchema {
-		return nil, fmt.Errorf("печать %s: схема %q, ожидалась %s",
-			path, stamp.Schema, stampSchema)
+	if problems := stampProblems(stamp); len(problems) > 0 {
+		return nil, fmt.Errorf("печать %s: %s", path, strings.Join(problems, "; "))
 	}
 	return &stamp, nil
+}
+
+// stampProblems validates the stamp against upgrade/stamp.schema.json: the
+// schema id, the SemVer version, the channel enum, a present layout, package
+// ids and the date.
+func stampProblems(stamp Stamp) []string {
+	var problems []string
+	if stamp.Schema != stampSchema {
+		problems = append(problems, fmt.Sprintf("схема %q, ожидалась %s",
+			stamp.Schema, stampSchema))
+	}
+	if _, ok := parseSemver(stamp.Version); !ok {
+		problems = append(problems, fmt.Sprintf("version %q не SemVer", stamp.Version))
+	}
+	switch stamp.Channel {
+	case "copy", "link", "unknown":
+	default:
+		problems = append(problems, fmt.Sprintf("channel %q вне copy/link/unknown", stamp.Channel))
+	}
+	if strings.TrimSpace(stamp.Layout) == "" {
+		problems = append(problems, "layout пуст")
+	}
+	for _, name := range stamp.Packages {
+		if !packageIDRe.MatchString(name) {
+			problems = append(problems, fmt.Sprintf("id пакета %q", name))
+		}
+	}
+	if _, err := time.Parse("2006-01-02", stamp.Date); err != nil {
+		problems = append(problems, fmt.Sprintf("date %q не YYYY-MM-DD", stamp.Date))
+	}
+	return problems
 }
 
 // newStamp builds the stamp of a finished run: the target version, the
