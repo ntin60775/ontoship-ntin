@@ -52,28 +52,23 @@ links:
 
 | роль | маршрут | провайдер / модель / уровень |
 |---|---|---|
-| `reviewer-spec` | `qmax` | `qwen-token-plan-max/qwen4-max`, `medium` |
-| `reviewer-tests` | `cash-plan` | `qwen-token-plan-deepseek/deepseek-v4.1-flash-1017`, `max` |
-| `reviewer-code` | `cash-plan` | `qwen-token-plan-deepseek/deepseek-v4.1-flash-1017`, `max` |
-| `reviewer-kb` | `cash-plan-high` | `qwen-token-plan-deepseek/deepseek-v4.1-flash-1017`, `high` |
+| `reviewer-spec` | `cash-latest-high` | `deepseek-account/deepseek-flash`, `high` (в пик прямого → `cash-plan-high`) |
+| `reviewer-tests` | `cash-latest-high` | `deepseek-account/deepseek-flash`, `high` (в пик прямого → `cash-plan-high`) |
+| `reviewer-code` | `cash-latest-high` | `deepseek-account/deepseek-flash`, `high` (в пик прямого → `cash-plan-high`) |
+| `reviewer-kb` | `q38` | `qwen-token-plan/qwen3.8-flash`, `xhigh` |
 | `critic` | `qmax` | `qwen-token-plan-max/qwen4-max`, `medium` |
 | `chairman` | `cash-latest` | `deepseek-account/deepseek-flash`, `max` (в пик прямого → `cash-plan`) |
-| `curator` | `q38` | `qwen-token-plan/qwen3.8-flash`, `xhigh` |
-| `worker` | `cash-latest` | `deepseek-account/deepseek-flash`, `max` (в пик прямого → `cash-plan`) |
-| `mechanic` | `cash-plan-high` | `qwen-token-plan-deepseek/deepseek-v4.1-flash-1017`, `high` |
-| `scout` | `ds-low` | `qwen-token-plan-deepseek/deepseek-v4.1-flash-1017`, `low` |
+| `curator` | `q38-med` | `qwen-token-plan/qwen3.8-flash`, `medium` |
+| `worker` | `cash-latest-high` | `deepseek-account/deepseek-flash`, `high` (в пик прямого → `cash-plan-high`) |
+| `mechanic` | `cash-low` | `deepseek-account/deepseek-flash`, `low` (в пик прямого → `ds-low`) |
+| `scout` | `cash-off` | `deepseek-account/deepseek-flash`, `off` (в пик прямого → `ds-low`) |
 | роль пака | свой | из тройки реестра, только по решению оператора, см. шаг 4 |
 
-Пул — `[q38, glm-high, qmax]`: три семейства, `glm-5.4` занят только
-здесь. DeepSeek-роли, кроме `worker` и `chairman`, сидят на подписке и
-уходят на прямой маршрут того же уровня (`cash`, `cash-high`,
-`cash-low`) только в окна `qwen-day-*` — часы, когда подписка без скидки,
-а прямой DeepSeek уже off-peak. `worker` и `chairman` наоборот: прямой
-`cash-latest` (модель прямого обновлена до 1214), а в окна `ds-peak-*`
-— на подписку `cash-plan`. У каждого маршрута свой список окон
-(`peak_windows`).
-Раскладка `crisis` — прямой DeepSeek целиком (`cash`, `cash-pro`), когда
-подписка кончилась. Часы скидок и расчёт цены —
+Пул — `[q38, cash-latest-high, qmax]`: три семейства (`qwen3.8-flash`,
+`deepseek-flash`, `qwen4-max`). Правило deepseek-флеша: прямой всегда,
+кроме пика прямого — там подписка Qwen того же уровня; у подписки нет
+уровня `off`, поэтому скаут в пик идёт на `ds-low`. Окно одно,
+`ds-peak-*`; набор `qwen-day-*` снят. Часы скидок и расчёт цены —
 [model-comparison.md](../reference/model-comparison.md). Таблица поставки
 `init` — рекомендация первого выбора, не матрица: перенос её не
 применяет и уровни по ней не выравнивает.
