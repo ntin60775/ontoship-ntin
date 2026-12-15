@@ -42,3 +42,7 @@
   `tag.log` снимается в этот момент с дерева тега, затем фиксируется в
   тикете. До merge тега нет, поэтому артефакт К10.2 закрывается на
   целевом коммите, а не в worktree.
+
+Панель: reviewer-spec → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-tests → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-code → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-kb → q38 (qwen-token-plan/qwen3.8-flash), xhigh.
+
+Статус: влит 2026-12-15.
