@@ -57,7 +57,7 @@ links:
 | `reviewer-code` | `cash-latest-high` | `deepseek-account/deepseek-flash`, `high` (в пик прямого → `cash-plan-high`) |
 | `reviewer-kb` | `q38` | `qwen-token-plan/qwen3.8-flash`, `xhigh` |
 | `critic` | `qmax` | `qwen-token-plan-max/qwen4-max`, `medium` |
-| `chairman` | `cash-latest` | `deepseek-account/deepseek-flash`, `max` (в пик прямого → `cash-plan`) |
+| `chairman` | `cash-latest-high` | `deepseek-account/deepseek-flash`, `high` (в пик прямого → `cash-plan-high`) |
 | `curator` | `q38-med` | `qwen-token-plan/qwen3.8-flash`, `medium` |
 | `worker` | `cash-latest-high` | `deepseek-account/deepseek-flash`, `high` (в пик прямого → `cash-plan-high`) |
 | `mechanic` | `cash-low` | `deepseek-account/deepseek-flash`, `low` (в пик прямого → `ds-low`) |
@@ -72,6 +72,9 @@ links:
 [model-comparison.md](../reference/model-comparison.md). Таблица поставки
 `init` — рекомендация первого выбора, не матрица: перенос её не
 применяет и уровни по ней не выравнивает.
+
+Маршруты `cash-latest` и `cash-plan` (уровень `max`) ролям не назначены:
+они живут для явного запроса и замеров.
 
 ## Вход
 
