@@ -1,0 +1,16 @@
+### на базе тикета (86c4ac3) шагов поставки нет
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t05 && git show 86c4ac3:upgrade/engine/apply.go | grep -c supply
+0
+exit=1
+$ cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/upgrade-engine-t05 && git show 86c4ac3:upgrade/engine/supply.go
+fatal: path 'upgrade/engine/supply.go' exists on disk, but not in '86c4ac3'
+exit=128
+### красная база поведением: apply на той же фикстуре не зовёт install.sh и не даёт брифа
+$ cd /tmp/ue05/p0 && /tmp/ue05/upgrade-base apply --consumer /tmp/ue05/c0
+готово: v1.0.0
+exit=0
+$ test -f /tmp/ue05/p0/install-args.log
+exit=1
+$ ls /tmp/ue05/c0/.agents
+ontoship.json
+upgrade

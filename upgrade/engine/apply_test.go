@@ -24,7 +24,7 @@ func TestApplyRunsStepsInLedgerOrder(t *testing.T) {
 	})
 	consumer := buildConsumer(t)
 
-	code, stdout, stderr := applyConsumer(t, producer, consumer)
+	code, stdout, stderr := applyWithBriefs(t, producer, consumer)
 	if code != exitOK {
 		t.Fatalf("exit = %d, stderr = %s", code, stderr)
 	}
@@ -44,6 +44,10 @@ func TestApplyRunsStepsInLedgerOrder(t *testing.T) {
 	}
 	if len(stamp.Packages) != 2 || stamp.Packages[0] != "zulu" {
 		t.Fatalf("stamp packages = %#v", stamp.Packages)
+	}
+	install, ok := readFile(t, producer, "install-args.log")
+	if !ok || !strings.Contains(install, consumer) {
+		t.Fatalf("install step log = %q, ok = %v", install, ok)
 	}
 	// Only the engine's own lock may stay behind: any other uncommitted path
 	// means the package commit missed a file.
@@ -68,7 +72,7 @@ func TestApplyNoOpOnTargetState(t *testing.T) {
 	})
 	consumer := buildConsumer(t)
 
-	if code, _, stderr := applyConsumer(t, producer, consumer); code != exitOK {
+	if code, _, stderr := applyWithBriefs(t, producer, consumer); code != exitOK {
 		t.Fatalf("first apply exit = %d, stderr = %s", code, stderr)
 	}
 	headBefore, err := head(consumer)
@@ -85,6 +89,10 @@ func TestApplyNoOpOnTargetState(t *testing.T) {
 	order, _ := readFile(t, consumer, "order.txt")
 	if order != "once\n" {
 		t.Fatalf("order = %q, want one run", order)
+	}
+	install, _ := readFile(t, producer, "install-args.log")
+	if strings.Count(install, "\n") != 1 {
+		t.Fatalf("install log = %q, want one supply run", install)
 	}
 	headAfter, err := head(consumer)
 	if err != nil {
@@ -131,7 +139,7 @@ func TestApplyAskPausesAndResumeContinues(t *testing.T) {
 	})
 	consumer := buildConsumer(t)
 
-	code, stdout, _ := applyConsumer(t, producer, consumer)
+	code, stdout, _ := applyWithBriefs(t, producer, consumer)
 	if code != exitAsk {
 		t.Fatalf("exit = %d, want %d (ask)", code, exitAsk)
 	}
@@ -165,8 +173,14 @@ func TestApplyAskPausesAndResumeContinues(t *testing.T) {
 	if err != nil || journal == nil || !journal.Finished {
 		t.Fatalf("journal after resume = %#v, err = %v", journal, err)
 	}
-	if journal.Steps[1].Answer != "да" {
-		t.Fatalf("ask answer = %q", journal.Steps[1].Answer)
+	var answer string
+	for _, state := range journal.Steps {
+		if state.Type == "ask" {
+			answer = state.Answer
+		}
+	}
+	if answer != "да" {
+		t.Fatalf("ask answer = %q", answer)
 	}
 }
 
@@ -177,7 +191,7 @@ func TestApplyAskWithoutAnswerAsksAgain(t *testing.T) {
 			step("ask", "Продолжить?")),
 	})
 	consumer := buildConsumer(t)
-	if code, _, _ := applyConsumer(t, producer, consumer); code != exitAsk {
+	if code, _, _ := applyWithBriefs(t, producer, consumer); code != exitAsk {
 		t.Fatalf("exit = %d, want ask", code)
 	}
 	code, stdout, _ := applyConsumer(t, producer, consumer, "--resume")
@@ -200,9 +214,15 @@ func TestApplyAgentPausesWithBrief(t *testing.T) {
 
 	code, stdout, _ := applyConsumer(t, producer, consumer)
 	if code != exitBrief {
+		t.Fatalf("delivery exit = %d, want %d (brief)", code, exitBrief)
+	}
+	// The delivery brief comes first; the package's own brief is the pause
+	// under test.
+	code, stdout, _ = applyConsumer(t, producer, consumer, "--resume")
+	if code != exitBrief {
 		t.Fatalf("exit = %d, want %d (brief)", code, exitBrief)
 	}
-	if !strings.Contains(stdout, "бриф: Исполнить бриф init") {
+	if !strings.Contains(stdout, "бриф:\nИсполнить бриф init") {
 		t.Fatalf("stdout = %q", stdout)
 	}
 	if _, ok := readFile(t, consumer, "order.txt"); ok {
@@ -230,7 +250,7 @@ func TestApplyAbortReturnsToBase0(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if code, _, stderr := applyConsumer(t, producer, consumer); code != exitOK {
+	if code, _, stderr := applyWithBriefs(t, producer, consumer); code != exitOK {
 		t.Fatalf("apply exit = %d, stderr = %s", code, stderr)
 	}
 	if _, ok := readFile(t, consumer, "made.txt"); !ok {
@@ -301,7 +321,7 @@ func TestApplyStopsOnFailedRunStep(t *testing.T) {
 			step("run", "exit 7")),
 	})
 	consumer := buildConsumer(t)
-	code, _, stderr := applyConsumer(t, producer, consumer)
+	code, _, stderr := applyWithBriefs(t, producer, consumer)
 	if code != exitStop {
 		t.Fatalf("exit = %d, want %d", code, exitStop)
 	}
@@ -338,7 +358,7 @@ func TestApplySkipsInapplicablePackage(t *testing.T) {
 	})
 	consumer := buildConsumer(t)
 
-	code, stdout, stderr := applyConsumer(t, producer, consumer, "--json")
+	code, stdout, stderr := applyWithBriefs(t, producer, consumer, "--json")
 	if code != exitOK {
 		t.Fatalf("exit = %d, stderr = %s", code, stderr)
 	}
@@ -362,8 +382,11 @@ func TestApplyDryRunNamesStepsWithoutExecuting(t *testing.T) {
 	if code != exitOK {
 		t.Fatalf("exit = %d, stderr = %s", code, stderr)
 	}
-	if !strings.Contains(stdout, "would run: alpha:1") {
-		t.Fatalf("stdout = %q, want the named step", stdout)
+	for _, want := range []string{"would run: supply:1", "would agent: supply:2",
+		"would run: alpha:1"} {
+		if !strings.Contains(stdout, want) {
+			t.Fatalf("stdout = %q, want %q", stdout, want)
+		}
 	}
 	if _, ok := readFile(t, consumer, "order.txt"); ok {
 		t.Fatal("--dry-run executed a step")
@@ -400,7 +423,7 @@ func TestApplyCommitsPackageEndingWithAskOnResume(t *testing.T) {
 	})
 	consumer := buildConsumer(t)
 
-	if code, _, stderr := applyConsumer(t, producer, consumer); code != exitAsk {
+	if code, _, stderr := applyWithBriefs(t, producer, consumer); code != exitAsk {
 		t.Fatalf("exit = %d, want ask: %s", code, stderr)
 	}
 	if code, _, stderr := applyConsumer(t, producer, consumer,
@@ -431,7 +454,7 @@ func TestApplyAbortAfterPauseAllowsOwnChanges(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if code, _, _ := applyConsumer(t, producer, consumer); code != exitAsk {
+	if code, _, _ := applyWithBriefs(t, producer, consumer); code != exitAsk {
 		t.Fatalf("exit = %d, want ask", code)
 	}
 	code, _, stderr := applyConsumer(t, producer, consumer, "--abort")
@@ -457,7 +480,7 @@ func TestApplyAbortRefusesForeignChanges(t *testing.T) {
 			step("ask", "Принять результат?")),
 	})
 	consumer := buildConsumer(t)
-	if code, _, _ := applyConsumer(t, producer, consumer); code != exitAsk {
+	if code, _, _ := applyWithBriefs(t, producer, consumer); code != exitAsk {
 		t.Fatalf("exit = %d, want ask", code)
 	}
 	if err := os.WriteFile(filepath.Join(consumer, "foreign.txt"), []byte("x"), 0o644); err != nil {
@@ -479,7 +502,7 @@ func TestApplyRefusalIsTerminal(t *testing.T) {
 			step("ask", "Продолжить?")),
 	})
 	consumer := buildConsumer(t)
-	if code, _, _ := applyConsumer(t, producer, consumer); code != exitAsk {
+	if code, _, _ := applyWithBriefs(t, producer, consumer); code != exitAsk {
 		t.Fatalf("exit = %d, want ask", code)
 	}
 	code, _, stderr := applyConsumer(t, producer, consumer,
@@ -494,7 +517,7 @@ func TestApplyRefusalIsTerminal(t *testing.T) {
 		t.Fatalf("refused run wrote a stamp: %#v, err = %v", stamp, err)
 	}
 	// A repeated apply asks again (decision 10).
-	if code, _, stderr := applyConsumer(t, producer, consumer); code != exitAsk {
+	if code, _, stderr := applyWithBriefs(t, producer, consumer); code != exitAsk {
 		t.Fatalf("repeated apply exit = %d, want ask: %s", code, stderr)
 	}
 }
@@ -509,7 +532,7 @@ func TestApplyFailureKeepsTheRunResumable(t *testing.T) {
 			step("run", "exit 7")),
 	})
 	consumer := buildConsumer(t)
-	code, _, stderr := applyConsumer(t, producer, consumer)
+	code, _, stderr := applyWithBriefs(t, producer, consumer)
 	if code != exitStop {
 		t.Fatalf("exit = %d, stderr = %s", code, stderr)
 	}
@@ -526,7 +549,13 @@ func TestApplyFailureKeepsTheRunResumable(t *testing.T) {
 	if journal.Finished {
 		t.Fatal("a failed run was closed as finished")
 	}
-	if journal.Steps[0].Status != "done" || journal.Steps[1].Status != "pending" {
+	// The delivery steps lead the run; the package's first step is done and
+	// the failing one stays pending for --resume.
+	if journal.Steps[0].Package != supplyPackage || journal.Steps[0].Status != "done" ||
+		journal.Steps[1].Status != "done" {
+		t.Fatalf("delivery steps = %#v", journal.Steps[:2])
+	}
+	if journal.Steps[2].Status != "done" || journal.Steps[3].Status != "pending" {
 		t.Fatalf("steps = %#v", journal.Steps)
 	}
 }

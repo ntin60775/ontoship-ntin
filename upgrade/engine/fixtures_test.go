@@ -7,16 +7,46 @@ import (
 	"testing"
 )
 
+// installStub stands in for scripts/install.sh: it proves the engine passes
+// the consumer and the channel, and puts the producer's skills into the
+// consumer the way the real installer puts the core (К5.1).
+const installStub = `#!/usr/bin/env bash
+set -euo pipefail
+printf '%s\n' "$*" >> "$UPGRADE_PRODUCER/install-args.log"
+mkdir -p "$UPGRADE_CONSUMER/.agents/skills"
+cp -R "$UPGRADE_PRODUCER/skills/." "$UPGRADE_CONSUMER/.agents/skills/"
+`
+
+// pluginMatrix is the layout matrix the delivery checks read: two layouts with
+// the same roles, every role on a declared route.
+const pluginMatrix = `routes:
+  - name: q38
+  - name: cash
+layouts:
+  - name: fresh
+    active: true
+    roles:
+      critic: q38
+      reviewer-code: cash
+  - name: crisis
+    active: false
+    roles:
+      critic: q38
+      reviewer-code: cash
+`
+
 // buildProducer writes a producer checkout with the ledger, one evidence
-// file, a skills directory and the named packages, then makes it a git repo
-// (the ledger hole check reads git tags).
+// file, the core to install, the layout plugin matrix and the named packages,
+// then makes it a git repo (the ledger hole check reads git tags).
 func buildProducer(t *testing.T, ledger string, packages map[string]string) string {
 	t.Helper()
 	root := t.TempDir()
 	files := map[string]string{
-		"upgrade/ledger.yaml":  ledger,
-		"upgrade/evidence.txt": "evidence\n",
-		"skills/demo/SKILL.md": "# demo\n",
+		"upgrade/ledger.yaml":                       ledger,
+		"upgrade/evidence.txt":                      "evidence\n",
+		"skills/demo/SKILL.md":                      "# demo\n",
+		"scripts/install.sh":                        installStub,
+		"plugins/dsh-ontoship/layouts.example.yaml": pluginMatrix,
 	}
 	for id, manifest := range packages {
 		files[filepath.Join("upgrade", "packages", id, "manifest.yaml")] = manifest
@@ -29,6 +59,9 @@ func buildProducer(t *testing.T, ledger string, packages map[string]string) stri
 		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
 			t.Fatal(err)
 		}
+	}
+	if err := os.Chmod(filepath.Join(root, "scripts", "install.sh"), 0o755); err != nil {
+		t.Fatal(err)
 	}
 	if _, err := git(root, "init", "-q"); err != nil {
 		t.Fatal(err)
@@ -130,6 +163,19 @@ func applyConsumer(t *testing.T, root, consumer string, args ...string) (int, st
 	t.Helper()
 	full := append([]string{"apply", "--consumer", consumer}, args...)
 	return runEngine(t, root, full...)
+}
+
+// applyWithBriefs runs apply the way the calling session does: a fresh run
+// stops at the init brief with exit 4, so every brief is answered by a resume.
+// An ask, a stop or the finished run is returned as is.
+func applyWithBriefs(t *testing.T, root, consumer string, args ...string) (int, string, string) {
+	t.Helper()
+	code, stdout, stderr := applyConsumer(t, root, consumer, args...)
+	for code == exitBrief {
+		code, stdout, stderr = applyConsumer(t, root, consumer,
+			append(args, "--resume")...)
+	}
+	return code, stdout, stderr
 }
 
 // rawDirty lists the consumer's uncommitted paths exactly as git sees them,

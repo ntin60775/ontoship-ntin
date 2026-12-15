@@ -10,8 +10,11 @@ A missing Go toolchain is a named skip, not a quiet pass: the Go tests stay
 the primary contour (``.github/workflows/go.yml``), and this file proves the
 same contract through the process boundary.
 
+The delivery steps of ticket 05 are part of the process contract too: a fresh
+apply stops at the init brief with code 4, and ``--resume`` finishes the run.
+
 spec: docs/plans/upgrade-engine.md#Г4 — CLI: status/plan/apply/verify,
-      --json, коды выхода 0/2/3/4
+      --json, коды выхода 0/2/3/4; #Г6 — шаги поставки и бриф init
 """
 from __future__ import annotations
 
@@ -32,6 +35,17 @@ versions:
   - version: v1.0.0
     tag: v1.0.0
     packages: [alpha]
+"""
+
+# The delivery step runs the producer's install script; the stub stands in for
+# the real one (its own contract is tests/test_install.py) and puts the
+# producer's skills into the consumer.
+INSTALL = """\
+#!/usr/bin/env bash
+set -euo pipefail
+printf '%s\\n' "$*" >> install-args.log
+mkdir -p "$UPGRADE_CONSUMER/.agents/skills"
+cp -R "$UPGRADE_PRODUCER/skills/." "$UPGRADE_CONSUMER/.agents/skills/"
 """
 
 MANIFEST = """\
@@ -74,6 +88,14 @@ def workspace(tmp_path: Path) -> tuple[Path, Path]:
         MANIFEST, "utf-8")
     (producer / "skills" / "demo").mkdir(parents=True)
     (producer / "skills" / "demo" / "SKILL.md").write_text("# demo\n", "utf-8")
+    # The delivery checks read the layout matrix of the plugin the producer
+    # ships: the real matrix of the checkout, not a copy.
+    (producer / "plugins" / "dsh-ontoship").mkdir(parents=True)
+    shutil.copy(REPO / "plugins" / "dsh-ontoship" / "layouts.example.yaml",
+                producer / "plugins" / "dsh-ontoship" / "layouts.example.yaml")
+    (producer / "scripts").mkdir()
+    (producer / "scripts" / "install.sh").write_text(INSTALL, "utf-8")
+    (producer / "scripts" / "install.sh").chmod(0o755)
     _git(producer, "init", "-q")
 
     consumer = tmp_path / "consumer"
@@ -110,22 +132,39 @@ def test_upgrade_cli_json_contract(binary: Path, workspace) -> None:
     plan = _run(binary, producer, "plan", "--consumer", str(consumer), "--json")
     assert plan.returncode == 0, plan.stderr
     steps = json.loads(plan.stdout)["steps"]
+    # The delivery steps lead the plan, then the ledger record: the supply is
+    # not a version package, it runs before the transitions.
     assert [(step["package"], step["type"]) for step in steps] == [
-        ("alpha", "run")]
+        ("supply", "run"), ("supply", "agent"), ("alpha", "run")]
+    assert "spawn_role" in steps[1]["payload"]
+    assert "roles_check" in steps[1]["payload"]
 
+    # A fresh run stops at the init brief (exit 4): the calling session
+    # executes it and resumes the run.
     applied = _run(binary, producer, "apply", "--consumer", str(consumer),
                    "--json")
-    assert applied.returncode == 0, applied.stderr
-    report = json.loads(applied.stdout)
+    assert applied.returncode == 4, (applied.stdout, applied.stderr)
+    brief = json.loads(applied.stdout)
+    assert brief["result"] == "brief"
+    assert brief["paused"]["package"] == "supply"
+    assert "roles_check" in brief["paused"]["text"]
+    assert not (consumer / "order.txt").exists()
+    assert (consumer / ".agents/skills/demo/SKILL.md").is_file()
+
+    resumed = _run(binary, producer, "apply", "--consumer", str(consumer),
+                   "--resume", "--json")
+    assert resumed.returncode == 0, resumed.stderr
+    report = json.loads(resumed.stdout)
     assert report["result"] == "done"
     assert report["target"] == "v1.0.0"
+    assert (consumer / "order.txt").read_text("utf-8") == "alpha\n"
 
     after = json.loads(_run(binary, producer, "status", "--consumer",
                             str(consumer), "--json").stdout)
     assert after["version"] == "v1.0.0"
-    # Т03 пишет печать, но ядро ставит шаг поставки Т05: установленный
-    # скилл всё ещё расходится с каноном целевой версии и назван в дрейфе.
-    assert after["drift"] == "1 скилл: demo"
+    # The delivery step installed the core: the installed skill now equals the
+    # canon of the target version, so the drift is gone.
+    assert after["drift"] == "нет"
 
     verified = _run(binary, producer, "verify", "--consumer", str(consumer),
                     "--json")

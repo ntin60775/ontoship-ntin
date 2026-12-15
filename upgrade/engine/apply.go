@@ -94,7 +94,7 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 	report := applyReport{Result: "done", Target: target}
 	var run []runStep
 	if opts.resume {
-		run, err = stepsOf(root, journal)
+		run, err = stepsOf(root, consumer, journal)
 		if err != nil {
 			return stop(stderr, err.Error())
 		}
@@ -110,15 +110,22 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 		}
 		report.Base0 = journal.Base0
 		for _, verdict := range verdicts {
-			if verdict.Verdict != "applicable" {
-				report.Skipped = append(report.Skipped, statusPackage{
-					ID: verdict.ID, Verdict: verdict.Verdict, Reason: verdict.Reason})
-			}
-		}
-		for _, verdict := range verdicts {
 			if verdict.Verdict == "stop" {
 				return stop(stderr, fmt.Sprintf("пакет %s: %s", verdict.ID, verdict.Reason))
 			}
+		}
+	}
+	// The journal carries the verdicts of the run: a resume answers with the
+	// same skip lines as the fresh call that stopped at a brief.
+	for _, pkg := range journal.Packages {
+		if pkg.Verdict != "applicable" {
+			report.Skipped = append(report.Skipped, statusPackage{
+				ID: pkg.ID, Verdict: pkg.Verdict, Reason: pkg.Reason})
+		}
+	}
+	if pendingSupplyBrief(run, journal) {
+		if problems := deliveryProblems(root); len(problems) > 0 {
+			return stop(stderr, strings.Join(problems, "; "))
 		}
 	}
 	if opts.dryRun {
@@ -130,7 +137,7 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 		}
 		for _, step := range run {
 			fmt.Fprintf(&lines, "would %s: %s:%d %s\n",
-				step.Step.Type, step.Package, step.Index, step.Step.Payload)
+				step.Step.Type, step.Package, step.Index, firstLine(step.Step.Payload))
 			report.Executed = append(report.Executed,
 				fmt.Sprintf("%s:%d", step.Package, step.Index))
 		}
@@ -236,7 +243,7 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 			report.Result = "brief"
 			report.Paused = journal.Pause
 			if err := emitApply(stdout, opts.json, report,
-				fmt.Sprintf("бриф: %s\n", step.Step.Payload)); err != nil {
+				fmt.Sprintf("бриф:\n%s\n", step.Step.Payload)); err != nil {
 				return stop(stderr, err.Error())
 			}
 			return exitBrief
@@ -279,7 +286,8 @@ type runStep struct {
 }
 
 // newJournal builds the journal of a fresh run: BASE0 is the consumer HEAD,
-// the steps are those of the applicable packages in ledger order.
+// the delivery steps come first, then the steps of the applicable packages in
+// ledger order.
 func newJournal(consumer, target string, verdicts []Verdict) (*Journal, []runStep, error) {
 	base0, err := head(consumer)
 	if err != nil {
@@ -287,6 +295,17 @@ func newJournal(consumer, target string, verdicts []Verdict) (*Journal, []runSte
 	}
 	journal := &Journal{Schema: journalSchema, Base0: base0, Target: target}
 	var run []runStep
+	// The delivery steps are the engine's own and are not a ledger package:
+	// the stamp's applied packages stay the transition packages only.
+	supply, err := supplySteps(consumer)
+	if err != nil {
+		return nil, nil, err
+	}
+	for index, step := range supply {
+		journal.Steps = append(journal.Steps, JournalStep{
+			Package: supplyPackage, Index: index + 1, Type: step.Type, Status: "pending"})
+		run = append(run, runStep{Package: supplyPackage, Index: index + 1, Step: step})
+	}
 	for _, verdict := range verdicts {
 		journal.Packages = append(journal.Packages, JournalPackage{
 			ID: verdict.ID, Verdict: verdict.Verdict, Reason: verdict.Reason})
@@ -303,11 +322,27 @@ func newJournal(consumer, target string, verdicts []Verdict) (*Journal, []runSte
 }
 
 // stepsOf rebuilds the run steps of an unfinished journal from the recorded
-// package order and the manifests; a broken manifest is a stop.
-func stepsOf(root string, journal *Journal) ([]runStep, error) {
+// package order and the manifests; a broken manifest is a stop. The delivery
+// steps are rebuilt from the engine, not from a manifest.
+func stepsOf(root, consumer string, journal *Journal) ([]runStep, error) {
 	manifests := map[string]*Manifest{}
+	supply, err := supplySteps(consumer)
+	if err != nil {
+		return nil, err
+	}
 	var run []runStep
 	for _, state := range journal.Steps {
+		if state.Package == supplyPackage {
+			if state.Index < 1 || state.Index > len(supply) {
+				return nil, fmt.Errorf("журнал: поставка не несёт шага %d", state.Index)
+			}
+			run = append(run, runStep{
+				Package: supplyPackage,
+				Index:   state.Index,
+				Step:    supply[state.Index-1],
+			})
+			continue
+		}
 		manifest, ok := manifests[state.Package]
 		if !ok {
 			loaded, err := ValidatePackage(root, state.Package)
@@ -376,6 +411,7 @@ func lastStepOfPackage(run []runStep, index int) bool {
 
 // commitPackage commits the changes of one package by name, the run journal
 // included: the journal is the resume and abort carrier, not a local file.
+// The delivery steps commit as the supply of the core, not as a package.
 func commitPackage(consumer, packageID string) error {
 	paths, err := dirtyPaths(consumer)
 	if err != nil {
@@ -385,7 +421,11 @@ func commitPackage(consumer, packageID string) error {
 	if _, err := os.Stat(filepath.Join(consumer, journal)); err == nil {
 		paths = append(paths, journal)
 	}
-	return commitPaths(consumer, "upgrade: пакет "+packageID, paths)
+	message := "upgrade: пакет " + packageID
+	if packageID == supplyPackage {
+		message = "upgrade: поставка ядра и init"
+	}
+	return commitPaths(consumer, message, paths)
 }
 
 // abortRun returns the consumer to BASE0, the run's start commit.

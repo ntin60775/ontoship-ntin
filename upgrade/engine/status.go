@@ -86,7 +86,8 @@ func unfinishedText(journal *Journal) string {
 		return fmt.Sprintf("цель %s, шагов %d", journal.Target, len(journal.Steps))
 	}
 	return fmt.Sprintf("%s на пакете %s, шаг %d: %s",
-		journal.Pause.Kind, journal.Pause.Package, journal.Pause.Index, journal.Pause.Text)
+		journal.Pause.Kind, journal.Pause.Package, journal.Pause.Index,
+		firstLine(journal.Pause.Text))
 }
 
 // printStatus writes the human answer of upgrade status.
@@ -125,14 +126,27 @@ type planReport struct {
 	Steps  []planStep `json:"steps"`
 }
 
-// buildPlan lists the steps in ledger record order; a package whose
-// predicates are false appears as a skip line with its reason.
+// buildPlan lists the delivery steps and then the steps of the ledger records;
+// a package whose predicates are false appears as a skip line with its reason.
 func buildPlan(root, consumer string, ledger *Ledger) (planReport, error) {
 	target, err := ledger.Target()
 	if err != nil {
 		return planReport{}, err
 	}
 	report := planReport{Target: target}
+	supply, err := supplySteps(consumer)
+	if err != nil {
+		return report, err
+	}
+	for _, step := range supply {
+		report.Steps = append(report.Steps, planStep{
+			Kind:    "step",
+			Package: supplyPackage,
+			Type:    step.Type,
+			Payload: step.Payload,
+			Expect:  step.Expect,
+		})
+	}
 	verdicts, err := packageVerdicts(root, consumer, ledger)
 	if err != nil {
 		return report, err
@@ -163,7 +177,7 @@ func printPlan(stdout io.Writer, report planReport) {
 		switch step.Kind {
 		case "step":
 			fmt.Fprintf(stdout, "%s: %s %s — %s\n",
-				step.Package, step.Type, step.Payload, step.Expect)
+				step.Package, step.Type, firstLine(step.Payload), step.Expect)
 		default:
 			fmt.Fprintf(stdout, "%s: %s — %s\n", step.Kind, step.Package, step.Reason)
 		}

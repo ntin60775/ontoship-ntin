@@ -1,0 +1,13 @@
+### К5.3: фикстура без плагина раскладок — стоп с названной причиной
+$ cd /tmp/ue05/p3 && /tmp/ue05/upgrade apply --consumer /tmp/ue05/c3
+upgrade: бриф init: плагин dsh-ontoship не поставляется чекаутом продюсера — нет plugins/dsh-ontoship/layouts.example.yaml; покрытие ролей не проверить
+exit=2
+### до первого шага: ни установки, ни журнала
+$ test -f /tmp/ue05/p3/install-args.log
+exit=1
+$ test -f /tmp/ue05/c3/.agents/upgrade/journal.json
+exit=1
+### фикстура с пробелом покрытия ролей: роль без маршрута и разный набор раскладок
+$ cd /tmp/ue05/p4 && /tmp/ue05/upgrade apply --consumer /tmp/ue05/c4
+upgrade: бриф init: пробел покрытия ролей — раскладка fresh, роль reviewer-code ведёт на незаявленный маршрут cash; бриф init: пробел покрытия ролей — раскладка crisis не несёт роли: critic
+exit=2

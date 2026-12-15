@@ -1,0 +1,46 @@
+### К5.4: plan и --dry-run называют шаги поставки и пакета без исполнения
+$ cd /tmp/ue05/p5 && /tmp/ue05/upgrade plan --consumer /tmp/ue05/c5
+цель: v1.0.0
+supply: run "$UPGRADE_PRODUCER/scripts/install.sh" "$UPGRADE_CONSUMER" — ядро поставлено целевой версией
+supply: agent init: исполни скилл init в вызывающей сессии и продолжи прогон. — бриф init исполнен: блок ontoship в AGENTS.md, строки .gitignore, issues/README.md
+alpha: run printf 'alpha\n' >> order.txt — шаг выполнен
+exit=0
+$ cd /tmp/ue05/p5 && /tmp/ue05/upgrade apply --consumer /tmp/ue05/c5 --dry-run
+цель: v1.0.0
+would run: supply:1 "$UPGRADE_PRODUCER/scripts/install.sh" "$UPGRADE_CONSUMER"
+would agent: supply:2 init: исполни скилл init в вызывающей сессии и продолжи прогон.
+would run: alpha:1 printf 'alpha\n' >> order.txt
+exit=0
+### dry-run не исполняет и не пишет журнал
+$ test -f /tmp/ue05/p5/install-args.log
+exit=1
+$ test -f /tmp/ue05/c5/.agents/upgrade/journal.json
+exit=1
+### прогон до цели и повтор: no-op
+$ cd /tmp/ue05/p5 && /tmp/ue05/upgrade apply --consumer /tmp/ue05/c5
+бриф:
+init: исполни скилл init в вызывающей сессии и продолжи прогон.
+1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin,
+spawn_batch_end и roles_check. Нет хотя бы одного — стоп с названной
+причиной «плагин dsh-ontoship не установлен в профиль <профиль>»; бандл
+плагина лежит в чекауте продюсера: plugins/dsh-ontoship.
+2) Покрытие ролей: вызови roles_check. Пробел покрытия или отказ
+ROLES_GAPS — стоп с названной причиной «непокрытые роли: <роли>,
+профиль <профиль>, раскладка <раскладка>».
+3) init: блок ontoship в AGENTS.md, пять строк .gitignore,
+issues/README.md.
+4) Поле layout печати .agents/ontoship.json — активная раскладка из
+roles_check.
+Затем: upgrade apply --resume.
+exit=4
+$ cd /tmp/ue05/p5 && /tmp/ue05/upgrade apply --consumer /tmp/ue05/c5 --resume
+готово: v1.0.0
+exit=0
+$ cd /tmp/ue05/p5 && /tmp/ue05/upgrade apply --consumer /tmp/ue05/c5
+no-op: потребитель уже на v1.0.0
+exit=0
+$ git -C /tmp/ue05/c5 rev-parse HEAD
+b2858f6dfafb66379439914d0a409f0eb3068c5f
+HEAD до повтора: b2858f6dfafb66379439914d0a409f0eb3068c5f
+$ wc -l /tmp/ue05/p5/install-args.log
+1 /tmp/ue05/p5/install-args.log

@@ -72,7 +72,7 @@ func TestStatusNamesUnfinishedRun(t *testing.T) {
 			step("ask", "Продолжить?")),
 	})
 	consumer := buildConsumer(t)
-	if code, _, _ := applyConsumer(t, producer, consumer); code != exitAsk {
+	if code, _, _ := applyWithBriefs(t, producer, consumer); code != exitAsk {
 		t.Fatalf("exit = %d, want ask", code)
 	}
 	code, stdout, stderr := runEngine(t, producer,
@@ -105,7 +105,11 @@ func TestPlanListsStepsInRecordOrderAndSkips(t *testing.T) {
 	if lines[0] != "цель: v1.0.0" {
 		t.Fatalf("plan = %q", stdout)
 	}
-	if !strings.HasPrefix(lines[1], "skip: alpha — предикат не выполнен") {
+	// The delivery steps lead the plan, then the ledger records in order.
+	if !strings.HasPrefix(lines[1], "supply: run ") || !strings.HasPrefix(lines[2], "supply: agent init:") {
+		t.Fatalf("plan misses the delivery steps: %q", stdout)
+	}
+	if !strings.Contains(stdout, "skip: alpha — предикат не выполнен") {
 		t.Fatalf("plan misses the skip line: %q", stdout)
 	}
 	if !strings.Contains(stdout, "beta: run third") {
@@ -237,7 +241,13 @@ func TestMixedStateWithoutStampPlansByPredicates(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(plan.Steps) != 2 || plan.Steps[0].Kind != "skip" {
+	var skipped []planStep
+	for _, step := range plan.Steps {
+		if step.Kind == "skip" {
+			skipped = append(skipped, step)
+		}
+	}
+	if len(skipped) != 2 || skipped[0].Package != "state-file" {
 		t.Fatalf("plan = %#v, want two skips", plan.Steps)
 	}
 	status, err := buildStatus(producer, consumer)

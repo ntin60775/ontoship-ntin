@@ -1,0 +1,53 @@
+### К5.2: init идёт шагом agent; бриф называет проверки и код выхода 4
+$ cd /tmp/ue05/p2 && /tmp/ue05/upgrade apply --consumer /tmp/ue05/c2
+бриф:
+init: исполни скилл init в вызывающей сессии и продолжи прогон.
+1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin,
+spawn_batch_end и roles_check. Нет хотя бы одного — стоп с названной
+причиной «плагин dsh-ontoship не установлен в профиль <профиль>»; бандл
+плагина лежит в чекауте продюсера: plugins/dsh-ontoship.
+2) Покрытие ролей: вызови roles_check. Пробел покрытия или отказ
+ROLES_GAPS — стоп с названной причиной «непокрытые роли: <роли>,
+профиль <профиль>, раскладка <раскладка>».
+3) init: блок ontoship в AGENTS.md, пять строк .gitignore,
+issues/README.md.
+4) Поле layout печати .agents/ontoship.json — активная раскладка из
+roles_check.
+Затем: upgrade apply --resume.
+exit=4
+### тот же бриф машине: --json, пауза на пакете supply, шаг 2
+$ cd /tmp/ue05/p2b && /tmp/ue05/upgrade apply --consumer /tmp/ue05/c2b --json
+{
+  "result": "brief",
+  "target": "v1.0.0",
+  "executed": [
+    "supply:1"
+  ],
+  "paused": {
+    "kind": "agent",
+    "package": "supply",
+    "index": 2,
+    "text": "init: исполни скилл init в вызывающей сессии и продолжи прогон.\n1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin,\nspawn_batch_end и roles_check. Нет хотя бы одного — стоп с названной\nпричиной «плагин dsh-ontoship не установлен в профиль \u003cпрофиль\u003e»; бандл\nплагина лежит в чекауте продюсера: plugins/dsh-ontoship.\n2) Покрытие ролей: вызови roles_check. Пробел покрытия или отказ\nROLES_GAPS — стоп с названной причиной «непокрытые роли: \u003cроли\u003e,\nпрофиль \u003cпрофиль\u003e, раскладка \u003cраскладка\u003e».\n3) init: блок ontoship в AGENTS.md, пять строк .gitignore,\nissues/README.md.\n4) Поле layout печати .agents/ontoship.json — активная раскладка из\nroles_check.\nЗатем: upgrade apply --resume."
+  },
+  "base0": "d0fe7eccc28c7a487c03268eb415ba2954395670"
+}
+exit=4
+### журнал прогона: шаги поставки впереди шагов пакета
+$ grep -B2 -A2 '"type"' /tmp/ue05/c2/.agents/upgrade/journal.json | head -20
+      "package": "supply",
+      "index": 1,
+      "type": "run",
+      "status": "done"
+    },
+--
+      "package": "supply",
+      "index": 2,
+      "type": "agent",
+      "status": "pending"
+    },
+--
+      "package": "alpha",
+      "index": 1,
+      "type": "run",
+      "status": "pending"
+    }

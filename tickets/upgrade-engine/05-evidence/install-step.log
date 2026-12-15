@@ -1,0 +1,39 @@
+### К5.1: apply исполняет scripts/install.sh шагом run, фикстура несёт ядро
+$ cd /tmp/ue05/p1 && /tmp/ue05/upgrade apply --consumer /tmp/ue05/c1
+бриф:
+init: исполни скилл init в вызывающей сессии и продолжи прогон.
+1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin,
+spawn_batch_end и roles_check. Нет хотя бы одного — стоп с названной
+причиной «плагин dsh-ontoship не установлен в профиль <профиль>»; бандл
+плагина лежит в чекауте продюсера: plugins/dsh-ontoship.
+2) Покрытие ролей: вызови roles_check. Пробел покрытия или отказ
+ROLES_GAPS — стоп с названной причиной «непокрытые роли: <роли>,
+профиль <профиль>, раскладка <раскладка>».
+3) init: блок ontoship в AGENTS.md, пять строк .gitignore,
+issues/README.md.
+4) Поле layout печати .agents/ontoship.json — активная раскладка из
+roles_check.
+Затем: upgrade apply --resume.
+exit=4
+$ cat /tmp/ue05/p1/install-args.log
+/tmp/ue05/c1
+$ ls -l /tmp/ue05/c1/.agents/skills/demo
+итого 4
+-rw-rw-r-- 1 prog7 prog7 7 дек 15 08:05 SKILL.md
+### бриф исполнен вызывающей сессией: --resume закрывает шаг и коммитит поставку
+$ cd /tmp/ue05/p1 && /tmp/ue05/upgrade apply --consumer /tmp/ue05/c1 --resume
+готово: v1.0.0
+exit=0
+$ git -C /tmp/ue05/c1 log --oneline
+b2858f6 upgrade: печать версии v1.0.0
+b4e27eb upgrade: пакет alpha
+a4cdd1d upgrade: поставка ядра и init
+d0fe7ec init
+$ git -C /tmp/ue05/c1 status --porcelain -uall
+?? .agents/upgrade/lock
+### повтор на целевом состоянии — no-op, установщик не зовётся
+$ cd /tmp/ue05/p1 && /tmp/ue05/upgrade apply --consumer /tmp/ue05/c1
+no-op: потребитель уже на v1.0.0
+exit=0
+$ wc -l /tmp/ue05/p1/install-args.log
+1 /tmp/ue05/p1/install-args.log
