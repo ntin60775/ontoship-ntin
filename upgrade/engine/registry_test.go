@@ -141,6 +141,35 @@ func TestApplyNamesTheMissingRegistryGap(t *testing.T) {
 	}
 }
 
+func TestApplyNamesTheUnknownConsumerGap(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+			step("run", `printf 'done\n' >> order.txt`)),
+	})
+	consumer := buildConsumer(t)
+	seedConsumerStamp(t, consumer)
+	writeRegistryFixture(t, producer, filepath.Join(t.TempDir(), "other"))
+
+	code, stdout, stderr := applyWithBriefs(t, producer, consumer)
+	if code != exitOK {
+		t.Fatalf("exit = %d, stderr = %s", code, stderr)
+	}
+	if !strings.Contains(stdout, registryUnknownConsumerGap) {
+		t.Fatalf("stdout = %q, want the named unknown-consumer gap", stdout)
+	}
+	var registry consumerRegistry
+	if err := readJSON(filepath.Join(producer, ".agents", "registry.local.json"), &registry); err != nil {
+		t.Fatal(err)
+	}
+	if len(registry.DeployLog) != 0 {
+		t.Fatalf("act written for an unregistered consumer: %#v", registry.DeployLog)
+	}
+	if registry.Consumers[0].Version != "v0.9.0" {
+		t.Fatalf("unregistered consumer moved: %q", registry.Consumers[0].Version)
+	}
+}
+
 func TestApplyStopsOnUnknownLayoutBeforeCommitAndAct(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{

@@ -19,6 +19,10 @@ const registrySchema = "consumer-registry/1"
 // the registry is the producer's file, started by deliver by the bundle rules.
 const registryMissingGap = "акт upgrade: реестр потребителей не найден — акт не записан"
 
+// registryUnknownConsumerGap names a consumer absent from the producer registry:
+// the engine does not invent a registry entry, so it reports the gap instead.
+const registryUnknownConsumerGap = "акт upgrade: потребитель не найден в реестре — акт не записан"
+
 // consumerRegistry is the subset of consumer-registry/1 the act writer reads
 // and changes. The identity and contract fields are kept so the document is
 // written back whole; acceptance and notes are preserved verbatim.
@@ -78,14 +82,6 @@ func validateUpgradeAct(root, consumer, profile, rolesCheck, layout string) erro
 		}
 		return fmt.Errorf("реестр потребителей: %w", err)
 	}
-	if strings.TrimSpace(profile) == "" || strings.TrimSpace(rolesCheck) == "" {
-		return fmt.Errorf("акт upgrade: не передан профиль или результат roles_check; " +
-			"повтори apply --resume --profile <профиль> --roles-check <результат>")
-	}
-	if strings.TrimSpace(layout) == "" || layout == "unknown" {
-		return fmt.Errorf("акт upgrade: поле layout печати .agents/ontoship.json " +
-			"не заполнено; проставь активную раскладку из roles_check и повтори --resume")
-	}
 	var registry consumerRegistry
 	if err := readJSON(path, &registry); err != nil {
 		return fmt.Errorf("реестр потребителей %s: %w", path, err)
@@ -95,7 +91,15 @@ func validateUpgradeAct(root, consumer, profile, rolesCheck, layout string) erro
 			path, registry.Schema, registrySchema)
 	}
 	if _, err := findConsumer(&registry, consumer); err != nil {
-		return err
+		return nil
+	}
+	if strings.TrimSpace(profile) == "" || strings.TrimSpace(rolesCheck) == "" {
+		return fmt.Errorf("акт upgrade: не передан профиль или результат roles_check; " +
+			"повтори apply --resume --profile <профиль> --roles-check <результат>")
+	}
+	if strings.TrimSpace(layout) == "" || layout == "unknown" {
+		return fmt.Errorf("акт upgrade: поле layout печати .agents/ontoship.json " +
+			"не заполнено; проставь активную раскладку из roles_check и повтори --resume")
 	}
 	return nil
 }
@@ -133,7 +137,7 @@ func writeUpgradeAct(root, consumer, target, profile, rolesCheck, layout, result
 	}
 	index, err := findConsumer(&registry, consumer)
 	if err != nil {
-		return "", err
+		return registryUnknownConsumerGap, nil
 	}
 	name := registry.Consumers[index].Name
 	from := registry.Consumers[index].Version
