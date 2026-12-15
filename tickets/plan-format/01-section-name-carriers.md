@@ -1,0 +1,77 @@
+# 01: «Критерии готовности» на живых носителях
+
+**Спека:** [docs/plans/plan-format.md](../../docs/plans/plan-format.md)
+
+Блокеры: нет.
+
+**Что построить.**
+
+1. Переименовать раздел «Готово» в «Критерии готовности» в живых
+   носителях жанра: канон `docs/decisions/ontoship-core.md`, обе копии
+   онтологии (`docs/ontology.md`, `skills/kb-curate/ontology.md`),
+   `docs/reference/text-style.md`, живые скиллы (`skills/grilling/SKILL.md`,
+   `skills/critic/SKILL.md`, `skills/ship/SKILL.md` и его зеркало
+   `skills/ship/references/method-phases.md`, `skills/to-tickets/SKILL.md`).
+   Формулировка держит смысл: «каждый пункт раздела … закрыт критерием»,
+   меняется только имя раздела. Вместе с текстом правятся вербатим-якоря
+   `tests/test_canon_sync.py`, иначе паритет канона и зеркала краснит.
+
+2. Научить читающие код оба имени: `skills/to-tickets/validate_criteria.py`
+   (поиск секции, пункты, гигиена «Готово»), `skills/to-tickets/assertion_diff.py`
+   (`CONTRACT_HEADS`), `tests/test_traceability.py` (`GOTOVO_HEADING`,
+   `_gotovo_section`), `tests/test_review_roles.py` (`_plan_live_errors`),
+   `tests/test_engine.py` (`_engine_cap`). Узнавание обоих имён — не
+   «fallback ради страховки»: имя проверяемой спеки задаёт Go-валидатор из
+   тикета 02, а старые фикстуры, старый пакет и исключённые спеки
+   остаются в старом имени.
+
+3. Перевести живые секционные локаторы `#готово` на `#критерии-готовности`
+   в `skills/to-tickets/validate_criteria.py`, `skills/to-tickets/assertion_diff.py`,
+   `skills/pack/validate_pack.py`, `skills/pack/run_gates.py` и в живых
+   маркерах тестов (`tests/test_scope.py`, `tests/test_skill_grilling.py`,
+   `tests/test_skill_ship.py`, `tests/test_engine.py`). Заголовки и тела
+   самих спек `docs/plans/` — работа тикета 02; здесь они не трогаются.
+
+4. Не трогать: `upgrade/packages/kb-dry-contract/**`, `upgrade/probe/**`,
+   фикстуры старого жанра (`tests/test_ticket_criteria.py`,
+   `tests/test_traceability.py`, `tests/test_review_roles.py`,
+   `tests/test_upgrade_kb_dry_contract.py`), deprecated
+   `docs/ops/migration-dry-contract.md` и три исключённые спеки
+   (`entry-and-continuity`, `core-team-boundaries`, `review-slices`).
+   `Г-ID` и якоря `#Г<n>` не меняются нигде.
+
+**Новые пробы** (красные на базовом коммите, зелёные после среза):
+`tests/test_ticket_criteria.py::test_criteria_validator_accepts_both_section_names`,
+фикстура нового заголовка в `test_traceability.py::test_spec_markers_use_gotovo_id`,
+`tests/test_review_roles.py::test_live_sections_are_read_under_both_names`,
+`tests/test_engine.py::test_engine_cap_reads_both_section_names`.
+
+**Демо-путь.** На базовом коммите четыре новые пробы красные: валидатор
+критериев не находит пунктов под новым заголовком, трассировка не
+извлекает Г-ID, скан живых секций теряет раздел, предел движка не
+читается. После среза: пробы зелёные, `carriers.log` показывает новое имя
+в каноне, обеих онтологиях, text-style и скиллах при нуле «## Готово» в
+них и старом имени у трёх исключённых спек и фикстур; `locators.log`
+показывает переведённые живые `#готово` и сохранённые в старом пакете,
+снимке `upgrade/probe`, deprecated runbook и исключённых спеках; полный
+`pytest` зелёный.
+
+## Демо-путь
+
+Красная база — четыре новые пробы на дереве без правки. Зелёный срез —
+эти же пробы плюс два лога наблюдений (`carriers.log`, `locators.log`) и
+полный `pytest`; показывается переименованный раздел в каноне и скиллах и
+нетронутое старое имя в старом пакете, снимке потребителя и исключённых
+спеках.
+
+## Критерии приёмки
+
+| ID | проверяет | артефакт | проверка | ожидание |
+|---|---|---|---|---|
+| К1.1 | Г1 | `tickets/plan-format/01-evidence/carriers.log` | `probe tickets/plan-format/01-evidence/carriers.log` | канон, `docs/ontology.md`, `skills/kb-curate/ontology.md`, `docs/reference/text-style.md` и живые скиллы несут «Критерии готовности»; `grep -c "## Готово"` по ним — 0, у трёх исключённых спек и фикстур старое имя на месте |
+| К1.2 | Г1 | `tickets/plan-format/01-evidence/parsers.log` | `pytest tests/test_ticket_criteria.py::test_criteria_validator_accepts_both_section_names` | спека с заголовком «Критерии готовности» разбирается валидатором критериев и не даёт нарушения «нет пунктов Готово с ID Г<n>»; на базовом коммите проба красная |
+| К1.3 | Г1 | `tickets/plan-format/01-evidence/traceability.log` | `pytest tests/test_traceability.py::test_spec_markers_use_gotovo_id` | Г-ID извлекаются под обоими заголовками; пункт без ID и дубль ID по-прежнему краснят |
+| К1.4 | Г1 | `tickets/plan-format/01-evidence/review-roles.log` | `pytest tests/test_review_roles.py::test_live_sections_are_read_under_both_names` | скан живых секций читает раздел под обоими именами и даёт тот же вердикт; на базовом коммите проба красная |
+| К1.5 | Г1 | `tickets/plan-format/01-evidence/engine-cap.log` | `pytest tests/test_engine.py::test_engine_cap_reads_both_section_names` | предел движка читается из пункта Г4 под обоими заголовками, число то же; на базовом коммите проба красная |
+| К1.6 | Г1 | `tickets/plan-format/01-evidence/locators.log` | `probe tickets/plan-format/01-evidence/locators.log` | живые `#готово` в скиллах и живых маркерах тестов переведены на `#критерии-готовности`; в `kb-dry-contract`, `upgrade/probe`, deprecated runbook и трёх исключённых спеках `#готово` остались |
+| К1.7 | Г1 | `tickets/plan-format/01-evidence/anchors.log` | `pytest tests/test_canon_sync.py::test_anchor_in_every_carrier` | якорные наборы канона и зеркала обновлены вместе с текстом носителей, паритет зелёный, якорь `Г-ID` не тронут |
