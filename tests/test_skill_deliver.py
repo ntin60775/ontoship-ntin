@@ -138,7 +138,8 @@ STATE_MAP_FORBIDDEN = ("continue.md", "legacy-archive/continue",
 # The act contract («Контракт акта», triage G-6/G-7): every field rule.
 CONTRACT_NEEDLES = (
     "`action` = `rollout` (свежая поставка); обновление пишет акт",
-    "`actor` = сессия deliver",
+    "`actor` = сессия deliver (акт rollout)",
+    "`actor` = `upgrade`",
     "тег link-дерева, иначе `git describe`",
     "для copy — версия фактически поставленного снимка",
     "чекаут не резолвится — `unknown` с названным пробелом",
@@ -339,6 +340,13 @@ def test_deliver_update_calls_engine():
         "Акт rollout пишется только для свежей раскатки",
     ):
         assert needle in flat, f"rollout path lost {needle!r}"
+
+    # Fresh rollout stays on the rollout path: it does not call the engine.
+    _, _, rollout_tail = flat.partition("7. **Раскатка: установка.**")
+    assert rollout_tail, "rollout section is missing"
+    rollout = rollout_tail.split("## Контракт акта", 1)[0]
+    for command in ("upgrade apply", "upgrade status", "upgrade plan"):
+        assert command not in rollout, f"rollout calls the engine: {command!r}"
 
     # Retired update action is gone; package steps are not repeated.
     for phrase in UPDATE_ACTION_FORBIDDEN:

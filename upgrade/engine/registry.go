@@ -15,6 +15,10 @@ import (
 // bundle's, action is a free string (decision 13, Г8).
 const registrySchema = "consumer-registry/1"
 
+// registryMissingGap names the absent registry carrier without creating one:
+// the registry is the producer's file, started by deliver by the bundle rules.
+const registryMissingGap = "акт upgrade: реестр потребителей не найден — акт не записан"
+
 // consumerRegistry is the subset of consumer-registry/1 the act writer reads
 // and changes. The identity and contract fields are kept so the document is
 // written back whole; acceptance and notes are preserved verbatim.
@@ -63,11 +67,10 @@ func registryPath(root string) string {
 	return filepath.Join(root, ".agents", "registry.local.json")
 }
 
-// writeUpgradeAct records the successful engine update in the producer's
-// consumer registry under flock, atomically. The registry is the producer's
-// file; the engine reads it, updates the consumer and appends one act. A
-// missing registry is a named gap, not a fallback carrier: no file is created.
-func writeUpgradeAct(root, consumer, target, profile, rolesCheck, layout string) error {
+// validateUpgradeAct checks the successful act before the run writes the
+// stamp and commits: missing facts or an unfilled layout must stop the run
+// while the journal is still open, not after the update is committed.
+func validateUpgradeAct(root, consumer, profile, rolesCheck, layout string) error {
 	path := registryPath(root)
 	if _, err := os.Stat(path); err != nil {
 		if errors.Is(err, os.ErrNotExist) {
@@ -79,11 +82,10 @@ func writeUpgradeAct(root, consumer, target, profile, rolesCheck, layout string)
 		return fmt.Errorf("акт upgrade: не передан профиль или результат roles_check; " +
 			"повтори apply --resume --profile <профиль> --roles-check <результат>")
 	}
-	lock, err := lockRegistry(path)
-	if err != nil {
-		return err
+	if strings.TrimSpace(layout) == "" || layout == "unknown" {
+		return fmt.Errorf("акт upgrade: поле layout печати .agents/ontoship.json " +
+			"не заполнено; проставь активную раскладку из roles_check и повтори --resume")
 	}
-	defer unlockRegistry(lock)
 	var registry consumerRegistry
 	if err := readJSON(path, &registry); err != nil {
 		return fmt.Errorf("реестр потребителей %s: %w", path, err)
@@ -92,28 +94,64 @@ func writeUpgradeAct(root, consumer, target, profile, rolesCheck, layout string)
 		return fmt.Errorf("реестр потребителей %s: схема %q, ожидалась %s",
 			path, registry.Schema, registrySchema)
 	}
-	index := -1
-	for i := range registry.Consumers {
-		if sameConsumerPath(registry.Consumers[i].Path, consumer) {
-			index = i
-			break
+	if _, err := findConsumer(&registry, consumer); err != nil {
+		return err
+	}
+	return nil
+}
+
+// writeUpgradeAct records the engine update in the producer's consumer
+// registry under flock, atomically. The registry is the producer's file; the
+// engine reads it, updates the consumer on success and appends one act. A
+// missing registry is a named gap, not a fallback carrier: no file is created.
+// Result "failed" records a refused ask without moving the consumer version.
+func writeUpgradeAct(root, consumer, target, profile, rolesCheck, layout, result string) (string, error) {
+	path := registryPath(root)
+	if _, err := os.Stat(path); err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return registryMissingGap, nil
+		}
+		return "", fmt.Errorf("реестр потребителей: %w", err)
+	}
+	if result == "ok" {
+		if err := validateUpgradeAct(root, consumer, profile, rolesCheck, layout); err != nil {
+			return "", err
 		}
 	}
-	if index < 0 {
-		return fmt.Errorf("реестр потребителей %s: потребитель %s не найден", path, consumer)
+	lock, err := lockRegistry(path)
+	if err != nil {
+		return "", err
+	}
+	defer unlockRegistry(lock)
+	var registry consumerRegistry
+	if err := readJSON(path, &registry); err != nil {
+		return "", fmt.Errorf("реестр потребителей %s: %w", path, err)
+	}
+	if registry.Schema != registrySchema {
+		return "", fmt.Errorf("реестр потребителей %s: схема %q, ожидалась %s",
+			path, registry.Schema, registrySchema)
+	}
+	index, err := findConsumer(&registry, consumer)
+	if err != nil {
+		return "", err
 	}
 	name := registry.Consumers[index].Name
 	from := registry.Consumers[index].Version
 	now := time.Now().Format(time.RFC3339)
-	facts := fmt.Sprintf("профиль %s, раскладка %s, roles_check: %s", profile, layout, rolesCheck)
-	registry.UpdatedAt = now
-	registry.Consumers[index].Version = target
-	registry.Consumers[index].State = "active"
-	registry.Consumers[index].Note = appendNote(registry.Consumers[index].Note,
-		"Обновление движком upgrade: "+facts+".")
-	// A repeated resume after a successful act must not duplicate the act.
-	if len(registry.DeployLog) == 0 || !sameUpgradeAct(registry.DeployLog[len(registry.DeployLog)-1],
-		name, target) {
+	facts := fmt.Sprintf("профиль %s, раскладка %s, roles_check: %s",
+		valueOr(profile, "не передан"), valueOr(layout, "не передана"), valueOr(rolesCheck, "не передан"))
+	if result == "ok" {
+		// A repeated resume after a successful act must not duplicate the act
+		// or the note. The consumer version is already the target only when the
+		// previous act was written but the run commit did not finish.
+		if from == target && hasUpgradeAct(registry.DeployLog, name, target) {
+			return "", nil
+		}
+		registry.UpdatedAt = now
+		registry.Consumers[index].Version = target
+		registry.Consumers[index].State = "active"
+		registry.Consumers[index].Note = appendNote(registry.Consumers[index].Note,
+			"Обновление движком upgrade: "+facts+".")
 		registry.DeployLog = append(registry.DeployLog, registryAct{
 			At:       now,
 			Actor:    "upgrade",
@@ -129,11 +167,32 @@ func writeUpgradeAct(root, consumer, target, profile, rolesCheck, layout string)
 				Note:  fmt.Sprintf("Свежая сессия %s после %s: %s.", name, target, facts),
 			}},
 		})
+	} else {
+		registry.UpdatedAt = now
+		registry.DeployLog = append(registry.DeployLog, registryAct{
+			At:       now,
+			Actor:    "upgrade",
+			Action:   "upgrade",
+			Consumer: name,
+			From:     from,
+			To:       target,
+			Result:   result,
+		})
 	}
 	if err := writeJSON(path, registry); err != nil {
-		return fmt.Errorf("реестр потребителей %s: %w", path, err)
+		return "", fmt.Errorf("реестр потребителей %s: %w", path, err)
 	}
-	return nil
+	return "", nil
+}
+
+// findConsumer returns the index of the consumer entry by its path.
+func findConsumer(registry *consumerRegistry, consumer string) (int, error) {
+	for i := range registry.Consumers {
+		if sameConsumerPath(registry.Consumers[i].Path, consumer) {
+			return i, nil
+		}
+	}
+	return -1, fmt.Errorf("потребитель %s не найден в реестре потребителей", consumer)
 }
 
 // sameConsumerPath compares a registry path with the resolved consumer path.
@@ -152,9 +211,16 @@ func sameConsumerPath(registered, consumer string) bool {
 	return filepath.Clean(left) == filepath.Clean(right)
 }
 
-// sameUpgradeAct reports whether the last act already records this update.
-func sameUpgradeAct(act registryAct, consumer, target string) bool {
-	return act.Action == "upgrade" && act.Consumer == consumer && act.To == target
+// hasUpgradeAct reports whether the history already records this successful
+// update; a newer failed act does not hide it.
+func hasUpgradeAct(acts []registryAct, consumer, target string) bool {
+	for _, act := range acts {
+		if act.Action == "upgrade" && act.Consumer == consumer &&
+			act.To == target && act.Result == "ok" {
+			return true
+		}
+	}
+	return false
 }
 
 // appendNote keeps the previous note (history of acts in the registry) and
@@ -165,6 +231,14 @@ func appendNote(note, sentence string) string {
 		return sentence
 	}
 	return note + " " + sentence
+}
+
+// valueOr names an absent fact instead of hiding it as an empty string.
+func valueOr(value, missing string) string {
+	if strings.TrimSpace(value) == "" {
+		return missing
+	}
+	return value
 }
 
 // lockRegistry takes the registry lock with the bundle's 10s wait. The lock

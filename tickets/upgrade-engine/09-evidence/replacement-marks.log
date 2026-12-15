@@ -1,7 +1,7 @@
 ### пометки «Заменено.» в четырёх закрытых спеках
 docs/plans/deliver.md:16:> **Заменено.** Действие акта `update`, шаг обновления и запрет
-docs/plans/dry-contract.md:32:> **Заменено.** Фрагмент Г8 «deliver не трогается» и рамка «правка
-docs/plans/dry-contract.md:176:- Пометки вытеснения («Заменено»/Supersedes/status archived) сохраняются;
-docs/plans/continue-removal.md:16:> **Заменено.** Носитель Г6–Г7 — шаг 8 протокола `deliver` — заменён:
+docs/plans/dry-contract.md:32:> **Заменено.** Решение 6, фрагмент Г8 «deliver не трогается» и рамка
+docs/plans/dry-contract.md:177:- Пометки вытеснения («Заменено»/Supersedes/status archived) сохраняются;
+docs/plans/continue-removal.md:16:> **Заменено.** Носитель Г6–Г7 — шаги протокола `deliver` — заменён:
 docs/plans/delegation-presets.md:15:> **Заменено.** Г11 «Регламент переноса» заменён: перенос ведёт пакет
 docs/plans/delegation-presets.md:206:  и `config.toml`. В каждой закрытой спеке — строка «Заменено.»,

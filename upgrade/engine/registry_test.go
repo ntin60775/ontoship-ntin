@@ -1,10 +1,12 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 )
 
@@ -36,8 +38,13 @@ func writeRegistryFixture(t *testing.T, producer, consumer string) {
 
 func seedConsumerStamp(t *testing.T, consumer string) {
 	t.Helper()
+	seedConsumerStampWithLayout(t, consumer, "crisis")
+}
+
+func seedConsumerStampWithLayout(t *testing.T, consumer, layout string) {
+	t.Helper()
 	stamp := validStamp("v0.9.0")
-	stamp.Layout = "crisis"
+	stamp.Layout = layout
 	if err := writeStamp(consumer, stamp); err != nil {
 		t.Fatal(err)
 	}
@@ -116,6 +123,112 @@ func TestApplyWritesUpgradeActWithLayoutAndRolesCheck(t *testing.T) {
 	if len(registry.DeployLog) != 1 {
 		t.Fatalf("repeat appended acts: %d", len(registry.DeployLog))
 	}
+}
+
+func TestApplyNamesTheMissingRegistryGap(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+			step("run", `printf 'done\n' >> order.txt`)),
+	})
+	consumer := buildConsumer(t)
+	code, stdout, stderr := applyWithBriefs(t, producer, consumer)
+	if code != exitOK {
+		t.Fatalf("exit = %d, stderr = %s", code, stderr)
+	}
+	if !strings.Contains(stdout, registryMissingGap) {
+		t.Fatalf("stdout = %q, want the named registry gap", stdout)
+	}
+}
+
+func TestApplyStopsOnUnknownLayoutBeforeCommitAndAct(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+			step("run", `printf 'done\n' >> order.txt`)),
+	})
+	consumer := buildConsumer(t)
+	seedConsumerStampWithLayout(t, consumer, "unknown")
+	writeRegistryFixture(t, producer, consumer)
+
+	code, _, stderr := applyWithBriefs(t, producer, consumer,
+		"--profile", "web", "--roles-check", "gaps: none")
+	if code != exitStop {
+		t.Fatalf("exit = %d, want stop; stderr = %s", code, stderr)
+	}
+	if !strings.Contains(stderr, "layout") {
+		t.Fatalf("stderr = %q, want a named layout reason", stderr)
+	}
+	journal, err := readJournal(consumer)
+	if err != nil || journal == nil || journal.Finished {
+		t.Fatalf("journal = %#v, err = %v; the run must stay unfinished", journal, err)
+	}
+	var registry consumerRegistry
+	if err := readJSON(filepath.Join(producer, ".agents", "registry.local.json"), &registry); err != nil {
+		t.Fatal(err)
+	}
+	if len(registry.DeployLog) != 0 {
+		t.Fatalf("act written with an unknown layout: %#v", registry.DeployLog)
+	}
+}
+
+func TestAskRefusalWritesFailedAct(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+			step("ask", "Удалить дрейф?")),
+	})
+	consumer := buildConsumer(t)
+	seedConsumerStamp(t, consumer)
+	writeRegistryFixture(t, producer, consumer)
+
+	code, _, _ := applyWithBriefs(t, producer, consumer,
+		"--profile", "web", "--roles-check", "gaps: none")
+	if code != exitAsk {
+		t.Fatalf("exit = %d, want ask", code)
+	}
+	code, _, stderr := applyConsumer(t, producer, consumer, "--resume",
+		"--answer", "нет", "--profile", "web", "--roles-check", "gaps: none")
+	if code != exitStop {
+		t.Fatalf("refusal exit = %d, want stop; stderr = %s", code, stderr)
+	}
+	var registry consumerRegistry
+	if err := readJSON(filepath.Join(producer, ".agents", "registry.local.json"), &registry); err != nil {
+		t.Fatal(err)
+	}
+	if len(registry.DeployLog) != 1 || registry.DeployLog[0].Result != "failed" ||
+		registry.DeployLog[0].Action != "upgrade" {
+		t.Fatalf("deploy_log = %#v, want one failed upgrade act", registry.DeployLog)
+	}
+	if registry.Consumers[0].Version != "v0.9.0" {
+		t.Fatalf("refusal moved the consumer version: %q", registry.Consumers[0].Version)
+	}
+}
+
+func TestRegistryLockHoldsExclusiveFlock(t *testing.T) {
+	path := filepath.Join(t.TempDir(), ".agents", "registry.local.json")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	lock, err := lockRegistry(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	other, err := os.OpenFile(path+".lock", os.O_RDWR, 0o644)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer other.Close()
+	if err := syscall.Flock(int(other.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err == nil {
+		t.Fatal("the registry lock is not exclusive")
+	} else if !errors.Is(err, syscall.EWOULDBLOCK) {
+		t.Fatalf("second flock = %v, want EWOULDBLOCK", err)
+	}
+	unlockRegistry(lock)
+	if err := syscall.Flock(int(other.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+		t.Fatalf("the registry lock stayed held after unlock: %v", err)
+	}
+	syscall.Flock(int(other.Fd()), syscall.LOCK_UN)
 }
 
 func TestApplyStopsWithoutActFactsAndKeepsTheRunUnfinished(t *testing.T) {

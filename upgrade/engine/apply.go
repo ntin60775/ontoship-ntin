@@ -34,6 +34,7 @@ type applyReport struct {
 	Paused   *Pause          `json:"paused,omitempty"`
 	Skipped  []statusPackage `json:"skipped,omitempty"`
 	Base0    string          `json:"base0,omitempty"`
+	Note     string          `json:"note,omitempty"`
 }
 
 // applyRun executes a fresh run or continues an unfinished one.
@@ -177,7 +178,21 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 					if err := writeJournal(consumer, journal); err != nil {
 						return stop(stderr, err.Error())
 					}
-					return stop(stderr, "ask отклонён оператором: "+step.Step.Payload)
+					layout := "unknown"
+					if stamp, err := readStamp(consumer); err == nil && stamp != nil {
+						layout = stamp.Layout
+					}
+					note, err := writeUpgradeAct(root, consumer, target,
+						opts.profile, opts.rolesCheck, layout, "failed")
+					if err != nil {
+						return stop(stderr, "ask отклонён оператором: "+
+							step.Step.Payload+"; акт не записан: "+err.Error())
+					}
+					message := "ask отклонён оператором: " + step.Step.Payload
+					if note != "" {
+						message += "; " + note
+					}
+					return stop(stderr, message)
 				}
 				state.Answer = opts.answer
 			}
@@ -260,7 +275,7 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 	if stamp != nil {
 		layout = stamp.Layout
 	}
-	if err := writeUpgradeAct(root, consumer, target, opts.profile, opts.rolesCheck, layout); err != nil {
+	if err := validateUpgradeAct(root, consumer, opts.profile, opts.rolesCheck, layout); err != nil {
 		return stop(stderr, err.Error())
 	}
 	applied := []string{}
@@ -281,8 +296,17 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 		[]string{".agents/ontoship.json", ".agents/upgrade/journal.json"}); err != nil {
 		return stop(stderr, err.Error())
 	}
-	if err := emitApply(stdout, opts.json, report,
-		fmt.Sprintf("готово: %s\n", target)); err != nil {
+	note, err := writeUpgradeAct(root, consumer, target,
+		opts.profile, opts.rolesCheck, layout, "ok")
+	if err != nil {
+		return stop(stderr, err.Error())
+	}
+	report.Note = note
+	message := fmt.Sprintf("готово: %s\n", target)
+	if note != "" {
+		message += note + "\n"
+	}
+	if err := emitApply(stdout, opts.json, report, message); err != nil {
 		return stop(stderr, err.Error())
 	}
 	return exitOK

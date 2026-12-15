@@ -1,4 +1,5 @@
-### красная база тикета (1811bd0): новый контракт deliver проверяется на дереве базы
+### красная база тикета (1811bd0): в дерево базы подложены только новые тесты —
+### tests/test_skill_deliver.py и upgrade/engine/registry_test.go; реализация и скилл не подкладывались
 $ python3 -m pytest tests/test_skill_deliver.py::test_deliver_update_calls_engine -q
 F                                                                        [100%]
 =================================== FAILURES ===================================
@@ -12,13 +13,24 @@ _______________________ test_deliver_update_calls_engine _______________________
 >       assert _contract_errors(text) == []
 E       assert ["protocol: m...код 4)'", ...] == []
 E         
-E         Left contains 19 more items, first extra item: "protocol: missing 'Дерево решает: `.agents/skills` есть — обновление'"
+E         Left contains 21 more items, first extra item: "protocol: missing 'Дерево решает: `.agents/skills` есть — обновление'"
 E         Use -v to get more diff
 
-tests/test_skill_deliver.py:318: AssertionError
+tests/test_skill_deliver.py:319: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_skill_deliver.py::test_deliver_update_calls_engine - assert...
 1 failed in 0.04s
 exit=1
-### движок базы акта не пишет: писателя нет
-registry.go в базе отсутствует
+### движок базы акта не пишет: новый Go-тест на базе не собирается, писателя нет
+$ cd upgrade/engine && go test -run TestApplyWritesUpgradeActWithLayoutAndRolesCheck ./...
+# ontoship/upgrade/engine [ontoship/upgrade/engine.test]
+./registry_test.go:74:15: undefined: consumerRegistry
+./registry_test.go:139:31: undefined: registryMissingGap
+./registry_test.go:166:15: undefined: consumerRegistry
+./registry_test.go:195:15: undefined: consumerRegistry
+./registry_test.go:213:15: undefined: lockRegistry
+./registry_test.go:227:2: undefined: unlockRegistry
+./registry_test.go:256:15: undefined: consumerRegistry
+FAIL	ontoship/upgrade/engine [build failed]
+FAIL
+exit=1
