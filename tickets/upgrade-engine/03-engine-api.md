@@ -45,3 +45,5 @@
   путь `.agents/upgrade/lock` исключён из проверки дерева; тесты
   `TestApplyRunsStepsInLedgerOrder` и `TestApplyDryRunNamesStepsWithoutExecuting`
   держат дерево чистым после прогона.
+
+Статус: влит 2026-12-15.
