@@ -8,10 +8,10 @@ E
 E         Left contains 6 more items, first extra item: "grilling: 'одно предложение' is back"
 E         Use -v to get more diff
 
-tests/test_ask_form_sync.py:360: AssertionError
+tests/test_ask_form_sync.py:362: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_ask_form_sync.py::test_old_limits_gone_and_core_anchors_kept
-1 failed in 0.03s
+1 failed in 0.02s
 
 Мутации в тесте: вставка старого лимита в grilling, to-tickets и ship
 краснит; удаление фразы сути в grilling краснит.

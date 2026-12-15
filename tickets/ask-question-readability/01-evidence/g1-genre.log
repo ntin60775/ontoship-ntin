@@ -8,7 +8,7 @@ E
 E         Left contains one more item: "section '## Жанр ask-вопроса' is missing"
 E         Use -v to get more diff
 
-tests/test_ask_form_sync.py:269: AssertionError
+tests/test_ask_form_sync.py:271: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_ask_form_sync.py::test_genre_section_and_old_limits - asser...
 1 failed in 0.03s

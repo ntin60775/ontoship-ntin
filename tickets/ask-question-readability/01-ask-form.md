@@ -1,6 +1,7 @@
 # 01 — форма ask-вопроса во всех носителях, проверки и живая проба
 
 Блокеры: нет.
+Статус: влит 15.12.2026.
 
 **Спека:** [docs/plans/ask-question-readability.md](../../docs/plans/ask-question-readability.md)
 
@@ -46,3 +47,10 @@ tests/test_canon_sync.py tests/test_bundle_references.py -q` зелёный;
 ask-вопроса (приёмка среза, снятие устаревших правил, сверка понимания),
 вопросов при этом четыре; в тикете «трёх» исправлено на «четырёх».
 Остальные критерии без расхождений ожидания и факта.
+
+## Ревью-панель
+
+Панель: reviewer-spec → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-tests → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-code → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-kb → q38 (qwen-token-plan/qwen3.8-flash), xhigh.
+
+P1/P2 закрыты правками этого прохода; P3 вне носителей тикета — ишью 22;
+остальные P3 исправлены в этом проходе.
