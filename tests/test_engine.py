@@ -45,22 +45,30 @@ def test_cmd_lint_is_short_and_orchestrates_helpers(gm):
 ENGINE_CAP_RE = re.compile(r"≤ ~(\d+) строк")
 GOTOVO_ITEM_RE = re.compile(r"^- \*\*Г(\d+)(?: — |\.\*\* )(.*?)(?=^- \*\*Г\d+|\Z)",
                             re.MULTILINE | re.DOTALL)
+GOTOVO_SECTION_RE = re.compile(
+    r"^## (?:Критерии готовности|Готово)\n(.*?)(?=^## |\Z)",
+    re.MULTILINE | re.DOTALL)
 
 
-def _engine_cap() -> int:
-    """The measured cap from its carrier: core-kb.md «Готово» Г4.
+def _engine_cap(text: str | None = None) -> int:
+    """The measured cap from its carrier: core-kb.md «Критерии готовности» Г4.
 
     Independent source: the number is read from the Г4 item of the durable plan
     (not the first `≤ ~N строк` anywhere in the file), never recomputed from
-    the engine file itself.
+    the engine file itself. The carrier's section is read under either its
+    current or the former name «Готово».
     """
-    text = (REPO / "docs" / "plans" / "core-kb.md").read_text("utf-8")
-    section = text.split("## Готово", 1)[1].split("\n## ", 1)[0]
+    if text is None:
+        text = (REPO / "docs" / "plans" / "core-kb.md").read_text("utf-8")
+    section_match = GOTOVO_SECTION_RE.search(text)
+    assert section_match, "core-kb.md has no criteria readiness section"
+    section = section_match.group(1)
     item = next((match for match in GOTOVO_ITEM_RE.finditer(section)
                  if match.group(1) == "4"), None)
-    assert item, "core-kb.md «Готово» has no item Г4"
+    assert item, "core-kb.md «Критерии готовности» has no item Г4"
     match = ENGINE_CAP_RE.search(item.group(2))
-    assert match, "core-kb.md «Готово» Г4 does not name the engine length cap"
+    assert match, ("core-kb.md «Критерии готовности» Г4 does not name "
+                   "the engine length cap")
     return int(match.group(1))
 
 
@@ -73,6 +81,16 @@ def test_engine_length_stays_within_the_measured_cap(gm):
     """spec: docs/plans/kb-scope.md#Г8 — the engine file stays within the
     measured cap of core-kb.md «Готово» Г4 (kb-scope decision 14)."""
     assert _length_errors(ENGINE.read_text("utf-8"), _engine_cap()) == []
+
+
+def test_engine_cap_reads_both_section_names():
+    """spec: docs/plans/plan-format.md#Г1 — Г1: предел движка читается из
+    пункта Г4 под обоими заголовками спеки — «Критерии готовности» и старым
+    «Готово»."""
+    old = ("## Готово\n\n"
+           "- **Г4 — предел.** Движок укладывается в ≤ ~1300 строк.\n")
+    new = old.replace("## Готово", "## Критерии готовности", 1)
+    assert _engine_cap(old) == _engine_cap(new) == 1300
 
 
 def test_engine_length_check_can_fail(gm):
@@ -220,7 +238,7 @@ def test_stat_json_contract(gm, tmp_path: Path):
         [sys.executable, str(ENGINE), "--root", str(tmp_path), "stat", "--json"],
         capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert before.returncode == 0
-    # ядро (core-kb#готово-2) обещает валидный JSON всегда; поле scope добавлено
+    # ядро (core-kb#критерии-готовности-2) обещает валидный JSON всегда; поле scope добавлено
     # юнитом kb-scope (решение 17) и присутствует даже до первой сборки индекса
     assert json.loads(before.stdout) == {
         "indexed": False, "scope": {"excluded_files": 0, "prefix_count": 0}}

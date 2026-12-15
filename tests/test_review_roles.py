@@ -423,16 +423,29 @@ def _carrier_errors(text: str) -> list[str]:
     return errors
 
 
+def _section_any(text: str, *headings: str) -> str:
+    """Тело первого найденного раздела из перечисленных имён."""
+    for heading in headings:
+        body = _h2_section(text, heading)
+        if body:
+            return body
+    return ""
+
+
 def _plan_live_errors(text: str, name: str) -> list[str]:
     """Violated merged fallback-cleanup contract of one plan spec; empty is sound.
 
-    The route-stop norm is merged into the live sections (Цель, Готово,
-    Ограничения) and no fallback wording survives anywhere in them; the dated
-    addendum beside the decisions table is gone (dry-contract, Г7): the
-    decisions rows themselves carry the merged norm.
+    The route-stop norm is merged into the live sections (Цель, Критерии
+    готовности or the former Готово, Ограничения) and no fallback wording
+    survives anywhere in them; the dated addendum beside the decisions table
+    is gone (dry-contract, Г7): the decisions rows themselves carry the
+    merged norm.
     """
-    live = "\n".join(_h2_section(text, heading)
-                     for heading in ("Цель", "Готово", "Ограничения"))
+    live = "\n".join((
+        _section_any(text, "Цель"),
+        _section_any(text, "Критерии готовности", "Готово"),
+        _section_any(text, "Ограничения"),
+    ))
     lowered = _normalized_lower(live)
     errors: list[str] = []
     if ROUTE_STOP_NORM not in lowered:
@@ -443,6 +456,16 @@ def _plan_live_errors(text: str, name: str) -> list[str]:
     if "снято решением 2026-11-25" in _normalized_lower(text):
         errors.append(f"{name}: the dated addendum is back")
     return errors
+
+
+def test_live_sections_are_read_under_both_names():
+    """spec: docs/plans/plan-format.md#Г1 — Г1: скан живых секций читает
+    раздел под обоими именами — «Критерии готовности» и старого «Готово»."""
+    for heading in ("## Готово", "## Критерии готовности"):
+        text = (f"## Цель\n\nЦель пробы.\n\n{heading}\n\n"
+                f"- {ROUTE_STOP_NORM}.\n\n"
+                "## Ограничения\n\nОграничение пробы.\n")
+        assert _plan_live_errors(text, "fixture.md") == [], heading
 
 
 def test_reference_exists_with_sound_frontmatter():
@@ -538,9 +561,11 @@ def test_fallback_cleanup_is_recorded_and_live_plans_are_clean():
     # addendum all redden.
     path = PLAN_CARRIERS[0]
     text = path.read_text("utf-8")
+    heading = ("## Критерии готовности"
+               if "## Критерии готовности" in text else "## Готово")
     planted = text.replace(
-        "## Готово\n",
-        "## Готово\n\nНедоступная модель заменяется моделью сессии.\n", 1)
+        f"{heading}\n",
+        f"{heading}\n\nНедоступная модель заменяется моделью сессии.\n", 1)
     assert planted != text
     assert any("carries" in error
                for error in _plan_live_errors(planted, path.name))
@@ -553,8 +578,8 @@ def test_fallback_cleanup_is_recorded_and_live_plans_are_clean():
                for error in _plan_live_errors(no_norm, path.name))
 
     returned = text.replace(
-        "## Готово\n",
-        "Снято решением 2026-11-25: подмены маршрута нет.\n\n## Готово\n", 1)
+        f"{heading}\n",
+        f"Снято решением 2026-11-25: подмены маршрута нет.\n\n{heading}\n", 1)
     assert returned != text
     assert any("addendum is back" in error
                for error in _plan_live_errors(returned, path.name))

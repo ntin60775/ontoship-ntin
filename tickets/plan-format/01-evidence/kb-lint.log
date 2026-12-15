@@ -1,0 +1,6 @@
+# KB lint — после правки документов
+$ python3 skills/kb-search/gitmark.py lint --strict
+
+scope: 628 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (82 файлов · —)
+exit=0

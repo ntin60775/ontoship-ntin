@@ -1,0 +1,106 @@
+# К1.6 — живые секционные локаторы #готово
+# База: e0a28bbb97c6096952b12f336b52f9c064eb33a
+
+$ grep -rl "#критерии-готовности" skills tests --include=*.py
+skills/pack/run_gates.py
+skills/pack/validate_pack.py
+skills/to-tickets/assertion_diff.py
+skills/to-tickets/validate_criteria.py
+tests/test_engine.py
+tests/test_install.py
+tests/test_pack_gates.py
+tests/test_role_registry.py
+tests/test_scope.py
+tests/test_skill_critic.py
+tests/test_skill_grilling.py
+tests/test_skill_init.py
+tests/test_skill_onto_doc.py
+tests/test_skill_pack.py
+tests/test_skill_ship.py
+tests/test_skill_testing.py
+tests/test_skill_to_tickets.py
+
+$ grep -rn "#критерии-готовности" skills tests --include=*.py
+skills/pack/run_gates.py:28:invariant: docs/plans/core-kb.md#критерии-готовности — движки метода только stdlib
+skills/pack/validate_pack.py:18:invariant: docs/plans/core-kb.md#критерии-готовности — движки метода только stdlib
+skills/to-tickets/assertion_diff.py:35:invariant: docs/plans/core-kb.md#критерии-готовности — инструменты метода только stdlib
+skills/to-tickets/validate_criteria.py:24:invariant: docs/plans/core-kb.md#критерии-готовности — движки метода только stdlib
+tests/test_engine.py:241:    # ядро (core-kb#критерии-готовности-2) обещает валидный JSON всегда; поле scope добавлено
+tests/test_install.py:1067:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — a drifted copy is never overwritten and no half install happens."""
+tests/test_install.py:1085:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — a detached copy is never replaced by a link, and no half install happens."""
+tests/test_install.py:244:    """invariant: docs/plans/review-loose-ends.md#критерии-готовности — the parity check
+tests/test_install.py:28:invariant: docs/plans/harness-agnostic.md#критерии-готовности — install writes <project>/.agents/skills and clears legacy entries (symlinks removed, real copies archived and removed); symlinked roots pointing elsewhere are never followed; --check is read-only and deletes nothing
+tests/test_install.py:605:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — install removes
+tests/test_install.py:671:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — --pack-установка
+tests/test_install.py:810:    """invariant: docs/plans/install-dry-run.md#критерии-готовности — dry-run не пишет;
+tests/test_install.py:828:    """invariant: docs/plans/install-dry-run.md#критерии-готовности — dry-run не пишет;
+tests/test_pack_gates.py:25:invariant: docs/plans/core-kb.md#критерии-готовности — движки метода только stdlib
+tests/test_pack_gates.py:293:    """invariant: docs/plans/core-kb.md#критерии-готовности — недоверенный текст на
+tests/test_role_registry.py:234:    """invariant: docs/plans/role-registry.md#критерии-готовности-1 — PANEL_ROLES ⊆
+tests/test_scope.py:105:    """invariant: docs/plans/kb-scope.md#критерии-готовности-2 — the corpus does not depend on
+tests/test_scope.py:348:    """invariant: docs/plans/kb-scope.md#критерии-готовности-5 — без путей пар строк нет."""
+tests/test_scope.py:355:    """invariant: docs/plans/kb-scope.md#критерии-готовности-5 — выборка не сужает корпус."""
+tests/test_scope.py:383:    """invariant: docs/plans/kb-scope.md#критерии-готовности-7 — машинный контракт не исчезает."""
+tests/test_scope.py:657:    """invariant: docs/plans/kb-scope.md#критерии-готовности-7 — the package corpus carries
+tests/test_skill_critic.py:1056:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific
+tests/test_skill_critic.py:20:invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no
+tests/test_skill_grilling.py:30:invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
+tests/test_skill_grilling.py:484:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific skill root in skill texts."""
+tests/test_skill_init.py:29:invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness root named
+tests/test_skill_init.py:905:    """invariant: docs/plans/review-loose-ends.md#критерии-готовности — the old review
+tests/test_skill_init.py:962:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности (п. 6) — собственный
+tests/test_skill_onto_doc.py:22:invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
+tests/test_skill_onto_doc.py:833:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific
+tests/test_skill_pack.py:137:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no
+tests/test_skill_pack.py:138:    harness root; invariant: docs/plans/bundle-references.md#критерии-готовности — retired
+tests/test_skill_pack.py:14:invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
+tests/test_skill_pack.py:15:invariant: docs/plans/bundle-references.md#критерии-готовности — guard phrase in every
+tests/test_skill_ship.py:1299:    """invariant: docs/plans/review-output.md#критерии-готовности — вердикт остаётся
+tests/test_skill_ship.py:62:invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
+tests/test_skill_ship.py:898:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific skill root in skill texts."""
+tests/test_skill_testing.py:22:invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
+tests/test_skill_testing.py:292:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific
+tests/test_skill_to_tickets.py:45:invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
+tests/test_skill_to_tickets.py:499:    """invariant: docs/plans/evidence-verification.md#критерии-готовности — losing the artifact requirement or a section fails the contract."""
+tests/test_skill_to_tickets.py:762:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific skill root in skill texts."""
+
+$ grep -rn "#готово" skills tests --include=*.py   # остались старые фикстуры и исключённые спеки
+tests/test_install.py:362:    """invariant: docs/plans/core-team-boundaries.md#готово — «Готово» 1,
+tests/test_install.py:965:    """invariant: docs/plans/core-team-boundaries.md#готово — «Готово» 3,
+tests/test_traceability.py:306:    адрес `#готово`, несуществующий `#Г99` и пункт без ID краснят."""
+tests/test_traceability.py:314:        [("spec", "docs/plans/deliver.md#готово — x")], plan_ids))
+tests/test_traceability.py:321:                  "docs/plans/standards-autoship.md#готово — x")], plan_ids))
+tests/test_upgrade_kb_dry_contract.py:184:    for want in ("пункт «Готово» без Г-ID", "#готово", "## Хроника",
+tests/test_upgrade_kb_dry_contract.py:79:{marker}: docs/plans/unit.md#готово — адрес на секцию
+
+$ grep -rn "#готово" upgrade/probe upgrade/packages/kb-dry-contract   # старый пакет и снимок потребителя
+upgrade/probe/README.md:29:   `spec: docs/plans/legacy-unit.md#готово`; переход переводит адрес на
+upgrade/probe/tree/tests/test_legacy_step.py:6:spec: docs/plans/legacy-unit.md#готово
+
+$ grep -n "Готово" upgrade/packages/kb-dry-contract/apply.sh | head -5   # старый пакет хранит старое имя
+8:#          раздел вне жанра, процессное состояние в «Готово», пункт без
+23:readonly genre_re='^[0-9]+:## (Цель|Готово|Рамки|Ограничения|Контекст|Решения)'
+65:# gotovo печатает раздел «Готово» до следующего `## ` тем же способом:
+69:    /^## Готово[[:space:]]*$/ { inside = 1; print ""; next }
+80:  if ! grep -qE '^## Готово[[:space:]]*$' "$file"; then
+
+$ grep -n "Готово" docs/ops/migration-dry-contract.md | head -5   # deprecated runbook хранит старое имя
+100:  вытесненные (их текст не переписывается); каждый пункт «Готово» —
+129:  процессные состояния в «Готово», разделы вне жанра — ноль по каждой
+
+$ grep -c "^## Готово" docs/plans/entry-and-continuity.md docs/plans/core-team-boundaries.md docs/plans/review-slices.md   # исключённые спеки
+docs/plans/entry-and-continuity.md:1
+docs/plans/core-team-boundaries.md:1
+docs/plans/review-slices.md:1
+
+$ grep -rc "#готово" upgrade/packages/kb-dry-contract/apply.sh docs/ops/migration-dry-contract.md docs/plans/entry-and-continuity.md docs/plans/core-team-boundaries.md docs/plans/review-slices.md   # локатора #готово в них не было
+upgrade/packages/kb-dry-contract/apply.sh:0
+docs/ops/migration-dry-contract.md:0
+docs/plans/entry-and-continuity.md:0
+docs/plans/core-team-boundaries.md:0
+docs/plans/review-slices.md:0
+
+$ grep -n "#готово" docs/plans/kb-scope.md docs/plans/plan-format.md   # тела проверяемых спек — тикет 02
+docs/plans/kb-scope.md:113:   [core-kb.md#готово-4](core-kb.md) «≤ ~1300» меняется на измеренное
+docs/plans/plan-format.md:60:  якорные тесты и живые секционные локаторы `#готово` — переведены на
+docs/plans/plan-format.md:67:  локаторы `#готово` не переводятся. `Г-ID` и `#Г<n>` не меняются.

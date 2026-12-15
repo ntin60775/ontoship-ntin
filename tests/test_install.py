@@ -25,7 +25,7 @@ spec: docs/plans/core-team-boundaries.md#Г1 — «Готово» 1, триаж 
 spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3, триаж G10/S3:
       chain выведен из ядра (SKILLS без chain, skills/chain снят); --check
       находит выведенный бандл по образцу legacy_warnings и не удаляет его
-invariant: docs/plans/harness-agnostic.md#готово — install writes <project>/.agents/skills and clears legacy entries (symlinks removed, real copies archived and removed); symlinked roots pointing elsewhere are never followed; --check is read-only and deletes nothing
+invariant: docs/plans/harness-agnostic.md#критерии-готовности — install writes <project>/.agents/skills and clears legacy entries (symlinks removed, real copies archived and removed); symlinked roots pointing elsewhere are never followed; --check is read-only and deletes nothing
 """
 from __future__ import annotations
 
@@ -241,7 +241,7 @@ def test_bundle_carriers_stay_in_parity_with_the_installer() -> None:
 
 
 def test_parity_can_fail(tmp_path: Path) -> None:
-    """invariant: docs/plans/review-loose-ends.md#готово — the parity check
+    """invariant: docs/plans/review-loose-ends.md#критерии-готовности — the parity check
     catches a dropped index row, a phantom bundle, a cut layout link and a
     deleted index (mutation probes)."""
     assert _parity_errors(REPO) == []
@@ -602,7 +602,7 @@ def test_dry_run_warns_about_broken_pytest_config_without_writing(project: Path)
 def test_install_removes_legacy_symlinks_to_the_producer(
     project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """invariant: docs/plans/harness-agnostic.md#готово — install removes
+    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — install removes
     legacy symlinks pointing into the producer; real directories not named
     after bundles, foreign targets and the producer itself are never
     touched."""
@@ -668,7 +668,7 @@ def test_copy_install_removes_legacy_symlinks(project: Path) -> None:
 
 
 def test_pack_install_does_not_touch_legacy_roots(project: Path) -> None:
-    """invariant: docs/plans/harness-agnostic.md#готово — --pack-установка
+    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — --pack-установка
     legacy-корни не трогает."""
     dsh = project / ".dsh" / "skills"
     dsh.mkdir(parents=True)
@@ -807,7 +807,7 @@ def test_check_names_real_legacy_copies_without_touching_them(
 def test_dry_run_plans_real_legacy_copy_removal_without_writing(
     project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """invariant: docs/plans/install-dry-run.md#готово — dry-run не пишет;
+    """invariant: docs/plans/install-dry-run.md#критерии-готовности — dry-run не пишет;
     план сноса реальной legacy-копии печатается без записи."""
     monkeypatch.setenv("HOME", str(tmp_path))
     legacy = project / ".dsh" / "skills" / "kb-search"
@@ -825,7 +825,7 @@ def test_dry_run_plans_real_legacy_copy_removal_without_writing(
 
 
 def test_dry_run_plans_legacy_removal_without_writing(project: Path) -> None:
-    """invariant: docs/plans/install-dry-run.md#готово — dry-run не пишет;
+    """invariant: docs/plans/install-dry-run.md#критерии-готовности — dry-run не пишет;
     план сноса legacy-симлинков печатается без записи."""
     dsh = project / ".dsh" / "skills"
     dsh.mkdir(parents=True)
@@ -1064,7 +1064,7 @@ def test_second_copy_run_is_idempotent_and_detects_drift(tmp_path: Path) -> None
 
 
 def test_copy_install_refuses_to_overwrite_a_drifted_copy(tmp_path: Path) -> None:
-    """invariant: docs/plans/harness-agnostic.md#готово — a drifted copy is never overwritten and no half install happens."""
+    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — a drifted copy is never overwritten and no half install happens."""
     project = tmp_path / "copied"
     project.mkdir()
     first = run(project, "--copy")
@@ -1082,7 +1082,7 @@ def test_copy_install_refuses_to_overwrite_a_drifted_copy(tmp_path: Path) -> Non
 
 
 def test_install_refuses_to_clobber_a_real_directory(project: Path) -> None:
-    """invariant: docs/plans/harness-agnostic.md#готово — a detached copy is never replaced by a link, and no half install happens."""
+    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — a detached copy is never replaced by a link, and no half install happens."""
     occupied = project / ".agents" / "skills" / "kb-search"
     occupied.mkdir(parents=True)
     sentinel = occupied / "SKILL.md"

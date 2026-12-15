@@ -236,6 +236,15 @@ def test_extract_and_compare_contract(tool, tmp_path):
     assert "потери утверждений: нет" in green.stdout
 
 
+def test_contract_section_reads_both_names(tool):
+    """spec: docs/plans/plan-format.md#Г1 — Г1: assertion-diff узнаёт раздел
+    под обоими именами — «Критерии готовности» и старым «Готово»."""
+    old = tool.extract_units(BEFORE)
+    new = tool.extract_units(
+        BEFORE.replace("## Готово", "## Критерии готовности", 1))
+    assert [unit.text for unit in new] == [unit.text for unit in old]
+
+
 def test_seeded_loss_reddens_and_reformulation_passes(tmp_path):
     """spec: docs/plans/dry-contract.md#Г7 (К5.2) — сеяная негативная проба:
     потеря утверждения краснеет; позитивная: переформулировка без потери
@@ -316,7 +325,8 @@ def _body(text: str) -> str:
 
 
 def _gotovo(body: str) -> str:
-    match = re.search(r"^## Готово\n(.*?)(?=^## )", body, re.MULTILINE | re.DOTALL)
+    match = re.search(r"^## (?:Критерии готовности|Готово)\n(.*?)(?=^## )",
+                      body, re.MULTILINE | re.DOTALL)
     return match.group(1) if match else ""
 
 

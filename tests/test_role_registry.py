@@ -231,7 +231,7 @@ def test_registry_carries_data_with_the_two_tuples() -> None:
 
 
 def test_panel_is_a_subset_of_the_core() -> None:
-    """invariant: docs/plans/role-registry.md#готово-1 — PANEL_ROLES ⊆
+    """invariant: docs/plans/role-registry.md#критерии-готовности-1 — PANEL_ROLES ⊆
     CORE_ROLES: the review panel is a subset of the core, in the registry."""
     core, panel, errors = _registry_internal_errors(REPO)
     assert errors == []

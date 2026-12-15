@@ -102,7 +102,7 @@ def test_one_corpus_number_for_all_commands(tmp_path: Path, gm):
 
 
 def test_fallback_without_git_respects_scope(tmp_path: Path, gm, monkeypatch):
-    """invariant: docs/plans/kb-scope.md#готово-2 — the corpus does not depend on
+    """invariant: docs/plans/kb-scope.md#критерии-готовности-2 — the corpus does not depend on
     git availability."""
     root = _repo(tmp_path)
     _scope(root, {"exclude_prefixes": PREFIXES})
@@ -345,14 +345,14 @@ def test_dir_finding_stays_outside_selection(tmp_path: Path, gm):
 
 
 def test_no_selection_lines_without_paths(tmp_path: Path):
-    """invariant: docs/plans/kb-scope.md#готово-5 — без путей пар строк нет."""
+    """invariant: docs/plans/kb-scope.md#критерии-готовности-5 — без путей пар строк нет."""
     root = _repo_mixed(tmp_path)
     r = _run(root, "lint")
     assert "в выборке" not in r.stdout and "вне выборки" not in r.stdout, r.stdout
 
 
 def test_checked_is_full_corpus_under_selection(tmp_path: Path, gm):
-    """invariant: docs/plans/kb-scope.md#готово-5 — выборка не сужает корпус."""
+    """invariant: docs/plans/kb-scope.md#критерии-готовности-5 — выборка не сужает корпус."""
     root = _repo_mixed(tmp_path)
     full = gm.cmd_lint(root)
     sel = gm.cmd_lint(root, ["docs/keep.md"])
@@ -380,7 +380,7 @@ def test_stat_json_scope_is_zero_without_file(tmp_path: Path):
 
 
 def test_stat_json_scope_present_before_any_index(tmp_path: Path):
-    """invariant: docs/plans/kb-scope.md#готово-7 — машинный контракт не исчезает."""
+    """invariant: docs/plans/kb-scope.md#критерии-готовности-7 — машинный контракт не исчезает."""
     root = _repo_mixed(tmp_path)
     data = json.loads(_run(root, "stat", "--json").stdout)
     assert data["indexed"] is False and "scope" in data, data
@@ -654,7 +654,7 @@ def test_i10_chain_normalizes_forms_once(tmp_path: Path, gm):
 
 
 def test_package_corpus_excludes_the_tracker(gm):
-    """invariant: docs/plans/kb-scope.md#готово-7 — the package corpus carries
+    """invariant: docs/plans/kb-scope.md#критерии-готовности-7 — the package corpus carries
     no tickets/: the fixture reads the repository's real gitmark.scope.json
     (decision 12). Absolute counts stay out: they drift with the tracker.
     """

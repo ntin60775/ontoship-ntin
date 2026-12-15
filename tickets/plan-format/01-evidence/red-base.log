@@ -1,0 +1,91 @@
+=== база: e0a28bbbb97c6096952b12f336b52f9c064eb33a ===
+
+### 1. pytest tests/test_ticket_criteria.py::test_criteria_validator_accepts_both_section_names
+                                    "utf-8")
+            result = _run(_args(unit, "--check"))
+>           assert result.returncode == 0, result.stdout + result.stderr
+E           AssertionError: ✗ форма | спека | нет пунктов «Готово» с ID Г<n>
+E             ✗ сирота | К1.1 | проверяет несуществующий пункт Г1
+E             ✗ сирота | К2.1 | проверяет несуществующий пункт Г2
+E             нарушений: 3
+E             
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['/usr/bin/python3', '/tmp/pf01-red/skills/to-tickets/validate_criteria.py', '--check', '--spec'...1 | проверяет несуществующий пункт Г1\n✗ сирота | К2.1 | проверяет несуществующий пункт Г2\nнарушений: 3\n', stderr='').returncode
+
+tests/test_ticket_criteria.py:428: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_ticket_criteria.py::test_criteria_validator_accepts_both_section_names
+1 failed in 0.19s
+exit=1
+
+### 2. pytest tests/test_traceability.py::test_spec_markers_use_gotovo_id
+        assert any("expected #Г<n>" in error for error in _plan_anchor_errors(
+            [("spec", "docs/plans/deliver.md#Г1 "
+                      "docs/plans/standards-autoship.md#готово — x")], plan_ids))
+        for heading in ("## Готово", "## Критерии готовности"):
+>           assert _plan_id_errors(
+                f"{heading}\n\n- **Г1.** a\n", "fixture.md") == []
+E           AssertionError: assert ['fixture.md:...ово» section'] == []
+E             
+E             Left contains one more item: 'fixture.md: no «Готово» section'
+E             Use -v to get more diff
+
+tests/test_traceability.py:320: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_traceability.py::test_spec_markers_use_gotovo_id - Assertio...
+1 failed in 0.06s
+exit=1
+
+### 3. pytest tests/test_review_roles.py::test_live_sections_are_read_under_both_names
+        for heading in ("## Готово", "## Критерии готовности"):
+            text = (f"## Цель\n\nЦель пробы.\n\n{heading}\n\n"
+                    f"- {ROUTE_STOP_NORM}.\n\n"
+                    "## Ограничения\n\nОграничение пробы.\n")
+>           assert _plan_live_errors(text, "fixture.md") == [], heading
+E           AssertionError: ## Критерии готовности
+E           assert ['fixture.md:...e route stop'] == []
+E             
+E             Left contains one more item: 'fixture.md: the live text lost the route stop'
+E             Use -v to get more diff
+
+tests/test_review_roles.py:455: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_review_roles.py::test_live_sections_are_read_under_both_names
+1 failed in 0.07s
+exit=1
+
+### 4. pytest tests/test_engine.py::test_engine_cap_reads_both_section_names
+    def test_engine_cap_reads_both_section_names():
+        """spec: docs/plans/plan-format.md#Г1 — Г1: предел движка читается из
+        пункта Г4 под обоими заголовками спеки — «Критерии готовности» и старым
+        «Готово»."""
+        old = ("## Готово\n\n"
+               "- **Г4 — предел.** Движок укладывается в ≤ ~1300 строк.\n")
+        new = old.replace("## Готово", "## Критерии готовности", 1)
+>       assert _engine_cap(old) == _engine_cap(new) == 1300
+               ^^^^^^^^^^^^^^^^
+E       TypeError: _engine_cap() takes 0 positional arguments but 1 was given
+
+tests/test_engine.py:85: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_engine.py::test_engine_cap_reads_both_section_names - TypeE...
+1 failed in 0.08s
+exit=1
+
+### 5. pytest tests/test_assertion_diff.py::test_contract_section_reads_both_names
+        под обоими именами — «Критерии готовности» и старым «Готово»."""
+        old = tool.extract_units(BEFORE)
+        new = tool.extract_units(
+            BEFORE.replace("## Готово", "## Критерии готовности", 1))
+>       assert [unit.text for unit in new] == [unit.text for unit in old]
+E       AssertionError: assert ['Проводник о...с оператору.'] == ['Проводник о...с оператору.']
+E         
+E         At index 1 diff: 'Скоуп пробы: только контрактная зона.' != 'Г1 — первый пункт. Инструмент читает базис из коммита и действующий текст из рабочего дерева; потеря утверждения краснит прогон.'
+E         Right contains 2 more items, first extra item: 'Конвейер слияния блокируется меткой «красный-стоп», обхода нет.'
+E         Use -v to get more diff
+
+tests/test_assertion_diff.py:245: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_assertion_diff.py::test_contract_section_reads_both_names
+1 failed in 0.05s
+exit=1

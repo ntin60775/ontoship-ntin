@@ -1,0 +1,5 @@
+# К1.3 — тест трассировки извлекает Г-ID под обоими заголовками
+$ python3 -m pytest -q tests/test_traceability.py::test_spec_markers_use_gotovo_id
+.                                                                        [100%]
+1 passed in 0.04s
+exit=0

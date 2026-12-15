@@ -22,7 +22,7 @@ spec: docs/plans/standards-autoship.md#Г8 — конфиги гейтов па�
       данные, которые исполняет ядро; валидатор проверяет схему, не семантику
 target: standards-autoship 05 demo — гейт умеет падать и проходит после
       правки игрушечного диффа (marker-gate)
-invariant: docs/plans/core-kb.md#готово — движки метода только stdlib
+invariant: docs/plans/core-kb.md#критерии-готовности — движки метода только stdlib
 """
 from __future__ import annotations
 
@@ -290,7 +290,7 @@ def test_packs_root_is_a_file_is_a_named_refusal(tmp_path: Path):
 
 
 def test_untrusted_output_is_redacted(tmp_path: Path):
-    """invariant: docs/plans/core-kb.md#готово — недоверенный текст на
+    """invariant: docs/plans/core-kb.md#критерии-готовности — недоверенный текст на
     границе вывода: управляющие символы вывода команды заменяются видимым
     маркером, ANSI-инъекция не проходит."""
     _pack(tmp_path, "ansi-pack", [

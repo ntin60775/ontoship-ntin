@@ -11,8 +11,8 @@ relative links resolve.
 spec: docs/plans/standards-autoship.md#Г1 — бандл pack: скилл,
       API-документ контракта, валидатор, эталонный пак; паритет перечня
       бандлов сторожит состав
-invariant: docs/plans/harness-agnostic.md#готово — skill texts name no harness root
-invariant: docs/plans/bundle-references.md#готово — guard phrase in every
+invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
+invariant: docs/plans/bundle-references.md#критерии-готовности — guard phrase in every
       referencing step; retired carriers stay out of shipped bodies
 """
 from __future__ import annotations
@@ -134,8 +134,8 @@ def _bundle_texts() -> dict[str, str]:
 
 
 def test_skill_names_no_harness_root_or_retired_carrier() -> None:
-    """invariant: docs/plans/harness-agnostic.md#готово — skill texts name no
-    harness root; invariant: docs/plans/bundle-references.md#готово — retired
+    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no
+    harness root; invariant: docs/plans/bundle-references.md#критерии-готовности — retired
     carriers stay out of shipped bodies. Every shipped bundle file is a
     carrier, not only SKILL.md."""
     for name, text in _bundle_texts().items():

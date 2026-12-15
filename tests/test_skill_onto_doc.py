@@ -19,7 +19,7 @@ spec: docs/plans/onto-doc.md#Г3 — процедура запуска: свер
       чтение отчёта и lint+index+map в сессии (решение 4)
 spec: docs/plans/onto-doc.md#Г2 — перевод не пересказ: шаги,
       порядок и машинные литералы оригинала сохраняются
-invariant: docs/plans/harness-agnostic.md#готово — skill texts name no harness root
+invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
 """
 from __future__ import annotations
 
@@ -830,7 +830,7 @@ def test_every_short_marker_has_a_failing_probe(needle: str) -> None:
 
 
 def test_no_forbidden_harness_root():
-    """invariant: docs/plans/harness-agnostic.md#готово — no harness-specific
+    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific
     skill root in skill texts."""
     text = SKILL.read_text("utf-8")
     for root in FORBIDDEN_ROOTS:

@@ -175,7 +175,7 @@ def test_single_source_rule_and_gate_link():
 # --- единый адрес spec: на планы (dry-contract Г3) -------------------------
 
 PLANS = REPO / "docs" / "plans"
-GOTOVO_HEADING = "## Готово"
+GOTOVO_HEADINGS = ("## Критерии готовности", "## Готово")
 LIST_ITEM_RE = re.compile(r"^(?:\d+\.|[-*])\s+(\*{0,2})(Г\d+)?", re.MULTILINE)
 G_ADDRESS_RE = re.compile(r"^Г(\d+)$")
 # 18 секционных адресов на канон/reference: носитель и первое слово секции.
@@ -195,27 +195,30 @@ TARGET_FLOOR = 26
 
 
 def _gotovo_section(text: str) -> str | None:
-    """Тело раздела «Готово» до следующего `## `; None — раздела нет."""
-    if GOTOVO_HEADING not in text:
-        return None
-    return text.split(GOTOVO_HEADING, 1)[1].split("\n## ", 1)[0]
+    """Тело раздела «Критерии готовности» или старого «Готово» до
+    следующего `## `; None — раздела нет."""
+    for heading in GOTOVO_HEADINGS:
+        if heading in text:
+            return text.split(heading, 1)[1].split("\n## ", 1)[0]
+    return None
 
 
 def _plan_id_errors(text: str, name: str) -> list[str]:
-    """Пункты «Готово» несут уникальные Г-ID; пустой список — форма цела."""
+    """Пункты «Критерии готовности» несут уникальные Г-ID; пустой список —
+    форма цела."""
     section = _gotovo_section(text)
     if section is None:
-        return [f"{name}: no «Готово» section"]
+        return [f"{name}: no «Критерии готовности» section"]
     errors: list[str] = []
     ids: list[str] = []
     for match in LIST_ITEM_RE.finditer(section):
         if match.group(2) is None:
-            errors.append(f"{name}: «Готово» item without Г-ID: "
+            errors.append(f"{name}: «Критерии готовности» item without Г-ID: "
                           f"{match.string[match.start():match.start() + 40]!r}")
         else:
             ids.append(match.group(2))
     if not ids:
-        errors.append(f"{name}: «Готово» carries no Г-ID")
+        errors.append(f"{name}: «Критерии готовности» carries no Г-ID")
     duplicates = sorted({gid for gid in ids if ids.count(gid) > 1})
     if duplicates:
         errors.append(f"{name}: duplicate Г-ID {duplicates}")
@@ -316,10 +319,13 @@ def test_spec_markers_use_gotovo_id():
     assert any("expected #Г<n>" in error for error in _plan_anchor_errors(
         [("spec", "docs/plans/deliver.md#Г1 "
                   "docs/plans/standards-autoship.md#готово — x")], plan_ids))
-    assert any("without Г-ID" in error for error in _plan_id_errors(
-        "## Готово\n\n1. пункт без номера\n", "fixture.md"))
-    assert any("duplicate" in error for error in _plan_id_errors(
-        "## Готово\n\n- **Г1.** a\n- **Г1.** b\n", "fixture.md"))
+    for heading in ("## Готово", "## Критерии готовности"):
+        assert _plan_id_errors(
+            f"{heading}\n\n- **Г1.** a\n", "fixture.md") == []
+        assert any("without Г-ID" in error for error in _plan_id_errors(
+            f"{heading}\n\n1. пункт без номера\n", "fixture.md"))
+        assert any("duplicate" in error for error in _plan_id_errors(
+            f"{heading}\n\n- **Г1.** a\n- **Г1.** b\n", "fixture.md"))
 
 
 def test_invariant_target_canon_markers_unchanged():
