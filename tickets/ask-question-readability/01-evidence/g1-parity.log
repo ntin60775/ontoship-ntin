@@ -1,0 +1,21 @@
+$ python3 -m pytest tests/test_canon_sync.py::test_anchor_in_every_carrier -q
+........................................................................ [ 86%]
+...........                                                              [100%]
+83 passed in 0.20s
+exit=0
+
+$ на базовом коммите 3d49821 (новый тест скопирован в базовое дерево):
+                "in this test"
+            )
+E           AssertionError: anchor «жанр ask-вопроса» of the method-phases set is missing from every carrier — if the rule was deliberately reworded, update the anchor tuples (QUALITY_ANCHORS / PANEL_ANCHORS / PANEL_RUN_ANCHORS / PANEL_INTRO_ANCHORS / ONTODOC_ANCHORS / METHOD_ANCHORS / BOUNDARIES_ANCHORS / PACK_CONTRACT_ANCHORS / GUARD_ANCHORS / GENRE_ANCHORS) in this test
+
+tests/test_canon_sync.py:445: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_canon_sync.py::test_anchor_in_every_carrier[method-phases:\u0436\u0430\u043d\u0440 ask-\u0432\u043e\u043f\u0440\u043e\u0441\u0430]
+1 failed, 82 passed in 0.23s
+
+$ git show 3d49821:docs/decisions/ontoship-core.md | grep -ci "жанр ask-вопроса"
+0
+
+$ git show 3d49821:skills/ship/references/method-phases.md | grep -ci "жанр ask-вопроса"
+0

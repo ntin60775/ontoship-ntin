@@ -11,3 +11,7 @@ versions:
     tag: v1.1.0
     packages: []
     reason: "worker — high по замеру, новый маршрут cash-latest-high; --check/--dry-run предупреждают о сломанном pytest-конфиге (ишью 18); перехода потребителей нет"
+  - version: v1.2.0
+    tag: v1.2.0
+    packages: []
+    reason: "ask-question-readability: жанр ask-вопроса и блок «Форма ask-вопроса» в шести поставляемых скиллах; перехода потребителей нет"

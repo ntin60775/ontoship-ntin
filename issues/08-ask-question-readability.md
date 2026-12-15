@@ -1,11 +1,12 @@
 # Ишью 08 — Человечная читаемость вопросов на подтверждение (ask-инструмент)
 
-Статус: open
+Статус: closed
 Метки: enhancement
 Источник: GitHub #17
 Проекция: https://github.com/ntin60775/ontoship-ntin/issues/17
 
-Вне юнита dry-contract. Отдельный юнит — когда возьмут в работу.
+Реализовано в юните ask-question-readability; спека —
+[ask-question-readability.md](../docs/plans/ask-question-readability.md).
 Повод: прямая жалоба оператора в сессии dry-contract (2026-12-08).
 
 ## Проблема

@@ -98,7 +98,7 @@ REQUIRED_PHRASES = (
     "названный пробел",
     "не имитируй",
     "отчёт фактами стоит в чате перед вызовом",
-    "в поле вопроса — одно предложение",
+    "форма вопроса — по блоку «форма ask-вопроса»",
     "docs/plans/<slug>.md",
     "references/method-phases.md",
     "три фазы",
@@ -821,7 +821,7 @@ def test_question_form_survives_for_the_operator():
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)
     assert "отчёт фактами стоит в чате перед вызовом" in lowered
-    assert "в поле вопроса — одно предложение" in lowered
+    assert "форма вопроса — по блоку «форма ask-вопроса»" in lowered
     assert "следствия выбора, не доказательства" in lowered
     assert "приёмка тикета идёт отдельным ask-вопросом" not in lowered, \
         "the unconditional acceptance ask is retired (decision 10)"
@@ -968,8 +968,8 @@ def test_contract_check_can_fail():
     assert reverted_header != text
     assert any("или ветку" in error for error in _contract_errors(reverted_header))
 
-    stuffed = text.replace("отчёт фактами стоит в чате перед вызовом",
-                           "отчёт фактами входит в поле вопроса", 1)
+    stuffed = re.sub(r"отчёт\s+фактами\s+стоит\s+в\s+чате\s+перед\s+вызовом",
+                     "отчёт фактами входит в поле вопроса", text, count=1)
     assert stuffed != text
     assert any("отчёт фактами стоит в чате перед вызовом" in error
                for error in _contract_errors(stuffed))
