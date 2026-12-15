@@ -1,7 +1,21 @@
-### К8.5: пин упоминания файла состояния зелёный; deliver до переписывания протокола (Т09) не тронут
-$ python3 -m pytest tests/test_no_session_state.py::test_deliver_mentions_file_once -q
-.                                                                        [100%]
-1 passed in 0.02s
+### К8.5: пин упоминания файла состояния правлен — протокол больше не называет файл
+$ grep -n 'continue.md' skills/deliver/SKILL.md
+exit=1 (1 — упоминаний нет)
+$ sed -n '/^8\./,/^9\./p' skills/deliver/SKILL.md
+8. **Переходы прежних версий.** Файл состояния, реестр ролей и жанр KB
+   переводятся пакетами движка обновления — `upgrade apply`: проверки,
+   архивы, вычистка и остановки живут в пакетах, протокол их шагов не
+   повторяет.
+9. **Акт rollout.** Коннектор — бандл реестра `consumer-registry` в
+$ python3 -m pytest tests/test_no_session_state.py::test_deliver_mentions_file_once tests/test_skill_deliver.py -q
+.....                                                                    [100%]
+5 passed in 0.08s
 exit=0
-$ grep -c 'continue.md' skills/deliver/SKILL.md
-1
+
+### на дереве базы протокол ещё несёт шаг — тот же пин красный (проба различает состояния)
+$ cd /tmp/ue08/base && python3 -m pytest tests/test_no_session_state.py::test_deliver_mentions_file_once -q
+
+tests/test_no_session_state.py:278: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_no_session_state.py::test_deliver_mentions_file_once - Asse...
+1 failed in 0.04s

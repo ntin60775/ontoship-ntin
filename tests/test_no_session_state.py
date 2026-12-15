@@ -13,7 +13,7 @@ spec: docs/plans/continue-removal.md#Г2 — Г2: индекс планов — 
 spec: docs/plans/continue-removal.md#Г3 — Г3: трекер без летописи,
       правила и следующий тикет
 spec: docs/plans/continue-removal.md#Г7 — Г7: живые носители чисты,
-      единственное живое упоминание — шаг чистки `deliver`
+      живые носители чисты, включая протокол `deliver`
 spec: docs/plans/continue-removal.md#Г12 — Г12: зависимый плагин удалён
 invariant: docs/decisions/ontoship-core.md#одно правило качества — the guard
       rejects a seeded mention, a lost rule and a rewritten index
@@ -79,10 +79,7 @@ def _carrier_errors(root: Path) -> list[str]:
     for path in _live_files(root):
         rel = path.relative_to(root).as_posix()
         count = path.read_text("utf-8", errors="replace").count(MENTION)
-        if rel == DELIVER:
-            if count != 1:
-                errors.append(f"deliver: expected one mention, found {count}")
-        elif count:
+        if count:
             errors.append(f"live carrier {rel} names the file {count} times")
     return errors
 
@@ -258,29 +255,25 @@ def test_plans_index_shape() -> None:
 
 def test_live_carriers_clean() -> None:
     """spec: docs/plans/continue-removal.md#Г7 — Г7, критерий К2.4: ноль
-    упоминаний в именованном списке живых носителей."""
+    упоминаний в именованном списке живых носителей, `deliver` включён."""
     assert _carrier_errors(REPO) == []
 
 
-DELIVER_STEP_PREFIX = "Файл состояния (`docs/ops/"
-
-
 def _deliver_errors(text: str) -> list[str]:
-    """The single file mention must sit in the state-map step."""
+    """The protocol no longer names the state file at all: the transition
+    moved into the engine's package (upgrade-engine Т08)."""
     count = text.count(MENTION)
-    if count != 1:
-        return [f"deliver: expected one mention, found {count}"]
-    at = text.index(MENTION)
-    start = text.rfind(DELIVER_STEP_PREFIX, 0, at)
-    if start == -1 or "\n" in text[start:at]:
-        return ["deliver: the single mention is not the state-map step"]
+    if count:
+        return [f"deliver: the state file is mentioned {count} times, expected none"]
     return []
 
 
 def test_deliver_mentions_file_once() -> None:
-    """spec: docs/plans/continue-removal.md#Г7 — Г7, критерий К2.5: в
-    шаге чистки `deliver` ровно одно упоминание файла; на базовом коммите
-    упоминание было вне шага, поэтому проба различает состояния."""
+    """spec: docs/plans/continue-removal.md#Г7 — Г7, критерий К2.5: пин
+    упоминания файла в `deliver`. Имя теста историческое (его называет
+    критерий); ожидание правлено выводом прозы шага в пакет движка
+    (upgrade-engine Т08): ноль упоминаний. На базовом коммите упоминание
+    было — проба различает состояния."""
     text = (REPO / DELIVER).read_text("utf-8")
     assert _deliver_errors(text) == []
     base_like = "Установка.\n   Факт rollout пишется только в реестр; continue.md\n" \
@@ -361,11 +354,11 @@ def test_guard_can_fail(tmp_path: Path) -> None:
     assert any("live carrier AGENTS.md" in error
                for error in _carrier_errors(tmp_path))
 
-    # Deliver: two mentions redden too.
+    # Deliver: one mention reddens too — the protocol names no state file.
     deliver = tmp_path / DELIVER
     deliver.parent.mkdir(parents=True)
-    deliver.write_text("continue.md\ncontinue.md\n", "utf-8")
-    assert any("deliver: expected one mention" in error
+    deliver.write_text("continue.md\n", "utf-8")
+    assert any("live carrier skills/deliver/SKILL.md" in error
                for error in _carrier_errors(tmp_path))
 
     # Facts: a row whose home is missing and one whose needle is lost.

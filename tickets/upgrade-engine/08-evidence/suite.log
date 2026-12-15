@@ -1,28 +1,28 @@
 ### контур 1: Go-тесты движка (единственный локальный контур движка, CI в репозитории нет)
 $ cd upgrade/engine && go vet ./... && go test -count=1 ./...
-ok  	ontoship/upgrade/engine	4.718s
+ok  	ontoship/upgrade/engine	3.081s
 exit=0
 $ cd upgrade/engine && gofmt -l .
 exit=0 (пусто — форматирование чисто)
 
-### контур 2: тесты пакета и вывода (pytest)
-$ python3 -m pytest tests/test_upgrade_kb_dry_contract.py tests/test_retired_skills.py -q
-........                                                                 [100%]
-8 passed in 0.56s
+### контур 2: тесты пакета, вывода и протокола deliver (pytest)
+$ python3 -m pytest tests/test_upgrade_kb_dry_contract.py tests/test_retired_skills.py tests/test_skill_deliver.py tests/test_no_session_state.py -q
+.......................                                                  [100%]
+23 passed in 0.97s
 exit=0
 
 ### контур 2: весь pytest-набор
 $ python3 -m pytest -q | tail -3
 ........................................................................ [ 97%]
-.........................                                                [100%]
-1105 passed in 32.41s
+.......................                                                  [100%]
+1103 passed in 18.87s
 exit=0
 
 ### гигиена KB: индекс и lint --strict
 $ python3 skills/kb-search/gitmark.py index && python3 skills/kb-search/gitmark.py lint --strict
-✓ index: 79 файлов · 658 чанков · 187 ссылок · trigram=on → .gitmark/index.db
+✓ index: 79 файлов · 659 чанков · 187 ссылок · trigram=on → .gitmark/index.db
 
-scope: 580 файлов исключено по 4 префиксам
+scope: 581 файлов исключено по 4 префиксам
 [32m✓ чисто[0m  (79 файлов · —)
 exit=0
 

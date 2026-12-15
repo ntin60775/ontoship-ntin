@@ -17,9 +17,6 @@ spec: docs/plans/deliver.md#Г1 — «Готово» 1: бандл сущест�
       протокол и текст коннектора, description семантики поставки/обновления
 spec: docs/plans/deliver.md#Г1 — шаги: источник,
       поиск X, состояние, канал, установка/обновление, init, акт, отчёт
-spec: docs/plans/continue-removal.md#Г6 — «Готово» Г6: шаг «Карта
-      состояний» — чтение, перенос `unit:` и `Статус:`, архив, удаление,
-      снятие ссылок, `tickets/README.md`, отчёт; файла нет — пробел
 spec: docs/plans/deliver.md#Г1 — поля акта, followups,
       журнал приёмок не ведётся, deployed.json не заводится
 spec: docs/plans/deliver.md#Г1 — решения 1, 7: носитель интента —
@@ -87,6 +84,7 @@ PROTOCOL_NEEDLES = (
     "После свежей установки и при обновлении — скилл init",
     "только между маркерами ontoship",
     "install.sh сам init не запускает",
+    "переводятся пакетами движка обновления — `upgrade apply`",
     "бандл реестра `consumer-registry` в чекауте ядра",
     ".agents/skills/consumer-registry/",
     "Каталог сессии роли не играет",
@@ -98,23 +96,6 @@ PROTOCOL_NEEDLES = (
     "deliver не ставит реестр потребителям",
     "файла состояния целевого проекта deliver не пишет",
     "Версия до/после, канал, вывод check, warning",
-)
-
-# continue-removal «Готово» Г6: the state-map step. One anchor per clause of
-# the cleanup: read before delete, transfer, archive, delete, dead links,
-# the tracker rules file and the report; the absent branch is its own test.
-CLEANUP_NEEDLES = (
-    "Файл состояния (`docs/ops/continue.md`) читается",
-    "план, который файл называет открытым, получает `unit: open`",
-    "остальные планы — `unit: done`",
-    "`Статус: влит <дата>` — тикетам, где файл называет слияние",
-    "`~/.dsh/state/ontoship/legacy-archive/continue/<проект>-<дата>/` и",
-    "Уникальный подкаталог обязателен",
-    "чтение или архивация не удались — шаг останавливается",
-    "мёртвые ссылки на файл снимаются из markdown-файлов проекта",
-    "`tickets/README.md` с правилами трекера создаётся, если его нет",
-    "Файла нет — шаг называет пробел и не сеет пустую карту",
-    "`removed`, путь архива, перенесённые состояния и остаточные упоминания",
 )
 
 # The plugin and coverage gate (delegation-presets ticket 04, K4.3): deliver
@@ -132,6 +113,12 @@ PLUGIN_NEEDLES = (
     "непокрытые роли",
     "`note` потребителя называет активный профиль",
 )
+
+# The state file's transition lives in the engine's packages now
+# (upgrade-engine Т08): the protocol names its home and does not repeat the
+# steps.
+STATE_MAP_FORBIDDEN = ("continue.md", "legacy-archive/continue",
+                       "Карта состояний")
 
 # The act contract («Контракт акта», triage G-6/G-7): every field rule.
 CONTRACT_NEEDLES = (
@@ -221,9 +208,9 @@ def _contract_errors(text: str) -> list[str]:
     for needle in CONTRACT_NEEDLES:
         if needle not in flat:
             errors.append(f"act contract: missing {needle!r}")
-    for needle in CLEANUP_NEEDLES:
-        if needle not in flat:
-            errors.append(f"state map: missing {needle!r}")
+    for phrase in STATE_MAP_FORBIDDEN:
+        if phrase in flat:
+            errors.append(f"state map: withdrawn prose is back {phrase!r}")
     lowered = flat.lower()
     for phrase in CONNECTOR_FORBIDDEN:
         if phrase in lowered:
@@ -301,7 +288,7 @@ def test_contract_can_fail():
     assert _contract_errors(text) == [], "the unmutated carrier must be clean"
 
     flat = re.sub(r"\s+", " ", text)
-    for needle in PROTOCOL_NEEDLES + CONTRACT_NEEDLES + CLEANUP_NEEDLES:
+    for needle in PROTOCOL_NEEDLES + CONTRACT_NEEDLES:
         mutated = flat.replace(needle, "", 1)
         assert mutated != flat, needle
         errors = _contract_errors(mutated)
@@ -327,26 +314,3 @@ def test_contract_can_fail():
     assert unquoted != text
     assert any("must be quoted" in error
                for error in _contract_errors(unquoted))
-
-
-def test_cleanup_step_contract():
-    """spec: docs/plans/continue-removal.md#Г6 — «Готово» Г6, критерий
-    К4.1: шаг «Карта состояний» называет чтение до удаления, перенос
-    `unit:` и `Статус:`, архив, удаление, снятие ссылок, `tickets/README.md`
-    и отчёт; потеря клаузы краснит свою строку."""
-    text = SKILL.read_text("utf-8")
-    assert _contract_errors(text) == []
-    flat = re.sub(r"\s+", " ", text)
-    for needle in CLEANUP_NEEDLES:
-        assert needle in flat, f"state map clause missing: {needle!r}"
-
-
-def test_cleanup_absent_file_branch():
-    """spec: docs/plans/continue-removal.md#Г6 — «Готово» Г6, критерий
-    К4.2: файла нет — названный пробел, сеять нечего, шаг не падает;
-    выпавшая ветка краснит контракт."""
-    text = SKILL.read_text("utf-8")
-    assert "Файла нет — шаг называет пробел" in re.sub(r"\s+", " ", text)
-    dropped = re.sub(r"\s+", " ", text).replace(
-        "Файла нет — шаг называет пробел и не сеет пустую карту", "", 1)
-    assert any("state map: missing" in error for error in _contract_errors(dropped))
