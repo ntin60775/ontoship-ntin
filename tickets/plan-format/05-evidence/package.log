@@ -1,0 +1,26 @@
+=== К5.1: запись v2.0.0, манифест без to, verify --release, runbook ===
+$ grep -A4 "version: v2.0.0" upgrade/ledger.yaml
+  - version: v2.0.0
+    tag: v2.0.0
+    packages: [kb-plan-format]
+    reason: "формат спеки меняет контракт: критерии готовности, порядок разделов, запрет ISO-дат; потребителям нужен переход"
+exit=0
+
+$ grep -n "^to:" upgrade/packages/kb-plan-format/manifest.yaml
+поля to нет
+exit=0
+
+$ /tmp/pf05-upgrade verify --package kb-plan-format
+verify: ok
+exit=0
+
+# живой тег v2.0.0 ставит тикет 06; гейт выпуска проверен на клоне с временным тегом
+$ git -C /tmp/pf05-release.PF9LVK/repo tag v2.0.0; /tmp/pf05-upgrade verify --release --consumer .
+verify: ok
+exit=0
+
+$ grep -n "Четыре перехода\|kb-plan-format" docs/ops/upgrade.md
+23:Четыре перехода прежних версий — пакеты `upgrade/packages/`:
+26:(жанр спеки, адреса `#Г<n>`, вычистка хроники) и `kb-plan-format` (формат
+28:`kb-plan-format` собирает бинарь из `tools/planformat` (Go в `PATH`) и
+exit=0
