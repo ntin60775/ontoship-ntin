@@ -4,7 +4,7 @@ title: delegation-presets — раскладки маршрутов в хост-
 service: _platform
 status: active
 unit: done
-updated: 2026-12-14
+updated: 2026-12-16
 tags: [plan, roles, routes, layouts, plugin, dsh, critic, migration]
 links:
   relates_to: [role-registry.md, registry-source.md, critic-consilium.md, dsh-adaptation.md, ../reference/review-roles.md, ../decisions/ontoship-core.md]
@@ -149,7 +149,7 @@ links:
   `engines.dsh` бандла.
 - **Роли паков — вручную.** Плагин не читает манифесты паков: роль
   пака заводится в раскладку один раз, непокрытая роль — отказ
-  `roles_check` (ненулевой код), не молчание.
+  `roles_check` (ненулевой код), остановка и вопрос оператору, не молчание.
 - **Окна пика — данные раскладки.** Значения приходят из прайса
   DeepSeek (будни Пекина 09:00–12:00 и 14:00–18:00), местный поясок —
   Europe/Kaliningrad, UTC+2 без перехода на летнее время; пересчёт

@@ -94,8 +94,8 @@ PANEL_CARRIERS = (
 # The panel carries a single route rule: the role runs on the route from the
 # registry; an unavailable route stops the pass instead of a model fallback.
 PANEL_ANCHORS = (
-    "без маршрута в активной раскладке не запускается",
-    "молчаливая подмена не делается",
+    "без маршрута в активной раскладке — остановка прохода и вопрос оператору",
+    "без пропуска и подмены",
     "недоступная пара — остановка прохода и вопрос оператору",
     "одна повторная проба, затем остановка прохода",
     "«ревью провёл исполнитель» законным исходом не является",
@@ -664,16 +664,16 @@ def test_parity_mutations_can_fail(tmp_path: Path) -> None:
     assert missing == [bundle.as_posix()], missing
 
     # The ship skill reworded without its bundle carrier (panel-rules pair).
-    panel_rule = ("Роль без маршрута в активной раскладке не запускается —\n"
-                  "молчаливая подмена не делается.")
+    panel_rule = ("Роль без маршрута в активной раскладке — остановка "
+                  "прохода и вопрос оператору, без пропуска и подмены.")
     ship = seed("ship.md", panel_rule)
     panel = seed("panel.md", panel_rule)
     mutated_text = ship.read_text("utf-8").replace(
-        "молчаливая подмена не делается", "молчаливая подмена исключена")
+        "без пропуска и подмены", "с пропуском роли")
     assert mutated_text != ship.read_text("utf-8"), \
         "the mutation must remove the anchor"
     ship.write_text(mutated_text, "utf-8")
-    missing = _missing_carriers("молчаливая подмена не делается",
+    missing = _missing_carriers("без пропуска и подмены",
                                 (ship, panel))
     assert missing == [ship.as_posix()], missing
 

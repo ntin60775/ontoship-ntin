@@ -4,7 +4,7 @@ title: dry-contract — спека как текущая правда, не ле
 service: _platform
 status: active
 unit: done
-updated: 2026-12-09
+updated: 2026-12-16
 tags: [plan, spec, genre, revision, traceability, delivery, migration, park]
 links:
   part_of: [README.md]
@@ -114,7 +114,7 @@ links:
   автономия git (трекер ишью issues/ + исполнение/миграция без ремоута,
   этот репо принимает локальный issues/).
 - Вне скоупа: фактическая раскатка на 43 потребителя (отдельный агент,
-  отдельный акт); паки стандартов, team-бандл, стек; доменные проверки;
+  отдельный акт); паки стандартов, стек; доменные проверки;
   новый spec-runner (решение 1 formal-convergence в силе); буквальный
   happy-path фильтр поста (сиротизирует edge-тесты, запрет сироты канона);
   правка контрактов deliver/continue-removal (миграция отдельная).

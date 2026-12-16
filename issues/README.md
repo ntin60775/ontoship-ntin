@@ -44,4 +44,4 @@
 - [24 — Таймаут субагента: механический предел времени жизни](24-subagent-lifetime-timeout.md) — open; метки: enhancement, roles
 - [25 — upgrade-engine: тест цепочки ждёт v1.0.0 при цели v1.2.0](25-upgrade-engine-stale-target-test.md) — closed; метки: bug, tests
 - [26 — `verify --release` не краснеет от записи реестра без git-тега](26-release-gate-record-without-tag.md) — closed; метки: bug, tests
-- [27 — Корпус: три старых контракта противоречат канону — приёмка, chain, порядок критика](27-corpus-stale-contracts.md) — open; метки: documentation, critic
+- [27 — Корпус: четыре старых контракта противоречат канону — приёмка, chain, критик, маршрут роли](27-corpus-stale-contracts.md) — closed; метки: documentation, critic

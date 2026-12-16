@@ -3,7 +3,7 @@ node_type: reference
 title: Ведение сессий DSH через API и изолированный хост пробы
 service: _platform
 status: active
-updated: 2026-12-01
+updated: 2026-12-16
 tags: [dsh, api, session, probe, isolated-host, ask, websocket, credential]
 links:
   part_of: [README.md]
@@ -35,7 +35,7 @@ links:
    `sessions/`, `attachments/`, `storages/`, `state/` — хост одноразовый,
    чужие сессии и планировщик не нужны.
 2. В копии `profiles/<профиль>/package.json` сними строки контуров,
-   которых проба не должна нести (team/stack): deps и `dsh.profile.bundles`;
+   которых проба не должна нести: deps и `dsh.profile.bundles`;
    удали их симлинки из `node_modules` и каталоги профиля контуров.
    `pnpm-lock.yaml` копии не правь (при переустановке снятые пакеты
    вернулись бы — хост одноразовый, назови факт).

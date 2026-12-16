@@ -4,7 +4,7 @@ title: workflow-skills — фазы метода как скиллы
 service: _platform
 status: active
 unit: done
-updated: 2026-12-08
+updated: 2026-12-16
 links:
   relates_to: [../decisions/ontoship-core.md, harness-agnostic.md, ../reference/sources.md, ../reference/testing.md]
 ---
@@ -71,10 +71,11 @@ links:
   grilling → to-tickets — это строгий профиль, не ядро (канон).
 - `to-tickets` и `ship` недоступны модели; `grilling` и `testing` модельные —
   агент применяет их сам; скиллы не вызывают других пользовательских скиллов.
-  Ограничение снято последующими юнитами: `to-tickets` вызывает
-  агент ([to-tickets-agent](to-tickets-agent.md)), `ship` вызывается моделью
-  в автономной цепочке (решение 11 [standards-autoship](standards-autoship.md)),
-  ручной `/ship` сохранён.
+  Ограничение снято последующими юнитами: `to-tickets` вызывает агент
+  ([to-tickets-agent](to-tickets-agent.md)); `ship` может вызвать модель
+  (флаг `disable-model-invocation` отсутствует), ручной `/ship` сохранён;
+  автономной цепочки в ядре нет — `chain` выведен (канон, «Границы»;
+  [scripts/install.sh](../../scripts/install.sh)).
 - Скиллы — проза на русском; машинные литералы — на английском. Движок
   `gitmark.py` не расширяется; тесты — stdlib + pytest.
 - `vendor/` не трогаем; канон, тест-стратегия и онтология не переоткрываются.

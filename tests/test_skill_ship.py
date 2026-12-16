@@ -128,6 +128,9 @@ FORBIDDEN_PHRASES = (
     # lines left the core; ship names the manual channel, model invocation
     # stays open via the absent disable-model-invocation flag.
     "в автономной цепочке",
+    "без маршрута в активной раскладке не запускается",
+    "назови её пропуск в отчёте",
+    "молчаливая подмена не делается",
     "оркестратор передаёт тикет",
     "оркестратор ведёт тикеты",
     "скилл вызывает модель",
@@ -155,7 +158,7 @@ PANEL_PHRASES = (
     "повторная проба",
     "затем остановка",
     "базового набора",
-    "пропуск в отчёте",
+    "без пропуска и подмены",
     "references/review-panel.md",
     "справочник `references/review-panel.md`",
     "процедура запуска ролей — в том же `references/review-panel.md`",
@@ -203,8 +206,8 @@ ASSEMBLY_PHRASES = (
     ".agents/packs/",
     "чек-лист роли пака берётся из файла её манифеста",
     "маршрут роли назначает раскладка, не пак",
-    "без маршрута в активной раскладке не запускается",
-    "молчаливая подмена не делается",
+    "без маршрута в активной раскладке — остановка прохода и вопрос оператору",
+    "без пропуска и подмены",
 )
 # standards-autoship 05, decision 10: the green contour of auto-acceptance.
 AUTOSHIP_PHRASES = (
@@ -841,8 +844,8 @@ def test_pass_carries_the_pack_gate_step():
 def test_panel_assembles_core_and_pack_roles():
     """spec: docs/plans/standards-autoship.md#Г3 — «Готово» 3: ship
     собирает панель из ролей ядра и ролей паков; чек-лист роли пака — файл
-    её манифеста, модель назначает реестр; роль без секции — названный
-    пропуск, молчаливая подмена не делается."""
+    её манифеста, модель назначает реестр; роль без маршрута — остановка
+    и вопрос оператору, без пропуска и подмены."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)
     for phrase in ASSEMBLY_PHRASES:
@@ -1327,17 +1330,15 @@ def test_panel_checks_routes_and_levels_before_launch():
     assert "бери её оттуда" in lowered
 
 
-def test_panel_names_missing_roles():
-    """spec: docs/plans/review-config.md#Г4 — роль базового набора
-    без секции в конфиге не запускается, а называется в отчёте пропуском.
-    spec: docs/plans/standards-autoship.md#Г3 — «Готово» 3: то же
-    правило для ролей паков."""
+def test_panel_missing_role_route_stops():
+    """spec: docs/plans/standards-autoship.md#Г3 — «Готово» 3: панель
+    собирает роли ядра и паков; роль без маршрута в активной раскладке —
+    остановка и вопрос оператору, без пропуска и подмены."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)
     assert "базового набора" in lowered
-    assert "пропуск в отчёте" in lowered
-    assert "без маршрута в активной раскладке не запускается" in lowered
-    assert "молчаливая подмена не делается" in lowered
+    assert "без маршрута в активной раскладке — остановка прохода и вопрос оператору" in lowered
+    assert "без пропуска и подмены" in lowered
 
 
 def test_panel_check_can_fail():
@@ -1361,10 +1362,10 @@ def test_panel_check_can_fail():
     assert no_stop != text
     assert any("затем остановка" in error for error in _contract_errors(no_stop))
 
-    silent_skip = _body_mutated(text, "назови её пропуск в отчёте",
-                                "запусти её молча")
+    silent_skip = _body_mutated(text, "без пропуска и подмены",
+                                "с пропуском роли")
     assert silent_skip != text
-    assert any("пропуск в отчёте" in error
+    assert any("без пропуска и подмены" in error
                for error in _contract_errors(silent_skip))
 
     no_take = text.replace("бери её оттуда", "бери из описания", 1)
