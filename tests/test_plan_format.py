@@ -146,14 +146,14 @@ def _checked_specs(root: Path) -> tuple[list[Path], list[Path]]:
 def test_current_corpus_is_clean(planformat_binary: Path):
     """spec: docs/plans/plan-format.md#Г2 — корпус после миграции: все
     проверяемые спеки несут шесть разделов в канонном порядке, ISO-дат в
-    теле нет, валидатор печатает «проверено 35, исключено 3» и код 0."""
+    теле нет, валидатор печатает «проверено 36, исключено 3» и код 0."""
     proc = _run(planformat_binary, REPO, "check")
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "проверено 35, исключено 3" in proc.stdout, proc.stdout
+    assert "проверено 36, исключено 3" in proc.stdout, proc.stdout
     assert "нарушение" not in proc.stdout
 
     checked, excluded = _checked_specs(REPO)
-    assert len(checked) == 35
+    assert len(checked) == 36
     assert len(excluded) == 3
     for path in checked:
         text = path.read_text("utf-8")
@@ -255,7 +255,7 @@ def test_zero_corpus_refuses(planformat_binary: Path, tmp_path: Path):
     proc = _run(planformat_binary, root, "check")
     assert proc.returncode == 2, proc.stdout + proc.stderr
     assert "нет проверяемых спек" in proc.stderr, proc.stderr
-    assert "проверено 35" not in proc.stdout
+    assert "проверено 36" not in proc.stdout
     assert "чисто" not in proc.stdout
 
 
