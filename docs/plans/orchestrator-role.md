@@ -3,7 +3,7 @@ node_type: plan
 title: orchestrator-role — поставляемый оркестратор юнита
 service: _platform
 status: active
-unit: open
+unit: done
 updated: 2026-12-16
 upgrade: record
 tags: [plan, orchestrator, skill, unit, delegation, roles, acceptance]
