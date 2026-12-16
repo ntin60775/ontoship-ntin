@@ -1,0 +1,33 @@
+# К2.1 — новые тесты поверхности на базовом дереве 609c572
+$ git archive 609c572 | tar -x -C <tmp>; cp upgrade/engine/surface_test.go <tmp>/upgrade/engine/
+$ (в <tmp> с базовым деревом) cd upgrade/engine && go test -count=1 -run "Surface" ./...
+--- FAIL: TestSurfaceGateRedOnSurfaceChangeWithoutRecord (0.16s)
+    --- FAIL: TestSurfaceGateRedOnSurfaceChangeWithoutRecord/skills/demo/NEW.md (0.02s)
+        surface_test.go:89: exit = 0, want 2; stderr = ""
+    --- FAIL: TestSurfaceGateRedOnSurfaceChangeWithoutRecord/plugins/dsh-ontoship/new.ts (0.02s)
+        surface_test.go:89: exit = 0, want 2; stderr = ""
+    --- FAIL: TestSurfaceGateRedOnSurfaceChangeWithoutRecord/scripts/install.sh (0.02s)
+        surface_test.go:89: exit = 0, want 2; stderr = ""
+    --- FAIL: TestSurfaceGateRedOnSurfaceChangeWithoutRecord/upgrade/engine/new.go (0.02s)
+        surface_test.go:89: exit = 0, want 2; stderr = ""
+    --- FAIL: TestSurfaceGateRedOnSurfaceChangeWithoutRecord/upgrade/packages/alpha/new.txt (0.02s)
+        surface_test.go:89: exit = 0, want 2; stderr = ""
+    --- FAIL: TestSurfaceGateRedOnSurfaceChangeWithoutRecord/upgrade/stamp.schema.json (0.02s)
+        surface_test.go:89: exit = 0, want 2; stderr = ""
+    --- FAIL: TestSurfaceGateRedOnSurfaceChangeWithoutRecord/tools/planformat/new.go (0.02s)
+        surface_test.go:89: exit = 0, want 2; stderr = ""
+--- FAIL: TestSurfaceGateRecordOrder (0.10s)
+    --- FAIL: TestSurfaceGateRecordOrder/запись_раньше_изменения_—_красный (0.03s)
+        surface_test.go:150: exit = 0, want 2; stderr = ""
+    --- FAIL: TestSurfaceGateRecordOrder/запись_старше_изменения_без_тега_—_не_потомок (0.03s)
+        surface_test.go:169: stderr = "upgrade: verify: запись v1.1.0: тега v1.1.0 нет в git\n", want the graph reason
+--- FAIL: TestSurfaceGateMergeWithSideBranch (0.08s)
+    --- FAIL: TestSurfaceGateMergeWithSideBranch/запись_до_слияния_—_красный (0.04s)
+        surface_test.go:220: exit = 0, want 2; stderr = ""
+--- FAIL: TestSurfaceGateTagOutsideHeadAndEmptyLedger (0.05s)
+    --- FAIL: TestSurfaceGateTagOutsideHeadAndEmptyLedger/тег_вне_истории_HEAD_—_стоп (0.03s)
+        surface_test.go:279: exit = 0, want 2; stderr = ""
+FAIL
+FAIL	ontoship/upgrade/engine	0.580s
+FAIL
+exit=1

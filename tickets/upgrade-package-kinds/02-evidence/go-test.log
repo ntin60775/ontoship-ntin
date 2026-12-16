@@ -1,0 +1,327 @@
+# К2.2 — go test ./... в upgrade/engine
+$ cd upgrade/engine && go test -count=1 ./... -v
+=== RUN   TestApplyRunsStepsInLedgerOrder
+--- PASS: TestApplyRunsStepsInLedgerOrder (0.06s)
+=== RUN   TestApplyNoOpOnTargetState
+--- PASS: TestApplyNoOpOnTargetState (0.04s)
+=== RUN   TestApplyStopsOnDirtyTreeBeforeFirstStep
+--- PASS: TestApplyStopsOnDirtyTreeBeforeFirstStep (0.01s)
+=== RUN   TestApplyAskPausesAndResumeContinues
+--- PASS: TestApplyAskPausesAndResumeContinues (0.05s)
+=== RUN   TestApplyAskWithoutAnswerAsksAgain
+--- PASS: TestApplyAskWithoutAnswerAsksAgain (0.03s)
+=== RUN   TestApplyAgentPausesWithBrief
+--- PASS: TestApplyAgentPausesWithBrief (0.04s)
+=== RUN   TestApplyAbortReturnsToBase0
+--- PASS: TestApplyAbortReturnsToBase0 (0.05s)
+=== RUN   TestApplyAbortRequiresARun
+--- PASS: TestApplyAbortRequiresARun (0.01s)
+=== RUN   TestApplyRejectsDetachedHead
+--- PASS: TestApplyRejectsDetachedHead (0.01s)
+=== RUN   TestApplyStopsOnFailedRunStep
+--- PASS: TestApplyStopsOnFailedRunStep (0.03s)
+=== RUN   TestApplyStopsOnFalsePredicate
+--- PASS: TestApplyStopsOnFalsePredicate (0.01s)
+=== RUN   TestApplySkipsInapplicablePackage
+--- PASS: TestApplySkipsInapplicablePackage (0.04s)
+=== RUN   TestApplyDryRunNamesStepsWithoutExecuting
+--- PASS: TestApplyDryRunNamesStepsWithoutExecuting (0.01s)
+=== RUN   TestApplyResumeWithoutRun
+--- PASS: TestApplyResumeWithoutRun (0.01s)
+=== RUN   TestApplyCommitsPackageEndingWithAskOnResume
+--- PASS: TestApplyCommitsPackageEndingWithAskOnResume (0.05s)
+=== RUN   TestApplyAbortAfterPauseAllowsOwnChanges
+--- PASS: TestApplyAbortAfterPauseAllowsOwnChanges (0.04s)
+=== RUN   TestApplyAbortRefusesForeignChanges
+--- PASS: TestApplyAbortRefusesForeignChanges (0.03s)
+=== RUN   TestApplyRefusalIsTerminal
+--- PASS: TestApplyRefusalIsTerminal (0.04s)
+=== RUN   TestApplyFailureKeepsTheRunResumable
+--- PASS: TestApplyFailureKeepsTheRunResumable (0.03s)
+=== RUN   TestVerifyPackageAcceptsExamplePackage
+--- PASS: TestVerifyPackageAcceptsExamplePackage (0.00s)
+=== RUN   TestVerifyPackageAcceptsExampleFixture
+--- PASS: TestVerifyPackageAcceptsExampleFixture (0.00s)
+=== RUN   TestVerifyPackageRejectsManifestWithTo
+--- PASS: TestVerifyPackageRejectsManifestWithTo (0.00s)
+=== RUN   TestVerifyPackageRejectsStepWithoutExpect
+--- PASS: TestVerifyPackageRejectsStepWithoutExpect (0.00s)
+=== RUN   TestVerifyPackageRejectsMismatchedID
+--- PASS: TestVerifyPackageRejectsMismatchedID (0.00s)
+=== RUN   TestVerifyPackageRejectsMissingPackage
+--- PASS: TestVerifyPackageRejectsMissingPackage (0.00s)
+=== RUN   TestFindProducerRootWalksUp
+--- PASS: TestFindProducerRootWalksUp (0.00s)
+=== RUN   TestRunRejectsMissingCommand
+--- PASS: TestRunRejectsMissingCommand (0.00s)
+=== RUN   TestVerifyPackageRejectsOutsideProducerCheckout
+--- PASS: TestVerifyPackageRejectsOutsideProducerCheckout (0.00s)
+=== RUN   TestKbDryContractVerifyPackageIsGreen
+--- PASS: TestKbDryContractVerifyPackageIsGreen (0.00s)
+=== RUN   TestKbDryContractScanNamesTheOldGenreAndPassesTheConvertedTree
+--- PASS: TestKbDryContractScanNamesTheOldGenreAndPassesTheConvertedTree (0.10s)
+=== RUN   TestKbDryContractStopsWhenTheBriefWasNotExecuted
+--- PASS: TestKbDryContractStopsWhenTheBriefWasNotExecuted (0.33s)
+=== RUN   TestProbeChainReachesTheTargetAndRepeatsAsNoop
+--- PASS: TestProbeChainReachesTheTargetAndRepeatsAsNoop (0.59s)
+=== RUN   TestInstallStampHasTheEngineForm
+--- PASS: TestInstallStampHasTheEngineForm (0.02s)
+=== RUN   TestInstallStampSurvivesTheEngineReader
+--- PASS: TestInstallStampSurvivesTheEngineReader (0.04s)
+=== RUN   TestEngineStampPassesTheSchemaRules
+--- PASS: TestEngineStampPassesTheSchemaRules (0.00s)
+=== RUN   TestStampUnknownAndBareShaAreAccepted
+--- PASS: TestStampUnknownAndBareShaAreAccepted (0.00s)
+=== RUN   TestRolesLayoutSeedsTheMatrixOnTheProbe
+--- PASS: TestRolesLayoutSeedsTheMatrixOnTheProbe (0.16s)
+=== RUN   TestRolesLayoutSkipsWithoutRegistryAndEqualMatrix
+--- PASS: TestRolesLayoutSkipsWithoutRegistryAndEqualMatrix (0.22s)
+=== RUN   TestRolesLayoutStopsOnMixedRoleSet
+--- PASS: TestRolesLayoutStopsOnMixedRoleSet (0.05s)
+=== RUN   TestRolesLayoutStopsOnRoleWithForeignRoute
+--- PASS: TestRolesLayoutStopsOnRoleWithForeignRoute (0.05s)
+=== RUN   TestRolesLayoutPackageVerifies
+--- PASS: TestRolesLayoutPackageVerifies (0.00s)
+=== RUN   TestRolesLayoutAppliesWithoutRegistryWhenTheLayoutDiffers
+--- PASS: TestRolesLayoutAppliesWithoutRegistryWhenTheLayoutDiffers (0.20s)
+=== RUN   TestParseManifestValid
+--- PASS: TestParseManifestValid (0.00s)
+=== RUN   TestParseManifestDefaultsOnInapplicableToStop
+--- PASS: TestParseManifestDefaultsOnInapplicableToStop (0.00s)
+=== RUN   TestParseManifestRejectsBrokenManifest
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_id
+=== RUN   TestParseManifestRejectsBrokenManifest/bad_id
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_kind
+=== RUN   TestParseManifestRejectsBrokenManifest/bad_kind
+=== RUN   TestParseManifestRejectsBrokenManifest/to_field
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_applies_when
+=== RUN   TestParseManifestRejectsBrokenManifest/bad_on_inapplicable
+=== RUN   TestParseManifestRejectsBrokenManifest/unknown_field
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_steps
+=== RUN   TestParseManifestRejectsBrokenManifest/empty_steps
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_step_type
+=== RUN   TestParseManifestRejectsBrokenManifest/unknown_step_type
+=== RUN   TestParseManifestRejectsBrokenManifest/wrong_payload
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_payload
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_expect
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_evidence
+--- PASS: TestParseManifestRejectsBrokenManifest (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_id (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/bad_id (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_kind (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/bad_kind (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/to_field (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_applies_when (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/bad_on_inapplicable (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/unknown_field (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_steps (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/empty_steps (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_step_type (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/unknown_step_type (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/wrong_payload (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_payload (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_expect (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_evidence (0.00s)
+=== RUN   TestParseManifestRejectsStepWithoutExpect
+--- PASS: TestParseManifestRejectsStepWithoutExpect (0.00s)
+=== RUN   TestExampleManifestFixture
+--- PASS: TestExampleManifestFixture (0.00s)
+=== RUN   TestManifestKindRequired
+--- PASS: TestManifestKindRequired (0.00s)
+=== RUN   TestReconcileAlwaysSelectedAndMigrateByVersion
+--- PASS: TestReconcileAlwaysSelectedAndMigrateByVersion (0.06s)
+=== RUN   TestKindSelectionAcrossStampForms
+=== RUN   TestKindSelectionAcrossStampForms/печать_v1.0.0
+=== RUN   TestKindSelectionAcrossStampForms/печать_на_целевой_версии
+=== RUN   TestKindSelectionAcrossStampForms/dev-описание
+=== RUN   TestKindSelectionAcrossStampForms/unknown
+=== RUN   TestKindSelectionAcrossStampForms/sha
+=== RUN   TestKindSelectionAcrossStampForms/без_печати
+=== RUN   TestKindSelectionAcrossStampForms/ниже_base
+--- PASS: TestKindSelectionAcrossStampForms (0.05s)
+    --- PASS: TestKindSelectionAcrossStampForms/печать_v1.0.0 (0.01s)
+    --- PASS: TestKindSelectionAcrossStampForms/печать_на_целевой_версии (0.01s)
+    --- PASS: TestKindSelectionAcrossStampForms/dev-описание (0.01s)
+    --- PASS: TestKindSelectionAcrossStampForms/unknown (0.01s)
+    --- PASS: TestKindSelectionAcrossStampForms/sha (0.01s)
+    --- PASS: TestKindSelectionAcrossStampForms/без_печати (0.01s)
+    --- PASS: TestKindSelectionAcrossStampForms/ниже_base (0.01s)
+=== RUN   TestContinueStateRemovesTheStateFileOnTheProbe
+--- PASS: TestContinueStateRemovesTheStateFileOnTheProbe (0.11s)
+=== RUN   TestContinueStateSkipsWithoutTheStateFile
+--- PASS: TestContinueStateSkipsWithoutTheStateFile (0.04s)
+=== RUN   TestContinueStateVerifyPackageIsGreen
+--- PASS: TestContinueStateVerifyPackageIsGreen (0.00s)
+=== RUN   TestProbeBuildIsReproducible
+--- PASS: TestProbeBuildIsReproducible (0.03s)
+=== RUN   TestContinueStateLeavesTheInstalledCoreAlone
+--- PASS: TestContinueStateLeavesTheInstalledCoreAlone (0.11s)
+=== RUN   TestContinueStateArchiveDoesNotOverwrite
+--- PASS: TestContinueStateArchiveDoesNotOverwrite (0.10s)
+=== RUN   TestContinueStateArchiveFailureKeepsTheFile
+--- PASS: TestContinueStateArchiveFailureKeepsTheFile (0.04s)
+=== RUN   TestApplyWritesUpgradeActWithLayoutAndRolesCheck
+--- PASS: TestApplyWritesUpgradeActWithLayoutAndRolesCheck (0.04s)
+=== RUN   TestApplyNamesTheMissingRegistryGap
+--- PASS: TestApplyNamesTheMissingRegistryGap (0.04s)
+=== RUN   TestApplyNamesTheUnknownConsumerGap
+--- PASS: TestApplyNamesTheUnknownConsumerGap (0.05s)
+=== RUN   TestApplyStopsOnUnknownLayoutBeforeCommitAndAct
+--- PASS: TestApplyStopsOnUnknownLayoutBeforeCommitAndAct (0.04s)
+=== RUN   TestAskRefusalWritesFailedAct
+--- PASS: TestAskRefusalWritesFailedAct (0.03s)
+=== RUN   TestRegistryLockHoldsExclusiveFlock
+--- PASS: TestRegistryLockHoldsExclusiveFlock (0.00s)
+=== RUN   TestApplyStopsWithoutActFactsAndKeepsTheRunUnfinished
+--- PASS: TestApplyStopsWithoutActFactsAndKeepsTheRunUnfinished (0.04s)
+=== RUN   TestStampSchemaMatchesStampStruct
+--- PASS: TestStampSchemaMatchesStampStruct (0.00s)
+=== RUN   TestPackageSelectionByConsumerVersion
+=== RUN   TestPackageSelectionByConsumerVersion/v1.0.0
+=== RUN   TestPackageSelectionByConsumerVersion/v1.1.0
+=== RUN   TestPackageSelectionByConsumerVersion/запись_с_пустым_packages
+=== RUN   TestPackageSelectionByConsumerVersion/dev-описание
+=== RUN   TestPackageSelectionByConsumerVersion/unknown
+=== RUN   TestPackageSelectionByConsumerVersion/sha
+=== RUN   TestPackageSelectionByConsumerVersion/без_печати
+=== RUN   TestPackageSelectionByConsumerVersion/ниже_base
+--- PASS: TestPackageSelectionByConsumerVersion (0.07s)
+    --- PASS: TestPackageSelectionByConsumerVersion/v1.0.0 (0.01s)
+    --- PASS: TestPackageSelectionByConsumerVersion/v1.1.0 (0.01s)
+    --- PASS: TestPackageSelectionByConsumerVersion/запись_с_пустым_packages (0.01s)
+    --- PASS: TestPackageSelectionByConsumerVersion/dev-описание (0.01s)
+    --- PASS: TestPackageSelectionByConsumerVersion/unknown (0.01s)
+    --- PASS: TestPackageSelectionByConsumerVersion/sha (0.01s)
+    --- PASS: TestPackageSelectionByConsumerVersion/без_печати (0.01s)
+    --- PASS: TestPackageSelectionByConsumerVersion/ниже_base (0.01s)
+=== RUN   TestPassedPackageIsNamedAndNotRepeated
+--- PASS: TestPassedPackageIsNamedAndNotRepeated (0.05s)
+=== RUN   TestUnknownVersionOldPackageStopsOnNewFormat
+--- PASS: TestUnknownVersionOldPackageStopsOnNewFormat (0.14s)
+=== RUN   TestStatusWithoutStamp
+--- PASS: TestStatusWithoutStamp (0.01s)
+=== RUN   TestStatusReportsDriftAgainstProducerCanon
+--- PASS: TestStatusReportsDriftAgainstProducerCanon (0.01s)
+=== RUN   TestStatusNamesUnfinishedRun
+--- PASS: TestStatusNamesUnfinishedRun (0.02s)
+=== RUN   TestPlanListsStepsInRecordOrderAndSkips
+--- PASS: TestPlanListsStepsInRecordOrderAndSkips (0.01s)
+=== RUN   TestStampRoundTripAndSchema
+--- PASS: TestStampRoundTripAndSchema (0.01s)
+=== RUN   TestRunLockRefusesASecondRun
+--- PASS: TestRunLockRefusesASecondRun (0.01s)
+=== RUN   TestStatusCountsExtraInstalledSkillAsDrift
+--- PASS: TestStatusCountsExtraInstalledSkillAsDrift (0.01s)
+=== RUN   TestStatusCountsExtraFileInsideSkillAsDrift
+--- PASS: TestStatusCountsExtraFileInsideSkillAsDrift (0.01s)
+=== RUN   TestMixedStateWithoutStampPlansByPredicates
+--- PASS: TestMixedStateWithoutStampPlansByPredicates (0.01s)
+=== RUN   TestStatusDriftFollowsLinkedInstall
+--- PASS: TestStatusDriftFollowsLinkedInstall (0.01s)
+=== RUN   TestSupplyRunsInstallThenHandsTheInitBrief
+--- PASS: TestSupplyRunsInstallThenHandsTheInitBrief (0.02s)
+=== RUN   TestSupplyAsksToRemoveDriftThenInstalls
+--- PASS: TestSupplyAsksToRemoveDriftThenInstalls (0.04s)
+=== RUN   TestApplyOnTargetWithDriftIsNotNoOp
+--- PASS: TestApplyOnTargetWithDriftIsNotNoOp (0.04s)
+=== RUN   TestSupplyIgnoresBytecodeDrift
+--- PASS: TestSupplyIgnoresBytecodeDrift (0.02s)
+=== RUN   TestSupplyStopsWithoutTheLayoutPlugin
+--- PASS: TestSupplyStopsWithoutTheLayoutPlugin (0.01s)
+=== RUN   TestSupplyStopsOnRoleCoverageGap
+--- PASS: TestSupplyStopsOnRoleCoverageGap (0.01s)
+=== RUN   TestSupplyDryRunNamesStepsWithoutExecuting
+--- PASS: TestSupplyDryRunNamesStepsWithoutExecuting (0.01s)
+=== RUN   TestSupplyRepeatOnTargetStateIsNoOp
+--- PASS: TestSupplyRepeatOnTargetStateIsNoOp (0.04s)
+=== RUN   TestSupplyStopsWithoutTheInstallScript
+--- PASS: TestSupplyStopsWithoutTheInstallScript (0.01s)
+=== RUN   TestSupplyKeepsTheStampChannel
+--- PASS: TestSupplyKeepsTheStampChannel (0.02s)
+=== RUN   TestSupplyReadsTheChannelFromTheTree
+--- PASS: TestSupplyReadsTheChannelFromTheTree (0.02s)
+=== RUN   TestSupplyStopsOnChannelMismatch
+--- PASS: TestSupplyStopsOnChannelMismatch (0.02s)
+=== RUN   TestSupplyIDIsReserved
+--- PASS: TestSupplyIDIsReserved (0.01s)
+=== RUN   TestSurfaceGateRedOnSurfaceChangeWithoutRecord
+=== RUN   TestSurfaceGateRedOnSurfaceChangeWithoutRecord/skills/demo/NEW.md
+=== RUN   TestSurfaceGateRedOnSurfaceChangeWithoutRecord/plugins/dsh-ontoship/new.ts
+=== RUN   TestSurfaceGateRedOnSurfaceChangeWithoutRecord/scripts/install.sh
+=== RUN   TestSurfaceGateRedOnSurfaceChangeWithoutRecord/upgrade/engine/new.go
+=== RUN   TestSurfaceGateRedOnSurfaceChangeWithoutRecord/upgrade/packages/alpha/new.txt
+=== RUN   TestSurfaceGateRedOnSurfaceChangeWithoutRecord/upgrade/stamp.schema.json
+=== RUN   TestSurfaceGateRedOnSurfaceChangeWithoutRecord/tools/planformat/new.go
+--- PASS: TestSurfaceGateRedOnSurfaceChangeWithoutRecord (0.19s)
+    --- PASS: TestSurfaceGateRedOnSurfaceChangeWithoutRecord/skills/demo/NEW.md (0.03s)
+    --- PASS: TestSurfaceGateRedOnSurfaceChangeWithoutRecord/plugins/dsh-ontoship/new.ts (0.03s)
+    --- PASS: TestSurfaceGateRedOnSurfaceChangeWithoutRecord/scripts/install.sh (0.03s)
+    --- PASS: TestSurfaceGateRedOnSurfaceChangeWithoutRecord/upgrade/engine/new.go (0.03s)
+    --- PASS: TestSurfaceGateRedOnSurfaceChangeWithoutRecord/upgrade/packages/alpha/new.txt (0.03s)
+    --- PASS: TestSurfaceGateRedOnSurfaceChangeWithoutRecord/upgrade/stamp.schema.json (0.03s)
+    --- PASS: TestSurfaceGateRedOnSurfaceChangeWithoutRecord/tools/planformat/new.go (0.03s)
+=== RUN   TestSurfaceGateIgnoresTestsFixturesAndDocs
+=== RUN   TestSurfaceGateIgnoresTestsFixturesAndDocs/upgrade/engine/note_test.go
+=== RUN   TestSurfaceGateIgnoresTestsFixturesAndDocs/upgrade/engine/testdata/note.txt
+=== RUN   TestSurfaceGateIgnoresTestsFixturesAndDocs/tools/planformat/test/note.txt
+=== RUN   TestSurfaceGateIgnoresTestsFixturesAndDocs/skills/demo/test/note.txt
+=== RUN   TestSurfaceGateIgnoresTestsFixturesAndDocs/docs/plans/note.md
+=== RUN   TestSurfaceGateIgnoresTestsFixturesAndDocs/tests/test_note.py
+=== RUN   TestSurfaceGateIgnoresTestsFixturesAndDocs/tickets/note.md
+=== RUN   TestSurfaceGateIgnoresTestsFixturesAndDocs/AGENTS.md
+--- PASS: TestSurfaceGateIgnoresTestsFixturesAndDocs (0.21s)
+    --- PASS: TestSurfaceGateIgnoresTestsFixturesAndDocs/upgrade/engine/note_test.go (0.03s)
+    --- PASS: TestSurfaceGateIgnoresTestsFixturesAndDocs/upgrade/engine/testdata/note.txt (0.03s)
+    --- PASS: TestSurfaceGateIgnoresTestsFixturesAndDocs/tools/planformat/test/note.txt (0.03s)
+    --- PASS: TestSurfaceGateIgnoresTestsFixturesAndDocs/skills/demo/test/note.txt (0.03s)
+    --- PASS: TestSurfaceGateIgnoresTestsFixturesAndDocs/docs/plans/note.md (0.03s)
+    --- PASS: TestSurfaceGateIgnoresTestsFixturesAndDocs/tests/test_note.py (0.03s)
+    --- PASS: TestSurfaceGateIgnoresTestsFixturesAndDocs/tickets/note.md (0.03s)
+    --- PASS: TestSurfaceGateIgnoresTestsFixturesAndDocs/AGENTS.md (0.02s)
+=== RUN   TestSurfaceGateRecordOrder
+=== RUN   TestSurfaceGateRecordOrder/запись_раньше_изменения_—_красный
+=== RUN   TestSurfaceGateRecordOrder/запись_старше_изменения_без_тега_—_не_потомок
+=== RUN   TestSurfaceGateRecordOrder/запись_после_изменения_—_зелёный
+--- PASS: TestSurfaceGateRecordOrder (0.10s)
+    --- PASS: TestSurfaceGateRecordOrder/запись_раньше_изменения_—_красный (0.03s)
+    --- PASS: TestSurfaceGateRecordOrder/запись_старше_изменения_без_тега_—_не_потомок (0.03s)
+    --- PASS: TestSurfaceGateRecordOrder/запись_после_изменения_—_зелёный (0.03s)
+=== RUN   TestSurfaceGateMergeWithSideBranch
+=== RUN   TestSurfaceGateMergeWithSideBranch/запись_до_слияния_—_красный
+=== RUN   TestSurfaceGateMergeWithSideBranch/запись_после_слияния_—_зелёный
+--- PASS: TestSurfaceGateMergeWithSideBranch (0.08s)
+    --- PASS: TestSurfaceGateMergeWithSideBranch/запись_до_слияния_—_красный (0.04s)
+    --- PASS: TestSurfaceGateMergeWithSideBranch/запись_после_слияния_—_зелёный (0.04s)
+=== RUN   TestSurfaceGateTagOutsideHeadAndEmptyLedger
+=== RUN   TestSurfaceGateTagOutsideHeadAndEmptyLedger/тег_вне_истории_HEAD_—_стоп
+=== RUN   TestSurfaceGateTagOutsideHeadAndEmptyLedger/пустой_реестр_без_тегов_—_зелёный
+--- PASS: TestSurfaceGateTagOutsideHeadAndEmptyLedger (0.05s)
+    --- PASS: TestSurfaceGateTagOutsideHeadAndEmptyLedger/тег_вне_истории_HEAD_—_стоп (0.03s)
+    --- PASS: TestSurfaceGateTagOutsideHeadAndEmptyLedger/пустой_реестр_без_тегов_—_зелёный (0.02s)
+=== RUN   TestVerifyReleaseGreenOnRecordWithPackages
+--- PASS: TestVerifyReleaseGreenOnRecordWithPackages (0.02s)
+=== RUN   TestVerifyReleaseRedOnRecordWithoutPackages
+--- PASS: TestVerifyReleaseRedOnRecordWithoutPackages (0.02s)
+=== RUN   TestVerifyReleaseRedOnRecordWithoutTag
+--- PASS: TestVerifyReleaseRedOnRecordWithoutTag (0.01s)
+=== RUN   TestVerifyReleaseRedOnTagWithoutRecord
+--- PASS: TestVerifyReleaseRedOnTagWithoutRecord (0.02s)
+=== RUN   TestVerifyReleaseRedOnDuplicatePackage
+--- PASS: TestVerifyReleaseRedOnDuplicatePackage (0.02s)
+=== RUN   TestVerifyReleaseRedOnDuplicatePackageInOneRecord
+--- PASS: TestVerifyReleaseRedOnDuplicatePackageInOneRecord (0.02s)
+=== RUN   TestVerifyReleaseRedOnOrphanPackage
+--- PASS: TestVerifyReleaseRedOnOrphanPackage (0.02s)
+=== RUN   TestVerifyPackageChecksEvidencePath
+--- PASS: TestVerifyPackageChecksEvidencePath (0.01s)
+=== RUN   TestVerifyWithoutStampIsNotAStop
+--- PASS: TestVerifyWithoutStampIsNotAStop (0.01s)
+=== RUN   TestVerifyStopsOnStampOutsideLedger
+--- PASS: TestVerifyStopsOnStampOutsideLedger (0.01s)
+=== RUN   TestVerifyNamesAStampOlderThanBase
+--- PASS: TestVerifyNamesAStampOlderThanBase (0.01s)
+=== RUN   TestVerifyTreatsDevDescriptionAsOlderThanBase
+--- PASS: TestVerifyTreatsDevDescriptionAsOlderThanBase (0.01s)
+PASS
+ok  	ontoship/upgrade/engine	4.618s
+exit=0

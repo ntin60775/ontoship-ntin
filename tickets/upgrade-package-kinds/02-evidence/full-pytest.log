@@ -1,0 +1,24 @@
+# Полный набор (та же базовая краснота юнита, снимает тикет 03)
+$ python3 -m pytest -q
+_________________________ test_current_corpus_is_clean _________________________
+
+planformat_binary = PosixPath('/tmp/pytest-of-prog7/pytest-828/planformat-bin0/planformat')
+
+    def test_current_corpus_is_clean(planformat_binary: Path):
+        """spec: docs/plans/plan-format.md#Г2 — корпус после миграции: все
+        проверяемые спеки несут шесть разделов в канонном порядке, ISO-дат в
+        теле нет, валидатор печатает «проверено 35, исключено 5» и код 0."""
+        proc = _run(planformat_binary, REPO, "check")
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+>       assert "проверено 35, исключено 5" in proc.stdout, proc.stdout
+E       AssertionError: проверено 36, исключено 5
+E         
+E       assert 'проверено 35, исключено 5' in 'проверено 36, исключено 5\n'
+E        +  where 'проверено 36, исключено 5\n' = CompletedProcess(args=['/tmp/pytest-of-prog7/pytest-828/planformat-bin0/planformat', 'check', '.'], returncode=0, stdout='проверено 36, исключено 5\n', stderr='').stdout
+
+tests/test_plan_format.py:152: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_plan_format.py::test_current_corpus_is_clean - AssertionErr...
+1 failed, 1164 passed in 21.69s
+exit=1
+# tests/test_plan_format.py::test_current_corpus_is_clean ждёт 35 проверенных спек, в корпусе 36 после нарезки юнита; хардкод снимает тикет 03 (Г4)
