@@ -1,0 +1,62 @@
+$ go run ./tools/planformat check .
+проверено 37, исключено 5
+$ python3 .agents/skills/kb-search/gitmark.py lint --strict
+
+scope: 745 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (87 файлов · —)
+$ grep -n "Заменено\|Исключение решением" docs/plans/upgrade-engine.md docs/plans/plan-format.md docs/plans/delegation-presets.md docs/plans/upgrade-package-kinds.md
+docs/plans/upgrade-engine.md:22:> **Заменено.** Решение 18, фрагмент `roles-layout` Г7 и части решения 11
+docs/plans/upgrade-engine.md:138:  протокол не дублирует шаги пакетов. Пометки «Заменено.» ставятся в
+docs/plans/upgrade-engine.md:243:- **Поставляемая поверхность** — **Заменено.** Определение — в
+docs/plans/plan-format.md:39:`review-slices`); частичные «Заменено» проверяются и мигрируются. Валидатор
+docs/plans/plan-format.md:77:  `status: archived|deprecated`; частичные «Заменено» проверяются.
+docs/plans/plan-format.md:153:- Исключение — только полный съём и явный список; частичные «Заменено»
+docs/plans/plan-format.md:163:  Исключение решением оператора: пакет `roles-layout` исправлен на месте
+docs/plans/plan-format.md:213:- Частично вытесненные спеки с пометкой «Заменено» остаются в проверяемом
+docs/plans/plan-format.md:248:| 3 | Исключение — только полный съём; исключены `entry-and-continuity`, `core-team-boundaries`, `review-slices`; частичные «Заменено» проверяются и мигрируют | оператор, канон и ask | исключать любой «Заменено» или все 8 прежним списком |
+docs/plans/delegation-presets.md:15:> **Заменено.** Г11 «Регламент переноса» заменён: перенос ведёт пакет
+docs/plans/delegation-presets.md:20:> **Заменено.** Решение 13 о приоритете матрицы продюсера для
+docs/plans/delegation-presets.md:194:  и `config.toml`. В каждой закрытой спеке — строка «Заменено.»,
+docs/plans/upgrade-package-kinds.md:21:> **Заменено для `roles-layout`.** Оговорка решения 10 о неизменности
+docs/plans/upgrade-package-kinds.md:98:  получает «Заменено.» со ссылкой на регламент. Эта ревизия закрытой
+docs/plans/upgrade-package-kinds.md:132:пометка «Заменено.» в закрытой `upgrade-engine.md`, актуальная спека
+docs/plans/upgrade-package-kinds.md:157:  «Заменено.» на определении поверхности в `upgrade-engine.md` и замена
+docs/plans/upgrade-package-kinds.md:201:| 9 | Определение поверхности заменяется новым в `versioning.md`; в `upgrade-engine.md` фрагмент получает «Заменено.» со ссылкой; ревизия закрытой спеки разрешена | оператор | переписать определение на месте или оставить два определения |
+$ grep -n "roles-layout-live-source.md" upgrade/engine/journal_guards_test.go upgrade/engine/layout_test.go tests/test_upgrade_roles_layout.py
+upgrade/engine/journal_guards_test.go:11:// spec: docs/plans/roles-layout-live-source.md#Г5 — чужие правки на resume
+upgrade/engine/journal_guards_test.go:54:// spec: docs/plans/roles-layout-live-source.md#Г5 — упавший шаг оставляет
+upgrade/engine/journal_guards_test.go:87:// spec: docs/plans/roles-layout-live-source.md#Г5 — вывод агентского брифа
+upgrade/engine/journal_guards_test.go:130:// spec: docs/plans/roles-layout-live-source.md#Г5 — голова ушла от
+upgrade/engine/journal_guards_test.go:161:// spec: docs/plans/roles-layout-live-source.md#Г5 — старый журнал без
+upgrade/engine/journal_guards_test.go:198:// spec: docs/plans/roles-layout-live-source.md#Г4 — журнал трёх шагов и
+upgrade/engine/journal_guards_test.go:230:// spec: docs/plans/roles-layout-live-source.md#Г4 — тип шага манифеста
+upgrade/engine/journal_guards_test.go:255:// spec: docs/plans/roles-layout-live-source.md#Г5 — успех очищает Failed.
+upgrade/engine/journal_guards_test.go:278:// spec: docs/plans/roles-layout-live-source.md#Г4 — манифест, не совпавший
+upgrade/engine/layout_test.go:78:// spec: docs/plans/roles-layout-live-source.md#Г1 — живой файл хоста не
+upgrade/engine/layout_test.go:80:// spec: docs/plans/roles-layout-live-source.md#Г2 — реестр ролей снят.
+upgrade/engine/layout_test.go:133:// spec: docs/plans/roles-layout-live-source.md#Г2 — без реестра ролей пакет
+upgrade/engine/layout_test.go:171:// spec: docs/plans/roles-layout-live-source.md#Г3 — разный набор ролей в
+upgrade/engine/layout_test.go:202:// spec: docs/plans/roles-layout-live-source.md#Г3 — роль на необъявленном
+upgrade/engine/layout_test.go:234:// spec: docs/plans/roles-layout-live-source.md#Г3 — старый снимок без трёх
+upgrade/engine/layout_test.go:255:// spec: docs/plans/roles-layout-live-source.md#Г2 — файла хоста нет:
+upgrade/engine/layout_test.go:284:// spec: docs/plans/roles-layout-live-source.md#Г4 — манифест объявляет
+tests/test_upgrade_roles_layout.py:3:spec: docs/plans/roles-layout-live-source.md#Г1 — живой файл хоста —
+tests/test_upgrade_roles_layout.py:5:spec: docs/plans/roles-layout-live-source.md#Г2 — реестр ролей проекта
+tests/test_upgrade_roles_layout.py:7:spec: docs/plans/roles-layout-live-source.md#Г3 — раскладка и маршрут вне
+tests/test_upgrade_roles_layout.py:9:spec: docs/plans/roles-layout-live-source.md#Г4 — манифест с тремя шагами.
+tests/test_upgrade_roles_layout.py:151:    """spec: docs/plans/roles-layout-live-source.md#Г1 — живой файл
+tests/test_upgrade_roles_layout.py:152:    байтово тот же; spec: docs/plans/roles-layout-live-source.md#Г2 —
+tests/test_upgrade_roles_layout.py:192:    """spec: docs/plans/roles-layout-live-source.md#Г2 — без реестра ролей
+tests/test_upgrade_roles_layout.py:212:    """spec: docs/plans/roles-layout-live-source.md#Г3 — ноль активных
+tests/test_upgrade_roles_layout.py:231:    """spec: docs/plans/roles-layout-live-source.md#Г3 — две активные
+tests/test_upgrade_roles_layout.py:250:    """spec: docs/plans/roles-layout-live-source.md#Г3 — разный набор ролей
+tests/test_upgrade_roles_layout.py:269:    """spec: docs/plans/roles-layout-live-source.md#Г3 — роль на необъявленном
+tests/test_upgrade_roles_layout.py:289:    """spec: docs/plans/roles-layout-live-source.md#Г3 — старый снимок без
+tests/test_upgrade_roles_layout.py:303:    """spec: docs/plans/roles-layout-live-source.md#Г2 — файла хоста нет:
+tests/test_upgrade_roles_layout.py:316:    """spec: docs/plans/roles-layout-live-source.md#Г1 — при живом файле
+tests/test_upgrade_roles_layout.py:355:    """spec: docs/plans/roles-layout-live-source.md#Г2 — негодный шаблон
+tests/test_upgrade_roles_layout.py:375:    """spec: docs/plans/roles-layout-live-source.md#Г2 — отказ записи
+tests/test_upgrade_roles_layout.py:395:    """spec: docs/plans/roles-layout-live-source.md#Г2 — нет ни реестра,
+tests/test_upgrade_roles_layout.py:412:    """spec: docs/plans/roles-layout-live-source.md#Г4 — verify --package
+$ sha256sum /home/prog7/.dsh/ontoship/layouts.yaml
+da898408fe85b5fe5e44b416db0af659901ba9bda074003b16b54e32a3b8820f  /home/prog7/.dsh/ontoship/layouts.yaml

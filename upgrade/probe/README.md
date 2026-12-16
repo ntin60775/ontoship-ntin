@@ -12,15 +12,16 @@
 2. **Реестр ролей** `.agents/config.toml` — проектные маршруты ролей;
    его снимает пакет `roles-layout`, потому что живой файл хоста —
    единственный источник раскладок. Рядом лежат два снимка живого файла:
-   `layouts.old.yaml` — старая форма без трёх ролей ядра (для нового
-   пакета это стоп-случай) и `layouts.live.yaml` — зелёная фикстура с
-   `fresh-night`, ночными маршрутами и десятью ролями ядра. Проба кладёт
-   выбранный снимок в `$DSH_HOME/ontoship/layouts.yaml` изолированного
-   дома.
+   `layouts.old.yaml` — старая форма без ролей ядра `worker`, `mechanic`,
+   `scout` (для нового пакета это стоп-случай) и `layouts.live.yaml` —
+   зелёная фикстура с `fresh-night`, `crisis-dry`, ночными маршрутами и
+   десятью ролями ядра. Проба кладёт выбранный снимок в
+   `$DSH_HOME/ontoship/layouts.yaml` изолированного дома; зелёный пример —
+   живая фикстура.
 
    ```sh
    mkdir -p "$DSH_HOME/ontoship"
-   cp upgrade/probe/layouts.old.yaml "$DSH_HOME/ontoship/layouts.yaml"
+   cp upgrade/probe/layouts.live.yaml "$DSH_HOME/ontoship/layouts.yaml"
    ```
 3. **Закрытая спека старого жанра** `docs/plans/legacy-unit.md` — летопись
    с датами и без Г-ID; её вычищает пакет `kb-dry-contract`.

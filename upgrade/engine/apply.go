@@ -61,6 +61,11 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 		if journal == nil || journal.Finished {
 			return stop(stderr, "незавершённого прогона нет: --resume нечего продолжать")
 		}
+		if journal.Pause == nil || journal.Pause.Kind != "agent" {
+			if err := requireOwnChangesOnly(consumer, journal); err != nil {
+				return stop(stderr, err.Error())
+			}
+		}
 	} else {
 		if journal != nil && !journal.Finished {
 			return stop(stderr, "незавершённый прогон: продолжи --resume или откатись --abort")
@@ -202,16 +207,20 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 				}
 				state.Answer = opts.answer
 			}
+			if step.Step.Type == "agent" {
+				if err := recordTouched(consumer, journal); err != nil {
+					return stop(stderr, err.Error())
+				}
+			}
 			state.Status = "done"
 			journal.Pause = nil
 			if err := writeJournal(consumer, journal); err != nil {
 				return stop(stderr, err.Error())
 			}
 			if lastStepOfPackage(run, index) {
-				if err := commitPackage(consumer, step.Package); err != nil {
+				if err := finishPackage(consumer, journal, step.Package); err != nil {
 					return stop(stderr, err.Error())
 				}
-				journal.Touched = nil
 			}
 			continue
 		}
@@ -221,6 +230,10 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 			err := runShell(consumer, root, step.Step.Payload, &out, &errOut)
 			stdout.Write(out.Bytes())
 			if err != nil {
+				if touchErr := recordTouched(consumer, journal); touchErr != nil {
+					return stop(stderr, fmt.Sprintf("шаг %s:%d (%s) не выполнен: %s%s; правки не записаны: %s",
+						step.Package, step.Index, step.Step.Type, err, tail(errOut.String()), touchErr))
+				}
 				journal.Failed = fmt.Sprintf("шаг %s:%d (%s) не выполнен: %s%s",
 					step.Package, step.Index, step.Step.Type, err, tail(errOut.String()))
 				if writeErr := writeJournal(consumer, journal); writeErr != nil {
@@ -240,10 +253,9 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 				return stop(stderr, err.Error())
 			}
 			if lastStepOfPackage(run, index) {
-				if err := commitPackage(consumer, step.Package); err != nil {
+				if err := finishPackage(consumer, journal, step.Package); err != nil {
 					return stop(stderr, err.Error())
 				}
-				journal.Touched = nil
 			}
 		case "ask":
 			journal.Pause = &Pause{Kind: "ask", Package: step.Package,
@@ -295,6 +307,7 @@ func applyRun(root, consumer string, opts applyOptions, stdout, stderr io.Writer
 	}
 	journal.Finished = true
 	journal.Pause = nil
+	journal.Failed = ""
 	if err := writeJournal(consumer, journal); err != nil {
 		return stop(stderr, err.Error())
 	}
@@ -333,7 +346,7 @@ func newJournal(root, consumer, target string, verdicts []Verdict) (*Journal, []
 	if err != nil {
 		return nil, nil, err
 	}
-	journal := &Journal{Schema: journalSchema, Base0: base0, Target: target}
+	journal := &Journal{Schema: journalSchema, Base0: base0, Head: base0, Target: target}
 	var run []runStep
 	// The delivery steps are the engine's own and are not a ledger package:
 	// the stamp's applied packages stay the transition packages only.
@@ -406,11 +419,42 @@ func stepsOf(root, consumer string, journal *Journal) ([]runStep, error) {
 			return nil, fmt.Errorf("журнал: пакет %s не несёт шага %d",
 				state.Package, state.Index)
 		}
+		if want := manifest.Steps[state.Index-1].Type; state.Type != want {
+			return nil, fmt.Errorf("журнал: пакет %s: шаг %d в журнале типа %s, манифест %s",
+				state.Package, state.Index, state.Type, want)
+		}
 		run = append(run, runStep{
 			Package: state.Package,
 			Index:   state.Index,
 			Step:    manifest.Steps[state.Index-1],
 		})
+	}
+	// A resume must not silently skip a step the current manifest added, nor
+	// run a step the journal never had: the journal names the step count of
+	// every applied package.
+	for _, state := range journal.Packages {
+		if state.Verdict != "applicable" || state.ID == supplyPackage {
+			continue
+		}
+		manifest, ok := manifests[state.ID]
+		if !ok {
+			loaded, err := ValidatePackage(root, state.ID)
+			if err != nil {
+				return nil, err
+			}
+			manifests[state.ID] = loaded
+			manifest = loaded
+		}
+		count := 0
+		for _, journalStep := range journal.Steps {
+			if journalStep.Package == state.ID {
+				count++
+			}
+		}
+		if len(manifest.Steps) != count {
+			return nil, fmt.Errorf("журнал: пакет %s: манифест несёт %d шагов, журнал %d",
+				state.ID, len(manifest.Steps), count)
+		}
 	}
 	return run, nil
 }
@@ -499,6 +543,25 @@ func commitPackage(consumer, packageID string) error {
 	return commitPaths(consumer, message, paths)
 }
 
+// finishPackage commits one package and records the new head of the run.
+// The recorded head is the commit the next resume or abort starts from; an
+// old journal without it stays without it, so old runs never get a reset
+// they cannot substantiate.
+func finishPackage(consumer string, journal *Journal, packageID string) error {
+	if err := commitPackage(consumer, packageID); err != nil {
+		return err
+	}
+	journal.Touched = nil
+	if journal.Head != "" {
+		current, err := head(consumer)
+		if err != nil {
+			return err
+		}
+		journal.Head = current
+	}
+	return writeJournal(consumer, journal)
+}
+
 // abortRun returns the consumer to BASE0, the run's start commit.
 func abortRun(consumer string, opts applyOptions, stdout, stderr io.Writer) int {
 	journal, err := readJournal(consumer)
@@ -507,6 +570,23 @@ func abortRun(consumer string, opts applyOptions, stdout, stderr io.Writer) int 
 	}
 	if journal == nil {
 		return stop(stderr, "незавершённого прогона нет: --abort нечего откатывать")
+	}
+	if journal.Head == "" {
+		return stop(stderr, "журнал без записанной головы прогона: --abort не откатывает; закрой прогон вручную")
+	}
+	current, err := head(consumer)
+	if err != nil {
+		return stop(stderr, err.Error())
+	}
+	if current != journal.Head {
+		moved := fmt.Sprintf("голова потребителя %s не равна записанной голове прогона %s: --abort остановлен", current, journal.Head)
+		if !journal.Finished {
+			return stop(stderr, moved)
+		}
+		parent, err := git(consumer, "rev-parse", "HEAD^")
+		if err != nil || strings.TrimSpace(parent) != journal.Head {
+			return stop(stderr, moved)
+		}
 	}
 	if err := requireOwnChangesOnly(consumer, journal); err != nil {
 		return stop(stderr, err.Error())

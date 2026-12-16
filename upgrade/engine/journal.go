@@ -13,6 +13,7 @@ import (
 type Journal struct {
 	Schema   string           `json:"schema"`
 	Base0    string           `json:"base0"`
+	Head     string           `json:"head,omitempty"`
 	Target   string           `json:"target"`
 	Packages []JournalPackage `json:"packages"`
 	Steps    []JournalStep    `json:"steps"`

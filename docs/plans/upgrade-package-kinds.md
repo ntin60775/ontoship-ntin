@@ -4,7 +4,7 @@ title: upgrade-package-kinds — виды пакетов обновления и
 service: _platform
 status: active
 unit: done
-updated: 2026-12-16
+updated: 2026-12-17
 upgrade: record
 tags: [plan, upgrade, versioning, packages, migration]
 links:
@@ -17,6 +17,11 @@ links:
 ---
 
 # upgrade-package-kinds — виды пакетов обновления и решение юнита
+
+> **Заменено для `roles-layout`.** Оговорка решения 10 о неизменности
+> шагов и `applies_when` выпущенного пакета не действует для этого
+> исправления: оператор разрешил поменять поведение пакета на месте.
+> Контракт — [roles-layout-live-source.md](roles-layout-live-source.md).
 
 ## Цель
 
