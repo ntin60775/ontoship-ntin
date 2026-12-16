@@ -1,0 +1,14 @@
+=== К6.2: тег v2.0.0 на tip main и в origin ===
+# момент выпуска: main и тег совпадают; доказательства идут следующим docs-коммитом
+$ git rev-parse v2.0.0^{commit}
+4b03cfb31084f793fd72570b339e49185b0b2662
+$ git rev-parse main
+4b03cfb31084f793fd72570b339e49185b0b2662
+$ git tag -l v2.0.0
+v2.0.0
+$ git ls-remote origin refs/tags/v2.0.0
+4b03cfb31084f793fd72570b339e49185b0b2662	refs/tags/v2.0.0
+$ git rev-parse v2.0.0
+4b03cfb31084f793fd72570b339e49185b0b2662
+
+локальный тег и main совпадают: да
