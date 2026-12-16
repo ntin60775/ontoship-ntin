@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -10,17 +11,49 @@ import (
 	"strings"
 )
 
-// git runs a git command in dir.
-func git(dir string, args ...string) (string, error) {
+// gitResult is the outcome of a git command: the exit code is data, not an
+// execution failure.
+type gitResult struct {
+	Stdout string
+	Stderr string
+	Code   int
+}
+
+// runGit runs a git command in dir without turning a non-zero exit into an
+// execution failure; callers that only need success use git.
+func runGit(dir string, args ...string) (gitResult, error) {
 	cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
-		return stdout.String(), fmt.Errorf("git %s: %v: %s",
-			strings.Join(args, " "), err, strings.TrimSpace(stderr.String()))
+	err := cmd.Run()
+	result := gitResult{
+		Stdout: stdout.String(),
+		Stderr: strings.TrimSpace(stderr.String()),
 	}
-	return stdout.String(), nil
+	if err == nil {
+		return result, nil
+	}
+	var exitErr *exec.ExitError
+	if errors.As(err, &exitErr) {
+		result.Code = exitErr.ExitCode()
+		return result, nil
+	}
+	return result, fmt.Errorf("git %s: %v: %s",
+		strings.Join(args, " "), err, result.Stderr)
+}
+
+// git runs a git command in dir.
+func git(dir string, args ...string) (string, error) {
+	result, err := runGit(dir, args...)
+	if err != nil {
+		return result.Stdout, err
+	}
+	if result.Code != 0 {
+		return result.Stdout, fmt.Errorf("git %s: exit status %d: %s",
+			strings.Join(args, " "), result.Code, result.Stderr)
+	}
+	return result.Stdout, nil
 }
 
 // dirtyPaths lists the consumer's uncommitted changes without the engine's own

@@ -1,9 +1,7 @@
 package main
 
 import (
-	"errors"
 	"fmt"
-	"os/exec"
 	"sort"
 	"strings"
 )
@@ -51,20 +49,18 @@ type surfaceCommit struct {
 // isAncestor reports whether ancestor is the same commit as descendant or
 // an ancestor of it in the commit graph.
 func isAncestor(root, ancestor, descendant string) (bool, error) {
-	cmd := exec.Command("git", "-C", root, "merge-base", "--is-ancestor",
-		ancestor, descendant)
-	var stderr strings.Builder
-	cmd.Stderr = &stderr
-	err := cmd.Run()
-	if err == nil {
+	result, err := runGit(root, "merge-base", "--is-ancestor", ancestor, descendant)
+	if err != nil {
+		return false, err
+	}
+	if result.Code == 0 {
 		return true, nil
 	}
-	var exitErr *exec.ExitError
-	if errors.As(err, &exitErr) && exitErr.ExitCode() == 1 {
+	if result.Code == 1 {
 		return false, nil
 	}
-	return false, fmt.Errorf("git merge-base --is-ancestor %s %s: %v: %s",
-		ancestor, descendant, err, strings.TrimSpace(stderr.String()))
+	return false, fmt.Errorf("git merge-base --is-ancestor %s %s: exit status %d: %s",
+		ancestor, descendant, result.Code, result.Stderr)
 }
 
 // semverTags orders the given tags by their SemVer part; tags that are not
@@ -95,26 +91,38 @@ func semverTags(tags []string) []string {
 // surfaceCommits lists the commits after lastTag up to HEAD that change a
 // shipped path; the changed paths of a commit are kept for the named reason.
 func surfaceCommits(root, lastTag string) ([]surfaceCommit, error) {
-	out, err := git(root, "log", "--no-merges", "--name-only", "--no-renames",
+	// -m shows a merge commit against every parent, so a surface edit made
+	// by the merge itself is a change too; the quoted-path escaping is off
+	// so a non-ASCII path is matched as the path it is.
+	out, err := git(root, "-c", "core.quotePath=false", "log", "-m",
+		"--name-only", "--no-renames",
 		"--format=UPGRADE-COMMIT:%H", lastTag+"..HEAD", "--")
 	if err != nil {
 		return nil, err
 	}
 	var commits []surfaceCommit
+	indexByHash := map[string]int{}
+	current := -1
 	for _, line := range strings.Split(out, "\n") {
 		line = strings.TrimSpace(line)
 		if line == "" {
 			continue
 		}
 		if strings.HasPrefix(line, "UPGRADE-COMMIT:") {
-			commits = append(commits, surfaceCommit{
-				Hash: strings.TrimPrefix(line, "UPGRADE-COMMIT:")})
+			hash := strings.TrimPrefix(line, "UPGRADE-COMMIT:")
+			index, ok := indexByHash[hash]
+			if !ok {
+				index = len(commits)
+				indexByHash[hash] = index
+				commits = append(commits, surfaceCommit{Hash: hash})
+			}
+			current = index
 			continue
 		}
-		if len(commits) == 0 || !isShippedSurface(line) {
+		if current < 0 || !isShippedSurface(line) {
 			continue
 		}
-		commits[len(commits)-1].Paths = append(commits[len(commits)-1].Paths, line)
+		commits[current].Paths = appendUnique(commits[current].Paths, line)
 	}
 	var changed []surfaceCommit
 	for _, commit := range commits {
@@ -125,14 +133,31 @@ func surfaceCommits(root, lastTag string) ([]surfaceCommit, error) {
 	return changed, nil
 }
 
-// recordCommit finds the commit that added version to upgrade/ledger.yaml in
-// the history of HEAD: the added ledger line of the record names it. An
-// empty result means the record is not committed in the history of HEAD.
+// appendUnique adds a path once, keeping the first-seen order.
+func appendUnique(paths []string, path string) []string {
+	for _, seen := range paths {
+		if seen == path {
+			return paths
+		}
+	}
+	return append(paths, path)
+}
+
+// recordCommit finds the commit that introduced version into
+// upgrade/ledger.yaml in the history of HEAD: the added ledger line of the
+// record names it. A merge commit is shown against every parent (-m), so a
+// record added in the merge is visible; when several commits show the same
+// added line (a merge recounting the record of its parent), the oldest one
+// that is an ancestor of the rest is the record commit. An empty result
+// means the record is not committed in the history of HEAD.
 func recordCommit(root, version string) (string, error) {
-	out, err := git(root, "log", "--format=UPGRADE-COMMIT:%H", "-p", "--", "upgrade/ledger.yaml")
+	out, err := git(root, "log", "-m", "--format=UPGRADE-COMMIT:%H", "-p", "--",
+		"upgrade/ledger.yaml")
 	if err != nil {
 		return "", err
 	}
+	var matches []string
+	seen := map[string]bool{}
 	current := ""
 	for _, line := range strings.Split(out, "\n") {
 		if strings.HasPrefix(line, "UPGRADE-COMMIT:") {
@@ -147,11 +172,38 @@ func recordCommit(root, version string) (string, error) {
 			continue
 		}
 		value := strings.TrimSpace(strings.TrimPrefix(trimmed, "- version:"))
-		if strings.Trim(value, "\"'") == version {
-			return current, nil
+		if strings.Trim(value, "\"'") == version && !seen[current] {
+			seen[current] = true
+			matches = append(matches, current)
 		}
 	}
-	return "", nil
+	if len(matches) == 0 {
+		return "", nil
+	}
+	if len(matches) == 1 {
+		return matches[0], nil
+	}
+	for _, candidate := range matches {
+		minimal := true
+		for _, other := range matches {
+			if candidate == other {
+				continue
+			}
+			ancestor, err := isAncestor(root, candidate, other)
+			if err != nil {
+				return "", err
+			}
+			if !ancestor {
+				minimal = false
+				break
+			}
+		}
+		if minimal {
+			return candidate, nil
+		}
+	}
+	return "", fmt.Errorf("несколько независимых коммитов добавляют версию %s в upgrade/ledger.yaml",
+		version)
 }
 
 // shortHash keeps the commit name readable in a named stop.
@@ -213,7 +265,7 @@ func SurfaceProblems(ledger *Ledger, root string, tags []string) []string {
 	hash, err := recordCommit(root, record.Version)
 	if err != nil {
 		return []string{fmt.Sprintf(
-			"гейт выпуска: коммит записи %s не читается: %v", record.Version, err)}
+			"гейт выпуска: запись %s: %v", record.Version, err)}
 	}
 	if hash == "" {
 		return []string{fmt.Sprintf(
