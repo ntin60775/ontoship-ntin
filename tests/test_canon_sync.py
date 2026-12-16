@@ -136,6 +136,7 @@ PANEL_INTRO_ANCHORS = (
     # in the operator-message form.
     "агрегат остаётся внутренним",
     "по блоку «форма сообщения оператору»",
+    "message-form.md",
     # review-output 2026-11-26: the finding line shape is explicit — the run-3
     # probe showed a place and a lead without the dash separator; the output
     # template is part of the contract, not a convention.
@@ -207,6 +208,7 @@ METHOD_ANCHORS = (
     "жанр ask-вопроса",
     # issue 23: сообщения оператору получили свой жанр и тот же паритет.
     "жанр сообщения оператору",
+    "message-form.md",
     "Никаких якорей `file:line` — они гниют",
     "`to-tickets` **вызывает агент**",
     "один прогон ревью (панель специалистов параллельно, один отчёт)",

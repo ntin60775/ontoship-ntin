@@ -1,8 +1,8 @@
 """Operator-message form carriers (issue 23).
 
 target: issues/23-operator-message-readability.md — сообщение ревью-панели
-шло оператору сухим агрегатом с кодами приоритета и именами ролей; жанр
-сообщения оператору, одинаковый блок в шести скиллах и разделение
+шло оператору сухим агрегатом с кодами приоритета и именами ролей; один
+блок «Форма сообщения оператору», ссылки на него из скиллов и разделение
 внутреннего агрегата и отчёта оператору закрывают этот разрыв.
 """
 from __future__ import annotations
@@ -13,15 +13,27 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 TEXT_STYLE = REPO / "docs/reference/text-style.md"
 AGENTS = REPO / "AGENTS.md"
+CANON = REPO / "docs/decisions/ontoship-core.md"
+MIRROR = REPO / "skills/ship/references/method-phases.md"
+BLOCK_FILE = REPO / "skills/ship/references/message-form.md"
 SHIP = REPO / "skills/ship/SKILL.md"
 REVIEW_PANEL = REPO / "skills/ship/references/review-panel.md"
+REVIEW_ROLES = REPO / "docs/reference/review-roles.md"
 
 SKILLS = ("grilling", "to-tickets", "critic", "deliver", "ship", "pack")
-GENRE_HEADING = "## Жанр сообщения оператору"
-BLOCK_HEADING = "## Форма сообщения оператору"
+STYLE_HEADING = "## Жанр сообщения оператору"
+BLOCK_HEADING = "# Форма сообщения оператору"
 POINTER = "«Форма сообщения оператору»"
+SKILL_POINTERS = {
+    "grilling": "`../ship/references/message-form.md`",
+    "to-tickets": "`../ship/references/message-form.md`",
+    "critic": "`../ship/references/message-form.md`",
+    "deliver": "`../ship/references/message-form.md`",
+    "ship": "`references/message-form.md`",
+    "pack": "`../ship/references/message-form.md`",
+}
 
-GENRE_ANCHORS = (
+BLOCK_ANCHORS = (
     "Первая строка — ответ или статус словами: что сделано, что решено, "
     "что идёт или что нужно от оператора",
     "Детали — списком, каждый пункт с новой строки",
@@ -37,22 +49,6 @@ GENRE_ANCHORS = (
     "что дальше",
     "Тесты-ревью: 4 P2 и 2 P3",
     "Проверка тестов нашла четыре обязательных замечания",
-)
-
-BLOCK_ANCHORS = (
-    "Первая строка — ответ или статус словами",
-    "Детали списком, каждый пункт с новой строки",
-    "плотное перечисление в скобках — дефект",
-    "Внутренние коды, сокращения, имена ролей и юнитов не употребляются",
-    "смысл называется словами",
-    "номер тикета и путь к файлу допустимы",
-    "Находка — что не так и что делать; приоритет словами, не кодом",
-    "Сухие строки находок с приоритетом и местом остаются для файла "
-    "тикета и исполнителя",
-    "Промежуточный статус называет, что уже проверено, что ещё идёт и "
-    "что дальше",
-    "Любое сообщение оператору этого скилла — по блоку "
-    "«Форма сообщения оператору»",
 )
 
 
@@ -79,41 +75,81 @@ def _skills() -> dict[str, str]:
             for skill in SKILLS}
 
 
-def _genre_errors(text: str) -> list[str]:
-    section = _section(text, GENRE_HEADING)
-    if not section:
-        return [f"section {GENRE_HEADING!r} is missing"]
-    flat = _flat(section)
-    return [f"genre rule lost {anchor!r}"
-            for anchor in GENRE_ANCHORS if _flat(anchor) not in flat]
-
-
-def _block_errors(texts: dict[str, str] | None = None) -> list[str]:
+def _block_errors(text: str) -> list[str]:
+    if not text.strip():
+        return ["the single block file is empty"]
     errors = []
-    texts = texts or _skills()
-    blocks = {skill: _section(text, BLOCK_HEADING)
-              for skill, text in texts.items()}
-    for skill, block in blocks.items():
-        if not block:
-            errors.append(f"{skill}: section {BLOCK_HEADING!r} is missing")
-            continue
-        flat = _flat(block)
-        missing = [anchor for anchor in BLOCK_ANCHORS
-                   if _flat(anchor) not in flat]
-        if missing:
-            errors.append(f"{skill}: block lost {missing!r}")
-    if len(blocks) == len(SKILLS):
-        distinct = {block.strip() for block in blocks.values() if block}
-        if len(distinct) != 1:
-            errors.append("the six operator-message blocks are not identical")
+    if BLOCK_HEADING not in text:
+        errors.append(f"missing heading {BLOCK_HEADING!r}")
+    flat = _flat(text)
+    missing = [anchor for anchor in BLOCK_ANCHORS
+               if _flat(anchor) not in flat]
+    if missing:
+        errors.append(f"block lost {missing!r}")
+    if "docs/" in text:
+        errors.append("the block names a docs/ path")
+    if "Любое сообщение оператору этого скилла" in flat:
+        errors.append("the block still carries the old per-skill text")
     return errors
 
 
-def _docs_path_errors(texts: dict[str, str] | None = None) -> list[str]:
+def _skill_errors(texts: dict[str, str] | None = None) -> list[str]:
+    errors = []
     texts = texts or _skills()
-    return [f"{skill}: the block names a docs/ path"
-            for skill, text in texts.items()
-            if "docs/" in _section(text, BLOCK_HEADING)]
+    for skill, text in texts.items():
+        flat = _flat(text)
+        if BLOCK_HEADING in text:
+            errors.append(f"{skill}: duplicates the block section")
+        if "Любое сообщение оператору этого скилла" in flat:
+            errors.append(f"{skill}: duplicates the old block text")
+        if _flat(SKILL_POINTERS[skill]) not in flat:
+            errors.append(f"{skill}: lost the pointer to message-form.md")
+        pointer = SKILL_POINTERS[skill].strip("`")
+        target = (REPO / "skills" / skill / pointer).resolve()
+        if target != BLOCK_FILE.resolve():
+            errors.append(f"{skill}: pointer does not resolve to the block")
+        if POINTER.lower() not in flat:
+            errors.append(f"{skill}: pointer does not name the block")
+    return errors
+
+
+def _style_errors(text: str) -> list[str]:
+    section = _section(text, STYLE_HEADING)
+    if not section:
+        return [f"section {STYLE_HEADING!r} is missing"]
+    flat = _flat(section)
+    errors = []
+    if "message-form.md" not in flat:
+        errors.append("the genre section does not link message-form.md")
+    if POINTER.lower() not in flat:
+        errors.append("the genre section does not name the block")
+    if "Тесты-ревью: 4 P2" in _flat(text):
+        errors.append("the genre section duplicates the block example")
+    return errors
+
+
+def _agents_errors(text: str) -> list[str]:
+    section = _section(text, "## Форма")
+    if not section:
+        return ["the project AGENTS.md has no «Форма» section"]
+    flat = _flat(section)
+    errors = []
+    if "жанр сообщения оператору" not in flat:
+        errors.append("AGENTS lost «жанр сообщения оператору»")
+    if "message-form.md" not in flat:
+        errors.append("AGENTS does not link message-form.md")
+    return errors
+
+
+def _canon_mirror_errors() -> list[str]:
+    errors = []
+    for name, path in (("canon", CANON), ("mirror", MIRROR)):
+        flat = _flat(path.read_text("utf-8"))
+        if "жанр сообщения оператору" not in flat:
+            errors.append(f"{name}: lost «жанр сообщения оператору»")
+        if "message-form.md" not in flat:
+            errors.append(f"{name}: does not link message-form.md")
+    return errors
 
 
 def _ship_report_errors(text: str) -> list[str]:
@@ -134,82 +170,94 @@ def _ship_report_errors(text: str) -> list[str]:
     if "оператору — одно сообщение по блоку" not in flat:
         errors.append("the operator message is not separated from the aggregate")
     if POINTER.lower() not in flat:
-        errors.append("the operator message does not point to its form")
+        errors.append("the operator message does not name its block")
     if "собери находки в один отчёт оператору" in flat:
         errors.append("the internal aggregate is still sent to the operator")
     return errors
 
 
-def test_genre_section():
-    """target: issues/23-operator-message-readability.md — жанр сообщения
-    оператору в каноне текстов."""
-    text = TEXT_STYLE.read_text("utf-8")
-    assert _genre_errors(text) == []
+def _review_errors(texts: dict[str, str] | None = None) -> list[str]:
+    if texts is None:
+        texts = {"panel": REVIEW_PANEL.read_text("utf-8"),
+                 "roles": REVIEW_ROLES.read_text("utf-8")}
+    errors = []
+    for name, text in texts.items():
+        flat = _flat(text)
+        if "агрегат остаётся внутренним" not in flat:
+            errors.append(f"{name}: lost the internal aggregate rule")
+        if "message-form.md" not in flat:
+            errors.append(f"{name}: does not link message-form.md")
+    return errors
+
+
+def test_single_block_file():
+    """target: issues/23-operator-message-readability.md — блок один и
+    самодостаточен без docs/."""
+    text = BLOCK_FILE.read_text("utf-8")
+    assert _block_errors(text) == []
 
     planted = text.replace("Внутренние коды", "Коды", 1)
     assert planted != text
-    assert any("genre rule lost" in error for error in _genre_errors(planted))
+    assert any("block lost" in error or "missing heading" in error
+               for error in _block_errors(planted))
 
-
-def test_six_skill_blocks_and_pointers():
-    """target: issues/23-operator-message-readability.md — одинаковый блок
-    «Форма сообщения оператору» в шести скиллах; каждое сообщение оператору
-    указывает на блок."""
-    assert _block_errors() == []
-
-    texts = _skills()
-    without_pointer = dict(texts)
-    without_pointer["ship"] = texts["ship"].replace(
-        "Любое сообщение оператору этого скилла — по блоку «Форма сообщения\n"
-        "оператору», если скилл не задаёт для него отдельную форму.",
-        "Сообщение оператору пишется как получится.", 1)
-    assert without_pointer["ship"] != texts["ship"]
-    assert any("-message blocks are not identical" in error
-               for error in _block_errors(without_pointer))
-
-    without_block = dict(texts)
-    without_block["ship"] = texts["ship"].replace(
-        _section(texts["ship"], BLOCK_HEADING), "", 1)
-    assert without_block["ship"] != texts["ship"]
-    assert any("section" in error and "missing" in error
-               for error in _block_errors(without_block))
-
-    diverged = dict(texts)
-    diverged["ship"] = texts["ship"].replace(
+    with_docs = text.replace(
         "Первая строка — ответ или статус словами",
-        "Первая строка — что угодно", 1)
-    assert diverged["ship"] != texts["ship"]
-    assert any("-message blocks are not identical" in error
-               for error in _block_errors(diverged))
+        "Первая строка — ответ или статус словами (docs/reference/text-style.md)", 1)
+    assert with_docs != text
+    assert any("docs/" in error for error in _block_errors(with_docs))
 
 
-def test_blocks_have_no_docs_paths():
-    """target: issues/23-operator-message-readability.md — блок самодостаточен
-    без docs/."""
-    assert _docs_path_errors() == []
+def test_skills_link_the_single_block():
+    """target: issues/23-operator-message-readability.md — скиллы не несут
+    копию блока, а ссылаются на message-form.md."""
+    assert _skill_errors() == []
 
     texts = _skills()
-    planted = dict(texts)
-    planted["critic"] = texts["critic"].replace(
-        "Внутренние коды, сокращения, имена ролей и юнитов не употребляются",
-        "Внутренние коды, сокращения, имена ролей и юнитов не употребляются "
-        "(docs/reference/text-style.md)", 1)
-    assert planted["critic"] != texts["critic"]
-    assert any("critic" in error and "docs/" in error
-               for error in _docs_path_errors(planted))
+    broken = dict(texts)
+    broken["ship"] = texts["ship"].replace(
+        "`references/message-form.md`", "`references/old.md`", 1)
+    assert broken["ship"] != texts["ship"]
+    assert any("ship" in error and "pointer" in error
+               for error in _skill_errors(broken))
+
+    duplicated = dict(texts)
+    duplicated["critic"] = texts["critic"].replace(
+        "## Сообщения оператору",
+        "## Форма сообщения оператору\n\n## Сообщения оператору", 1)
+    assert duplicated["critic"] != texts["critic"]
+    assert any("critic" in error and "duplicates" in error
+               for error in _skill_errors(duplicated))
 
 
-def test_agents_digest_line():
+def test_text_style_links_the_block():
+    """target: issues/23-operator-message-readability.md — канон текстов
+    ссылается на блок, а не пересказывает его."""
+    text = TEXT_STYLE.read_text("utf-8")
+    assert _style_errors(text) == []
+
+    without_link = text.replace("message-form.md", "old-form.md")
+    assert without_link != text
+    assert any("does not link" in error
+               for error in _style_errors(without_link))
+
+
+def test_agents_links_the_block():
     """target: issues/23-operator-message-readability.md — строка в проектном
-    AGENTS.md."""
+    AGENTS.md ведёт к блоку."""
     text = AGENTS.read_text("utf-8")
-    section = _section(text, "## Форма")
-    assert section, "the project AGENTS.md has no «Форма» section"
-    assert "жанр сообщения оператору" in _flat(section)
+    assert _agents_errors(text) == []
 
-    mutated = text.replace("жанр сообщения оператору", "жанр сообщения", 1)
-    assert mutated != text
-    assert "жанр сообщения оператору" not in _flat(_section(mutated, "## Форма"))
+    without_link = text.replace("message-form.md", "old-form.md")
+    assert without_link != text
+    assert any("does not link" in error
+               for error in _agents_errors(without_link))
+
+
+def test_canon_and_mirror_link_the_block():
+    """target: issues/23-operator-message-readability.md — канон и зеркало
+    называют жанр и ведут к блоку."""
+    assert _canon_mirror_errors() == []
 
 
 def test_ship_operator_report_is_not_the_dry_aggregate():
@@ -225,9 +273,15 @@ def test_ship_operator_report_is_not_the_dry_aggregate():
                for error in _ship_report_errors(mutated))
 
 
-def test_review_panel_points_to_operator_form():
+def test_review_panel_and_roles_link_the_single_block():
     """target: issues/23-operator-message-readability.md — справочник панели
-    не отправляет сухой агрегат оператору молча."""
-    text = REVIEW_PANEL.read_text("utf-8")
-    assert POINTER.lower() in _flat(text)
-    assert "агрегат остаётся внутренним" in _flat(text)
+    и KB-страница ролей ссылаются на один блок."""
+    panel = REVIEW_PANEL.read_text("utf-8")
+    roles = REVIEW_ROLES.read_text("utf-8")
+    assert _review_errors({"panel": panel, "roles": roles}) == []
+
+    mutated = dict(panel=panel, roles=roles)
+    mutated["panel"] = panel.replace("message-form.md", "old-form.md", 1)
+    assert mutated["panel"] != panel
+    assert any("panel" in error and "does not link" in error
+               for error in _review_errors(mutated))
