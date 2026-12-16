@@ -105,7 +105,7 @@ func step(stepType, payload string) string {
 
 // manifest writes a package manifest with the given predicates and steps.
 func manifest(id, onInapplicable string, predicates []string, steps ...string) string {
-	body := fmt.Sprintf("id: %s\n", id)
+	body := fmt.Sprintf("id: %s\nkind: migrate\n", id)
 	if len(predicates) == 0 {
 		body += "applies_when: []\n"
 	} else {

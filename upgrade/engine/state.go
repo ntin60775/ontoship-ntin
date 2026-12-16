@@ -59,11 +59,13 @@ func evaluate(root, consumer string, manifest *Manifest) Verdict {
 	return verdict
 }
 
-// packageVerdicts evaluates the packages of the ledger in record order. A
-// record not newer than a comparable consumer version is passed: its packages
-// are skipped with a named reason instead of running their predicates again.
-// No stamp, unknown, a bare sha and a version below base select every record,
-// so the package predicates decide.
+// packageVerdicts selects the packages of the ledger in record order. A
+// reconcile package is evaluated by its predicates on every update, whatever
+// the consumer version. A migrate package is evaluated only from records
+// newer than a comparable consumer version; a record not newer than it is
+// passed, and its migrate packages are skipped with a named reason. No stamp,
+// unknown, a bare sha and a version below base select every record, so the
+// migrate predicates decide.
 func packageVerdicts(root, consumer string, ledger *Ledger) ([]Verdict, error) {
 	stamp, err := readStamp(consumer)
 	if err != nil {
@@ -76,7 +78,11 @@ func packageVerdicts(root, consumer string, ledger *Ledger) ([]Verdict, error) {
 		passed := filter && versionOK &&
 			!semverLess(consumerVersion, recordVersion)
 		for _, name := range record.Packages {
-			if passed {
+			manifest, err := ValidatePackage(root, name)
+			if err != nil {
+				return nil, err
+			}
+			if manifest.Kind == "migrate" && passed {
 				verdicts = append(verdicts, Verdict{
 					ID:      name,
 					Verdict: "skip",
@@ -85,10 +91,6 @@ func packageVerdicts(root, consumer string, ledger *Ledger) ([]Verdict, error) {
 						record.Version, stamp.Version),
 				})
 				continue
-			}
-			manifest, err := ValidatePackage(root, name)
-			if err != nil {
-				return nil, err
 			}
 			verdicts = append(verdicts, evaluate(root, consumer, manifest))
 		}

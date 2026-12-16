@@ -50,6 +50,7 @@ cp -R "$UPGRADE_PRODUCER/skills/." "$UPGRADE_CONSUMER/.agents/skills/"
 
 MANIFEST = """\
 id: alpha
+kind: migrate
 applies_when: []
 on_inapplicable: stop
 steps:
@@ -264,3 +265,87 @@ def test_upgrade_cli_exit_codes(binary: Path, workspace) -> None:
     assert result.returncode == 2, (result.stdout, result.stderr)
     assert "грязное дерево" in result.stderr
     assert not (consumer / "order.txt").exists()
+
+def test_cli_kind_selection_plan_status_apply(binary: Path, workspace) -> None:
+    """spec: docs/plans/upgrade-package-kinds.md#Г1 — ``plan``, ``status`` и
+    ``apply`` читают один отбор: reconcile-пакет проверяется всегда, migrate —
+    только из записей выше версии потребителя; пройденный migrate не
+    повторяется, повтор на целевом состоянии — no-op."""
+    producer, consumer = workspace
+    (producer / "upgrade" / "ledger.yaml").write_text("".join([
+        "schema: ontoship-ledger/1\n",
+        "base: v1.0.0\n",
+        "versions:\n",
+        "  - version: v1.0.0\n",
+        "    tag: v1.0.0\n",
+        "    packages: [steady, old]\n",
+        "  - version: v1.1.0\n",
+        "    tag: v1.1.0\n",
+        "    packages: [fresh]\n",
+    ]), "utf-8")
+
+    def package(name: str, kind: str, marker: str) -> None:
+        directory = producer / "upgrade" / "packages" / name
+        directory.mkdir()
+        (directory / "manifest.yaml").write_text(
+            f"id: {name}\nkind: {kind}\napplies_when: []\n"
+            f"on_inapplicable: stop\nsteps:\n"
+            f"  - type: run\n"
+            f"    run: printf '{marker}\\n' > {marker}.txt\n"
+            f"    expect: шаг выполнен\n"
+            f"    evidence: upgrade/evidence.txt\n", "utf-8")
+
+    package("steady", "reconcile", "steady")
+    package("old", "migrate", "old")
+    package("fresh", "migrate", "fresh")
+    (consumer / ".agents").mkdir()
+    (consumer / ".agents" / "ontoship.json").write_text(json.dumps({
+        "schema": "ontoship-stamp/1",
+        "version": "v1.0.0",
+        "channel": "copy",
+        "layout": "unknown",
+        "packages": ["steady", "old"],
+        "date": "2026-12-15",
+    }), "utf-8")
+    _git(consumer, "add", "-A")
+    _git(consumer, "commit", "-m", "печать v1.0.0")
+
+    status = _run(binary, producer, "status", "--consumer", str(consumer),
+                  "--json")
+    assert status.returncode == 0, status.stderr
+    verdicts = {pkg["id"]: pkg for pkg in json.loads(status.stdout)["packages"]}
+    assert verdicts["steady"]["verdict"] == "applicable"
+    assert verdicts["old"]["verdict"] == "skip"
+    assert "пройден" in verdicts["old"]["reason"]
+    assert verdicts["fresh"]["verdict"] == "applicable"
+
+    plan = _run(binary, producer, "plan", "--consumer", str(consumer), "--json")
+    assert plan.returncode == 0, plan.stderr
+    steps = json.loads(plan.stdout)["steps"]
+    assert not any(step["package"] == "old" and step["kind"] == "step"
+                   for step in steps)
+    assert any(step["package"] == "old" and step["kind"] == "skip"
+               and "пройден" in step["reason"] for step in steps)
+    assert any(step["package"] == "steady" and step["kind"] == "step"
+               for step in steps)
+    assert any(step["package"] == "fresh" and step["kind"] == "step"
+               for step in steps)
+
+    applied = _run(binary, producer, "apply", "--consumer", str(consumer),
+                   "--json")
+    for _ in range(9):
+        if applied.returncode != 4:
+            break
+        applied = _run(binary, producer, "apply", "--consumer", str(consumer),
+                       "--resume", "--json")
+    assert applied.returncode == 0, (applied.stdout, applied.stderr)
+    assert not (consumer / "old.txt").exists()
+    assert (consumer / "steady.txt").read_text("utf-8") == "steady\n"
+    assert (consumer / "fresh.txt").read_text("utf-8") == "fresh\n"
+
+    again = _run(binary, producer, "apply", "--consumer", str(consumer),
+                 "--json")
+    assert again.returncode == 0, (again.stdout, again.stderr)
+    assert json.loads(again.stdout)["result"] == "no-op"
+    assert (consumer / "steady.txt").read_text("utf-8") == "steady\n"
+    assert (consumer / "fresh.txt").read_text("utf-8") == "fresh\n"
