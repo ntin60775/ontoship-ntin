@@ -5,6 +5,7 @@ service: _platform
 status: active
 unit: open
 updated: 2026-12-16
+upgrade: record
 tags: [plan, orchestrator, skill, unit, delegation, roles, acceptance]
 links:
   part_of: [README.md]
