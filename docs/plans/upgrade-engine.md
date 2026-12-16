@@ -4,7 +4,7 @@ title: upgrade-engine — движок обновления со старых в
 service: _platform
 status: active
 unit: done
-updated: 2026-12-16
+updated: 2026-12-17
 tags: [plan, upgrade, versioning, migration, engine, park, deliver]
 links:
   part_of: [README.md]
@@ -18,6 +18,12 @@ links:
 ---
 
 # upgrade-engine — движок обновления со старых версий и регламент версий
+
+> **Заменено.** Решение 18 и фрагмент `roles-layout` Г7 заменены:
+> [roles-layout-live-source.md](roles-layout-live-source.md). Живой файл
+> хоста — единственный источник раскладок, матрица — шаблон первого
+> старта, проектный реестр ролей снимается; сверки живого файла с
+> матрицей больше нет.
 
 ## Цель
 

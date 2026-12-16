@@ -4,7 +4,7 @@ title: delegation-presets — раскладки маршрутов в хост-
 service: _platform
 status: active
 unit: done
-updated: 2026-12-16
+updated: 2026-12-17
 tags: [plan, roles, routes, layouts, plugin, dsh, critic, migration]
 links:
   relates_to: [role-registry.md, registry-source.md, critic-consilium.md, dsh-adaptation.md, ../reference/review-roles.md, ../decisions/ontoship-core.md]
@@ -16,6 +16,11 @@ links:
 > `roles-layout` движка обновления [upgrade-engine.md](upgrade-engine.md)
 > (Г7), runbook `docs/ops/registry-migration.md` выводится. Плагин,
 > раскладки и матрица продюсера в силе.
+>
+> **Заменено.** Решение 13 о приоритете матрицы продюсера для
+> существующего живого файла заменено:
+> [roles-layout-live-source.md](roles-layout-live-source.md) — живой файл
+> хоста — единственный источник раскладок.
 
 ## Цель
 

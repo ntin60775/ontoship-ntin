@@ -1,0 +1,7 @@
+$ go test ./... -run "TestResumeRefusesChangedManifestStepCount|TestRolesLayoutPackageVerifies" -count=1 -v
+=== RUN   TestResumeRefusesChangedManifestStepCount
+--- PASS: TestResumeRefusesChangedManifestStepCount (0.03s)
+=== RUN   TestRolesLayoutPackageVerifies
+--- PASS: TestRolesLayoutPackageVerifies (0.00s)
+PASS
+ok  	ontoship/upgrade/engine	0.035s

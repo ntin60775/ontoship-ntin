@@ -4,7 +4,7 @@ title: plan-format — валидатор формата спеки и верс�
 service: _platform
 status: active
 unit: done
-updated: 2026-12-16
+updated: 2026-12-17
 tags: [plan, spec, format, validator, versioning, upgrade, migration]
 links:
   part_of: [README.md]
@@ -160,6 +160,9 @@ Go-мигратор, агент правит только спорное сод�
   метаданные отбора — `kind` выпущенного пакета; шаги и `applies_when` не
   меняются. Удаление `to` из манифестов — разовая правка схемы, не
   изменение перехода. Старый `kb-dry-contract` остаётся за `v1.0.0`.
+  Исключение решением оператора: пакет `roles-layout` исправлен на месте
+  под тем же id, включая шаги и `applies_when`; контракт —
+  [roles-layout-live-source.md](roles-layout-live-source.md).
 - Механика миграции — Go-мигратор `planformat migrate`; агент правит только
   спорное содержание (например, отсутствующую «Цель»).
 - Отбор по видам пакетов — в

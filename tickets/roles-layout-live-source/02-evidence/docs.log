@@ -1,0 +1,24 @@
+$ go run ./tools/planformat check .
+проверено 37, исключено 5
+$ python3 .agents/skills/kb-search/gitmark.py lint --strict
+
+scope: 745 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (87 файлов · —)
+$ grep -n "Заменено\|Исключение решением" docs/plans/upgrade-engine.md docs/plans/plan-format.md docs/plans/delegation-presets.md docs/plans/upgrade-package-kinds.md
+docs/plans/upgrade-engine.md:22:> **Заменено.** Решение 18 и фрагмент `roles-layout` Г7 заменены:
+docs/plans/upgrade-engine.md:135:  протокол не дублирует шаги пакетов. Пометки «Заменено.» ставятся в
+docs/plans/upgrade-engine.md:240:- **Поставляемая поверхность** — **Заменено.** Определение — в
+docs/plans/plan-format.md:39:`review-slices`); частичные «Заменено» проверяются и мигрируются. Валидатор
+docs/plans/plan-format.md:77:  `status: archived|deprecated`; частичные «Заменено» проверяются.
+docs/plans/plan-format.md:153:- Исключение — только полный съём и явный список; частичные «Заменено»
+docs/plans/plan-format.md:163:  Исключение решением оператора: пакет `roles-layout` исправлен на месте
+docs/plans/plan-format.md:212:- Частично вытесненные спеки с пометкой «Заменено» остаются в проверяемом
+docs/plans/plan-format.md:247:| 3 | Исключение — только полный съём; исключены `entry-and-continuity`, `core-team-boundaries`, `review-slices`; частичные «Заменено» проверяются и мигрируют | оператор, канон и ask | исключать любой «Заменено» или все 8 прежним списком |
+docs/plans/delegation-presets.md:15:> **Заменено.** Г11 «Регламент переноса» заменён: перенос ведёт пакет
+docs/plans/delegation-presets.md:20:> **Заменено.** Решение 13 о приоритете матрицы продюсера для
+docs/plans/delegation-presets.md:193:  и `config.toml`. В каждой закрытой спеке — строка «Заменено.»,
+docs/plans/upgrade-package-kinds.md:21:> **Заменено для `roles-layout`.** Оговорка решения 10 о неизменности
+docs/plans/upgrade-package-kinds.md:98:  получает «Заменено.» со ссылкой на регламент. Эта ревизия закрытой
+docs/plans/upgrade-package-kinds.md:132:пометка «Заменено.» в закрытой `upgrade-engine.md`, актуальная спека
+docs/plans/upgrade-package-kinds.md:157:  «Заменено.» на определении поверхности в `upgrade-engine.md` и замена
+docs/plans/upgrade-package-kinds.md:201:| 9 | Определение поверхности заменяется новым в `versioning.md`; в `upgrade-engine.md` фрагмент получает «Заменено.» со ссылкой; ревизия закрытой спеки разрешена | оператор | переписать определение на месте или оставить два определения |
