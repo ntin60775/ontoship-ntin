@@ -116,15 +116,27 @@ func semverLess(a, b [3]int) bool {
 }
 
 // duplicatePackageProblems enforces one id — one record: a package directory
-// declared in two records is a structural violation.
+// declared twice in one record or in two records is a structural violation.
 func duplicatePackageProblems(ledger *Ledger) []string {
 	var problems []string
 	owner := map[string]string{}
 	for _, record := range ledger.Versions {
+		seen := map[string]bool{}
+		reported := map[string]bool{}
 		for _, name := range record.Packages {
 			if strings.TrimSpace(name) == "" {
 				continue
 			}
+			if seen[name] {
+				if !reported[name] {
+					problems = append(problems, fmt.Sprintf(
+						"пакет %s объявлен дважды в записи %s",
+						name, record.Version))
+					reported[name] = true
+				}
+				continue
+			}
+			seen[name] = true
 			if previous, ok := owner[name]; ok {
 				if previous != record.Version {
 					problems = append(problems, fmt.Sprintf(

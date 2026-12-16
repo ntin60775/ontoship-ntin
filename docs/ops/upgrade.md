@@ -3,7 +3,7 @@ node_type: runbook
 title: Обновление потребителя движком upgrade — вход оператора
 service: _platform
 status: active
-updated: 2026-12-15
+updated: 2026-12-16
 tags: [upgrade, runbook, operator, versioning]
 links:
   part_of: [README.md]

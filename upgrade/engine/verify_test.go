@@ -127,6 +127,28 @@ func TestVerifyReleaseRedOnDuplicatePackage(t *testing.T) {
 	}
 }
 
+// spec: docs/plans/plan-format.md#Г4 — один id — одна запись: повтор id
+// внутри одной записи реестра — красный verify --release с названным id.
+func TestVerifyReleaseRedOnDuplicatePackageInOneRecord(t *testing.T) {
+	ledger := ledgerOf("v1.0.0",
+		record("v1.0.0", []string{"alpha", "alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
+	})
+	tagProducer(t, producer, "v1.0.0")
+	consumer := buildConsumer(t)
+
+	code, stdout, stderr := runEngine(t, producer,
+		"verify", "--release", "--consumer", consumer)
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d (stdout %q, stderr %q)",
+			code, exitStop, stdout, stderr)
+	}
+	if !strings.Contains(stderr, "пакет alpha объявлен дважды в записи v1.0.0") {
+		t.Fatalf("stderr = %q, want the repeated package id in one record", stderr)
+	}
+}
+
 func TestVerifyReleaseRedOnOrphanPackage(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{

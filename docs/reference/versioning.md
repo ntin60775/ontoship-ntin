@@ -3,7 +3,7 @@ node_type: reference
 title: Регламент версий — SemVer, единица версии, реестр версий и гейт выпуска
 service: _platform
 status: active
-updated: 2026-12-15
+updated: 2026-12-16
 tags: [versioning, semver, release, ledger, upgrade]
 links:
   part_of: [README.md]

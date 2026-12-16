@@ -53,3 +53,7 @@
 | К3.3 | Г4 | `tickets/plan-format/03-evidence/red-fixture.log` | `probe tickets/plan-format/03-evidence/red-fixture.log` | проба «id в двух записях» на базовом коммите красная, после среза зелёная; `verify --release` на фикстуре называет повтор id, а не молчит |
 | К3.4 | Г4 | `tickets/plan-format/03-evidence/verify-release.log` | `probe tickets/plan-format/03-evidence/verify-release.log` | на живом реестре `upgrade verify --release` — `verify: ok`; каждый каталог пакета объявлен ровно в одной записи |
 | К3.5 | Г4 | `tickets/plan-format/03-evidence/docs.log` | `probe tickets/plan-format/03-evidence/docs.log` | `versioning.md` и `ops/upgrade.md` называют запись реестра и тег единственным носителем версии; в `plans/upgrade-engine.md` устаревшего «CI нет» нет |
+
+## Разбор расхождений
+
+не было

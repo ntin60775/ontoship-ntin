@@ -62,3 +62,20 @@ def test_upgrade_ops_skeleton_links_regulation() -> None:
                    "Ask — остановка на решении оператора", "код `3`",
                    "Бриф — агентский шаг", "код `4`"):
         assert anchor in flat, f"скелет не называет: {anchor!r}"
+
+
+def test_upgrade_ops_names_version_carrier_and_one_id_rule() -> None:
+    """spec: docs/plans/plan-format.md#Г4 — пересказ правила версии в
+    `docs/ops/upgrade.md` держит якоря: носитель версии — запись реестра и
+    git-тег, пакет принадлежит записи, один id — одна запись, поле `to`
+    отвергается парсером."""
+    flat = _flat(OPS.read_text("utf-8"))
+    anchors = (
+        "Единственный носитель версии пакета — запись реестра версий и её git-тег",
+        "Пакет принадлежит записи, где объявлен",
+        "один id пакета объявлен ровно в одной записи",
+        "Поле `to` из манифеста удалено",
+        "манифест с `to` отвергается парсером с названной причиной",
+    )
+    for anchor in anchors:
+        assert anchor in flat, f"вход оператора не называет: {anchor!r}"
