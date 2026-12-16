@@ -1,0 +1,17 @@
+=== К6.1: гейт выпуска до тега и после тега на одном коммите main ===
+Release-коммит: 4b03cfb31084f793fd72570b339e49185b0b2662
+
+# до тега v2.0.0: тега нет, гейт называет причину
+$ /tmp/pf06-upgrade verify --release --consumer .
+upgrade: verify: запись v2.0.0: тега v2.0.0 нет в git
+exit=2
+
+# тег v2.0.0 поставлен на тот же коммит
+$ /tmp/pf06-upgrade verify --release --consumer .
+verify: ok
+exit=0
+
+$ git rev-parse HEAD
+4b03cfb31084f793fd72570b339e49185b0b2662
+$ git rev-parse v2.0.0^{commit}
+4b03cfb31084f793fd72570b339e49185b0b2662

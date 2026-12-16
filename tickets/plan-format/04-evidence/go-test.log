@@ -1,0 +1,32 @@
+=== К4.1: go test ./... ===
+$ (cd upgrade/engine && go test -count=1 ./...)
+ok  	ontoship/upgrade/engine	3.504s
+exit=0
+
+=== целевые тесты отбора ===
+$ (cd upgrade/engine && go test -count=1 -run 'TestPackageSelectionByConsumerVersion|TestPassedPackageIsNamedAndNotRepeated|TestUnknownVersionOldPackageStopsOnNewFormat' -v ./...)
+=== RUN   TestPackageSelectionByConsumerVersion
+=== RUN   TestPackageSelectionByConsumerVersion/v1.0.0
+=== RUN   TestPackageSelectionByConsumerVersion/v1.1.0
+=== RUN   TestPackageSelectionByConsumerVersion/запись_с_пустым_packages
+=== RUN   TestPackageSelectionByConsumerVersion/dev-описание
+=== RUN   TestPackageSelectionByConsumerVersion/unknown
+=== RUN   TestPackageSelectionByConsumerVersion/sha
+=== RUN   TestPackageSelectionByConsumerVersion/без_печати
+=== RUN   TestPackageSelectionByConsumerVersion/ниже_base
+--- PASS: TestPackageSelectionByConsumerVersion (0.06s)
+    --- PASS: TestPackageSelectionByConsumerVersion/v1.0.0 (0.01s)
+    --- PASS: TestPackageSelectionByConsumerVersion/v1.1.0 (0.01s)
+    --- PASS: TestPackageSelectionByConsumerVersion/запись_с_пустым_packages (0.01s)
+    --- PASS: TestPackageSelectionByConsumerVersion/dev-описание (0.01s)
+    --- PASS: TestPackageSelectionByConsumerVersion/unknown (0.01s)
+    --- PASS: TestPackageSelectionByConsumerVersion/sha (0.01s)
+    --- PASS: TestPackageSelectionByConsumerVersion/без_печати (0.01s)
+    --- PASS: TestPackageSelectionByConsumerVersion/ниже_base (0.01s)
+=== RUN   TestPassedPackageIsNamedAndNotRepeated
+--- PASS: TestPassedPackageIsNamedAndNotRepeated (0.04s)
+=== RUN   TestUnknownVersionOldPackageStopsOnNewFormat
+--- PASS: TestUnknownVersionOldPackageStopsOnNewFormat (0.13s)
+PASS
+ok  	ontoship/upgrade/engine	0.243s
+exit=0

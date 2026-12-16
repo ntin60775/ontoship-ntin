@@ -4,7 +4,7 @@ title: formal-convergence — логический гейт и машинная 
 service: _platform
 status: active
 unit: done
-updated: 2026-11-30
+updated: 2026-12-16
 tags: [plan, method, gates, logic, convergence, traceability]
 links:
   part_of: [README.md]
@@ -16,6 +16,8 @@ links:
 > **Заменено.** Носитель чек-листа фазовых переходов вынесен из файла
 > состояния в бандл ship — `skills/ship/references/method-phases.md`
 > ([continue-removal.md](continue-removal.md), «Критерии готовности» Г9).
+> Решение 7 (совместимость формата тикета с `chain` и синхронизация team)
+> снято: `chain` выведен из ядра, Team нет — канон, «Границы».
 
 ## Цель
 
@@ -144,8 +146,8 @@ links:
 - Механизм гейтов пака поставлен: `skills/pack/run_gates.py`,
   конфиги-данные в манифесте (`skills/pack/references/pack-contract.md`);
   в этом репозитории паков нет.
-- Коннектор `methodContract` (версия 3) и bump-правило — канон,
-  «Границы»; владелец формата артефактов — ядро.
+- Владелец формата артефактов — ядро; коннектор `methodContract` и
+  bump-правило сняты вместе с Team (канон, «Границы»).
 
 ### Определения
 

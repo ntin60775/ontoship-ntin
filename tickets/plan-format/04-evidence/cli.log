@@ -1,0 +1,11 @@
+=== К4.5: отбор в plan --json и status --json через бинарь ===
+$ pytest -q tests/test_upgrade_cli.py::test_plan_and_status_carry_package_selection
+.                                                                        [100%]
+1 passed in 0.24s
+exit=0
+
+=== CLI-файл целиком: коды выхода 0/2/4 и контракт JSON ===
+$ pytest -q tests/test_upgrade_cli.py
+....                                                                     [100%]
+4 passed in 0.38s
+exit=0

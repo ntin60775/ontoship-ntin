@@ -34,7 +34,7 @@
 - [14 — Устаревшие утверждения «ядро — шесть» в закрытых планах](14-stale-core-six-claims.md) — closed; метки: docs, roles
 - [15 — pytest в корне собирает `tests/` из `.agents/worktrees`](15-pytest-worktree-collection.md) — closed; метки: bug, tests
 - [16 — Миграция старых юнитов без спеки: cli-utf8, norm-fixes, team-profiles](16-old-unit-spec-migration.md) — open; метки: documentation, migration
-- [17 — Валидатор формата спеки: разделы, канонные имена, запрет дат](17-plan-format-validator.md) — open; метки: documentation, tests, migration
+- [17 — Валидатор формата спеки: разделы, канонные имена, запрет дат](17-plan-format-validator.md) — closed; метки: documentation, tests, migration
 - [18 — install.sh `--check` не видит сломанный pytest-конфиг потребителя](18-deploy-pytest-config-warning.md) — closed; метки: deploy, tests
 - [19 — Матрица маршрутов: документация описывает новую политику, код — старую](19-matrix-route-policy-gap.md) — open; метки: bug, documentation, roles
 - [20 — grilling: факт-чек перед план-гейтом не требует первоисточника](20-grilling-fact-check.md) — closed; метки: documentation, tests
@@ -44,3 +44,7 @@
 - [24 — Таймаут субагента: механический предел времени жизни](24-subagent-lifetime-timeout.md) — open; метки: enhancement, roles
 - [25 — upgrade-engine: тест цепочки ждёт v1.0.0 при цели v1.2.0](25-upgrade-engine-stale-target-test.md) — closed; метки: bug, tests
 - [26 — `verify --release` не краснеет от записи реестра без git-тега](26-release-gate-record-without-tag.md) — closed; метки: bug, tests
+- [27 — Корпус: четыре старых контракта противоречат канону — приёмка, chain, критик, маршрут роли](27-corpus-stale-contracts.md) — closed; метки: documentation, critic
+- [28 — Текст оператору: одно правило в корне проекта и проверка на реальном сбое](28-operator-text-one-rule.md) — open; метки: enhancement, documentation
+- [29 — DSH-only: снять ZCode/Qoder legacy и старые планы с контракта](29-dsh-only.md) — closed; метки: documentation, tests
+- [30 — Архив: проверка ясности свежим читателем](30-reader-clarity-archive.md) — closed; метки: enhancement, archive

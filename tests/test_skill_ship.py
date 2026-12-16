@@ -128,6 +128,9 @@ FORBIDDEN_PHRASES = (
     # lines left the core; ship names the manual channel, model invocation
     # stays open via the absent disable-model-invocation flag.
     "в автономной цепочке",
+    "без маршрута в активной раскладке не запускается",
+    "назови её пропуск в отчёте",
+    "молчаливая подмена не делается",
     "оркестратор передаёт тикет",
     "оркестратор ведёт тикеты",
     "скилл вызывает модель",
@@ -155,7 +158,7 @@ PANEL_PHRASES = (
     "повторная проба",
     "затем остановка",
     "базового набора",
-    "пропуск в отчёте",
+    "без пропуска и подмены",
     "references/review-panel.md",
     "справочник `references/review-panel.md`",
     "процедура запуска ролей — в том же `references/review-panel.md`",
@@ -203,8 +206,8 @@ ASSEMBLY_PHRASES = (
     ".agents/packs/",
     "чек-лист роли пака берётся из файла её манифеста",
     "маршрут роли назначает раскладка, не пак",
-    "без маршрута в активной раскладке не запускается",
-    "молчаливая подмена не делается",
+    "без маршрута в активной раскладке — остановка прохода и вопрос оператору",
+    "без пропуска и подмены",
 )
 # standards-autoship 05, decision 10: the green contour of auto-acceptance.
 AUTOSHIP_PHRASES = (
@@ -841,8 +844,8 @@ def test_pass_carries_the_pack_gate_step():
 def test_panel_assembles_core_and_pack_roles():
     """spec: docs/plans/standards-autoship.md#Г3 — «Готово» 3: ship
     собирает панель из ролей ядра и ролей паков; чек-лист роли пака — файл
-    её манифеста, модель назначает реестр; роль без секции — названный
-    пропуск, молчаливая подмена не делается."""
+    её манифеста, модель назначает реестр; роль без маршрута — остановка
+    и вопрос оператору, без пропуска и подмены."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)
     for phrase in ASSEMBLY_PHRASES:
@@ -1327,17 +1330,15 @@ def test_panel_checks_routes_and_levels_before_launch():
     assert "бери её оттуда" in lowered
 
 
-def test_panel_names_missing_roles():
-    """spec: docs/plans/review-config.md#Г4 — роль базового набора
-    без секции в конфиге не запускается, а называется в отчёте пропуском.
-    spec: docs/plans/standards-autoship.md#Г3 — «Готово» 3: то же
-    правило для ролей паков."""
+def test_panel_missing_role_route_stops():
+    """spec: docs/plans/standards-autoship.md#Г3 — «Готово» 3: панель
+    собирает роли ядра и паков; роль без маршрута в активной раскладке —
+    остановка и вопрос оператору, без пропуска и подмены."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)
     assert "базового набора" in lowered
-    assert "пропуск в отчёте" in lowered
-    assert "без маршрута в активной раскладке не запускается" in lowered
-    assert "молчаливая подмена не делается" in lowered
+    assert "без маршрута в активной раскладке — остановка прохода и вопрос оператору" in lowered
+    assert "без пропуска и подмены" in lowered
 
 
 def test_panel_check_can_fail():
@@ -1361,10 +1362,10 @@ def test_panel_check_can_fail():
     assert no_stop != text
     assert any("затем остановка" in error for error in _contract_errors(no_stop))
 
-    silent_skip = _body_mutated(text, "назови её пропуск в отчёте",
-                                "запусти её молча")
+    silent_skip = _body_mutated(text, "без пропуска и подмены",
+                                "с пропуском роли")
     assert silent_skip != text
-    assert any("пропуск в отчёте" in error
+    assert any("без пропуска и подмены" in error
                for error in _contract_errors(silent_skip))
 
     no_take = text.replace("бери её оттуда", "бери из описания", 1)
@@ -1454,9 +1455,8 @@ def _panel_dsh_section(text: str) -> str:
     """Slice the DSH launch section; empty when its heading is absent.
 
     The slice is delimited by the DSH heading and the next `###` heading, so a
-    phrase that survives only in the Qoder section does not satisfy the DSH
-    contract. The text is whitespace-normalized, like the rest of the
-    contract checks.
+    phrase outside the DSH section does not satisfy the DSH contract. The text
+    is whitespace-normalized, like the rest of the contract checks.
     """
     lowered = _normalized_lower(text)
     start = lowered.find(DSH_PANEL_HEADING)
@@ -1471,11 +1471,12 @@ def _panel_dsh_section(text: str) -> str:
 def _panel_errors(text: str) -> list[str]:
     """Return every violated DSH panel contract; empty means the file is sound.
 
-    spec: docs/plans/dsh-adaptation.md#Г3 — DSH-раздел панели: роль идёт
-    через `subagent` (spawn, не `subagent_fork`) с `provider`, `model` и
-    `reasoning_effort` из конфига, все роли в одном сообщении, отчёт один и
-    дедуплицирован; ZCode-раздел снят вместе с рельсами.
-    DSH-фразы ищутся только в DSH-секции, якоря panel-run — по всему файлу.
+    spec: docs/reference/harnesses.md#ревью-панель-в-dsh — DSH-раздел
+    панели: роль идёт через `spawn_role` (spawn, не `subagent_fork`) на
+    маршруте активной раскладки, все роли в одном сообщении, отчёт один и
+    дедуплицирован; харнесс один — DSH, старые ZCode/Qoder-разделы не
+    возвращаются. DSH-фразы ищутся только в DSH-секции, якоря panel-run — по
+    всему файлу.
     """
     lowered = _normalized_lower(text)
     errors: list[str] = []
@@ -1488,8 +1489,8 @@ def _panel_errors(text: str) -> list[str]:
                 errors.append(f"dsh-panel: DSH section lost {phrase!r}")
     if "dsh и qoder — вне плана" in lowered:
         errors.append("dsh-panel: the retired «DSH и Qoder — вне плана» line is back")
-    if "qoder" not in lowered:
-        errors.append("dsh-panel: the Qoder gap is not named")
+    if "qoder" in lowered:
+        errors.append("dsh-panel: a Qoder section is back")
     for phrase in test_canon_sync.PANEL_RUN_ANCHORS:
         if phrase.lower() not in lowered:
             errors.append(f"dsh-panel: lost panel-run anchor {phrase!r}")
@@ -1499,9 +1500,9 @@ def _panel_errors(text: str) -> list[str]:
 
 
 def test_dsh_panel_procedure_is_named():
-    """spec: docs/plans/dsh-adaptation.md#Г3 — «Готово» 3: DSH-раздел
-    панели в references/review-panel.md; ZCode-раздел снят с рельсами,
-    старая строка «DSH и Qoder — вне плана» заменена Qoder-пробелом."""
+    """spec: docs/reference/harnesses.md#ревью-панель-в-dsh —
+    DSH-раздел панели в references/review-panel.md; харнесс один — DSH,
+    старые ZCode/Qoder-разделы не возвращаются."""
     assert _panel_errors(PANEL_FILE.read_text("utf-8")) == []
 
 
@@ -1520,9 +1521,8 @@ def test_dsh_panel_contract_can_fail():
     """invariant: docs/decisions/ontoship-core.md#одно правило качества —
     the DSH panel contract rejects a lost spawn (guarded as one relation, not
     two tokens), a lost live route check, a lost route-stop rule, a lost
-    deduplication, a lost config source, a lost section heading, a lost
-    Qoder gap, a resurrected «DSH и Qoder — вне плана» line and a lost
-    panel-run anchor."""
+    deduplication, a lost config source, a lost section heading, a returned
+    ZCode/Qoder section and a lost panel-run anchor."""
     text = PANEL_FILE.read_text("utf-8")
     assert _panel_errors(text) == []
 
@@ -1554,18 +1554,14 @@ def test_dsh_panel_contract_can_fail():
     assert any("активный профиль" in error
                for error in _panel_errors(no_profile))
 
-    no_heading = text.replace(f"{DSH_PANEL_HEADING}\n\n", "", 1)
+    no_heading = re.sub(re.escape(DSH_PANEL_HEADING) + r"\n\n", "", text,
+                        count=1, flags=re.IGNORECASE)
     assert no_heading != text
     assert any("missing section" in error for error in _panel_errors(no_heading))
 
-    no_qoder = text.replace("Qoder", "другой харнесс")
-    assert no_qoder != text
-    assert any("Qoder" in error for error in _panel_errors(no_qoder))
-
-    resurrected = text.replace("### Qoder — вне плана",
-                               "### DSH и Qoder — вне плана", 1)
-    assert resurrected != text
-    assert any("DSH и Qoder" in error for error in _panel_errors(resurrected))
+    qoder_back = text + "\n### Qoder — вне плана\n\nСтарый харнесс.\n"
+    assert any("Qoder section is back" in error
+               for error in _panel_errors(qoder_back))
 
     rewritten = re.sub(re.escape(test_canon_sync.PANEL_RUN_ANCHORS[0]),
                        "Определение роли задаётся конфигом", text,

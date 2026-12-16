@@ -418,7 +418,7 @@ def test_fresh_install_links_every_bundle_and_writes_nothing_else(
     for path, state in before.items():
         assert after[path] == state, f"install touched pre-existing {path}"
 
-    for legacy in (".dsh", ".zcode", ".qoder"):
+    for legacy in (".dsh",):
         assert not (project / legacy).exists(), f"install wrote into {legacy}"
     assert not list(home.iterdir()), "install wrote into $HOME (no global install)"
     for name in SKILLS:
@@ -496,18 +496,13 @@ def test_check_names_each_missing_or_wrong_link(project: Path) -> None:
 
 
 def test_check_warns_about_legacy_entries_without_deleting_them(project: Path) -> None:
-    """spec: docs/plans/harness-agnostic.md#Г2 — legacy .dsh/.zcode/.qoder links warn, never fail."""
+    """spec: docs/reference/harnesses.md#корни-скиллов — legacy .dsh links warn, never fail."""
     install = run(project)
     assert install.returncode == 0, output(install)
 
     dsh = project / ".dsh" / "skills"
     dsh.mkdir(parents=True)
     os.symlink(REPO / "skills" / "kb-search", dsh / "kb-search")
-    (project / ".zcode").mkdir()
-    os.symlink(REPO / "skills", project / ".zcode" / "skills")
-    qoder = project / ".qoder" / "skills"
-    qoder.mkdir(parents=True)
-    os.symlink(REPO / "skills" / "init", qoder / "init")
 
     before = tree(project)
     result = run(project, "--check")
@@ -516,8 +511,6 @@ def test_check_warns_about_legacy_entries_without_deleting_them(project: Path) -
     text = output(result)
     assert "warning: legacy .dsh/skills/kb-search" in text
     assert "(100)" in text and "(200)" in text and "shadows" in text
-    assert "warning: legacy .zcode/skills ->" in text
-    assert "warning: legacy .qoder/skills/init" in text
     assert tree(project) == before, "--check must not touch a legacy entry"
 
 
@@ -602,68 +595,55 @@ def test_dry_run_warns_about_broken_pytest_config_without_writing(project: Path)
 def test_install_removes_legacy_symlinks_to_the_producer(
     project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — install removes
-    legacy symlinks pointing into the producer; real directories not named
-    after bundles, foreign targets and the producer itself are never
-    touched."""
+    """invariant: docs/reference/harnesses.md#корни-скиллов — install removes legacy .dsh
+    symlinks pointing into the producer; real directories not named after
+    bundles, foreign targets and the producer itself are never touched."""
     monkeypatch.setenv("HOME", str(tmp_path))
     producer_before = {k: v for k, v in tree(REPO / "skills").items()
                        if "__pycache__" not in k}
-    # Whole-root legacy symlink (criterion 1, form 1).
-    (project / ".dsh").mkdir()
-    os.symlink(REPO / "skills", project / ".dsh" / "skills")
-    # Per-bundle legacy symlinks in real directories (form 2).
-    zcode = project / ".zcode" / "skills"
-    zcode.mkdir(parents=True)
-    os.symlink(REPO / "skills" / "kb-search", zcode / "kb-search")
-    qoder = project / ".qoder" / "skills"
-    qoder.mkdir(parents=True)
-    os.symlink(REPO / "skills" / "init", qoder / "init")
+    legacy = project / ".dsh" / "skills"
+    legacy.mkdir(parents=True)
+    # Per-bundle legacy symlinks in a real directory (form 1).
+    os.symlink(REPO / "skills" / "kb-search", legacy / "kb-search")
+    os.symlink(REPO / "skills" / "init", legacy / "init")
     # A real directory NOT named after a shipped bundle survives.
-    real = qoder / "local-knowledge"
+    real = legacy / "local-knowledge"
     real.mkdir()
     (real / "note.md").write_text("локальное знание\n", encoding="utf-8")
     # Negative boundaries: only symlinks into THIS repository are removed.
     foreign = project / "foreign-target"
     foreign.mkdir()
-    os.symlink(foreign, qoder / "kb-curate")
-    os.symlink(REPO / "skills" / "kb-search", qoder / "testing")
-    os.symlink(REPO, qoder / "onto-doc")
+    os.symlink(foreign, legacy / "kb-curate")
+    os.symlink(REPO / "skills" / "kb-search", legacy / "testing")
+    os.symlink(REPO, legacy / "onto-doc")
 
     result = run(project)
     assert result.returncode == 0, output(result)
     assert_links(project)
     text = output(result)
-    assert "removed legacy .dsh/skills ->" in text
-    assert "removed legacy .zcode/skills/kb-search" in text
-    assert "removed legacy .qoder/skills/init" in text
-    assert not (project / ".dsh" / "skills").exists()
-    assert not (zcode / "kb-search").exists()
-    assert not (qoder / "init").exists()
+    assert "removed legacy .dsh/skills/kb-search" in text
+    assert "removed legacy .dsh/skills/init" in text
+    assert not (legacy / "kb-search").exists()
+    assert not (legacy / "init").exists()
     assert (real / "note.md").read_text(encoding="utf-8") == "локальное знание\n"
-    assert (qoder / "kb-curate").is_symlink(), "a foreign-target symlink must survive"
-    assert (qoder / "testing").is_symlink(), "a name-target mismatch must survive"
-    assert (qoder / "onto-doc").is_symlink(), "a producer-root target must survive"
+    assert (legacy / "kb-curate").is_symlink(), "a foreign-target symlink must survive"
+    assert (legacy / "testing").is_symlink(), "a name-target mismatch must survive"
+    assert (legacy / "onto-doc").is_symlink(), "a producer-root target must survive"
     assert {k: v for k, v in tree(REPO / "skills").items()
             if "__pycache__" not in k} == producer_before
 
 
 def test_copy_install_removes_legacy_symlinks(project: Path) -> None:
-    """spec: docs/plans/harness-agnostic.md#Г1 — install-режимы (link/copy)
-    сносят legacy-симлинки, указывающие в `skills/` продюсера."""
-    dsh = project / ".dsh" / "skills"
-    dsh.mkdir(parents=True)
-    os.symlink(REPO / "skills" / "kb-search", dsh / "kb-search")
-    (project / ".zcode").mkdir()
-    os.symlink(REPO / "skills", project / ".zcode" / "skills")
+    """spec: docs/reference/harnesses.md#что-это-значит-для-проекта — install-режимы (link/copy) сносят
+    legacy-симлинк `.dsh/skills`, указывающий в `skills/` продюсера."""
+    (project / ".dsh").mkdir()
+    os.symlink(REPO / "skills", project / ".dsh" / "skills")
 
     result = run(project, "--copy")
     assert result.returncode == 0, output(result)
     text = output(result)
-    assert "removed legacy .dsh/skills/kb-search" in text
-    assert "removed legacy .zcode/skills ->" in text
-    assert not (dsh / "kb-search").exists()
-    assert not (project / ".zcode" / "skills").exists()
+    assert "removed legacy .dsh/skills ->" in text
+    assert not (project / ".dsh" / "skills").exists()
     assert (project / ".agents" / "skills" / "kb-search" / "SKILL.md").exists()
 
 
@@ -715,31 +695,6 @@ def test_install_archives_and_removes_real_legacy_copies(
     assert archived2[0].read_text(encoding="utf-8") == "y\n"
 
 
-def test_install_archive_keeps_same_named_copies_from_different_roots(
-    project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """target: ревью nf10 (reviewer-spec/code, P1) — архив сливал одноимённые
-    бандлы из разных legacy-корней, знание форка терялось молча; фикс несёт
-    корень в пути архива."""
-    monkeypatch.setenv("HOME", str(tmp_path))
-    dsh = project / ".dsh" / "skills" / "kb-search"
-    dsh.mkdir(parents=True)
-    (dsh / "fork.md").write_text("dsh-fork\n", encoding="utf-8")
-    qoder = project / ".qoder" / "skills" / "kb-search"
-    qoder.mkdir(parents=True)
-    (qoder / "fork.md").write_text("qoder-fork\n", encoding="utf-8")
-
-    result = run(project)
-    assert result.returncode == 0, output(result)
-    assert not dsh.exists() and not qoder.exists()
-    root = tmp_path / ".dsh" / "state" / "ontoship" / "legacy-archive"
-    archived = list(root.glob("*/.dsh/kb-search/fork.md"))
-    archived += list(root.glob("*/.qoder/kb-search/fork.md"))
-    assert len(archived) == 2
-    contents = sorted(p.read_text(encoding="utf-8") for p in archived)
-    assert contents == ["dsh-fork\n", "qoder-fork\n"]
-
-
 def test_install_refuses_when_archive_cannot_be_written(
     project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -781,24 +736,20 @@ def test_install_names_missing_home(
 def test_check_names_real_legacy_copies_without_touching_them(
     project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """spec: docs/plans/harness-agnostic.md#Г2 — --check называет реальную
-    legacy-копию, read-only."""
+    """spec: docs/reference/harnesses.md#запасные-варианты-и-границы — --check называет реальную
+    legacy-копию `.dsh`, read-only."""
     monkeypatch.setenv("HOME", str(tmp_path))
     install = run(project)
     assert install.returncode == 0, output(install)
     legacy = project / ".dsh" / "skills" / "kb-search"
     legacy.mkdir(parents=True)
     (legacy / "f.md").write_text("x\n", encoding="utf-8")
-    zcode = project / ".zcode" / "skills" / "init"
-    zcode.mkdir(parents=True)
-    (zcode / "g.md").write_text("z\n", encoding="utf-8")
     before = tree(project)
 
     result = run(project, "--check")
     assert result.returncode == 0, output(result)
     text = output(result)
     assert "legacy .dsh/skills/kb-search is a real copy" in text
-    assert "legacy .zcode/skills/init is a real copy" in text
     assert "the next install removes it (archived)" in text
     assert tree(project) == before
     assert not (tmp_path / ".dsh" / "state" / "ontoship" / "legacy-archive").exists()
@@ -940,23 +891,20 @@ def test_check_names_a_retired_bundle_without_deleting_it(project: Path) -> None
 def test_check_names_a_retired_bundle_in_legacy_roots(project: Path) -> None:
     """spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3, критерий 3
     (панель 03, регрессия): база называла chain в legacy-корнях перебором
-    SKILLS; после снятия находка обязана звучать и там — .dsh/.zcode/.qoder,
-    exit 0, запись не тронута."""
+    SKILLS; после снятия находка обязана звучать и там — теперь только
+    legacy-корень DSH `.dsh`, exit 0, запись не тронута."""
     install = run(project)
     assert install.returncode == 0, output(install)
     dest = project / ".agents" / "skills"
     if (dest / "chain").is_symlink() or (dest / "chain").exists():
         (dest / "chain").unlink()
-    for root in (".dsh", ".zcode", ".qoder"):
-        legacy = project / root / "skills"
-        legacy.mkdir(parents=True)
-        os.symlink(REPO / "skills" / "chain", legacy / "chain")
+    legacy = project / ".dsh" / "skills"
+    legacy.mkdir(parents=True)
+    os.symlink(REPO / "skills" / "chain", legacy / "chain")
     before = tree(project)
     result = run(project, "--check")
     text = result.stderr
-    for root in (".dsh", ".zcode", ".qoder"):
-        assert f"warning: chain выведен — удали вручную: {project / root / 'skills' / 'chain'}" \
-            in text, (root, text)
+    assert f"warning: chain выведен — удали вручную: {legacy / 'chain'}" in text
     assert result.returncode == 0, output(result)
     assert tree(project) == before, "--check must not touch a legacy retired entry"
 

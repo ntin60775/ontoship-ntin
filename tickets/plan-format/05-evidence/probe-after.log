@@ -1,0 +1,64 @@
+=== К5.3: переход пакетом kb-plan-format на том же снимке ===
+Снимок: /tmp/pf05-probe.rM8jdp/consumer
+$ /tmp/pf05-upgrade apply --consumer /tmp/pf05-probe.rM8jdp/consumer
+copied kb-search -> /tmp/pf05-probe.rM8jdp/consumer/.agents/skills/kb-search
+copied kb-curate -> /tmp/pf05-probe.rM8jdp/consumer/.agents/skills/kb-curate
+copied init -> /tmp/pf05-probe.rM8jdp/consumer/.agents/skills/init
+copied grilling -> /tmp/pf05-probe.rM8jdp/consumer/.agents/skills/grilling
+copied to-tickets -> /tmp/pf05-probe.rM8jdp/consumer/.agents/skills/to-tickets
+copied ship -> /tmp/pf05-probe.rM8jdp/consumer/.agents/skills/ship
+copied testing -> /tmp/pf05-probe.rM8jdp/consumer/.agents/skills/testing
+copied critic -> /tmp/pf05-probe.rM8jdp/consumer/.agents/skills/critic
+copied onto-doc -> /tmp/pf05-probe.rM8jdp/consumer/.agents/skills/onto-doc
+copied pack -> /tmp/pf05-probe.rM8jdp/consumer/.agents/skills/pack
+copied deliver -> /tmp/pf05-probe.rM8jdp/consumer/.agents/skills/deliver
+stamped /tmp/pf05-probe.rM8jdp/consumer/.agents/ontoship.json (v1.2.0-38-g888a3d7)
+бриф:
+init: исполни скилл init в вызывающей сессии и продолжи прогон.
+1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin,
+spawn_batch_end и roles_check. Нет хотя бы одного — стоп с названной
+причиной «плагин dsh-ontoship не установлен в профиль <профиль>»; бандл
+плагина лежит в чекауте продюсера: plugins/dsh-ontoship.
+2) Покрытие ролей: вызови roles_check. Пробел покрытия или отказ
+ROLES_GAPS — стоп с названной причиной «непокрытые роли: <роли>,
+профиль <профиль>, раскладка <раскладка>».
+3) init: блок ontoship в AGENTS.md, пять строк .gitignore,
+issues/README.md.
+4) Поле layout печати .agents/ontoship.json — активная раскладка из
+roles_check.
+Затем: upgrade apply --resume --profile <профиль> --roles-check
+<результат roles_check>.
+exit=4
+
+$ /tmp/pf05-upgrade apply --consumer /tmp/pf05-probe.rM8jdp/consumer --resume
+planformat: /tmp/ontoship-kb-plan-format-3988335288/planformat
+изменено 2, оставлено ручных 0
+проверено 2, исключено 1
+готово: v2.0.0
+акт upgrade: реестр потребителей не найден — акт не записан
+exit=0
+
+$ /tmp/pf05-planformat check /tmp/pf05-probe.rM8jdp/consumer
+проверено 2, исключено 1
+exit=0
+
+$ grep -n "^## " /tmp/pf05-probe.rM8jdp/consumer/docs/plans/zeta.md
+12:## Цель
+16:## Критерии готовности
+20:## Рамки
+24:## Ограничения
+28:## Контекст
+32:## Решения
+exit=0
+$ grep -n "^## " /tmp/pf05-probe.rM8jdp/consumer/docs/plans/beta.md
+12:## Цель
+16:## Критерии готовности
+20:## Рамки
+24:## Ограничения
+28:## Контекст
+32:## Решения
+exit=0
+$ git -C /tmp/pf05-probe.rM8jdp/consumer diff --name-only HEAD~1..HEAD
+.agents/ontoship.json
+.agents/upgrade/journal.json
+exit=0

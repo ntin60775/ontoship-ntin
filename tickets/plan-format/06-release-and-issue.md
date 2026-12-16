@@ -3,6 +3,7 @@
 **Спека:** [docs/plans/plan-format.md](../../docs/plans/plan-format.md)
 
 Блокеры: 05.
+Статус: влит 2026-12-16.
 
 **Что построить.** Выпуск MAJOR: формат спеки меняет контракт,
 потребителям нужен переход.
@@ -19,8 +20,8 @@
 v2.0.0^{commit}` равен `git rev-parse main`, `git ls-remote origin
 refs/tags/v2.0.0` совпадает с локальным; ишью 17 в статусе closed и несёт
 текст под новый план, индекс ишью это повторяет. На базовом коммите тега
-`v2.0.0` нет и запись реестра отсутствует — оба факта проверяются той же
-командой.
+`v2.0.0` нет, запись реестра создана тикетом 05 — отсутствие тега называет
+релизный гейт, запись видна в `upgrade/ledger.yaml`.
 
 ## Демо-путь
 
@@ -33,4 +34,31 @@ refs/tags/v2.0.0` совпадает с локальным; ишью 17 в ст�
 |---|---|---|---|---|
 | К6.1 | Г7 | `tickets/plan-format/06-evidence/release-gate.log` | `probe tickets/plan-format/06-evidence/release-gate.log` | `upgrade verify --release` на tip основной ветки — `verify: ok`, нарушений реестра, записей и пакетов нет |
 | К6.2 | Г7 | `tickets/plan-format/06-evidence/tag.log` | `probe tickets/plan-format/06-evidence/tag.log` | `git rev-parse v2.0.0^{commit}` равен `git rev-parse main`; `git ls-remote origin refs/tags/v2.0.0` совпадает с локальным тегом |
-| К6.3 | Г7 | `tickets/plan-format/06-evidence/issue-17.log` | `probe tickets/plan-format/06-evidence/issue-17.log` | ишью 17 несёт `Статус: closed` и текст под новый план; строка 17 в `issues/README.md` — closed |
+| К6.3 | Г7 | `tickets/plan-format/06-evidence/issue-17.log` | `probe tickets/plan-format/06-evidence/issue-17.log` | ишью 17 переписано под сделанное (diff от базы) и несёт `Статус: closed`; строка 17 в `issues/README.md` — closed |
+
+## Доказательства
+
+| Критерий | Артефакт | Чем доказано |
+|---|---|---|
+| К6.1 | `06-evidence/release-gate.log` | до тега — красный по отсутствующему тегу `v2.0.0`, после тега на tip `main` — `verify: ok`; оба прогона в логе |
+| К6.2 | `06-evidence/tag.log` | тег `v2.0.0` на release-коммите, локальный и `ls-remote` совпадают |
+| К6.3 | `06-evidence/issue-17.log` | ишью 17 и строка индекса — closed, текст под сделанное |
+
+## Разбор расхождений
+
+- **Базовая строка тикета.** Демо-путь ошибочно говорил «запись реестра
+  отсутствует»; на базе тикета 06 запись `v2.0.0` уже несёт тикет 05,
+  отсутствует только тег. Строка исправлена; факт базы: запись есть,
+  `verify --release` красный по тегу `v2.0.0`, красный прогон — в
+  `release-gate.log`.
+- **Порядок выпуска.** Тег `v2.0.0` ставится на tip `main` после merge и
+  review; `release-gate.log` и `tag.log` снимаются в этот момент с дерева
+  тега, затем фиксируются в тикете. До merge тега нет, поэтому артефакт К6.2
+  закрывается на целевом коммите, а не в worktree; тег не переносится,
+  доказательства выпуска идут следующим docs-коммитом.
+
+## Панель
+
+Панель: reviewer-spec → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-tests → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-code → пропуск: пустая область (кода нет); reviewer-kb → пропуск: пустая область (KB нет).
+
+Находки панели: P2 — демо-путь говорил об отсутствующей записи реестра, строка исправлена на факт базы (запись есть, нет тега); P3 — красный прогон гейта добавлен в `release-gate.log`, критерий К6.3 требует diff ишью от базы. P1 нет, других P2/P3 нет.
