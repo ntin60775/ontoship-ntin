@@ -1,7 +1,7 @@
 === К4.2: печать v1.0.0 не повторяет пройденный kb-dry-contract ===
-Снимок: производитель /tmp/pf04-known.AdwarU/producer (записи v1.0.0 [kb-dry-contract], v1.1.0 [fresh]); потребитель /tmp/pf04-known.AdwarU/consumer с печатью v1.0.0.
+Снимок: производитель /tmp/pf04-known.RYwoOA/producer (записи v1.0.0 [kb-dry-contract], v1.1.0 [fresh]); потребитель /tmp/pf04-known.RYwoOA/consumer с печатью v1.0.0.
 
-$ /tmp/pf04-upgrade status --consumer /tmp/pf04-known.AdwarU/consumer --json
+$ /tmp/pf04-upgrade status --consumer /tmp/pf04-known.RYwoOA/consumer --json
 {
   "version": "v1.0.0",
   "version_known": true,
@@ -25,13 +25,41 @@ $ /tmp/pf04-upgrade status --consumer /tmp/pf04-known.AdwarU/consumer --json
 }
 exit=0
 
-$ /tmp/pf04-upgrade plan --consumer /tmp/pf04-known.AdwarU/consumer | grep -v '^supply:'
-цель: v1.1.0
-skip: kb-dry-contract — пакет пройден: запись v1.0.0 не новее версии потребителя v1.0.0
-fresh: run printf 'fresh\n' >> fresh.txt — новый шаг выполнен
+$ /tmp/pf04-upgrade plan --consumer /tmp/pf04-known.RYwoOA/consumer --json
+{
+  "target": "v1.1.0",
+  "steps": [
+    {
+      "kind": "step",
+      "package": "supply",
+      "type": "run",
+      "payload": "\"$UPGRADE_PRODUCER/scripts/install.sh\" --copy \"$UPGRADE_CONSUMER\"",
+      "expect": "ядро поставлено целевой версией"
+    },
+    {
+      "kind": "step",
+      "package": "supply",
+      "type": "agent",
+      "payload": "init: исполни скилл init в вызывающей сессии и продолжи прогон.\n1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin,\nspawn_batch_end и roles_check. Нет хотя бы одного — стоп с названной\nпричиной «плагин dsh-ontoship не установлен в профиль \u003cпрофиль\u003e»; бандл\nплагина лежит в чекауте продюсера: plugins/dsh-ontoship.\n2) Покрытие ролей: вызови roles_check. Пробел покрытия или отказ\nROLES_GAPS — стоп с названной причиной «непокрытые роли: \u003cроли\u003e,\nпрофиль \u003cпрофиль\u003e, раскладка \u003cраскладка\u003e».\n3) init: блок ontoship в AGENTS.md, пять строк .gitignore,\nissues/README.md.\n4) Поле layout печати .agents/ontoship.json — активная раскладка из\nroles_check.\nЗатем: upgrade apply --resume --profile \u003cпрофиль\u003e --roles-check\n\u003cрезультат roles_check\u003e.",
+      "expect": "бриф init исполнен: блок ontoship в AGENTS.md, строки .gitignore, issues/README.md"
+    },
+    {
+      "kind": "skip",
+      "package": "kb-dry-contract",
+      "reason": "пакет пройден: запись v1.0.0 не новее версии потребителя v1.0.0"
+    },
+    {
+      "kind": "step",
+      "package": "fresh",
+      "type": "run",
+      "payload": "printf 'fresh\\n' \u003e\u003e fresh.txt",
+      "expect": "новый шаг выполнен"
+    }
+  ]
+}
 exit=0
 
-$ /tmp/pf04-upgrade apply --consumer /tmp/pf04-known.AdwarU/consumer   # бриф init, код 4
+$ /tmp/pf04-upgrade apply --consumer /tmp/pf04-known.RYwoOA/consumer   # бриф init, код 4
 бриф:
 init: исполни скилл init в вызывающей сессии и продолжи прогон.
 1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin,
@@ -49,17 +77,17 @@ roles_check.
 <результат roles_check>.
 exit=4
 
-$ /tmp/pf04-upgrade apply --consumer /tmp/pf04-known.AdwarU/consumer --resume   # исполняет только fresh
+$ /tmp/pf04-upgrade apply --consumer /tmp/pf04-known.RYwoOA/consumer --resume   # исполняет только fresh
 готово: v1.1.0
 акт upgrade: реестр потребителей не найден — акт не записан
 exit=0
 
-$ test -e /tmp/pf04-known.AdwarU/consumer/old.txt
+$ test -e /tmp/pf04-known.RYwoOA/consumer/old.txt
 old.txt нет — шаг пройденного пакета не повторён
-$ cat /tmp/pf04-known.AdwarU/consumer/fresh.txt
+$ cat /tmp/pf04-known.RYwoOA/consumer/fresh.txt
 fresh
 exit=0
-$ cat /tmp/pf04-known.AdwarU/consumer/.agents/ontoship.json
+$ cat /tmp/pf04-known.RYwoOA/consumer/.agents/ontoship.json
 {
   "schema": "ontoship-stamp/1",
   "version": "v1.1.0",
