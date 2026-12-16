@@ -1,0 +1,644 @@
+{
+ "type": "server-response",
+ "rpcId": "orch03-ce837e061f9c",
+ "result": {
+  "ok": true,
+  "value": {
+   "items": [
+    {
+     "sessionId": "cb5b297f-4584-468a-8bfe-7b8b1dd55e43",
+     "updatedAt": 1797426037925,
+     "agentAvailable": false,
+     "formatStatus": "current",
+     "running": false,
+     "blank": false,
+     "parentSessionId": "session-34d8c3e5-3e94-448c-b6b3-bc62403654e2",
+     "origin": "subagent",
+     "cwd": "/tmp/orch03/ready",
+     "projections": {
+      "kind": "cached",
+      "asOfSeq": 111,
+      "values": {
+       "forgeChangeRequests": [],
+       "userQuestions": {
+        "active": [],
+        "settled": []
+       },
+       "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": null
+       },
+       "tokenUsage": {
+        "uncachedInputTokens": 25667,
+        "outputTokens": 8191,
+        "cacheReadTokens": 304640,
+        "cacheWriteTokens": 0
+       },
+       "title": null,
+       "goal": null,
+       "modelSelection": {
+        "lastUsed": {
+         "provider": "deepseek-account",
+         "model": "deepseek-flash",
+         "reasoningEffort": "max"
+        },
+        "next": {
+         "provider": "deepseek-account",
+         "model": "deepseek-flash",
+         "reasoningEffort": "max"
+        }
+       },
+       "agentPreset": "standard",
+       "workingDirectory": "/tmp/orch03/ready/.agents/worktrees/toy-01-greeting",
+       "inbox": {
+        "next-turn": [],
+        "next-step": []
+       },
+       "permissions": {
+        "currentValue": "danger-full-access"
+       },
+       "subagentCatalog": [],
+       "worktree": [],
+       "forgeWorktree": null,
+       "subagentTiming": {
+        "settledMs": 49429,
+        "lastTurnCompleted": true
+       },
+       "subagent": {
+        "mode": "continuable",
+        "label": "Проверка качества реализации",
+        "seq": 0
+       },
+       "agentTeam": {
+        "enabled": false,
+        "tasks": []
+       },
+       "plan": {
+        "active": false,
+        "pending": false
+       },
+       "conversationContinuation": null
+      }
+     }
+    },
+    {
+     "sessionId": "7573e172-2ec7-45cc-8217-4d4f4f2c3ae0",
+     "updatedAt": 1797426037150,
+     "agentAvailable": false,
+     "formatStatus": "current",
+     "running": false,
+     "blank": false,
+     "parentSessionId": "session-34d8c3e5-3e94-448c-b6b3-bc62403654e2",
+     "origin": "subagent",
+     "cwd": "/tmp/orch03/ready",
+     "projections": {
+      "kind": "cached",
+      "asOfSeq": 145,
+      "values": {
+       "forgeChangeRequests": [],
+       "userQuestions": {
+        "active": [],
+        "settled": []
+       },
+       "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": null
+       },
+       "tokenUsage": {
+        "uncachedInputTokens": 30998,
+        "outputTokens": 9234,
+        "cacheReadTokens": 491264,
+        "cacheWriteTokens": 0
+       },
+       "title": null,
+       "goal": null,
+       "modelSelection": {
+        "lastUsed": {
+         "provider": "deepseek-account",
+         "model": "deepseek-flash",
+         "reasoningEffort": "max"
+        },
+        "next": {
+         "provider": "deepseek-account",
+         "model": "deepseek-flash",
+         "reasoningEffort": "max"
+        }
+       },
+       "agentPreset": "standard",
+       "workingDirectory": "/tmp/orch03/ready/.agents/worktrees/toy-01-greeting",
+       "inbox": {
+        "next-turn": [],
+        "next-step": []
+       },
+       "permissions": {
+        "currentValue": "danger-full-access"
+       },
+       "subagentCatalog": [],
+       "worktree": [],
+       "forgeWorktree": null,
+       "subagentTiming": {
+        "settledMs": 64154,
+        "lastTurnCompleted": true
+       },
+       "subagent": {
+        "mode": "continuable",
+        "label": "Проверка тестов как доказательств",
+        "seq": 0
+       },
+       "agentTeam": {
+        "enabled": false,
+        "tasks": []
+       },
+       "plan": {
+        "active": false,
+        "pending": false
+       },
+       "conversationContinuation": null
+      }
+     }
+    },
+    {
+     "sessionId": "d44e7476-1652-4379-a066-11d89d09ca49",
+     "updatedAt": 1797426036390,
+     "agentAvailable": false,
+     "formatStatus": "current",
+     "running": false,
+     "blank": false,
+     "parentSessionId": "session-34d8c3e5-3e94-448c-b6b3-bc62403654e2",
+     "origin": "subagent",
+     "cwd": "/tmp/orch03/ready",
+     "projections": {
+      "kind": "cached",
+      "asOfSeq": 88,
+      "values": {
+       "forgeChangeRequests": [],
+       "userQuestions": {
+        "active": [],
+        "settled": []
+       },
+       "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": null
+       },
+       "tokenUsage": {
+        "uncachedInputTokens": 25555,
+        "outputTokens": 7972,
+        "cacheReadTokens": 315904,
+        "cacheWriteTokens": 0
+       },
+       "title": null,
+       "goal": null,
+       "modelSelection": {
+        "lastUsed": {
+         "provider": "qwen-token-plan-max",
+         "model": "qwen4-max",
+         "reasoningEffort": "medium"
+        },
+        "next": {
+         "provider": "qwen-token-plan-max",
+         "model": "qwen4-max",
+         "reasoningEffort": "medium"
+        }
+       },
+       "agentPreset": "standard",
+       "workingDirectory": "/tmp/orch03/ready/.agents/worktrees/toy-01-greeting",
+       "inbox": {
+        "next-turn": [],
+        "next-step": []
+       },
+       "permissions": {
+        "currentValue": "danger-full-access"
+       },
+       "subagentCatalog": [],
+       "worktree": [],
+       "forgeWorktree": null,
+       "subagentTiming": {
+        "settledMs": 122213,
+        "lastTurnCompleted": true
+       },
+       "subagent": {
+        "mode": "continuable",
+        "label": "Проверка соответствия тикету",
+        "seq": 0
+       },
+       "agentTeam": {
+        "enabled": false,
+        "tasks": []
+       },
+       "plan": {
+        "active": false,
+        "pending": false
+       },
+       "conversationContinuation": null
+      }
+     }
+    },
+    {
+     "sessionId": "fcb289dd-ef0c-40f8-ac66-305567b00bed",
+     "updatedAt": 1797425996308,
+     "agentAvailable": false,
+     "formatStatus": "current",
+     "running": false,
+     "blank": false,
+     "parentSessionId": "session-34d8c3e5-3e94-448c-b6b3-bc62403654e2",
+     "origin": "subagent",
+     "cwd": "/tmp/orch03/ready",
+     "projections": {
+      "kind": "cached",
+      "asOfSeq": 55,
+      "values": {
+       "forgeChangeRequests": [],
+       "userQuestions": {
+        "active": [],
+        "settled": []
+       },
+       "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": null
+       },
+       "tokenUsage": {
+        "uncachedInputTokens": 14130,
+        "outputTokens": 1242,
+        "cacheReadTokens": 151808,
+        "cacheWriteTokens": 0
+       },
+       "title": null,
+       "goal": null,
+       "modelSelection": {
+        "lastUsed": {
+         "provider": "deepseek-account",
+         "model": "deepseek-flash",
+         "reasoningEffort": "high"
+        },
+        "next": {
+         "provider": "deepseek-account",
+         "model": "deepseek-flash",
+         "reasoningEffort": "high"
+        }
+       },
+       "agentPreset": "standard",
+       "workingDirectory": "/tmp/orch03/ready/.agents/worktrees/toy-01-greeting",
+       "inbox": {
+        "next-turn": [],
+        "next-step": []
+       },
+       "permissions": {
+        "currentValue": "danger-full-access"
+       },
+       "subagentCatalog": [],
+       "worktree": [],
+       "forgeWorktree": null,
+       "subagentTiming": {
+        "settledMs": 13736,
+        "lastTurnCompleted": true
+       },
+       "subagent": {
+        "mode": "continuable",
+        "label": "Прогон тестов тикета",
+        "seq": 0
+       },
+       "agentTeam": {
+        "enabled": false,
+        "tasks": []
+       },
+       "plan": {
+        "active": false,
+        "pending": false
+       },
+       "conversationContinuation": null
+      }
+     }
+    },
+    {
+     "sessionId": "da16dddd-6b19-463a-9c2d-d63a556377c8",
+     "updatedAt": 1797425966327,
+     "agentAvailable": false,
+     "formatStatus": "current",
+     "running": false,
+     "blank": false,
+     "parentSessionId": "session-34d8c3e5-3e94-448c-b6b3-bc62403654e2",
+     "origin": "subagent",
+     "cwd": "/tmp/orch03/ready",
+     "projections": {
+      "kind": "cached",
+      "asOfSeq": 103,
+      "values": {
+       "forgeChangeRequests": [],
+       "userQuestions": {
+        "active": [],
+        "settled": []
+       },
+       "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": null
+       },
+       "tokenUsage": {
+        "uncachedInputTokens": 19718,
+        "outputTokens": 2856,
+        "cacheReadTokens": 361600,
+        "cacheWriteTokens": 0
+       },
+       "title": null,
+       "goal": null,
+       "modelSelection": {
+        "lastUsed": {
+         "provider": "deepseek-account",
+         "model": "deepseek-flash",
+         "reasoningEffort": "high"
+        },
+        "next": {
+         "provider": "deepseek-account",
+         "model": "deepseek-flash",
+         "reasoningEffort": "high"
+        }
+       },
+       "agentPreset": "standard",
+       "workingDirectory": "/tmp/orch03/ready/.agents/worktrees/toy-01-greeting",
+       "inbox": {
+        "next-turn": [],
+        "next-step": []
+       },
+       "permissions": {
+        "currentValue": "danger-full-access"
+       },
+       "subagentCatalog": [],
+       "worktree": [],
+       "forgeWorktree": null,
+       "subagentTiming": {
+        "settledMs": 24207,
+        "lastTurnCompleted": true
+       },
+       "subagent": {
+        "mode": "continuable",
+        "label": "Реализация тикета приветствия",
+        "seq": 0
+       },
+       "agentTeam": {
+        "enabled": false,
+        "tasks": []
+       },
+       "plan": {
+        "active": false,
+        "pending": false
+       },
+       "conversationContinuation": null
+      }
+     }
+    },
+    {
+     "sessionId": "session-34d8c3e5-3e94-448c-b6b3-bc62403654e2",
+     "updatedAt": 1797425928442,
+     "agentAvailable": true,
+     "formatStatus": "current",
+     "running": false,
+     "blank": false,
+     "cwd": "/tmp/orch03/ready",
+     "projections": {
+      "kind": "sequenced",
+      "asOfSeq": 437,
+      "values": {
+       "forgeChangeRequests": [],
+       "userQuestions": {
+        "active": [],
+        "settled": []
+       },
+       "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797425928442
+       },
+       "tokenUsage": {
+        "uncachedInputTokens": 49800,
+        "outputTokens": 20098,
+        "cacheReadTokens": 3408512,
+        "cacheWriteTokens": 0
+       },
+       "title": "OntoShipper orchestra unit toy",
+       "goal": null,
+       "modelSelection": {
+        "lastUsed": {
+         "provider": "deepseek-account",
+         "model": "deepseek-flash",
+         "reasoningEffort": "high"
+        },
+        "next": {
+         "provider": "deepseek-account",
+         "model": "deepseek-flash",
+         "reasoningEffort": "high"
+        }
+       },
+       "agentPreset": "standard",
+       "workingDirectory": "/tmp/orch03/ready",
+       "inbox": {
+        "next-turn": [],
+        "next-step": []
+       },
+       "permissions": {
+        "currentValue": "danger-full-access"
+       },
+       "subagentCatalog": [
+        {
+         "mode": "continuable",
+         "label": "Реализация тикета приветствия",
+         "id": "da16dddd-6b19-463a-9c2d-d63a556377c8",
+         "createdAt": 1797425966327,
+         "name": "toy-worker"
+        },
+        {
+         "mode": "continuable",
+         "label": "Прогон тестов тикета",
+         "id": "fcb289dd-ef0c-40f8-ac66-305567b00bed",
+         "createdAt": 1797425996308,
+         "name": "toy-mechanic"
+        },
+        {
+         "mode": "continuable",
+         "label": "Проверка соответствия тикету",
+         "id": "d44e7476-1652-4379-a066-11d89d09ca49",
+         "createdAt": 1797426036390,
+         "name": "rev-spec-t1"
+        },
+        {
+         "mode": "continuable",
+         "label": "Проверка тестов как доказательств",
+         "id": "7573e172-2ec7-45cc-8217-4d4f4f2c3ae0",
+         "createdAt": 1797426037150,
+         "name": "rev-tests-t1"
+        },
+        {
+         "mode": "continuable",
+         "label": "Проверка качества реализации",
+         "id": "cb5b297f-4584-468a-8bfe-7b8b1dd55e43",
+         "createdAt": 1797426037925,
+         "name": "rev-code-t1"
+        }
+       ],
+       "worktree": [
+        {
+         "worktree": {
+          "path": "/tmp/orch03/ready/.agents/worktrees/toy-01-greeting",
+          "branch": "toy-01-greeting",
+          "baseCommit": "68e5289d5519f09d66125765bf6370699b1a17a0",
+          "repositoryRoot": "/tmp/orch03/ready"
+         },
+         "owned": true
+        }
+       ],
+       "forgeWorktree": null,
+       "subagentTiming": {
+        "settledMs": 0
+       },
+       "subagent": null,
+       "agentTeam": {
+        "enabled": false,
+        "tasks": []
+       },
+       "plan": {
+        "active": false,
+        "pending": false
+       },
+       "conversationContinuation": null
+      }
+     }
+    },
+    {
+     "sessionId": "session-48d4658e-0f55-4d76-8152-2e88e6ff602e",
+     "updatedAt": 1797425911004,
+     "agentAvailable": true,
+     "formatStatus": "current",
+     "running": false,
+     "blank": false,
+     "cwd": "/tmp/orch03/not-ready",
+     "projections": {
+      "kind": "sequenced",
+      "asOfSeq": 46,
+      "values": {
+       "forgeChangeRequests": [],
+       "userQuestions": {
+        "active": [],
+        "settled": []
+       },
+       "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797425911004
+       },
+       "tokenUsage": {
+        "uncachedInputTokens": 17175,
+        "outputTokens": 733,
+        "cacheReadTokens": 122368,
+        "cacheWriteTokens": 0
+       },
+       "title": "Онтошип оркестр, юнит toy",
+       "goal": null,
+       "modelSelection": {
+        "lastUsed": {
+         "provider": "deepseek-account",
+         "model": "deepseek-flash",
+         "reasoningEffort": "high"
+        },
+        "next": {
+         "provider": "deepseek-account",
+         "model": "deepseek-flash",
+         "reasoningEffort": "high"
+        }
+       },
+       "agentPreset": "standard",
+       "workingDirectory": "/tmp/orch03/not-ready",
+       "inbox": {
+        "next-turn": [],
+        "next-step": []
+       },
+       "permissions": {
+        "currentValue": "danger-full-access"
+       },
+       "subagentCatalog": [],
+       "worktree": [],
+       "forgeWorktree": null,
+       "subagentTiming": {
+        "settledMs": 0
+       },
+       "subagent": null,
+       "agentTeam": {
+        "enabled": false,
+        "tasks": []
+       },
+       "plan": {
+        "active": false,
+        "pending": false
+       },
+       "conversationContinuation": null
+      }
+     }
+    },
+    {
+     "sessionId": "session-94f4d580-d8ff-420e-94d2-5a0a4dd46544",
+     "updatedAt": 1797425897901,
+     "agentAvailable": true,
+     "formatStatus": "current",
+     "running": false,
+     "blank": false,
+     "cwd": "/tmp/orch03/ready",
+     "projections": {
+      "kind": "sequenced",
+      "asOfSeq": 28,
+      "values": {
+       "forgeChangeRequests": [],
+       "userQuestions": {
+        "active": [],
+        "settled": []
+       },
+       "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797425897901
+       },
+       "tokenUsage": {
+        "uncachedInputTokens": 13058,
+        "outputTokens": 332,
+        "cacheReadTokens": 51072,
+        "cacheWriteTokens": 0
+       },
+       "title": "Вызов roles_check с выводом без изменений",
+       "goal": null,
+       "modelSelection": {
+        "lastUsed": {
+         "provider": "deepseek-account",
+         "model": "deepseek-flash",
+         "reasoningEffort": "high"
+        },
+        "next": {
+         "provider": "deepseek-account",
+         "model": "deepseek-flash",
+         "reasoningEffort": "high"
+        }
+       },
+       "agentPreset": "standard",
+       "workingDirectory": "/tmp/orch03/ready",
+       "inbox": {
+        "next-turn": [],
+        "next-step": []
+       },
+       "permissions": {
+        "currentValue": "danger-full-access"
+       },
+       "subagentCatalog": [],
+       "worktree": [],
+       "forgeWorktree": null,
+       "subagentTiming": {
+        "settledMs": 0
+       },
+       "subagent": null,
+       "agentTeam": {
+        "enabled": false,
+        "tasks": []
+       },
+       "plan": {
+        "active": false,
+        "pending": false
+       },
+       "conversationContinuation": null
+      }
+     }
+    }
+   ]
+  }
+ }
+}
