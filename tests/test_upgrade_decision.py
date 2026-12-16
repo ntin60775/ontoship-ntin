@@ -70,20 +70,10 @@ def _plan(unit: str = "open", upgrade: str | None = None) -> str:
     return "\n".join(lines)
 
 
-def _open_specs(plans: Path = PLANS) -> list[Path]:
-    specs = []
-    for path in sorted(plans.glob("*.md")):
-        if path.name == "README.md":
-            continue
-        if _frontmatter(path.read_text("utf-8")).get("unit") == "open":
-            specs.append(path)
-    return specs
-
-
 def test_current_open_specs_name_upgrade_decision() -> None:
     """spec: docs/plans/upgrade-package-kinds.md#Г2 — текущие открытые спеки
-    проходят; пустой список открытых спек не даёт зелёного вакуума."""
-    assert _open_specs(), "в корпусе нет открытых спек"
+    проходят. Закрытый корпус открытых спек не имеет; не-вакуумность держит
+    мутационная проба, которая кладёт открытую спеку в копию корпуса."""
     assert corpus_errors(PLANS) == [], corpus_errors(PLANS)
 
 
@@ -122,11 +112,9 @@ def test_mutation_of_corpus_on_disk_reddens(tmp_path: Path) -> None:
     shutil.copytree(PLANS, plans)
     assert corpus_errors(plans) == []
 
-    targets = [path for path in _open_specs(plans)
-               if any(line.startswith("upgrade:")
-                      for line in path.read_text("utf-8").splitlines())]
-    assert targets, "нет открытой спеки с полем upgrade"
-    target = targets[0]
+    target = plans / "probe-open.md"
+    target.write_text(_plan("open", "record"), "utf-8")
+    assert corpus_errors(plans) == []
     original = target.read_text("utf-8")
 
     without = "\n".join(line for line in original.splitlines()
