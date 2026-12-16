@@ -1,0 +1,5 @@
+# К1.3 — CLI-набор движка
+$ python3 -m pytest tests/test_upgrade_cli.py -q
+.....                                                                    [100%]
+5 passed in 0.41s
+exit=0

@@ -1,0 +1,45 @@
+# Демо-путь: plan на снимке потребителя с печатью v1.0.0; unknown, sha, без печати
+
+$ upgrade plan --consumer <снимок: печать v1.0.0>
+цель: v2.0.0
+skip: continue-state — пакет пройден: запись v1.0.0 не новее версии потребителя v1.0.0
+roles-layout: run bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" check "$UPGRADE_CONSUMER" — матрица целевой версии сверена: роли ядра покрыты в каждой раскладке, набор ролей одинаков, crisis-dry нет, окна пика на месте; отчёт roles_check по целевому файлу
+roles-layout: run bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" copy "$UPGRADE_CONSUMER" — раскладка хоста (файл вне git) и реестр ролей сняты именованными копиями до правки; имена копий в журнале прогона
+roles-layout: run bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" seed "$UPGRADE_CONSUMER" — раскладка равна матрице, active и purpose раскладок и роли паков перенесены, реестр ролей снят, roles_check без пробелов
+skip: kb-dry-contract — пакет пройден: запись v1.0.0 не новее версии потребителя v1.0.0
+kb-plan-format: run bash "$UPGRADE_PRODUCER/upgrade/packages/kb-plan-format/apply.sh" build "$UPGRADE_CONSUMER" — бинарь planformat собран из tools/planformat; нет Go в PATH — отказ шага с названной причиной
+kb-plan-format: run bash "$UPGRADE_PRODUCER/upgrade/packages/kb-plan-format/apply.sh" migrate "$UPGRADE_CONSUMER" — проверяемый корпус приведён механически: «Готово» → «Критерии готовности», «Решения» в конец, пустой отсутствующий «Решения»; остальное не переписано
+kb-plan-format: check bash "$UPGRADE_PRODUCER/upgrade/packages/kb-plan-format/apply.sh" check "$UPGRADE_CONSUMER" — planformat check — ноль нарушений: обязательные разделы в порядке, канонные имена, без ISO-дат в теле
+
+$ upgrade plan --consumer <снимок: печать unknown>
+цель: v2.0.0
+skip: continue-state — предикат не выполнен: test -f docs/ops/continue.md
+roles-layout: run bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" check "$UPGRADE_CONSUMER" — матрица целевой версии сверена: роли ядра покрыты в каждой раскладке, набор ролей одинаков, crisis-dry нет, окна пика на месте; отчёт roles_check по целевому файлу
+roles-layout: run bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" copy "$UPGRADE_CONSUMER" — раскладка хоста (файл вне git) и реестр ролей сняты именованными копиями до правки; имена копий в журнале прогона
+roles-layout: run bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" seed "$UPGRADE_CONSUMER" — раскладка равна матрице, active и purpose раскладок и роли паков перенесены, реестр ролей снят, roles_check без пробелов
+skip: kb-dry-contract — предикат не выполнен: ! bash "$UPGRADE_PRODUCER/upgrade/packages/kb-dry-contract/apply.sh" scan "$UPGRADE_CONSUMER"
+kb-plan-format: run bash "$UPGRADE_PRODUCER/upgrade/packages/kb-plan-format/apply.sh" build "$UPGRADE_CONSUMER" — бинарь planformat собран из tools/planformat; нет Go в PATH — отказ шага с названной причиной
+kb-plan-format: run bash "$UPGRADE_PRODUCER/upgrade/packages/kb-plan-format/apply.sh" migrate "$UPGRADE_CONSUMER" — проверяемый корпус приведён механически: «Готово» → «Критерии готовности», «Решения» в конец, пустой отсутствующий «Решения»; остальное не переписано
+kb-plan-format: check bash "$UPGRADE_PRODUCER/upgrade/packages/kb-plan-format/apply.sh" check "$UPGRADE_CONSUMER" — planformat check — ноль нарушений: обязательные разделы в порядке, канонные имена, без ISO-дат в теле
+
+$ upgrade plan --consumer <снимок: печать abcdef1>
+цель: v2.0.0
+skip: continue-state — предикат не выполнен: test -f docs/ops/continue.md
+roles-layout: run bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" check "$UPGRADE_CONSUMER" — матрица целевой версии сверена: роли ядра покрыты в каждой раскладке, набор ролей одинаков, crisis-dry нет, окна пика на месте; отчёт roles_check по целевому файлу
+roles-layout: run bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" copy "$UPGRADE_CONSUMER" — раскладка хоста (файл вне git) и реестр ролей сняты именованными копиями до правки; имена копий в журнале прогона
+roles-layout: run bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" seed "$UPGRADE_CONSUMER" — раскладка равна матрице, active и purpose раскладок и роли паков перенесены, реестр ролей снят, roles_check без пробелов
+skip: kb-dry-contract — предикат не выполнен: ! bash "$UPGRADE_PRODUCER/upgrade/packages/kb-dry-contract/apply.sh" scan "$UPGRADE_CONSUMER"
+kb-plan-format: run bash "$UPGRADE_PRODUCER/upgrade/packages/kb-plan-format/apply.sh" build "$UPGRADE_CONSUMER" — бинарь planformat собран из tools/planformat; нет Go в PATH — отказ шага с названной причиной
+kb-plan-format: run bash "$UPGRADE_PRODUCER/upgrade/packages/kb-plan-format/apply.sh" migrate "$UPGRADE_CONSUMER" — проверяемый корпус приведён механически: «Готово» → «Критерии готовности», «Решения» в конец, пустой отсутствующий «Решения»; остальное не переписано
+kb-plan-format: check bash "$UPGRADE_PRODUCER/upgrade/packages/kb-plan-format/apply.sh" check "$UPGRADE_CONSUMER" — planformat check — ноль нарушений: обязательные разделы в порядке, канонные имена, без ISO-дат в теле
+
+$ upgrade plan --consumer <снимок: печать none>
+цель: v2.0.0
+skip: continue-state — предикат не выполнен: test -f docs/ops/continue.md
+roles-layout: run bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" check "$UPGRADE_CONSUMER" — матрица целевой версии сверена: роли ядра покрыты в каждой раскладке, набор ролей одинаков, crisis-dry нет, окна пика на месте; отчёт roles_check по целевому файлу
+roles-layout: run bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" copy "$UPGRADE_CONSUMER" — раскладка хоста (файл вне git) и реестр ролей сняты именованными копиями до правки; имена копий в журнале прогона
+roles-layout: run bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" seed "$UPGRADE_CONSUMER" — раскладка равна матрице, active и purpose раскладок и роли паков перенесены, реестр ролей снят, roles_check без пробелов
+skip: kb-dry-contract — предикат не выполнен: ! bash "$UPGRADE_PRODUCER/upgrade/packages/kb-dry-contract/apply.sh" scan "$UPGRADE_CONSUMER"
+kb-plan-format: run bash "$UPGRADE_PRODUCER/upgrade/packages/kb-plan-format/apply.sh" build "$UPGRADE_CONSUMER" — бинарь planformat собран из tools/planformat; нет Go в PATH — отказ шага с названной причиной
+kb-plan-format: run bash "$UPGRADE_PRODUCER/upgrade/packages/kb-plan-format/apply.sh" migrate "$UPGRADE_CONSUMER" — проверяемый корпус приведён механически: «Готово» → «Критерии готовности», «Решения» в конец, пустой отсутствующий «Решения»; остальное не переписано
+kb-plan-format: check bash "$UPGRADE_PRODUCER/upgrade/packages/kb-plan-format/apply.sh" check "$UPGRADE_CONSUMER" — planformat check — ноль нарушений: обязательные разделы в порядке, канонные имена, без ISO-дат в теле

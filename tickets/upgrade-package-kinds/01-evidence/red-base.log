@@ -1,0 +1,50 @@
+# К1.1 — новые тесты вида и отбора на базовом дереве 97245c7
+$ git archive 97245c7 | tar -x -C <tmp>; cp upgrade/engine/packagekind_test.go <tmp>/upgrade/engine/
+$ (в <tmp> с базовым деревом) cd upgrade/engine && go test -count=1 -run "Kind|Reconcile" ./...
+--- FAIL: TestManifestKindRequired (0.00s)
+    packagekind_test.go:23: манифест без kind: err = <nil>, want missing kind
+--- FAIL: TestReconcileAlwaysSelectedAndMigrateByVersion (0.01s)
+    packagekind_test.go:91: package fresh: manifest: yaml: unmarshal errors:
+          line 2: field kind not found in type main.rawManifest
+--- FAIL: TestKindSelectionAcrossStampForms (0.05s)
+    --- FAIL: TestKindSelectionAcrossStampForms/печать_v1.0.0 (0.01s)
+        packagekind_test.go:195: package fresh: manifest: yaml: unmarshal errors:
+              line 2: field kind not found in type main.rawManifest
+    --- FAIL: TestKindSelectionAcrossStampForms/печать_на_целевой_версии (0.01s)
+        packagekind_test.go:198: status verdicts = map[string]string{"fresh":"skip", "old":"skip", "steady":"skip"}, want map[string]string{"fresh":"skip", "old":"skip", "steady":"applicable"}
+    --- FAIL: TestKindSelectionAcrossStampForms/dev-описание (0.01s)
+        packagekind_test.go:195: package fresh: manifest: yaml: unmarshal errors:
+              line 2: field kind not found in type main.rawManifest
+    --- FAIL: TestKindSelectionAcrossStampForms/unknown (0.01s)
+        packagekind_test.go:195: package steady: manifest: yaml: unmarshal errors:
+              line 2: field kind not found in type main.rawManifest
+    --- FAIL: TestKindSelectionAcrossStampForms/sha (0.01s)
+        packagekind_test.go:195: package steady: manifest: yaml: unmarshal errors:
+              line 2: field kind not found in type main.rawManifest
+    --- FAIL: TestKindSelectionAcrossStampForms/без_печати (0.01s)
+        packagekind_test.go:195: package steady: manifest: yaml: unmarshal errors:
+              line 2: field kind not found in type main.rawManifest
+    --- FAIL: TestKindSelectionAcrossStampForms/ниже_base (0.01s)
+        packagekind_test.go:195: package steady: manifest: yaml: unmarshal errors:
+              line 2: field kind not found in type main.rawManifest
+FAIL
+FAIL	ontoship/upgrade/engine	0.070s
+FAIL
+exit=1
+
+# Базовая проба: reconcile-пакет (roles-layout в новой разметке) пропускается по версии
+$ (собран бинарь базового дерева) upgrade plan --consumer <снимок с печатью v1.0.0>
+цель: v2.0.0
+skip: continue-state — пакет пройден: запись v1.0.0 не новее версии потребителя v1.0.0
+skip: roles-layout — пакет пройден: запись v1.0.0 не новее версии потребителя v1.0.0
+skip: kb-dry-contract — пакет пройден: запись v1.0.0 не новее версии потребителя v1.0.0
+kb-plan-format: run bash "$UPGRADE_PRODUCER/upgrade/packages/kb-plan-format/apply.sh" build "$UPGRADE_CONSUMER" — бинарь planformat собран из tools/planformat; нет Go в PATH — отказ шага с названной причиной
+kb-plan-format: run bash "$UPGRADE_PRODUCER/upgrade/packages/kb-plan-format/apply.sh" migrate "$UPGRADE_CONSUMER" — проверяемый корпус приведён механически: «Готово» → «Критерии готовности», «Решения» в конец, пустой отсутствующий «Решения»; остальное не переписано
+kb-plan-format: check bash "$UPGRADE_PRODUCER/upgrade/packages/kb-plan-format/apply.sh" check "$UPGRADE_CONSUMER" — planformat check — ноль нарушений: обязательные разделы в порядке, канонные имена, без ISO-дат в теле
+
+$ upgrade status --consumer <тот же снимок> (строки пакетов)
+версия: v1.0.0
+цель: v2.0.0
+пакет continue-state: skip — пакет пройден: запись v1.0.0 не новее версии потребителя v1.0.0
+пакет roles-layout: skip — пакет пройден: запись v1.0.0 не новее версии потребителя v1.0.0
+пакет kb-dry-contract: skip — пакет пройден: запись v1.0.0 не новее версии потребителя v1.0.0

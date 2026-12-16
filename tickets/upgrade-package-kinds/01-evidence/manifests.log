@@ -1,0 +1,51 @@
+# К1.4 — kind во всех живых манифестах; steps и applies_when не менены
+$ grep -n "^kind:" upgrade/packages/*/manifest.yaml
+upgrade/packages/continue-state/manifest.yaml:2:kind: migrate
+upgrade/packages/kb-dry-contract/manifest.yaml:2:kind: migrate
+upgrade/packages/kb-plan-format/manifest.yaml:2:kind: migrate
+upgrade/packages/roles-layout/manifest.yaml:2:kind: reconcile
+
+$ git diff 97245c7 -- upgrade/packages/*/manifest.yaml
+diff --git a/upgrade/packages/continue-state/manifest.yaml b/upgrade/packages/continue-state/manifest.yaml
+index 51c680c..d60991d 100644
+--- a/upgrade/packages/continue-state/manifest.yaml
++++ b/upgrade/packages/continue-state/manifest.yaml
+@@ -1,4 +1,5 @@
+ id: continue-state
++kind: migrate
+ applies_when:
+   - "test -f docs/ops/continue.md"
+ on_inapplicable: skip
+diff --git a/upgrade/packages/kb-dry-contract/manifest.yaml b/upgrade/packages/kb-dry-contract/manifest.yaml
+index 8bdb0aa..17bdbb7 100644
+--- a/upgrade/packages/kb-dry-contract/manifest.yaml
++++ b/upgrade/packages/kb-dry-contract/manifest.yaml
+@@ -1,4 +1,5 @@
+ id: kb-dry-contract
++kind: migrate
+ # Применимость: в живом корпусе есть работа перехода — закрытая спека
+ # старого жанра (хроника, раздел вне жанра, пункт без Г-ID) или не-Г адрес
+ # `spec: docs/plans/...`. `scan` печатает находки и выходит 1, когда работу
+diff --git a/upgrade/packages/kb-plan-format/manifest.yaml b/upgrade/packages/kb-plan-format/manifest.yaml
+index 0536cdc..1d29808 100644
+--- a/upgrade/packages/kb-plan-format/manifest.yaml
++++ b/upgrade/packages/kb-plan-format/manifest.yaml
+@@ -1,4 +1,5 @@
+ id: kb-plan-format
++kind: migrate
+ # Переход формата спеки: механика целиком в Go-бинаре из tools/planformat,
+ # агентского шага нет. Go в PATH обязателен: без него шаг build отказывает
+ # названной причиной, а не пропускается.
+diff --git a/upgrade/packages/roles-layout/manifest.yaml b/upgrade/packages/roles-layout/manifest.yaml
+index 7cd2669..bbd5be0 100644
+--- a/upgrade/packages/roles-layout/manifest.yaml
++++ b/upgrade/packages/roles-layout/manifest.yaml
+@@ -1,4 +1,5 @@
+ id: roles-layout
++kind: reconcile
+ # Применимость: реестр ролей проекта ещё есть (его снимает пакет) или живая
+ # раскладка расходится с матрицей целевой версии. `equal` — предикат: ноль,
+ # когда приводить нечего; отказ сверки считается расхождением, и причину
+
+$ git diff 97245c7 -- upgrade/packages | grep -E "^[+-]" | grep -vE "^(\+\+\+|---)" | grep -vE "^\+kind: "
+# строки выше: изменения манифестов сверх добавленной строки kind (пусто — steps и applies_when не тронуты)
