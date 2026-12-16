@@ -22,7 +22,8 @@
 # packs), the version stamp <project>/.agents/ontoship.json and the legacy
 # archive. Core install modes remove the legacy project role registry
 # .agents/config.toml (archived to $DSH_HOME/state/ontoship); --check and
-# --dry-run do not write; pack-only installs never touch it. The stamp is the same form upgrade apply writes
+# --dry-run do not write; pack-only installs never touch it. The stamp is
+# the same form upgrade apply writes
 # (upgrade/stamp.schema.json). It links the skills; it does not run the init
 # skill.
 
@@ -72,9 +73,10 @@ skill root.
 Idempotent; writes under <project>/.agents (skills and packs) and the version
 stamp <project>/.agents/ontoship.json (schema ontoship-stamp/1, layout unknown,
 version from git describe of this checkout); clears legacy .dsh
-entries and the legacy project role registry .agents/config.toml (symlinks removed, real copies archived to
-~/.dsh/state/ontoship/legacy-archive and removed); --check and --dry-run write
-no stamp; never runs the init skill.
+entries (symlinks removed, real copies archived to
+~/.dsh/state/ontoship/legacy-archive and removed) and the legacy project
+role registry .agents/config.toml (archived to ~/.dsh/state/ontoship and
+removed); --check and --dry-run write no stamp; never runs the init skill.
 EOF
 }
 

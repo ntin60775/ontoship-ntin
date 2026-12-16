@@ -303,16 +303,16 @@ func TestRolesLayoutPackageVerifies(t *testing.T) {
 		strings.Contains(predicate, "equal") {
 		t.Fatalf("предикат = %q, want реестр ролей без equal", predicate)
 	}
-	var actions []string
-	for index, step := range manifest.Steps {
+	if len(manifest.Steps) != 3 {
+		t.Fatalf("steps = %#v, want ровно три", manifest.Steps)
+	}
+	for index, want := range []string{" check ", " copy ", " seed "} {
+		step := manifest.Steps[index]
 		if step.Type != "run" || step.Expect == "" || step.Evidence == "" {
 			t.Fatalf("step %d = %#v, want run с ожиданием и evidence", index+1, step)
 		}
-		actions = append(actions, step.Payload)
-	}
-	for _, want := range []string{" check ", " copy ", " seed "} {
-		if !strings.Contains(strings.Join(actions, "\n"), want) {
-			t.Fatalf("шаги = %#v, want %q", actions, want)
+		if !strings.Contains(step.Payload, want) {
+			t.Fatalf("шаг %d = %q, want %q", index+1, step.Payload, want)
 		}
 	}
 }

@@ -1,2 +1,2 @@
 $ python3 -m pytest -q
-1177 passed in 21.77s
+1180 passed in 21.23s

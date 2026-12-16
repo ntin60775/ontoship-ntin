@@ -1372,6 +1372,7 @@ def test_check_reports_legacy_project_layout_without_removing_it(
     assert result.returncode == 0, output(result)
     assert "legacy project layout .agents/config.toml" in output(result)
     assert config.exists()
+    assert not (home / ".dsh" / "state" / "ontoship").exists()
 
 
 def test_dry_run_plans_legacy_project_layout_removal_without_writing(

@@ -173,3 +173,20 @@ layouts:
       mechanic: cash-low-night
       scout: cash-off-night
     purpose: то же, что fresh, но прямой уходит на подписку ещё и в ночь подписки (22:00–08:00 Пекина, скидка 0,5× на 1214) — кредиты вместо денег
+
+  # Ещё одна операторская раскладка вне матрицы: пакет её сохраняет.
+  - name: crisis-dry
+    active: false
+    pool: [q38, cash-latest-high-night, qmax]
+    roles:
+      reviewer-spec: cash-latest-high-night
+      reviewer-tests: cash-latest-high-night
+      reviewer-code: cash-latest-high-night
+      reviewer-kb: q38
+      critic: qmax
+      chairman: cash-latest-high-night
+      curator: q38
+      worker: cash-latest-high-night
+      mechanic: cash-low-night
+      scout: cash-off-night
+    purpose: "ночная копия fresh; операторская раскладка"

@@ -25,6 +25,7 @@ PROBE = REPO / "upgrade" / "probe" / "build.sh"
 OLD_LAYOUT = REPO / "upgrade" / "probe" / "layouts.old.yaml"
 LIVE_LAYOUT = REPO / "upgrade" / "probe" / "layouts.live.yaml"
 MATRIX = REPO / "plugins" / "dsh-ontoship" / "layouts.example.yaml"
+APPLY = REPO / "upgrade" / "packages" / "roles-layout" / "apply.sh"
 
 LEDGER = """\
 schema: ontoship-ledger/1
@@ -313,20 +314,98 @@ def test_roles_layout_seeds_template_when_live_file_is_missing(
 
 def test_roles_layout_does_not_read_matrix_when_live_exists(tmp_path: Path) -> None:
     """spec: docs/plans/roles-layout-live-source.md#Г1 — при живом файле
-    матрица не читается: её отсутствие не мешает проверке."""
+    матрица не читается: её нечитаемость не мешает check и seed."""
     consumer = _probe(tmp_path)
     home = _home(tmp_path)
     producer = tmp_path / "producer"
     (producer / "skills" / "init").mkdir(parents=True)
     shutil.copy(REPO / "skills" / "init" / "roles.py",
                 producer / "skills" / "init" / "roles.py")
+    # Не файл, а каталог на месте шаблона: если пакет попробует его прочесть,
+    # проверка упадёт.
+    (producer / "plugins" / "dsh-ontoship" / "layouts.example.yaml").mkdir(parents=True)
     env = dict(os.environ, DSH_HOME=str(home), UPGRADE_PRODUCER=str(producer))
-    result = subprocess.run(
-        ["bash", str(REPO / "upgrade" / "packages" / "roles-layout" / "apply.sh"),
-         "check", str(consumer)],
+    before = (home / "ontoship" / "layouts.yaml").read_bytes()
+    check = subprocess.run(
+        ["bash", str(APPLY), "check", str(consumer)],
         env=env, capture_output=True, text=True, encoding="utf-8")
-    assert result.returncode == 0, (result.stdout, result.stderr)
-    assert "roles_check" in result.stdout
+    assert check.returncode == 0, (check.stdout, check.stderr)
+    assert "roles_check" in check.stdout
+    seed = subprocess.run(
+        ["bash", str(APPLY), "seed", str(consumer)],
+        env=env, capture_output=True, text=True, encoding="utf-8")
+    assert seed.returncode == 0, (seed.stdout, seed.stderr)
+    assert (home / "ontoship" / "layouts.yaml").read_bytes() == before
+    assert not (consumer / ".agents" / "config.toml").exists()
+
+
+def _direct_producer(tmp_path: Path, matrix: str | None) -> Path:
+    producer = tmp_path / "producer"
+    (producer / "skills" / "init").mkdir(parents=True)
+    shutil.copy(REPO / "skills" / "init" / "roles.py",
+                producer / "skills" / "init" / "roles.py")
+    if matrix is not None:
+        (producer / "plugins" / "dsh-ontoship").mkdir(parents=True)
+        (producer / "plugins" / "dsh-ontoship" / "layouts.example.yaml").write_text(
+            matrix, "utf-8")
+    return producer
+
+
+def test_roles_layout_refuses_invalid_template_before_seeding(tmp_path: Path) -> None:
+    """spec: docs/plans/roles-layout-live-source.md#Г2 — негодный шаблон
+    проверяется до записи: файла нет, реестр на месте."""
+    consumer = _probe(tmp_path)
+    home = tmp_path / "dsh-home"
+    home.mkdir()
+    matrix = MATRIX.read_text("utf-8")
+    matrix = re.sub(r"^      worker: .*\n", "", matrix, flags=re.M)
+    producer = _direct_producer(tmp_path, matrix)
+    env = dict(os.environ, DSH_HOME=str(home), UPGRADE_PRODUCER=str(producer))
+
+    result = subprocess.run(
+        ["bash", str(APPLY), "seed", str(consumer)],
+        env=env, capture_output=True, text=True, encoding="utf-8")
+    assert result.returncode != 0, (result.stdout, result.stderr)
+    assert "роль ядра" in result.stderr
+    assert not (home / "ontoship" / "layouts.yaml").exists()
+    assert (consumer / ".agents" / "config.toml").exists()
+
+
+def test_roles_layout_refuses_to_write_live_at_a_file_path(tmp_path: Path) -> None:
+    """spec: docs/plans/roles-layout-live-source.md#Г2 — отказ записи
+    засева: файла нет, реестр на месте."""
+    consumer = _probe(tmp_path)
+    home = tmp_path / "dsh-home"
+    home.mkdir()
+    (home / "ontoship").write_text("not a directory\n", "utf-8")
+    producer = _direct_producer(tmp_path, MATRIX.read_text("utf-8"))
+    env = dict(os.environ, DSH_HOME=str(home), UPGRADE_PRODUCER=str(producer))
+
+    result = subprocess.run(
+        ["bash", str(APPLY), "seed", str(consumer)],
+        env=env, capture_output=True, text=True, encoding="utf-8")
+    assert result.returncode != 0, (result.stdout, result.stderr)
+    assert "каталог раскладки не создан" in result.stderr
+    assert (home / "ontoship").is_file()
+    assert (consumer / ".agents" / "config.toml").exists()
+
+
+def test_roles_layout_skips_without_registry_and_live_file(
+        binary: Path, producer: Path, tmp_path: Path) -> None:
+    """spec: docs/plans/roles-layout-live-source.md#Г2 — нет ни реестра,
+    ни живого файла: пакет skip, файл не создаётся."""
+    consumer = _probe(tmp_path)
+    home = tmp_path / "dsh-home"
+    env = dict(os.environ, DSH_HOME=str(home))
+    (consumer / ".agents" / "config.toml").unlink()
+    _git(consumer, "add", "-A")
+    _git(consumer, "commit", "-m", "без реестра и без раскладки")
+    plan = _run(binary, producer, env, "plan", "--consumer", str(consumer))
+    assert plan.returncode == 0, plan.stderr
+    assert "skip: roles-layout" in plan.stdout
+    done = _finish(binary, producer, env, consumer)
+    assert done.returncode == 0, (done.stdout, done.stderr)
+    assert not (home / "ontoship" / "layouts.yaml").exists()
 
 
 def test_roles_layout_package_verifies(binary: Path) -> None:

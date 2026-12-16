@@ -2,11 +2,10 @@
 # Пакет roles-layout: проектный реестр ролей снимается; живой файл хоста —
 # единственный источник раскладок. Матрица — только шаблон первого старта.
 #
-# usage: apply.sh <check|equal|copy|seed> <consumer>
+# usage: apply.sh <check|copy|seed> <consumer>
 #
 # check  — проверяет живой файл (или шаблон, когда файла нет) по инвариантам
 #          пакета и печатает отчёт roles_check по этому файлу.
-# equal  — 0, когда проектного реестра ролей нет: мигрировать нечего.
 # copy   — именованные копии живого файла и реестра до миграции.
 # seed   — ничего не меняет в существующем живом файле; при его отсутствии
 #          проверяет шаблон и засевает файл; затем снимает реестр ролей.
@@ -17,7 +16,7 @@ readonly roles_rel=skills/init/roles.py
 readonly registry_rel=.agents/config.toml
 
 # parse — YAML файла раскладки в записи: L(раскладка), A(active),
-# P(pool), U(purpose), R(роль), T(маршрут), V(поле маршрута).
+# P(pool), R(роль), T(маршрут), V(поле маршрута).
 readonly parse='
 function trim(s) { sub(/^[[:space:]]+/, "", s); sub(/[[:space:]]+$/, "", s); return s }
 function indent(s) { match(s, /^ */); return RLENGTH }
@@ -64,16 +63,10 @@ BEGIN { section = ""; layout = ""; roles_indent = -1; route = "" }
   roles_indent = -1
   if (line ~ /^[[:space:]]*active:/)  { printf "A\t%s\t%s\n", layout, value(line); next }
   if (line ~ /^[[:space:]]*pool:/)    { printf "P\t%s\t%s\n", layout, value(line); next }
-  if (line ~ /^[[:space:]]*purpose:/) {
-    v = value(line)
-    gsub(/\\"/, "\"", v); gsub(/\\\\/, "\\", v)
-    printf "U\t%s\t%s\n", layout, v
-    next
-  }
 }
 '
 
-declare -A f_active=() f_pool=() f_purpose=() f_role=() f_roles_of=() f_route_of=()
+declare -A f_active=() f_pool=() f_role=() f_roles_of=() f_route_of=()
 declare -a f_layouts=() f_routes=()
 
 consumer=""
@@ -87,7 +80,7 @@ state=""
 die() { printf 'roles-layout: %s\n' "$*" >&2; exit 1; }
 
 clear_parsed() {
-  f_active=(); f_pool=(); f_purpose=(); f_role=(); f_roles_of=(); f_route_of=()
+  f_active=(); f_pool=(); f_role=(); f_roles_of=(); f_route_of=()
   f_layouts=(); f_routes=()
 }
 
@@ -102,7 +95,6 @@ parse_file() {
       T) f_routes+=("$a") ;;
       A) f_active[$a]=$b ;;
       P) f_pool[$a]=$b ;;
-      U) f_purpose[$a]=$b ;;
       R) f_role[$a/$b]=$c; f_roles_of[$a]+="$b"$'\n' ;;
       V) case $b in
            provider|model|effort) f_route_of[$a/$b]=$c ;;
@@ -214,10 +206,6 @@ action_check() {
   fi
 }
 
-action_equal() {
-  [[ ! -f $registry ]]
-}
-
 # unique_name: занятое имя копии получает суффикс -2, -3.
 unique_name() {
   local base=$1 candidate=$1 n=2
@@ -296,7 +284,7 @@ main() {
   local action=${1:-}
   consumer=${2:-}
   [[ -n $action && -n $consumer ]] ||
-    die "usage: apply.sh <check|equal|copy|seed> <consumer>"
+    die "usage: apply.sh <check|copy|seed> <consumer>"
   [[ -d $consumer ]] || die "нет каталога потребителя: $consumer"
   consumer=$(cd -- "$consumer" && pwd -P)
   template=${UPGRADE_PRODUCER:?не задан UPGRADE_PRODUCER}/$template_rel
@@ -308,10 +296,9 @@ main() {
   registry=$consumer/$registry_rel
   case $action in
     check) action_check ;;
-    equal) action_equal ;;
     copy) action_copy ;;
     seed) action_seed ;;
-    *) die "неизвестное действие $action (want check, equal, copy или seed)" ;;
+    *) die "неизвестное действие $action (want check, copy или seed)" ;;
   esac
 }
 
