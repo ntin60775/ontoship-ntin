@@ -79,3 +79,46 @@ def test_upgrade_ops_names_version_carrier_and_one_id_rule() -> None:
     )
     for anchor in anchors:
         assert anchor in flat, f"вход оператора не называет: {anchor!r}"
+
+
+def test_upgrade_package_kinds_carriers() -> None:
+    """spec: docs/plans/upgrade-package-kinds.md#Г4 — регламент и вход
+    оператора называют виды пакетов, поставляемую поверхность, поле upgrade
+    и порядок выпуска; grilling и обе копии онтологии называют поле и его
+    значения; upgrade-engine несёт «Заменено.» со ссылкой; в plan-format
+    правила отбора заменены ссылкой, остальное сохранено."""
+    versioning = _flat(VERSIONING.read_text("utf-8"))
+    ops = _flat(OPS.read_text("utf-8"))
+    for name, flat in (("versioning.md", versioning),
+                       ("ops/upgrade.md", ops)):
+        for anchor in (
+            "`reconcile`", "`migrate`", "поставляемая поверхность",
+            "поле `upgrade`", "`none`", "`record`", "`package`",
+            "коммит записи → локальный тег → `upgrade verify --release` → push",
+        ):
+            assert anchor in flat, f"{name} не называет: {anchor!r}"
+
+    grilling = _flat((REPO / "skills" / "grilling" / "SKILL.md").read_text("utf-8"))
+    assert "`upgrade: none | record | package`" in grilling
+    assert "Поле обязательно при выходе в спеку" in grilling
+    for name in ("docs/ontology.md", "skills/kb-curate/ontology.md"):
+        ontology = _flat((REPO / name).read_text("utf-8"))
+        for anchor in ("`upgrade`", "решение юнита для обновления: `none`, `record` или `package`"):
+            assert anchor in ontology, f"{name} не называет: {anchor!r}"
+
+    engine = _flat((REPO / "docs" / "plans" / "upgrade-engine.md").read_text("utf-8"))
+    assert "**Поставляемая поверхность** — **Заменено.**" in engine
+    assert "../reference/versioning.md" in engine
+
+    plan_format = _flat((REPO / "docs" / "plans" / "plan-format.md").read_text("utf-8"))
+    assert "[спеке видов пакетов](upgrade-package-kinds.md)" in plan_format
+    assert "Пакеты записи применяются к потребителю с версией ниже" not in plan_format
+    assert "Движок отбирает пакеты записей с версией выше" not in plan_format
+    for anchor in (
+        "пакет принадлежит записи, где объявлен",
+        "один id — одна запись",
+        "Поведение пакета с данным id не меняется после выпуска",
+        "пропущенный `migrate` у известной версии не повторяется",
+        "`--abort` работает только у незавершённого прогона",
+    ):
+        assert anchor in plan_format, anchor
