@@ -1,4 +1,5 @@
 id: continue-state
+kind: migrate
 applies_when:
   - "test -f docs/ops/continue.md"
 on_inapplicable: skip

@@ -9,8 +9,11 @@ import (
 // spec: docs/plans/upgrade-engine.md#Г3 — манифест пакета: id,
 // applies_when, on_inapplicable, steps с expect и evidence; шаг без expect —
 // невалидный манифест; поля to нет, манифест с to отвергается парсером.
+// spec: docs/plans/upgrade-package-kinds.md#Г1 — kind обязателен:
+// reconcile | migrate, значение по умолчанию не подставляется.
 
 const validManifest = `id: example
+kind: migrate
 applies_when: []
 on_inapplicable: skip
 steps:
@@ -39,6 +42,9 @@ func TestParseManifestValid(t *testing.T) {
 	}
 	if manifest.ID != "example" {
 		t.Fatalf("manifest = %+v", manifest)
+	}
+	if manifest.Kind != "migrate" {
+		t.Fatalf("kind = %q, want migrate", manifest.Kind)
 	}
 	if manifest.OnInapplicable != "skip" {
 		t.Fatalf("on_inapplicable = %q, want skip", manifest.OnInapplicable)
@@ -80,6 +86,8 @@ func TestParseManifestRejectsBrokenManifest(t *testing.T) {
 	}{
 		{"missing id", strings.Replace(validManifest, "id: example\n", "", 1), "missing id"},
 		{"bad id", strings.Replace(validManifest, "id: example", "id: Example", 1), "does not match"},
+		{"missing kind", strings.Replace(validManifest, "kind: migrate\n", "", 1), "missing kind"},
+		{"bad kind", strings.Replace(validManifest, "kind: migrate", "kind: hybrid", 1), "neither reconcile nor migrate"},
 		{"to field", strings.Replace(validManifest, "id: example\n", "id: example\nto: v1.0.0\n", 1), "field to not found"},
 		{"missing applies_when", strings.Replace(validManifest, "applies_when: []\n", "", 1), "missing applies_when"},
 		{"bad on_inapplicable", strings.Replace(validManifest, "on_inapplicable: skip", "on_inapplicable: maybe", 1), "neither skip nor stop"},

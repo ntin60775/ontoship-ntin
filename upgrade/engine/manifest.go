@@ -3,6 +3,7 @@
 // Package manifest schema (upgrade/packages/<id>/manifest.yaml):
 //
 //	id               package id, matches the directory name
+//	kind             reconcile | migrate; required, no default
 //	applies_when     list of state predicates; an empty list means always
 //	on_inapplicable  skip | stop (default stop)
 //	steps            non-empty list of steps
@@ -34,6 +35,7 @@ var (
 // Manifest is a validated transition package manifest.
 type Manifest struct {
 	ID             string
+	Kind           string
 	AppliesWhen    []string
 	OnInapplicable string
 	Steps          []Step
@@ -49,6 +51,7 @@ type Step struct {
 
 type rawManifest struct {
 	ID             *string    `yaml:"id"`
+	Kind           *string    `yaml:"kind"`
 	AppliesWhen    *[]string  `yaml:"applies_when"`
 	OnInapplicable *string    `yaml:"on_inapplicable"`
 	Steps          *[]rawStep `yaml:"steps"`
@@ -91,6 +94,18 @@ func ParseManifest(data []byte) (*Manifest, error) {
 		problems = append(problems, "missing id")
 	} else if !idRe.MatchString(*raw.ID) {
 		problems = append(problems, fmt.Sprintf("id %q does not match [a-z0-9][a-z0-9-]*", *raw.ID))
+	}
+	kind := ""
+	if !nonEmpty(raw.Kind) {
+		problems = append(problems, "missing kind")
+	} else {
+		switch *raw.Kind {
+		case "reconcile", "migrate":
+			kind = *raw.Kind
+		default:
+			problems = append(problems, fmt.Sprintf(
+				"kind %q is neither reconcile nor migrate", *raw.Kind))
+		}
 	}
 	if raw.AppliesWhen == nil {
 		problems = append(problems, "missing applies_when")
@@ -178,6 +193,7 @@ func ParseManifest(data []byte) (*Manifest, error) {
 	}
 	manifest := &Manifest{
 		ID:             *raw.ID,
+		Kind:           kind,
 		OnInapplicable: onInapplicable,
 		Steps:          steps,
 	}
