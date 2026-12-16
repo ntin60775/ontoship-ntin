@@ -359,51 +359,33 @@ def _reference_errors(text: str) -> list[str]:
 
 
 def _harness_errors(harnesses: str, index: str) -> list[str]:
-    """Every violated harness-matrix contract; empty means the rows are sound."""
+    """DSH-only review-panel contract in the harnesses reference."""
     errors: list[str] = []
     section = _review_section(harnesses)
     if section is None:
         return ["harnesses.md has no review section"]
     whole = _normalized_lower(" ".join(section))
 
-    blocks = _h3_blocks(section)
-    zcode_retired = any("zcode" in heading
-                        and all(needle in block for needle in ZCODE_RETIRE_NEEDLES)
-                        for heading, block in blocks.items())
-    if not zcode_retired:
-        errors.append("the zcode review way is not named retired")
-    for token in ZCODE_RETIRE_FORBIDDEN:
+    for token in ("zcode", "qoder"):
         if token in whole:
-            errors.append(f"the retired zcode way names {token!r}")
-    dsh_blocks = [block for heading, block in blocks.items() if "dsh" in heading]
-    if not dsh_blocks:
-        errors.append("dsh review way has no section")
-    else:
-        dsh_block = dsh_blocks[0]
-        for token in DSH_WAY:
-            if token not in dsh_block:
-                errors.append(f"dsh review way is missing {token!r}")
-        for phrase in ("пробел окружения", "вне плана"):
-            if phrase in dsh_block:
-                errors.append(f"dsh review way is still named {phrase!r}")
-        if ROUTE_STOP not in dsh_block:
-            errors.append("dsh review way lost the route-stop rule")
-        # review-output 01: the DSH row names the holistic scope and the dry
-        # output without echo and points at the panel contract instead of
-        # duplicating it; the capacity refusal waits for a slot.
-        for phrase in PANEL_OUTPUT_ANCHORS[:3]:
-            if phrase not in dsh_block:
-                errors.append(f"dsh review way lost {phrase!r}")
-        if "references/review-panel.md" not in dsh_block:
-            errors.append("dsh review way does not point at the panel contract")
-        for phrase in ("`activation_limit_reached`", "ожидание слота",
-                       "лимит из живого профиля"):
-            if phrase not in dsh_block:
-                errors.append(f"dsh review way lost {phrase!r}")
-    qoder_gap = any("qoder" in heading and "пробел" in block
-                    for heading, block in blocks.items())
-    if not qoder_gap:
-        errors.append("qoder review way is not named a gap")
+            errors.append(f"legacy harness review way {token!r} is back")
+    for token in DSH_WAY:
+        if token not in whole:
+            errors.append(f"dsh review way is missing {token!r}")
+    for phrase in RETIRED_DSH_PHRASES:
+        if phrase in whole:
+            errors.append(f"dsh review way is still named {phrase!r}")
+    if ROUTE_STOP not in whole:
+        errors.append("dsh review way lost the route-stop rule")
+    for phrase in PANEL_OUTPUT_ANCHORS[:3]:
+        if phrase not in whole:
+            errors.append(f"dsh review way lost {phrase!r}")
+    if "references/review-panel.md" not in whole:
+        errors.append("dsh review way does not point at the panel contract")
+    for phrase in ("`activation_limit_reached`", "ожидание слота",
+                   "лимит из живого профиля"):
+        if phrase not in whole:
+            errors.append(f"dsh review way lost {phrase!r}")
     if "безусловно" in whole:
         errors.append("the unconditional generator line is back")
     if GENERATOR_DSH_RULE not in whole:
@@ -415,12 +397,13 @@ def _harness_errors(harnesses: str, index: str) -> list[str]:
 
 
 def _carrier_errors(text: str) -> list[str]:
-    """Retired DSH-gap phrases and the lost Qoder gap in one procedure carrier."""
+    """Retired gap phrases and legacy harness names in one procedure carrier."""
     lowered = _normalized_lower(text)
     errors = [f"retired DSH gap phrase {phrase!r} is back"
               for phrase in RETIRED_DSH_PHRASES if phrase in lowered]
-    if "qoder" not in lowered:
-        errors.append("the Qoder gap is not named")
+    for token in ("zcode", "qoder"):
+        if token in lowered:
+            errors.append(f"legacy harness carrier {token!r} is back")
     return errors
 
 
@@ -645,20 +628,19 @@ def test_reviewer_tests_checks_artifact_expectation_and_discrepancies():
     assert _reviewer_tests_evidence_errors(text) == []
 
 
-def test_harnesses_describe_the_review_way_and_keep_the_qoder_gap():
-    """spec: docs/plans/dsh-adaptation.md#Г1 — «Готово» 1: матрица
-    описывает способ ревью: zcode — снят (рельсы выведены решением
-    оператора), DSH — рабочий способ через `subagent` и живой каталог,
-    Qoder — названный пробел в своём подразделе."""
+def test_harnesses_describe_the_dsh_review_way():
+    """spec: docs/reference/harnesses.md#ревью-панель-в-dsh — DSH — единственный
+    харнесс и рабочий способ ревью; старые ZCode/Qoder-разделы не
+    возвращаются."""
     errors = _harness_errors(HARNESSES.read_text("utf-8"),
                              INDEX.read_text("utf-8"))
     assert errors == []
 
 
 def test_retired_dsh_gap_phrases_left_the_carriers():
-    """spec: docs/plans/dsh-adaptation.md#Г1 — «Готово» 1: фраз «DSH —
-    пробел окружения» и «DSH и Qoder — вне плана» нет в матрице, справочнике
-    панели и прогоне онто-дока; Qoder назван во всех трёх."""
+    """spec: docs/reference/harnesses.md#ревью-панель-в-dsh — фраз «DSH —
+    пробел окружения» и «DSH и Qoder — вне плана» нет в справочнике,
+    справочнике панели и прогоне онто-дока; старые харнессы не названы."""
     for path in GAP_CARRIERS:
         errors = _carrier_errors(path.read_text("utf-8"))
         assert errors == [], f"{path}: {errors}"
@@ -666,27 +648,28 @@ def test_retired_dsh_gap_phrases_left_the_carriers():
 
 def test_dsh_first_class_can_fail():
     """invariant: docs/decisions/ontoship-core.md#одно правило качества —
-    the DSH-first-class contract rejects a lost DSH way token, a resurrected
-    DSH gap row, a lost Qoder gap, the unconditional generator line and a
-    retired phrase in any carrier."""
+    the DSH-only contract rejects a lost DSH way token, a resurrected DSH gap
+    phrase, a returned legacy harness section, the unconditional generator line
+    and a retired phrase in any carrier."""
     harnesses = HARNESSES.read_text("utf-8")
     index = INDEX.read_text("utf-8")
     assert _harness_errors(harnesses, index) == []
 
-    no_route = harnesses.replace("`roles_check`", "`roles`", 1)
+    no_route = harnesses.replace("`roles_check`", "`roles`")
     assert no_route != harnesses
     assert any("`roles_check`" in error
                for error in _harness_errors(no_route, index))
 
-    regressed = harnesses.replace("### DSH — рабочий способ",
-                                  "### DSH — пробел окружения", 1)
+    regressed = harnesses.replace(
+        "## Ревью-панель в DSH\n",
+        "## Ревью-панель в DSH\n\nDSH — пробел окружения.\n", 1)
     assert regressed != harnesses
-    assert any("still named 'пробел окружения'" in error
+    assert any("still named 'dsh — пробел окружения'" in error
                for error in _harness_errors(regressed, index))
 
     unconditional = harnesses.replace(
-        "### zcode — снят\n",
-        "### zcode — снят\n\nГенератор зовётся безусловно.\n\n", 1)
+        "## Ревью-панель в DSH\n",
+        "## Ревью-панель в DSH\n\nГенератор зовётся безусловно.\n", 1)
     assert unconditional != harnesses
     assert any("unconditional generator" in error
                for error in _harness_errors(unconditional, index))
@@ -697,19 +680,21 @@ def test_dsh_first_class_can_fail():
     assert any("DSH generator rule" in error
                for error in _harness_errors(lost_rule, index))
 
-    no_qoder = harnesses.replace("пробел", "реализовано")
-    assert no_qoder != harnesses
-    assert any("qoder review way is not named a gap" in error
-               for error in _harness_errors(no_qoder, index))
+    qoder_back = harnesses.replace(
+        "## Ревью-панель в DSH\n",
+        "## Ревью-панель в DSH\n\n### Qoder — вне плана\n\nСтарый харнесс.\n",
+        1)
+    assert any("legacy harness review way" in error
+               for error in _harness_errors(qoder_back, index))
 
     carrier = GAP_CARRIERS[1].read_text("utf-8")
     assert _carrier_errors(carrier) == []
-    assert any("dsh и qoder — вне плана" in error
+    assert any("legacy harness carrier" in error
                for error in _carrier_errors(
-                   carrier + "\n### DSH и Qoder — вне плана\n"))
-    renamed = carrier.replace("Qoder", "другой харнесс")
-    assert any("Qoder gap is not named" in error
-               for error in _carrier_errors(renamed))
+                   carrier + "\n### Qoder — вне плана\n"))
+    qoder = carrier + "\n### Qoder — вне плана\n\nСтарый харнесс.\n"
+    assert any("legacy harness carrier" in error
+               for error in _carrier_errors(qoder))
 
 
 def test_reference_is_linked_from_the_folder_index():
@@ -722,8 +707,7 @@ def test_reference_is_linked_from_the_folder_index():
 def test_reference_check_can_fail():
     """invariant: docs/decisions/ontoship-core.md#одно правило качества — the
     contract rejects a lost checklist, a renamed role, a lost pack rule, a
-    lost DSH way token, a lost Qoder gap, the unconditional generator line,
-    a lost zcode way and a broken index link."""
+    returned ZCode/Qoder section and a broken index link."""
     text = REFERENCE.read_text("utf-8")
     assert _reference_errors(text) == []
 
@@ -765,37 +749,20 @@ def test_reference_check_can_fail():
     index = INDEX.read_text("utf-8")
     assert _harness_errors(harnesses, index) == []
 
-    # The Qoder gap must be named inside its own subsection: every «пробел»
-    # leaving the block, or the block leaving the review section, must fail.
-    unimplemented = harnesses.replace("пробел", "реализовано")
-    assert unimplemented != harnesses
-    errors = _harness_errors(unimplemented, index)
-    assert any("is not named a gap" in error for error in errors)
+    # Any returned legacy harness section inside the review section must fail.
+    qoder_back = harnesses.replace(
+        "## Ревью-панель в DSH\n",
+        "## Ревью-панель в DSH\n\n### Qoder — вне плана\n\nСтарый харнесс.\n",
+        1)
+    assert any("legacy harness review way" in error
+               for error in _harness_errors(qoder_back, index))
 
-    # Promoting the DSH row out of the review section (### → ##) must leave
-    # the section without both rows — the DSH way and the Qoder gap.
-    # The fuller «### DSH» of the «Доказательства» section is a different row;
-    # the gap heading alone carries « — пробел».
-    deheaded = harnesses.replace("### DSH — рабочий способ",
-                                "## DSH — рабочий способ", 1)
-    assert deheaded != harnesses
-    errors = _harness_errors(deheaded, index)
-    assert any("dsh" in error for error in errors)
-    assert any("qoder" in error for error in errors)
-
-    # The zcode subsection must stay a retirement note: an unretired heading
-    # or a resurrected transport token both redden.
-    unretired = harnesses.replace("### zcode — снят", "### zcode — рабочий способ", 1)
-    assert unretired != harnesses
-    assert any("not named retired" in error
-               for error in _harness_errors(unretired, index))
-
-    resurrected = harnesses.replace(
-        "### zcode — снят\n",
-        "### zcode — снят\n\nПанель вела роли через `subagent_model`.\n\n", 1)
-    assert resurrected != harnesses
-    assert any("retired zcode way" in error
-               for error in _harness_errors(resurrected, index))
+    zcode_back = harnesses.replace(
+        "## Ревью-панель в DSH\n",
+        "## Ревью-панель в DSH\n\n### zcode — рабочий способ\n\nСтарый харнесс.\n",
+        1)
+    assert any("legacy harness review way" in error
+               for error in _harness_errors(zcode_back, index))
 
     # Every occurrence must go — the frontmatter link alone would keep the
     # `not in` check green — so the index truly stops naming the reference.

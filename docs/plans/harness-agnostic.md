@@ -2,14 +2,19 @@
 node_type: plan
 title: harness-agnostic — один project-local корень установки
 service: _platform
-status: active
+status: archived
 unit: done
-updated: 2026-12-15
+updated: 2026-12-16
 links:
   relates_to: [core-kb.md, ../decisions/ontoship-core.md]
 ---
 
 # harness-agnostic — один project-local корень установки
+
+> Superseded: DSH-only. Установка — только DSH, project-local `.agents/skills`;
+> общий корень для ZCode/Qoder не поддерживается. Действующие правила —
+> [README](../../README.md), [harnesses.md](../reference/harnesses.md) и
+> [scripts/install.sh](../../scripts/install.sh). План — история.
 
 ## Цель
 

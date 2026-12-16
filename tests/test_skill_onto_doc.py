@@ -305,12 +305,11 @@ def _dsh_run_section(text: str) -> str:
 def _dsh_run_errors(text: str) -> list[str]:
     """Return every violated DSH run contract; empty means the file is sound.
 
-    spec: docs/plans/dsh-adaptation.md#Г5 — DSH-прогон онто-дока: fan-out
-    `subagent` (spawn, не `subagent_fork`) с маршрутом и уровнем куратора из
-    `[agents.curator]`, все кураторы в одном сообщении, JSON-строка на
-    область с четырьмя полями, проверки плана и корня, сверка с diff;
-    ZCode-раздел сохранён, старая строка «DSH и Qoder — вне плана» заменена
-    Qoder-пробелом.
+    spec: docs/reference/harnesses.md#прогон-онто-дока-в-dsh — DSH-прогон
+    онто-дока: fan-out `spawn_role` (spawn, не `subagent_fork`) с маршрутом и
+    уровнем куратора из активной раскладки, все кураторы в одном сообщении,
+    JSON-строка на область с четырьмя полями, проверки плана и корня, сверка
+    с diff; харнесс один — DSH, старые ZCode/Qoder-разделы не возвращаются.
     """
     lowered = _normalized_lower(text)
     errors: list[str] = []
@@ -323,8 +322,8 @@ def _dsh_run_errors(text: str) -> list[str]:
                 errors.append(f"dsh-run: DSH section lost {phrase!r}")
     if "dsh и qoder — вне плана" in lowered:
         errors.append("dsh-run: the retired «DSH и Qoder — вне плана» line is back")
-    if "qoder" not in lowered:
-        errors.append("dsh-run: the Qoder gap is not named")
+    if "qoder" in lowered:
+        errors.append("dsh-run: a Qoder procedure section is back")
     if "zcode" in lowered:
         errors.append("dsh-run: a ZCode procedure section is back")
     return errors
@@ -349,10 +348,9 @@ def _dsh_skill_errors(text: str) -> list[str]:
 
 
 def test_dsh_run_procedure_is_named():
-    """spec: docs/plans/dsh-adaptation.md#Г5 — «Готово» 5: DSH-процедура
-    прогона в references/ontodoc-run.md; ZCode-раздел сохранён, старая строка
-    «DSH и Qoder — вне плана» заменена Qoder-пробелом (спека, техническое
-    следствие 5)."""
+    """spec: docs/reference/harnesses.md#прогон-онто-дока-в-dsh — DSH-процедура
+    прогона в references/ontodoc-run.md; харнесс один — DSH, старые
+    ZCode/Qoder-разделы не возвращаются."""
     assert RUN_REFERENCE.is_file(), "the onto-doc run reference is missing"
     assert _dsh_run_errors(RUN_REFERENCE.read_text("utf-8")) == []
 
@@ -369,8 +367,8 @@ def test_dsh_run_contract_can_fail():
     the DSH run contract rejects a lost section, a lost spawn, a lost route
     binding, a lost one-message dispatch, a lost plan guard (relative path,
     no `..`, no leading `/`), a lost JSON schema field, a lost off-schema
-    refusal, a lost staged-diff check, a lost extra-files half, a
-    resurrected «DSH и Qoder — вне плана» line and a lost ZCode section."""
+    refusal, a lost staged-diff check, a lost extra-files half, and a returned
+    ZCode/Qoder section."""
     text = RUN_REFERENCE.read_text("utf-8")
     assert _dsh_run_errors(text) == []
 
@@ -459,14 +457,9 @@ def test_dsh_run_contract_can_fail():
     assert no_extra != text
     assert any("лишний `files`" in error for error in _dsh_run_errors(no_extra))
 
-    no_qoder = text.replace("Qoder", "другой харнесс")
-    assert no_qoder != text
-    assert any("Qoder" in error for error in _dsh_run_errors(no_qoder))
-
-    resurrected = text.replace("## Qoder — вне плана",
-                               "## DSH и Qoder — вне плана", 1)
-    assert resurrected != text
-    assert any("DSH и Qoder" in error for error in _dsh_run_errors(resurrected))
+    qoder_back = text + "\n## Qoder — вне плана\n\nСтарый харнесс.\n"
+    assert any("Qoder procedure section is back" in error
+               for error in _dsh_run_errors(qoder_back))
 
     zcode_back = text + "\n## zcode — прогон онто-дока\n\nПрогон через сохранённый workflow.\n"
     assert any("ZCode procedure section is back" in error

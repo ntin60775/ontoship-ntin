@@ -1,10 +1,9 @@
-"""KB carriers of the new flow (standards-autoship ticket 07).
+"""KB carriers of the DSH-only flow.
 
-``docs/reference/harnesses.md`` carries the projection ways per harness: the
-DSH block keeps the projection way (the ``[validation]`` pool of the
-registry, the spawn way, the live catalog check); the retired projection
-wording is forbidden in the flow section; zcode is named retired, Qoder
-stays a named gap.
+``docs/reference/harnesses.md`` carries the DSH projection way: the
+``[validation]`` pool of the registry, the spawn way, the live catalog
+check; the retired projection wording is forbidden in the flow section;
+legacy ZCode/Qoder projection sections must not return.
 The pack reference ``docs/reference/pack-contract.md`` exists with sound
 frontmatter, is linked from the folder index and names the ``--pack``
 install channel. ``skills/README.md`` describes the critic bundle as
@@ -14,8 +13,8 @@ must not return.
 spec: docs/plans/standards-autoship.md#Г13 — «Готово» 13: справочник
 паков в docs/reference/ (проектный носитель контракта), harnesses.md несёт
 проекции, индексы обновлены
-invariant: docs/decisions/ontoship-core.md#границы — проекции живут на DSH,
-zcode снят, Qoder — названный пробел; подмены нет
+invariant: docs/decisions/ontoship-core.md#границы — DSH — единственный
+харнесс; ZCode и Qoder не поддерживаются, подмены нет
 invariant: docs/decisions/ontoship-core.md#одно правило качества — the
 flow checks can fail
 """
@@ -30,7 +29,7 @@ PACK_REFERENCE = REPO / "docs" / "reference" / "pack-contract.md"
 REFERENCE_INDEX = REPO / "docs" / "reference" / "README.md"
 SKILLS_INDEX = REPO / "skills" / "README.md"
 
-FLOW_HEADING = "## Проекции по харнессам"
+FLOW_HEADING = "## Проекции в DSH"
 DSH_FLOW_NEEDLES = (
     # The projection way stays in the core (critic): the active layout pool,
     # the spawn way, the coverage check, the declared family field.
@@ -113,14 +112,11 @@ def _flow_errors(harnesses: str) -> list[str]:
         errors.extend(f"the retired projection wording is back: {needle!r}"
                       for needle in RETIRED_DSH_PROJECTION_NEEDLES
                       if needle in dsh_block)
-    zcode_retired = any("zcode" in heading and "снят" in block
-                        for heading, block in blocks.items())
-    if not zcode_retired:
-        errors.append("the zcode projection way is not named retired")
-    qoder_gap = any("qoder" in heading and "пробел" in block
-                    for heading, block in blocks.items())
-    if not qoder_gap:
-        errors.append("the Qoder projection way is not named a gap")
+    legacy = [heading for heading in blocks
+              if "zcode" in heading or "qoder" in heading]
+    if legacy:
+        errors.append("legacy harness projection sections are back: "
+                      + ", ".join(sorted(legacy)))
     return errors
 
 
@@ -170,7 +166,7 @@ def _skills_index_errors(text: str) -> list[str]:
 
 def test_harnesses_carry_the_projection_ways():
     """spec: docs/plans/standards-autoship.md#Г13 — «Готово» 13:
-    harnesses.md несёт проекции; zcode снят, Qoder — названный пробел.
+    harnesses.md несёт проекции в DSH; старые харнесс-секции не возвращаются.
     invariant: docs/decisions/ontoship-core.md#границы — DSH-блок несёт
     проекции с пулом валидации; снятая проекционная формулировка не
     возвращается в секцию."""
@@ -242,17 +238,13 @@ def test_kb_flow_checks_can_fail():
     assert any("retired projection wording" in error
                for error in _flow_errors(slices_back))
 
-    unretired = harnesses.replace("### zcode — проекции сняты",
-                                  "### zcode — проекции", 1)
-    assert unretired != harnesses
-    assert any("not named retired" in error
-               for error in _flow_errors(unretired))
-
-    no_gap = harnesses.replace(
-        "### Qoder — проекции — пробел окружения",
-        "### Qoder — проекции — рабочий способ", 1)
-    assert no_gap != harnesses
-    assert any("not named a gap" in error for error in _flow_errors(no_gap))
+    legacy = harnesses.replace(
+        FLOW_HEADING + "\n",
+        FLOW_HEADING + "\n\n### zcode — проекции\n\nСтарый рельс.\n",
+        1)
+    assert legacy != harnesses
+    assert any("legacy harness projection sections are back" in error
+               for error in _flow_errors(legacy))
 
     page = PACK_REFERENCE.read_text("utf-8")
     index = REFERENCE_INDEX.read_text("utf-8")
