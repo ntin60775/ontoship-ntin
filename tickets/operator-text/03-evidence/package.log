@@ -22,10 +22,10 @@ $ /tmp/optext-upgrade verify --package operator-text-rule --consumer .
 verify: ok
 exit=0
 
-$ consumer: /tmp/optext-t03-consumer.0YleNa (AGENTS.md со старым блоком, .agents/skills/ship/references/message-form.md)
+$ consumer: /tmp/optext-t03-consumer.bmlf2X (AGENTS.md со старым блоком, .agents/skills/ship/references/message-form.md)
 $ grep -c "^## Правило текста оператору$" AGENTS.md
 0
-$ test -e .agents/skills/ship/references/message-form.md && echo есть
+$ if test -e .agents/skills/ship/references/message-form.md; then echo "файл формы: есть"; else echo "файл формы: нет"; fi
 файл формы: есть
 
 $ /tmp/optext-upgrade plan --consumer <consumer> | grep "^operator-text-rule:"
@@ -41,10 +41,10 @@ $ UPGRADE_PRODUCER=<worktree> bash upgrade/packages/operator-text-rule/apply.sh 
 operator-text-rule: ok — блок AGENTS.md равен шаблону init, message-form.md отсутствует
 exit=0
 
-$ grep -c "^## Правило текста оператору$" AGENTS.md # после
+$ grep -c "^## Правило текста оператору$" AGENTS.md
 1
-$ test -e .agents/skills/ship/references/message-form.md # после
-файл формы: удалён
+$ if test -e .agents/skills/ship/references/message-form.md; then echo "файл формы: есть"; else echo "файл формы: нет"; fi
+файл формы: нет
 $ git -C <consumer> diff --name-status HEAD
 D	.agents/skills/ship/references/message-form.md
 M	AGENTS.md

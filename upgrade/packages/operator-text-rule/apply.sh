@@ -66,8 +66,8 @@ awk -v b="$BEGIN" -v e="$END" '
 ' "$template" > "$inner"
 [[ -s $inner ]] || die "внутренний текст шаблона init пуст"
 
-# markers prints: count BEGIN, count END, 1 when the pair is exactly one
-# BEGIN before one END (the init rule for the managed block).
+# markers печатает число BEGIN, число END и 1, когда пара — ровно один BEGIN
+# перед одним END (правило init для управляемого блока).
 markers() {
   awk -v b="$BEGIN" -v e="$END" '
     { line = $0; sub(/\r$/, "", line) }
@@ -77,7 +77,7 @@ markers() {
   ' "$1"
 }
 
-# inner_of prints the current block body, one line per physical line.
+# inner_of печатает текущее тело блока, по одной физической строке.
 inner_of() {
   awk -v b="$BEGIN" -v e="$END" '
     { line = $0; sub(/\r$/, "", line) }
@@ -107,7 +107,19 @@ if [[ ! -e $agents ]]; then
   cp -- "$template" "$agents"
   block_state=created
 else
-  read -r nb ne ok < <(markers "$agents")
+  [[ -r $agents ]] || {
+    if [[ $mode == check ]]; then
+      fail_check "AGENTS.md не читается: $agents"
+    fi
+    die "AGENTS.md не читается: $agents"
+  }
+  if ! marker_line=$(markers "$agents"); then
+    if [[ $mode == check ]]; then
+      fail_check "AGENTS.md не читается: $agents"
+    fi
+    die "AGENTS.md не читается: $agents"
+  fi
+  read -r nb ne ok <<< "$marker_line"
   if (( nb == 0 && ne == 0 )); then
     [[ $mode == migrate ]] || fail_check "AGENTS.md не несёт управляемый блок"
     awk -v tpl="$template" '

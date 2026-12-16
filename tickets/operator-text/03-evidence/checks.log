@@ -5,10 +5,10 @@ $ python3 -m pytest tests/ -q
 ........................................................................ [ 92%]
 ........................................................................ [ 98%]
 ...............                                                          [100%]
-1167 passed in 21.07s
+1167 passed in 21.27s
 
 $ (cd upgrade/engine && go test -count=1 ./...)
-ok  	ontoship/upgrade/engine	4.959s
+ok  	ontoship/upgrade/engine	5.452s
 
 $ python3 skills/kb-search/gitmark.py index
 ✓ index: 86 файлов · 725 чанков · 201 ссылок · trigram=on → .gitmark/index.db
@@ -29,3 +29,14 @@ exit=0
 
 $ ls .agents/packs 2>/dev/null || echo "паков нет"
 паков нет
+
+# Краснота нового теста на базе dcffd5f (файл теста скопирован в дерево базы)
+$ git archive dcffd5f | tar -x -C <tmp>; cp tests/test_upgrade_operator_text.py <tmp>/tests/
+$ (в <tmp>) python3 -m pytest tests/test_upgrade_operator_text.py -q
+tests/test_upgrade_operator_text.py:103: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_upgrade_operator_text.py::test_manifest_is_a_migrate_package_with_run_and_check
+FAILED tests/test_upgrade_operator_text.py::test_migrate_updates_block_and_removes_the_old_form
+FAILED tests/test_upgrade_operator_text.py::test_migrate_refuses_to_delete_a_file_of_a_linked_skill
+3 failed in 0.09s
+exit=1

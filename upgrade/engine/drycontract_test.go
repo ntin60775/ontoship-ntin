@@ -1,7 +1,7 @@
 // Package-level probe for the transition packages (upgrade-engine Т08):
 // the closed specs of the snapshot are brought to the dry-contract genre, the
 // traffic addresses become plan items, the chronicle leaves the text, the
-// format is migrated and checked, and the whole four-package chain reaches
+// format is migrated and checked, and the whole package chain reaches
 // the ledger target.
 package main
 

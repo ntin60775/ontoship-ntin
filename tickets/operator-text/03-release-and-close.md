@@ -39,8 +39,37 @@
 - **Тег до merge.** Гейт выпуска требует тег в git; тег ставит `release`
   на tip main после merge. До merge критерий К3.3 закрывается красным
   прогоном с названной причиной; зелёный — после команды оператора.
+- **Ожидание/факт К3.3.** Ожидание критерия — зелёный гейт и тег на tip;
+  факт до merge — тега нет, гейт красный с названной причиной. Тег ставит
+  оператор командой `release` после merge; зелёный прогон и тег
+  дописываются следующим docs-коммитом (`release.log`). По остальным
+  критериям расхождений ожидание/факт не было.
 - **Пакет и поставка.** На temp-проекте-потребителе пакет проверен шагами
   `migrate` и `check`: старый блок AGENTS.md заменён шаблоном init, файл
-  message-form.md удалён; повтор шага — no-op. Расхождений ожидание/факт
-  по критериям не было: запись, пакет и закрытие ишью готовы; критерий К3.3
-  закрывается внешним шагом — тегом после merge.
+  message-form.md удалён; повтор шага — no-op.
+
+## Панель
+
+Панель: reviewer-spec → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-tests → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-code → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-kb → q38 (qwen-token-plan/qwen3.8-flash), medium.
+
+Обязательные замечания закрыты в этом проходе: пакет называет причину
+сбоя чтения AGENTS.md и переведён на русские комментарии; evidence пакета
+показывает точные команды и их вывод; в тикете разобрано ожидание/факт
+К3.3; закрытие ишью не ссылается на ещё не поставленный тег. Необязательные
+замечания закрыты: добавлена краснота нового теста на базе, снят
+четырёхпакетный комментарий, `check` различает старый файл при равном
+блоке. Отчёт панели — `03-evidence/panel-report.md`.
+
+## Проверки
+
+- `python3 -m pytest tests/ -q` — 1167 passed, `03-evidence/checks.log`.
+- `cd upgrade/engine && go test -count=1 ./...` — ok, `03-evidence/checks.log`.
+- `python3 skills/kb-search/gitmark.py index`, `lint --strict`, `map` —
+  чисто, `03-evidence/checks.log`.
+- `planformat check` — проверено 36, исключено 5, `03-evidence/checks.log`.
+- `/tmp/optext-upgrade verify --package operator-text-rule` — `verify: ok`,
+  `03-evidence/checks.log`.
+- `upgrade verify --release` — до тега красный по отсутствующему тегу,
+  после команды оператора `release` — зелёный (`03-evidence/release.log`).
+- Механические гейты паков — паков нет, названный пробел.
+- `sync`: main запушен в origin вместе с веткой тикета.

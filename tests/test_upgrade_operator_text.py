@@ -79,6 +79,13 @@ def test_migrate_updates_block_and_removes_the_old_form(tmp_path: Path):
     assert agents.read_text("utf-8") == after
     assert "блок уже равен шаблону" in repeated.stdout
 
+    old_form = consumer / OLD_REL
+    old_form.parent.mkdir(parents=True, exist_ok=True)
+    old_form.write_text("старая форма\n", encoding="utf-8")
+    stale = _run(consumer, "check")
+    assert stale.returncode == 1
+    assert "старый файл формы на месте" in stale.stderr
+
 
 def test_migrate_refuses_to_delete_a_file_of_a_linked_skill(tmp_path: Path):
     """invariant: docs/plans/operator-text.md#ограничения — связанный скилл
