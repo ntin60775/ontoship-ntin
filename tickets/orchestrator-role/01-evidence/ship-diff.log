@@ -9,18 +9,34 @@ tests/test_install.py
 tests/test_pack_channel.py
 tests/test_skill_init.py
 tests/test_skill_orchestrator.py
+tickets/orchestrator-role/01-evidence/bundle.log
+tickets/orchestrator-role/01-evidence/command.log
+tickets/orchestrator-role/01-evidence/red-base.log
+tickets/orchestrator-role/01-evidence/roles.log
+tickets/orchestrator-role/01-evidence/ship-diff.log
+tickets/orchestrator-role/01-evidence/start.log
+tickets/orchestrator-role/01-evidence/suite.log
+tickets/orchestrator-role/01-skill-entry.md
 
 $ git diff --stat 6d7afe3d34f0ba301e2c9228e4691c25f2bb3fbc..HEAD
- AGENTS.md                        |   2 +-
- scripts/install.sh               |   6 +-
- skills/README.md                 |  14 +--
- skills/init/SKILL.md             |   2 +-
- skills/orchestrator/SKILL.md     |  63 +++++++++++++
- tests/test_install.py            |   2 +-
- tests/test_pack_channel.py       |   2 +-
- tests/test_skill_init.py         |   2 +-
- tests/test_skill_orchestrator.py | 186 +++++++++++++++++++++++++++++++++++++++
- 9 files changed, 265 insertions(+), 14 deletions(-)
+ AGENTS.md                                          |   2 +-
+ scripts/install.sh                                 |   6 +-
+ skills/README.md                                   |  16 +-
+ skills/init/SKILL.md                               |   2 +-
+ skills/orchestrator/SKILL.md                       |  63 ++++++++
+ tests/test_install.py                              |   2 +-
+ tests/test_pack_channel.py                         |   2 +-
+ tests/test_skill_init.py                           |   2 +-
+ tests/test_skill_orchestrator.py                   | 177 +++++++++++++++++++++
+ tickets/orchestrator-role/01-evidence/bundle.log   |  24 +++
+ tickets/orchestrator-role/01-evidence/command.log  |   5 +
+ tickets/orchestrator-role/01-evidence/red-base.log |  16 ++
+ tickets/orchestrator-role/01-evidence/roles.log    |   5 +
+ .../orchestrator-role/01-evidence/ship-diff.log    |  35 ++++
+ tickets/orchestrator-role/01-evidence/start.log    |   5 +
+ tickets/orchestrator-role/01-evidence/suite.log    |  37 +++++
+ tickets/orchestrator-role/01-skill-entry.md        |  11 ++
+ 17 files changed, 395 insertions(+), 15 deletions(-)
 
 $ git diff --name-only <база>..HEAD | grep -c "^skills/ship/"
 0
