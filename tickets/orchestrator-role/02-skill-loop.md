@@ -31,3 +31,22 @@
 
 Живая проба, версия, выпуск и закрытие — срезы 03–04. Логика, ревью,
 интервью, нарезка и закрытие как действия новых ролей не добавляются.
+
+
+## Разбор расхождений
+
+Краснота новых тестов на базовом коммите — `02-evidence/red-base.log`.
+Расхождений ожидания и факта не было.
+
+## Панель
+
+Панель: reviewer-spec → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-tests → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-code → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-kb → q38 (qwen-token-plan/qwen3.8-flash), xhigh.
+
+Вердикт роли reviewer-spec по пункту K2.5: обе блок-схемы на месте, проза
+скилла не пересказывает схемы шаг за шагом. Обязательные находки панели
+закрыты правками прохода: пример в основной схеме заменён на `<slug>`, метка
+ветки в схеме изоляции — «целевая ветка» вместо `main`, `roles_check` назван
+внутри пачки, `baseCommit` отнесён к созданному worktree, тесты не понижают
+регистр машинных литералов, сняты дубли и лишнее «дословно». Доказательства
+K2.5 и K2.7 добавлены: `02-evidence/panel-report.md` и
+`02-evidence/scope-diff.log`. Критичных находок не осталось.

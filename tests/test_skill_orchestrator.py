@@ -1,12 +1,16 @@
-"""Contract for the orchestrator skill (orchestrator-role ticket 01).
+"""Contract for the orchestrator skill (orchestrator-role tickets 01–02).
 
 The bundle must be discoverable as ``<root>/orchestrator/SKILL.md`` and carry
 the entry slice: the application phrase, INIT reading of the unit state, the
 summary, the stops of a non-executable step and the expected role set with
-its gaps. Roles, isolation, loop, report and diagrams are later slices.
+its gaps. It also carries the ticket loop: roles and delegation, worktree
+isolation, one panel run, auto-acceptance, the report and both diagrams.
 
 spec: docs/plans/orchestrator-role.md#Г1 — скилл-бандл и команда в ядре
 spec: docs/plans/orchestrator-role.md#Г2 — INIT, сводка и готовность
+spec: docs/plans/orchestrator-role.md#Г3 — роли, делегирование и изоляция
+spec: docs/plans/orchestrator-role.md#Г4 — петля, предел и отчёт
+spec: docs/plans/orchestrator-role.md#Г5 — схемы как носитель скилла
 """
 from __future__ import annotations
 
@@ -177,14 +181,18 @@ def test_expected_roles_and_hard_stops() -> None:
     assert _missing(_section(dropped, "INIT"), ROLE_INIT_PHRASES) != []
 
 MERMAID_RE = re.compile(r"```mermaid\n(.*?)```", re.DOTALL)
+EDGE_RE = re.compile(r"\b([A-Za-z_]\w*)\s*--\s*(.*?)\s*-->\s*([A-Za-z_]\w*)")
+NODE_RE = re.compile(
+    r"\b([A-Za-z_]\w*)\s*(?:\[\"([^\"]+)\"\]|\{\"([^\"]+)\"\}|"
+    r"\[([^\]]+)\]|\{([^}]+)\})")
 
 ROLE_PHRASES = (
     "получает тикет",
     "связанные критерии спеки",
-    "«рамки» и «ограничения» дословно",
+    "«Рамки» и «Ограничения»",
     "реализацию и тесты",
     "субагентов не вызывает",
-    "`maxdepth: 1`",
+    "`maxDepth: 1`",
     "запускает написанные тесты",
     "отдаёт отчёт",
     "код и тесты не пишет",
@@ -193,62 +201,57 @@ ROLE_PHRASES = (
     "`spawn_batch_end`",
     "`roles_check`",
     "`dsh-ontoship`",
-    "роль пака — из манифеста установленного пака",
+    "Роль пака — из манифеста установленного пака",
     "одна повторная попытка",
     "`send_message`",
     "продолжаемая сессия",
     "`cwd`",
-)
-ROLE_GLOBAL_PHRASES_2 = (
-    "роли паков",
-    "вопрос оператору",
-    "без подмены",
+    "внутри пачки",
 )
 ISOLATION_PHRASES = (
-    "имя ветки и каталога выводится из юнита и номера тикета",
+    "Имя ветки и каталога выводится из юнита и номера тикета",
     "`enter_worktree`",
     "`from` = tip целевой ветки",
-    "`worktree_already_exists`",
-    "`repositoryroot`",
-    "`basecommit`",
+    "`WORKTREE_ALREADY_EXISTS`",
+    "`repositoryRoot`",
+    "`baseCommit`",
     "`.agents/skills`",
-    "`mkdir -p .agents/skills`",
-    "`ln -sfn",
-    "целевая ветка не меняется до автоприёмки",
+    "ссылки `.agents/skills` от `repositoryRoot`",
+    "Целевая ветка не меняется до автоприёмки",
     "коммитит код и тесты в ветку worktree",
-    "строка `статус: влит <дата>`",
+    "строка `Статус: влит <дата>`",
     "`exit_worktree`",
     "`git worktree remove <path>`",
     "удаление слитой ветки",
-    "конфликт мержа",
+    "Конфликт мержа",
     "вопрос оператору",
 )
 LOOP_PHRASES = (
     "не больше трёх доработок",
     "счётчик включает эти три причины",
-    "четвёртой доработки нет",
+    "Четвёртой доработки нет",
     "пересматривает всю работу воркера",
     "отчитывается оператору",
     "новый запуск начинает счёт заново",
     "новый файл состояния не заводится",
-    "предел действует на запуск, не сквозь перезапуски",
-    "панель — один прогон на тикет",
+    "Предел действует на запуск, не сквозь перезапуски",
+    "Панель — один прогон на тикет",
     "контракту `ship`",
-    "после правок по p1/p2 панель не перезапускается",
+    "после правок по P1/P2 панель не перезапускается",
     "правки закрываются тестами, проверками, гейтами и автоприёмкой",
     "признак уже бывшего прогона",
-    "строки `панель:` файла тикета",
-    "автоприёмка идёт только на полном зелёном контуре",
+    "строки `Панель:` файла тикета",
+    "Автоприёмка идёт только на полном зелёном контуре",
     "критерии закрыты доказательствами",
     "вывод тестов, проверок и гейтов прочитан",
     "dev/prod-проверки пройдены",
     "`00-logic-report.md` и `00-obligations.md` на месте",
     "остановки спеки пройдены",
-    "p1/p2 панели закрыты",
-    "непройденная автоприёмка",
+    "P1/P2 панели закрыты",
+    "Непройденная автоприёмка",
     "вопрос оператору, не возврат воркеру",
     "в счётчик доработок она не входит",
-    "p3 панели — триаж",
+    "P3 панели — триаж",
     "отчёт называет тикет",
     "что сделано",
     "чем доказано (тесты, проверки, гейты, панель)",
@@ -257,18 +260,33 @@ LOOP_PHRASES = (
     "что дальше",
     "весь юнит",
     "мерж и push каждого принятого тикета",
-    "по умолчанию один тикет",
-    "проверки dev и prod ведёт оркестратор",
+    "По умолчанию один тикет",
+    "Проверки dev и prod ведёт оркестратор",
     "механик гоняет тесты",
     "денежного порога нет",
     "счётчик токенов агенту недоступен",
-    "красный прогон, красный гейт и p1/p2 панели",
+    "Красный прогон, красный гейт и P1/P2 панели",
 )
 
 
-def _missing_ci(text: str, phrases: tuple[str, ...]) -> list[str]:
-    flat = re.sub(r"\s+", " ", text).lower()
-    return [phrase for phrase in phrases if phrase.lower() not in flat]
+def _diagram_labels(diagram: str) -> dict[str, str]:
+    labels: dict[str, str] = {}
+    for match in NODE_RE.finditer(diagram):
+        label = next(group for group in match.groups()[1:]
+                     if group is not None)
+        labels[match.group(1)] = label
+    return labels
+
+
+def _acceptance_edge_to_worker(diagram: str) -> bool:
+    labels = _diagram_labels(diagram)
+    for match in EDGE_RE.finditer(diagram):
+        source, edge, target = match.groups()
+        if ("Полная приёмка" in labels.get(source, "")
+                and "воркер" in labels.get(target, "").lower()
+                and "нет" in edge):
+            return True
+    return False
 
 
 def test_roles_and_delegation_contract() -> None:
@@ -276,10 +294,12 @@ def test_roles_and_delegation_contract() -> None:
     механика, пачка spawn_role, роли паков и одна повторная попытка."""
     text = SKILL.read_text("utf-8")
     roles = _section(text, "Роли")
-    assert _missing_ci(roles, ROLE_PHRASES) == []
-    assert _missing_ci(text, ROLE_GLOBAL_PHRASES_2) == []
+    assert _missing(roles, ROLE_PHRASES) == []
+    assert _missing(text, ("роли паков", "без подмены", "раскладку и пробелы",
+                           "вопрос оператору")) == []
+    assert _missing(text, ROLE_GLOBAL_PHRASES) == []
     dropped = text.replace("`maxDepth: 1`", "", 1)
-    assert _missing_ci(_section(dropped, "Роли"), ROLE_PHRASES) != []
+    assert _missing(_section(dropped, "Роли"), ROLE_PHRASES) != []
 
 
 def test_worktree_isolation_and_merge_contract() -> None:
@@ -287,20 +307,22 @@ def test_worktree_isolation_and_merge_contract() -> None:
     worktree, восстановление скиллов, cwd, коммиты в ветку, мерж и снос."""
     text = SKILL.read_text("utf-8")
     isolation = _section(text, "Изоляция worktree")
-    assert _missing_ci(isolation, ISOLATION_PHRASES) == []
-    assert _missing_ci(text, ("worktree рабочим каталогом", "`cwd`")) == []
-    dropped = text.replace("`WORKTREE_ALREADY_EXISTS`", "", 1)
-    assert _missing_ci(_section(dropped, "Изоляция worktree"),
-                       ISOLATION_PHRASES) != []
+    assert _missing(isolation, ISOLATION_PHRASES) == []
+    assert _missing(text, ("worktree рабочим каталогом", "`cwd`")) == []
+    mutated = text.replace("`WORKTREE_ALREADY_EXISTS`",
+                           "`WORKTREE_EXISTS`", 1)
+    assert _missing(_section(mutated, "Изоляция worktree"),
+                    ISOLATION_PHRASES) != []
 
 
 def test_loop_limit_panel_autoacceptance_and_report() -> None:
     """spec: docs/plans/orchestrator-role.md#Г4 — К2.3: предел доработок,
     один прогон панели, автоприёмка, отчёт и команда «весь юнит»."""
     text = SKILL.read_text("utf-8")
-    assert _missing_ci(text, LOOP_PHRASES) == []
-    dropped = text.replace("не больше трёх доработок", "", 1)
-    assert _missing_ci(dropped, ("не больше трёх доработок",)) != []
+    assert _missing(text, LOOP_PHRASES) == []
+    mutated = text.replace("не больше трёх доработок",
+                           "не больше четырёх доработок", 1)
+    assert _missing(mutated, ("не больше трёх доработок",)) != []
 
 
 def test_two_diagrams_and_no_acceptance_edge() -> None:
@@ -326,6 +348,12 @@ def test_two_diagrams_and_no_acceptance_edge() -> None:
     for node in ("enter_worktree", "merge commit", "exit_worktree",
                  "Следующий тикет"):
         assert node in diagram, node
-    flat = re.sub(r"\s+", " ", diagram)
-    assert "A -- нет --> Q" in flat
-    assert re.search(r"A -- нет --> W", flat) is None
+    assert not _acceptance_edge_to_worker(diagram)
+    probe = diagram.replace("Вопрос оператору, стоп", "Воркер: работа", 1)
+    assert _acceptance_edge_to_worker(probe)
+    spec_main, spec_isolation = spec_diagrams[0], spec_diagrams[1]
+    for node in ("Воркер: фича + тесты", "Автоприёмка: зелёный контур?"):
+        assert node in spec_main, node
+    for node in ("enter_worktree", "merge commit", "exit_worktree"):
+        assert node in spec_isolation, node
+    assert not _acceptance_edge_to_worker(spec_isolation)
