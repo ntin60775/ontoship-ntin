@@ -3,7 +3,7 @@ node_type: reference
 title: Модель онтологии
 service: _platform
 status: active
-updated: 2026-12-15
+updated: 2026-12-16
 tags: [ontology, kb, curation, invariants, node-types]
 links:
   part_of: [README.md]
@@ -75,8 +75,8 @@ links:
 
 Поле `upgrade` несут только планы с `unit: open`: `none` — поставляемая
 поверхность не меняется, `record` — меняется без пакета перехода,
-`package` — нужен пакет перехода; отсутствие поля и значение вне набора —
-ошибка ревью.
+`package` — нужен пакет перехода; отсутствие поля или значение вне набора
+красит тест.
 
 Словарь `service` — `_platform` и имена подкаталогов `docs/`; значение вне его I2 называет `WARN`.
 

@@ -81,12 +81,24 @@ def test_upgrade_ops_names_version_carrier_and_one_id_rule() -> None:
         assert anchor in flat, f"вход оператора не называет: {anchor!r}"
 
 
+def test_upgrade_decision_carriers() -> None:
+    """spec: docs/plans/upgrade-package-kinds.md#Г2 — grilling и обе копии
+    онтологии называют поле upgrade и его значения."""
+    grilling = _flat((REPO / "skills" / "grilling" / "SKILL.md").read_text("utf-8"))
+    assert "`upgrade: none | record | package`" in grilling
+    assert "Поле обязательно при выходе в спеку" in grilling
+    for name in ("docs/ontology.md", "skills/kb-curate/ontology.md"):
+        ontology = _flat((REPO / name).read_text("utf-8"))
+        for anchor in ("`upgrade`",
+                       "решение юнита для обновления: `none`, `record` или `package`"):
+            assert anchor in ontology, f"{name} не называет: {anchor!r}"
+
+
 def test_upgrade_package_kinds_carriers() -> None:
     """spec: docs/plans/upgrade-package-kinds.md#Г4 — регламент и вход
     оператора называют виды пакетов, поставляемую поверхность, поле upgrade
-    и порядок выпуска; grilling и обе копии онтологии называют поле и его
-    значения; upgrade-engine несёт «Заменено.» со ссылкой; в plan-format
-    правила отбора заменены ссылкой, остальное сохранено."""
+    и порядок выпуска; upgrade-engine несёт «Заменено.» со ссылкой; в
+    plan-format правила отбора заменены ссылкой, остальное сохранено."""
     versioning = _flat(VERSIONING.read_text("utf-8"))
     ops = _flat(OPS.read_text("utf-8"))
     for name, flat in (("versioning.md", versioning),
@@ -97,14 +109,6 @@ def test_upgrade_package_kinds_carriers() -> None:
             "коммит записи → локальный тег → `upgrade verify --release` → push",
         ):
             assert anchor in flat, f"{name} не называет: {anchor!r}"
-
-    grilling = _flat((REPO / "skills" / "grilling" / "SKILL.md").read_text("utf-8"))
-    assert "`upgrade: none | record | package`" in grilling
-    assert "Поле обязательно при выходе в спеку" in grilling
-    for name in ("docs/ontology.md", "skills/kb-curate/ontology.md"):
-        ontology = _flat((REPO / name).read_text("utf-8"))
-        for anchor in ("`upgrade`", "решение юнита для обновления: `none`, `record` или `package`"):
-            assert anchor in ontology, f"{name} не называет: {anchor!r}"
 
     engine = _flat((REPO / "docs" / "plans" / "upgrade-engine.md").read_text("utf-8"))
     assert "**Поставляемая поверхность** — **Заменено.**" in engine

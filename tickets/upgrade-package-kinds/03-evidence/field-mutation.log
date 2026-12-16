@@ -15,19 +15,39 @@ tests/test_upgrade_decision.py::test_allowed_values_pass[none] PASSED    [ 50%]
 tests/test_upgrade_decision.py::test_allowed_values_pass[record] PASSED  [ 62%]
 tests/test_upgrade_decision.py::test_allowed_values_pass[package] PASSED [ 75%]
 tests/test_upgrade_decision.py::test_closed_spec_without_field_is_green PASSED [ 87%]
-tests/test_upgrade_decision.py::test_mutation_of_current_open_spec_reddens PASSED [100%]
+tests/test_upgrade_decision.py::test_mutation_of_corpus_on_disk_reddens PASSED [100%]
 
-============================== 8 passed in 0.05s ===============================
+============================== 8 passed in 0.04s ===============================
 exit=0
 
-$ python3 <<...> — мутация копий текущих открытых спек через decision_errors
-operator-text.md ошибки: []
-  без поля: ['план с unit: open без поля upgrade']
-  upgrade: hybrid: ["значение upgrade 'hybrid' вне none|record|package"]
-orchestrator-role.md ошибки: []
-  без поля: ['план с unit: open без поля upgrade']
-  upgrade: hybrid: ["значение upgrade 'hybrid' вне none|record|package"]
-upgrade-package-kinds.md ошибки: []
-  без поля: ['план с unit: open без поля upgrade']
-  upgrade: hybrid: ["значение upgrade 'hybrid' вне none|record|package"]
-закрытая спека без поля: []
+# Проба на копии корпуса: текущие спеки зелёные, мутация красит тест
+$ (в копии корпуса) python3 -m pytest -q tests/test_upgrade_decision.py::test_current_open_specs_name_upgrade_decision
+.                                                                        [100%]
+1 passed in 0.02s
+exit=0
+$ sed -i "/^upgrade:/d" docs/plans/upgrade-package-kinds.md && python3 -m pytest -q tests/test_upgrade_decision.py::test_current_open_specs_name_upgrade_decision
+E         
+E         Left contains one more item: 'upgrade-package-kinds.md: план с unit: open без поля upgrade'
+E         Use -v to get more diff
+
+tests/test_upgrade_decision.py:87: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_upgrade_decision.py::test_current_open_specs_name_upgrade_decision
+1 failed in 0.02s
+exit=1
+$ cp docs/plans/upgrade-package-kinds.md <копия>; sed -i "s/^upgrade: record$/upgrade: hybrid/" ... && pytest ...
+E         
+E         Left contains one more item: "upgrade-package-kinds.md: значение upgrade 'hybrid' вне none|record|package"
+E         Use -v to get more diff
+
+tests/test_upgrade_decision.py:87: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_upgrade_decision.py::test_current_open_specs_name_upgrade_decision
+1 failed in 0.02s
+exit=1
+
+# Закрытая спека без поля — зелёная
+$ python3 -m pytest tests/test_upgrade_decision.py::test_closed_spec_without_field_is_green -q
+.                                                                        [100%]
+1 passed in 0.01s
+exit=0

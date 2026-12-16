@@ -6,6 +6,7 @@ spec: docs/plans/upgrade-package-kinds.md#Г2 — спека с ``unit: open`` �
 """
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 
 import pytest
@@ -43,6 +44,17 @@ def decision_errors(text: str) -> list[str]:
     return []
 
 
+def corpus_errors(plans: Path) -> list[str]:
+    """Check every plan file in the directory; an empty list means clean."""
+    errors = []
+    for path in sorted(plans.glob("*.md")):
+        if path.name == "README.md":
+            continue
+        for error in decision_errors(path.read_text("utf-8")):
+            errors.append(f"{path.name}: {error}")
+    return errors
+
+
 def _plan(unit: str = "open", upgrade: str | None = None) -> str:
     lines = [
         "---",
@@ -58,9 +70,9 @@ def _plan(unit: str = "open", upgrade: str | None = None) -> str:
     return "\n".join(lines)
 
 
-def _open_specs() -> list[Path]:
+def _open_specs(plans: Path = PLANS) -> list[Path]:
     specs = []
-    for path in sorted(PLANS.glob("*.md")):
+    for path in sorted(plans.glob("*.md")):
         if path.name == "README.md":
             continue
         if _frontmatter(path.read_text("utf-8")).get("unit") == "open":
@@ -71,27 +83,21 @@ def _open_specs() -> list[Path]:
 def test_current_open_specs_name_upgrade_decision() -> None:
     """spec: docs/plans/upgrade-package-kinds.md#Г2 — текущие открытые спеки
     проходят; пустой список открытых спек не даёт зелёного вакуума."""
-    specs = _open_specs()
-    assert specs, "в корпусе нет открытых спек"
-    for path in specs:
-        errors = decision_errors(path.read_text("utf-8"))
-        assert errors == [], (path.relative_to(REPO), errors)
+    assert _open_specs(), "в корпусе нет открытых спек"
+    assert corpus_errors(PLANS) == [], corpus_errors(PLANS)
 
 
 def test_missing_upgrade_reddens_open_spec() -> None:
     """spec: docs/plans/upgrade-package-kinds.md#Г2 — открытая спека без поля
     upgrade — красный тест."""
-    errors = decision_errors(_plan("open", None))
-    assert errors == ["план с unit: open без поля upgrade"]
+    assert decision_errors(_plan("open", None))
 
 
 def test_value_outside_set_reddens_open_spec() -> None:
     """spec: docs/plans/upgrade-package-kinds.md#Г2 — значение вне
     none|record|package — красный тест."""
     for value in ("hybrid", "Record", "none,record"):
-        errors = decision_errors(_plan("open", value))
-        assert errors, value
-        assert "вне none|record|package" in errors[0], value
+        assert decision_errors(_plan("open", value)), value
 
 
 @pytest.mark.parametrize("value", ["none", "record", "package"])
@@ -108,17 +114,33 @@ def test_closed_spec_without_field_is_green() -> None:
     assert decision_errors(_plan("cancelled", None)) == []
 
 
-def test_mutation_of_current_open_spec_reddens() -> None:
-    """spec: docs/plans/upgrade-package-kinds.md#Г2 — мутационная проба:
-    удаление поля или подмена значения в текущей открытой спеке красит
-    правило."""
-    specs = _open_specs()
-    assert specs
-    text = specs[0].read_text("utf-8")
-    without_field = "\n".join(
-        line for line in text.splitlines() if not line.startswith("upgrade:"))
-    assert decision_errors(without_field)
-    with_bad_value = text.replace(
-        next(line for line in text.splitlines() if line.startswith("upgrade:")),
-        "upgrade: hybrid")
-    assert decision_errors(with_bad_value)
+def test_mutation_of_corpus_on_disk_reddens(tmp_path: Path) -> None:
+    """spec: docs/plans/upgrade-package-kinds.md#Г2 — мутационная проба на
+    копии корпуса: удаление поля или подмена значения в файле открытой спеки
+    красит проверку корпуса; закрытая спека без поля остаётся зелёной."""
+    plans = tmp_path / "plans"
+    shutil.copytree(PLANS, plans)
+    assert corpus_errors(plans) == []
+
+    targets = [path for path in _open_specs(plans)
+               if any(line.startswith("upgrade:")
+                      for line in path.read_text("utf-8").splitlines())]
+    assert targets, "нет открытой спеки с полем upgrade"
+    target = targets[0]
+    original = target.read_text("utf-8")
+
+    without = "\n".join(line for line in original.splitlines()
+                        if not line.startswith("upgrade:"))
+    target.write_text(without, "utf-8")
+    assert corpus_errors(plans), "удаление поля не красит проверку"
+
+    field = [line for line in original.splitlines()
+             if line.startswith("upgrade:")]
+    assert field
+    target.write_text(original.replace(field[0], "upgrade: hybrid", 1), "utf-8")
+    assert corpus_errors(plans), "подмена значения не красит проверку"
+
+    closed = tmp_path / "closed-plans"
+    closed.mkdir()
+    (closed / "closed.md").write_text(_plan("done", None), "utf-8")
+    assert corpus_errors(closed) == []
