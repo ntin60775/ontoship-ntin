@@ -1,0 +1,23 @@
+# К2.3 — живое дерево: поверхность изменена после v2.0.0, записи выше нет
+$ git diff --name-only v2.0.0..HEAD -- skills plugins/dsh-ontoship scripts/install.sh upgrade/engine upgrade/packages upgrade/stamp.schema.json tools/planformat
+scripts/install.sh
+skills/README.md
+skills/init/SKILL.md
+skills/orchestrator/SKILL.md
+upgrade/engine/fixtures_test.go
+upgrade/engine/manifest.go
+upgrade/engine/manifest_test.go
+upgrade/engine/packagekind_test.go
+upgrade/engine/state.go
+upgrade/engine/surface.go
+upgrade/engine/surface_test.go
+upgrade/engine/testdata/example/manifest.yaml
+upgrade/engine/verify.go
+upgrade/packages/continue-state/manifest.yaml
+upgrade/packages/kb-dry-contract/manifest.yaml
+upgrade/packages/kb-plan-format/manifest.yaml
+upgrade/packages/roles-layout/manifest.yaml
+
+$ upgrade verify --release
+upgrade: verify: поставляемая поверхность изменена после тега v2.0.0, а записи версии выше него в реестре нет
+exit=2

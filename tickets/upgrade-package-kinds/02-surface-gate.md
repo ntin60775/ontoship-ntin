@@ -3,6 +3,7 @@
 **Спека:** [docs/plans/upgrade-package-kinds.md](../../docs/plans/upgrade-package-kinds.md)
 
 Блокеры: нет.
+Статус: влит 2026-12-16.
 
 **Что построить.** `upgrade verify --release` после проверок реестра версий
 и тегов проверяет изменение поставляемой поверхности от последнего
@@ -38,3 +39,39 @@
 | К2.1 | Г3 | `tickets/upgrade-package-kinds/02-evidence/red-base.log` | `probe tickets/upgrade-package-kinds/02-evidence/red-base.log` | новые тесты поверхности падают на базовом дереве: поверхность без записи проходит зелёным |
 | К2.2 | Г3 | `tickets/upgrade-package-kinds/02-evidence/go-test.log` | `probe tickets/upgrade-package-kinds/02-evidence/go-test.log` | `go test ./...` в `upgrade/engine` зелёный; покрыты поверхность без записи, запись старше изменения, запись после изменения, слияние с боковой веткой, тесты/фикстуры, тег вне истории `HEAD`, пустой реестр |
 | К2.3 | Г3 | `tickets/upgrade-package-kinds/02-evidence/live-red.log` | `probe tickets/upgrade-package-kinds/02-evidence/live-red.log` | на живом дереве с изменённой поверхностью и без записи `verify --release` красный и называет причину поверхности, а не молчит |
+
+## Разбор расхождений
+
+Краснота новых тестов на базовом коммите — `02-evidence/red-base.log`:
+поверхность без записи на базе проходит зелёным, новые тесты падают.
+Живой `verify --release` на ветке тикета до записи версии — красный с
+названной причиной поверхности (`02-evidence/live-red.log`); это
+требуемое состояние Г3, зелёный — в тикете 04 (Г5). Полный `pytest`
+несёт ту же базовую красноту юнита, что и тикет 01
+(`tests/test_plan_format.py::test_current_corpus_is_clean` ждёт 35
+проверенных спек, в корпусе 36); хардкод снимает тикет 03 (Г4) —
+`02-evidence/full-pytest.log`.
+
+## Панель
+
+Панель: reviewer-spec → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-tests → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-code → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-kb — пропуск: KB-документы не менялись.
+
+Обязательное замечание проверки кода: правка поверхности в merge-коммите
+пряталась `--no-merges`; исправлено в этом проходе (`-m`, дедупликация
+коммитов). Необязательные замечания закрыты: запись в merge-коммите
+находится, пути без экранирования, запись версии — самый ранний
+предок-совпадение, общий `runGit`; тесты дополнены merge-коммитом,
+непустым диапазоном, обратными датами, пустым реестром с тегом вне
+`HEAD`. Отчёт панели — `02-evidence/panel-report.md`.
+
+## Проверки
+
+- `go test ./...` в `upgrade/engine` — зелёный, `02-evidence/go-test.log`;
+  покрыты поверхность без записи, запись старше изменения, запись после
+  изменения, merge с боковой веткой, тесты/фикстуры, тег вне истории
+  `HEAD`, пустой реестр.
+- Живой гейт: `verify --release` красный с названной причиной
+  поверхности, `02-evidence/live-red.log`.
+- Механические гейты паков — паков нет (`.agents/packs` отсутствует),
+  названный пробел.
+- `sync`: main запушен в origin вместе с веткой тикета.

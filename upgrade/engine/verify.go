@@ -24,7 +24,8 @@ type verifyReport struct {
 }
 
 // verifyRun checks the package, the release gate or the convergence of the
-// stamp, the ledger and the tree.
+// stamp, the ledger and the tree; the release gate also checks that a change
+// of the shipped surface after the last released tag has its version record.
 func verifyRun(root, consumer string, opts verifyOptions, stdout, stderr io.Writer) int {
 	ledger, err := ReadLedger(root)
 	if err != nil {
@@ -50,6 +51,8 @@ func verifyRun(root, consumer string, opts verifyOptions, stdout, stderr io.Writ
 		for _, name := range ledger.PackagesInOrder() {
 			report.Problems = append(report.Problems, evidenceProblems(root, name)...)
 		}
+		report.Problems = append(report.Problems,
+			SurfaceProblems(ledger, root, tags)...)
 	default:
 		problems, note := convergenceProblems(root, consumer, ledger)
 		report.Problems = append(report.Problems, problems...)
