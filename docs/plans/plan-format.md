@@ -3,7 +3,7 @@ node_type: plan
 title: plan-format — валидатор формата спеки и версия пакетов без хардкода
 service: _platform
 status: active
-unit: open
+unit: done
 updated: 2026-12-15
 tags: [plan, spec, format, validator, versioning, upgrade, migration]
 links:
