@@ -1,0 +1,36 @@
+=== красная база: новый Go-тест отбора на коммите 6b9f6bb ===
+Снимок: git archive 6b9f6bb в /tmp/pf04-redbase.t6JTjZ; в upgrade/engine добавлен только новый selection_test.go; реализация тикета 04 в базе отсутствует.
+$ (cd <база>/upgrade/engine && go test -count=1 -run 'TestPackageSelectionByConsumerVersion|TestPassedPackageIsNamedAndNotRepeated|TestUnknownVersionOldPackageStopsOnNewFormat' -v ./...)
+=== RUN   TestPackageSelectionByConsumerVersion
+=== RUN   TestPackageSelectionByConsumerVersion/v1.0.0
+    selection_test.go:134: plan verdicts = map[string]string{"alpha":"applicable", "beta":"applicable", "gamma":"applicable"}, want map[string]string{"alpha":"skip", "beta":"applicable", "gamma":"applicable"}
+=== RUN   TestPackageSelectionByConsumerVersion/v1.1.0
+    selection_test.go:134: plan verdicts = map[string]string{"alpha":"applicable", "beta":"applicable", "gamma":"applicable"}, want map[string]string{"alpha":"skip", "beta":"skip", "gamma":"applicable"}
+=== RUN   TestPackageSelectionByConsumerVersion/запись_с_пустым_packages
+    selection_test.go:134: plan verdicts = map[string]string{"alpha":"applicable", "beta":"applicable", "gamma":"applicable"}, want map[string]string{"alpha":"skip", "beta":"skip", "gamma":"applicable"}
+=== RUN   TestPackageSelectionByConsumerVersion/dev-описание
+    selection_test.go:134: plan verdicts = map[string]string{"alpha":"applicable", "beta":"applicable", "gamma":"applicable"}, want map[string]string{"alpha":"skip", "beta":"skip", "gamma":"applicable"}
+=== RUN   TestPackageSelectionByConsumerVersion/unknown
+=== RUN   TestPackageSelectionByConsumerVersion/sha
+=== RUN   TestPackageSelectionByConsumerVersion/без_печати
+=== RUN   TestPackageSelectionByConsumerVersion/ниже_base
+--- FAIL: TestPackageSelectionByConsumerVersion (0.06s)
+    --- FAIL: TestPackageSelectionByConsumerVersion/v1.0.0 (0.01s)
+    --- FAIL: TestPackageSelectionByConsumerVersion/v1.1.0 (0.01s)
+    --- FAIL: TestPackageSelectionByConsumerVersion/запись_с_пустым_packages (0.01s)
+    --- FAIL: TestPackageSelectionByConsumerVersion/dev-описание (0.01s)
+    --- PASS: TestPackageSelectionByConsumerVersion/unknown (0.01s)
+    --- PASS: TestPackageSelectionByConsumerVersion/sha (0.01s)
+    --- PASS: TestPackageSelectionByConsumerVersion/без_печати (0.01s)
+    --- PASS: TestPackageSelectionByConsumerVersion/ниже_base (0.01s)
+=== RUN   TestPassedPackageIsNamedAndNotRepeated
+    selection_test.go:192: status: kb-dry-contract = "applicable", ""
+--- FAIL: TestPassedPackageIsNamedAndNotRepeated (0.01s)
+=== RUN   TestUnknownVersionOldPackageStopsOnNewFormat
+--- PASS: TestUnknownVersionOldPackageStopsOnNewFormat (0.14s)
+FAIL
+FAIL	ontoship/upgrade/engine	0.213s
+FAIL
+exit=1
+
+Вывод: известные версии v1.0.0 и v1.1.0, пустая запись и dev-описание краснеют: движок базы применяет все пакеты; ветки unknown/sha/без печати/ниже base и останов старого пакета проходят, как и ожидается на базе.
