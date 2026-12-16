@@ -97,8 +97,7 @@ REQUIRED_PHRASES = (
     "локальный коммит",
     "названный пробел",
     "не имитируй",
-    "отчёт фактами стоит в чате перед вызовом",
-    "форма вопроса — по блоку «форма ask-вопроса»",
+    "текст оператору — по правилу из agents.md",
     "docs/plans/<slug>.md",
     "references/method-phases.md",
     "три фазы",
@@ -816,16 +815,28 @@ def test_auto_acceptance_on_the_green_contour():
         assert phrase in section, f"the green contour lost {phrase!r}"
 
 
+def _operator_rule() -> str:
+    """The full operator-text rule lives in the managed block of AGENTS.md."""
+    text = (REPO / "AGENTS.md").read_text("utf-8")
+    match = re.search(r"<!-- BEGIN ontoship -->\n(.*?)<!-- END ontoship -->",
+                      text, re.DOTALL)
+    assert match, "the managed block is missing from AGENTS.md"
+    return _normalized_lower(match.group(1))
+
+
 def test_question_form_survives_for_the_operator():
     """spec: docs/plans/standards-autoship.md#Г8 — решение 10:
-    незакрытое или остановка — вопрос оператору; прежняя форма ask-прохода
-    (отчёт фактами в чате перед вызовом, решение в поле вопроса, следствия
-    выбора в описаниях вариантов) перенесена в раздел «Автоприёмка»."""
+    незакрытое или остановка — вопрос оператору; форма вопроса и сообщения
+    живёт в правиле текста оператору в управляемом блоке AGENTS.md, скилл
+    несёт только строку-указатель."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)
-    assert "отчёт фактами стоит в чате перед вызовом" in lowered
-    assert "форма вопроса — по блоку «форма ask-вопроса»" in lowered
-    assert "следствия выбора, не доказательства" in lowered
+    assert "текст оператору — по правилу из agents.md" in lowered
+    assert "форма вопроса — по блоку «форма ask-вопроса»" not in lowered
+    rule = _operator_rule()
+    assert "отчёт фактами и доказательства — в чате до вызова" in rule
+    assert "следствие выбора, не свидетельства" in rule
+    assert "стена отчёта в поле вопроса — тот же дефект" in rule
     assert "приёмка тикета идёт отдельным ask-вопросом" not in lowered, \
         "the unconditional acceptance ask is retired (decision 10)"
 
@@ -971,10 +982,10 @@ def test_contract_check_can_fail():
     assert reverted_header != text
     assert any("или ветку" in error for error in _contract_errors(reverted_header))
 
-    stuffed = re.sub(r"отчёт\s+фактами\s+стоит\s+в\s+чате\s+перед\s+вызовом",
-                     "отчёт фактами входит в поле вопроса", text, count=1)
+    stuffed = re.sub(r"Текст\s+оператору\s+—\s+по\s+правилу\s+из\s+AGENTS\.md",
+                     "Текст оператору — по старому блоку", text, count=1)
     assert stuffed != text
-    assert any("отчёт фактами стоит в чате перед вызовом" in error
+    assert any("текст оператору — по правилу из agents.md" in error
                for error in _contract_errors(stuffed))
 
     missing_name = "\n".join(line for line in text.splitlines()

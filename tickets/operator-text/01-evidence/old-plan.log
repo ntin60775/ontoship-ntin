@@ -1,0 +1,30 @@
+# К1.8 — закрытый план помечает Г1–Г4 заменой, Г5 остаётся (Г3)
+
+$ python3 -m pytest tests/test_operator_text_rule.py::test_old_plan_marked_replaced -q
+.                                                                        [100%]
+1 passed in 0.02s
+exit=0
+
+$ grep -n "Заменено." docs/plans/ask-question-readability.md
+34:- **Г1 — Жанр ask-вопроса.** Заменено. Новый дом —
+77:- **Г2 — Шесть скиллов.** Заменено. Новый дом —
+96:- **Г3 — `AGENTS.md`.** Заменено. Новый дом —
+103:- **Г4 — Тесты и контур.** Заменено. Новый дом —
+
+$ grep -n "^- \*\*Г5" docs/plans/ask-question-readability.md
+121:- **Г5 — Живая проба.** Четыре замороженных вопроса версии 1 в новой форме:
+
+$ git diff -- docs/plans/ask-question-readability.md
+diff --git a/docs/plans/ask-question-readability.md b/docs/plans/ask-question-readability.md
+index f667ec2..4c350c7 100644
+--- a/docs/plans/ask-question-readability.md
++++ b/docs/plans/ask-question-readability.md
+@@ -4,7 +4,7 @@ title: ask-question-readability — ask-вопрос читается с пер
+ service: _platform
+ status: active
+ unit: done
+-updated: 2026-12-15
++updated: 2026-12-16
+ tags: [plan, ask-tool, text-style, skills, readability]
+ links:
+   part_of: [README.md]

@@ -1,0 +1,78 @@
+# К1.7 — поиск старых имён, рамки изменения, гейт KB и полный набор (Г2)
+
+$ python3 -m pytest tests/ -q
+........................................................................ [ 86%]
+........................................................................ [ 92%]
+........................................................................ [ 98%]
+............                                                             [100%]
+1164 passed in 20.45s
+
+$ python3 skills/kb-search/gitmark.py index
+✓ index: 86 файлов · 725 чанков · 201 ссылок · trigram=on → .gitmark/index.db
+
+$ python3 skills/kb-search/gitmark.py lint --strict
+
+scope: 717 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (86 файлов · —)
+
+$ python3 skills/kb-search/gitmark.py map -o docs-map.html
+✓ map: docs-map.html · 86 файлов · 201 ссылок · 2 вне индекса
+
+$ (cd tools/planformat && go run . check ../..)
+проверено 36, исключено 5
+
+$ grep -rniE "ask-вопроса|message-form|форма сообщени" AGENTS.md skills docs/decisions docs/reference docs/ontology.md
+совпадений нет
+
+$ git diff --name-status 2e1bdf8
+M	AGENTS.md
+M	docs/decisions/ontoship-core.md
+M	docs/plans/ask-question-readability.md
+M	docs/plans/operator-text.md
+M	docs/plans/orchestrator-role.md
+M	docs/reference/review-roles.md
+M	docs/reference/text-style.md
+M	skills/critic/SKILL.md
+M	skills/deliver/SKILL.md
+M	skills/grilling/SKILL.md
+M	skills/init/SKILL.md
+M	skills/orchestrator/SKILL.md
+M	skills/pack/SKILL.md
+M	skills/pack/references/pack-contract.md
+M	skills/ship/SKILL.md
+D	skills/ship/references/message-form.md
+M	skills/ship/references/method-phases.md
+M	skills/ship/references/review-panel.md
+M	skills/to-tickets/SKILL.md
+D	tests/test_ask_form_sync.py
+M	tests/test_canon_sync.py
+D	tests/test_message_form_sync.py
+A	tests/test_operator_text_rule.py
+M	tests/test_skill_grilling.py
+M	tests/test_skill_init.py
+M	tests/test_skill_ship.py
+M	tests/test_skill_to_tickets.py
+A	tickets/operator-text/01-evidence/current-block.log
+A	tickets/operator-text/01-evidence/format.log
+A	tickets/operator-text/01-evidence/init-repeat.log
+A	tickets/operator-text/01-evidence/kb-gate.log
+A	tickets/operator-text/01-evidence/old-forms.log
+A	tickets/operator-text/01-evidence/old-plan.log
+A	tickets/operator-text/01-evidence/rule-template.log
+A	tickets/operator-text/01-evidence/tests-anchors.log
+M	tickets/operator-text/01-rule-in-root.md
+
+$ git status --short --untracked-files=all
+ M docs/plans/ask-question-readability.md
+ M docs/plans/operator-text.md
+ M docs/reference/review-roles.md
+ M docs/reference/text-style.md
+ M tests/test_operator_text_rule.py
+ M tickets/operator-text/01-evidence/kb-gate.log
+ M tickets/operator-text/01-evidence/old-forms.log
+ M tickets/operator-text/01-evidence/old-plan.log
+ M tickets/operator-text/01-evidence/tests-anchors.log
+ M tickets/operator-text/01-rule-in-root.md
+?? tickets/operator-text/01-evidence/panel-report.md
+
+# Личный файл оператора вне репозитория не изменялся; правки — только в перечисленных носителях, тестах и evidence тикета.

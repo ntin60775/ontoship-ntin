@@ -221,6 +221,18 @@ BLOCK = """\
 - Запрос плана открывает draft-спеку через скилл `grilling`; режим плана харнесса не используется.
 - Состояние и порядок работы — поле `unit:` в спеке `docs/plans/<slug>.md` и тикеты `tickets/<slug>/`: следующий тикет выводится из папки юнита.
 - Команды: «стартуй юнит» — открыть draft-спеку; «онтошип оркестр, юнит <slug>» — скилл `orchestrator`; `ship` — командой `/ship` или «исполняй тикет N»; «деплой и обновление [имя_проекта]» — скилл `deliver`.
+
+## Правило текста оператору
+
+- Первая строка — ответ или статус словами: что сделано, что решено, что идёт или что нужно от оператора; отчёт фактами, без хроники прохода.
+- Детали — списком, каждый пункт с новой строки; плотное перечисление в скобках через запятую — дефект.
+- Внутренние коды (короткие обозначения из документов проекта), сокращения, имена ролей и юнитов не употребляются — смысл называется словами: «проверка тестов», «проверка документации», «обязательная правка», «необязательное замечание»; номер тикета и путь к файлу допустимы.
+- Находка — что не так и что делать; приоритет словами, не кодом. Сухие строки находок с приоритетом и местом остаются для файла тикета и исполнителя; оператору они идут по этому правилу.
+- Промежуточный статус называет, что уже проверено, что ещё идёт и что дальше.
+- Заголовок — 2–4 слова: объект и действие.
+- Поле вопроса несёт само решение: 1–2 предложения или список из 2–3 пунктов, всего до 30 слов, простым языком; перечисление — списком, каждый пункт с новой строки; строка через запятую — дефект.
+- Название варианта — 1–4 слова; описание — одна строка, только если добавляет новый смысл, а не пересказывает название; рекомендованный — первым.
+- Отчёт фактами и доказательства — в чате до вызова, в описаниях вариантов пишут следствие выбора, не свидетельства; таблица и полотно в поле вопроса — дефект; стена отчёта в поле вопроса — тот же дефект, что полотно вопросов.
 <!-- END ontoship -->
 """
 
@@ -1038,3 +1050,73 @@ def test_new_file_newline_rule_is_pinned_and_mutation_reddens():
                            "относится ко всем файлам", 1)
     assert widened != text
     assert _contract_errors(widened), "scope widening did not redden"
+
+# operator-text Г1: the managed block carries the single full rule for the
+# operator text. Old form names must not return; anchors cover both forms
+# and the canonical requirements.
+OPERATOR_TEXT_HEADING = "## Правило текста оператору"
+OPERATOR_TEXT_ANCHORS = (
+    "Первая строка — ответ или статус словами",
+    "Детали — списком, каждый пункт с новой строки",
+    "Внутренние коды (короткие обозначения из документов проекта)",
+    "Находка — что не так и что делать",
+    "Сухие строки находок с приоритетом и местом",
+    "Промежуточный статус называет, что уже проверено",
+    "Заголовок — 2–4 слова: объект и действие",
+    "Поле вопроса несёт само решение",
+    "всего до 30 слов",
+    "Название варианта — 1–4 слова",
+    "рекомендованный — первым",
+    "Отчёт фактами и доказательства — в чате до вызова",
+    "следствие выбора, не свидетельства",
+    "стена отчёта в поле вопроса — тот же дефект",
+)
+OPERATOR_TEXT_OLD_NAMES = (
+    "Форма ask-вопроса",
+    "Форма сообщения оператору",
+    "Жанр ask-вопроса",
+    "Жанр сообщения оператору",
+    "message-form",
+)
+
+
+def _operator_rule_errors(text: str) -> list[str]:
+    """Violated operator-text rule in the managed block; empty is sound."""
+    blocks = _blocks(text)
+    if not blocks:
+        return ["the managed block is missing"]
+    block = blocks[0]
+    heading_at = block.find(OPERATOR_TEXT_HEADING)
+    if heading_at < 0:
+        return [f"section {OPERATOR_TEXT_HEADING!r} is missing"]
+    section = block[heading_at:]
+    flat = re.sub(r"\s+", " ", section.replace("**", "")).lower()
+    errors = [f"rule lost anchor {anchor!r}"
+              for anchor in OPERATOR_TEXT_ANCHORS
+              if re.sub(r"\s+", " ", anchor).lower() not in flat]
+    errors.extend(f"old form name {name!r} is back"
+                  for name in OPERATOR_TEXT_OLD_NAMES
+                  if name.lower() in flat)
+    return errors
+
+
+def test_operator_text_rule_in_init_template():
+    """spec: docs/plans/operator-text.md#Г1 — полное правило текста
+    оператору в управляемом блоке init: требования обеих форм и канона,
+    новый заголовок, старых имён блоков нет; remove-мутация краснит."""
+    text = SKILL.read_text("utf-8")
+    assert _blocks(text) == [BLOCK]
+    assert _operator_rule_errors(text) == []
+
+    for anchor in OPERATOR_TEXT_ANCHORS:
+        pattern = re.escape(anchor).replace(r"\ ", r"\s+")
+        mutated = re.sub(pattern, "", text, count=1, flags=re.IGNORECASE)
+        assert mutated != text, f"the mutation must change the text: {anchor!r}"
+        assert _operator_rule_errors(mutated), \
+            f"removal of {anchor!r} did not redden"
+    for name in OPERATOR_TEXT_OLD_NAMES:
+        mutated = text.replace(
+            OPERATOR_TEXT_HEADING + "\n",
+            OPERATOR_TEXT_HEADING + f"\n\n{name}\n", 1)
+        assert mutated != text
+        assert _operator_rule_errors(mutated), name
