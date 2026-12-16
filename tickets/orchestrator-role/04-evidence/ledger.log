@@ -1,0 +1,20 @@
+# К4.1 — запись MINOR v2.2.0 в реестре версий
+$ git diff ab5d59f..HEAD -- upgrade/ledger.yaml
+diff --git a/upgrade/ledger.yaml b/upgrade/ledger.yaml
+index e587f5d..2d1b05f 100644
+--- a/upgrade/ledger.yaml
++++ b/upgrade/ledger.yaml
+@@ -23,3 +23,7 @@ versions:
+     tag: v2.1.0
+     packages: []
+     reason: "виды пакетов reconcile и migrate, отбор по версии и поле upgrade в спеке юнита; прямая запись без перехода"
++  - version: v2.2.0
++    tag: v2.2.0
++    packages: []
++    reason: "новый поставляемый скилл orchestrator — оркестратор юнита и ведение тикета ролями активной раскладки; перехода потребителей нет"
+
+$ grep -A4 "version: v2.2.0" upgrade/ledger.yaml
+  - version: v2.2.0
+    tag: v2.2.0
+    packages: []
+    reason: "новый поставляемый скилл orchestrator — оркестратор юнита и ведение тикета ролями активной раскладки; перехода потребителей нет"
