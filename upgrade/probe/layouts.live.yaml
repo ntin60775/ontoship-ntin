@@ -1,0 +1,175 @@
+version: 1
+
+# Политика deepseek-флеша: прямой DeepSeek всегда, кроме пика прямого — там
+# подписка Qwen того же уровня. Поэтому набор окон один: пик прямого.
+# Прежний набор `qwen-day-*` снят — при этом правиле он мёртв: базовые
+# deepseek-маршруты уже прямые и в подписку не уходят.
+peak_windows:
+  # Пик прямого DeepSeek: будни Пекина 09:00–12:00 и 14:00–18:00. Календаря
+  # праздников КНР плагин не знает: в праздничный будний день маршрут уйдёт
+  # на подписку при живом off-peak — растёт квота, не деньги.
+  - name: ds-peak-morning
+    timezone: Asia/Shanghai
+    weekdays: [mon, tue, wed, thu, fri]
+    start: "09:00"
+    end: "12:00"
+  - name: ds-peak-afternoon
+    timezone: Asia/Shanghai
+    weekdays: [mon, tue, wed, thu, fri]
+    start: "14:00"
+    end: "18:00"
+  # Ночь подписки Qwen: 22:00–08:00 Пекина ежедневно, скидка 0,5× на 1214 и
+  # 0,4× на qwen3.8-flash. Окно не пересекает полночь — плагин так не умеет,
+  # поэтому два окна и минута 23:59 остаётся без двойника.
+  - name: qwen-night-evening
+    timezone: Asia/Shanghai
+    weekdays: [mon, tue, wed, thu, fri, sat, sun]
+    start: "22:00"
+    end: "23:59"
+  - name: qwen-night-morning
+    timezone: Asia/Shanghai
+    weekdays: [mon, tue, wed, thu, fri, sat, sun]
+    start: "00:00"
+    end: "08:00"
+
+# `family` — модель независимо от провайдера: прямой DeepSeek отдаёт уровни
+# off, low, high, max; подписка Qwen — low, high, max, `off` там нет. Поэтому
+# безризонинговый скаут в пик идёт на подписку низкого уровня, а не на `off`.
+routes:
+  - name: q38
+    provider: qwen-token-plan
+    model: qwen3.8-flash
+    effort: medium
+    family: qwen3.8-flash
+    peak: normal
+  - name: qmax
+    provider: qwen-token-plan-max
+    model: qwen4-max
+    effort: medium
+    family: qwen4-max
+    peak: normal
+  - name: qmax-xhigh
+    provider: qwen-token-plan-max
+    model: qwen4-max
+    effort: xhigh
+    family: qwen4-max
+    peak: normal
+
+  # Дсфлеш макс: ролям не назначен, живёт для явного запроса и замеров.
+  - name: cash-latest
+    provider: deepseek-account
+    model: deepseek-flash
+    effort: max
+    family: deepseek-flash
+    peak: route
+    peak_target: cash-plan
+    peak_windows: [ds-peak-morning, ds-peak-afternoon]
+  # Дсфлеш хай: база по умолчанию для работы с суждением и ревью.
+  - name: cash-latest-high
+    provider: deepseek-account
+    model: deepseek-flash
+    effort: high
+    family: deepseek-flash
+    peak: route
+    peak_target: cash-plan-high
+    peak_windows: [ds-peak-morning, ds-peak-afternoon]
+  # Дсфлеш лоу: механика по готовому правилу.
+  - name: cash-low
+    provider: deepseek-account
+    model: deepseek-flash
+    effort: low
+    family: deepseek-flash
+    peak: route
+    peak_target: ds-low
+    peak_windows: [ds-peak-morning, ds-peak-afternoon]
+  # Дсфлеш без ризонинга: разведка по репозиторию.
+  - name: cash-off
+    provider: deepseek-account
+    model: deepseek-flash
+    effort: off
+    family: deepseek-flash
+    peak: route
+    peak_target: ds-low
+    peak_windows: [ds-peak-morning, ds-peak-afternoon]
+  # Кредитная раскладка `fresh-night`: те же прямые маршруты, но в ночь
+  # подписки (скидка) уходят на подписку того же уровня — тратятся дешёвые
+  # кредиты вместо денег.
+  - name: cash-latest-high-night
+    provider: deepseek-account
+    model: deepseek-flash
+    effort: high
+    family: deepseek-flash
+    peak: route
+    peak_target: cash-plan-high
+    peak_windows: [ds-peak-morning, ds-peak-afternoon, qwen-night-evening, qwen-night-morning]
+  - name: cash-low-night
+    provider: deepseek-account
+    model: deepseek-flash
+    effort: low
+    family: deepseek-flash
+    peak: route
+    peak_target: ds-low
+    peak_windows: [ds-peak-morning, ds-peak-afternoon, qwen-night-evening, qwen-night-morning]
+  - name: cash-off-night
+    provider: deepseek-account
+    model: deepseek-flash
+    effort: off
+    family: deepseek-flash
+    peak: route
+    peak_target: ds-low
+    peak_windows: [ds-peak-morning, ds-peak-afternoon, qwen-night-evening, qwen-night-morning]
+
+  # Подписка Qwen — только цели пика прямого, собственных окон не имеют.
+  - name: cash-plan
+    provider: qwen-token-plan-deepseek
+    model: deepseek-v4.1-flash-1214
+    effort: max
+    family: deepseek-flash
+    peak: normal
+  - name: cash-plan-high
+    provider: qwen-token-plan-deepseek
+    model: deepseek-v4.1-flash-1214
+    effort: high
+    family: deepseek-flash
+    peak: normal
+  - name: ds-low
+    provider: qwen-token-plan-deepseek
+    model: deepseek-v4.1-flash-1214
+    effort: low
+    family: deepseek-flash
+    peak: normal
+
+layouts:
+  - name: fresh
+    active: true
+    pool: [q38, cash-latest-high, qmax]
+    roles:
+      reviewer-spec: cash-latest-high
+      reviewer-tests: cash-latest-high
+      reviewer-code: cash-latest-high
+      reviewer-kb: q38
+      critic: qmax
+      chairman: cash-latest-high
+      curator: q38
+      worker: cash-latest-high
+      mechanic: cash-low
+      scout: cash-off
+    purpose: deepseek-флеш всегда прямой, в пик прямого — подписка Qwen того же уровня; ревью-панель и chairman на прямой high, reviewer-kb на q38, qwen3.8-flash medium (другое семейство в панели); max ролям не назначен — только явный запрос и замеры; критик qmax medium, пул — q38 medium / дсфлеш хай / qmax medium; механика на low, скаут без ризонинга
+
+  # Копия `fresh` для часов, когда подписка со скидкой: там прямой уходит на
+  # подписку, чтобы тратить дешёвые кредиты, а не деньги. Не активна.
+  - name: fresh-night
+    active: false
+    pool: [q38, cash-latest-high-night, qmax]
+    roles:
+      reviewer-spec: cash-latest-high-night
+      reviewer-tests: cash-latest-high-night
+      reviewer-code: cash-latest-high-night
+      reviewer-kb: q38
+      critic: qmax
+      chairman: cash-latest-high-night
+      curator: q38
+      worker: cash-latest-high-night
+      mechanic: cash-low-night
+      scout: cash-off-night
+    purpose: то же, что fresh, но прямой уходит на подписку ещё и в ночь подписки (22:00–08:00 Пекина, скидка 0,5× на 1214) — кредиты вместо денег

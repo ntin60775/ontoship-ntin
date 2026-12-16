@@ -1331,3 +1331,83 @@ def test_install_writes_stamp_once(project: Path) -> None:
     assert dry.returncode == 0, output(dry)
     assert not stamp.exists(), "--dry-run wrote the stamp"
     assert "would write" in dry.stdout
+
+
+def test_install_removes_legacy_project_layout(
+    project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """spec: docs/plans/roles-layout-live-source.md#Г2 — локальный реестр
+    ролей удаляется установкой ядра с именованной копией."""
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.delenv("DSH_HOME", raising=False)
+    config = project / ".agents" / "config.toml"
+    config.parent.mkdir(parents=True)
+    config.write_text("[agents.reviewer-code]\nmodel = \"probe\"\n", "utf-8")
+
+    result = run(project)
+    assert result.returncode == 0, output(result)
+    assert "removed legacy .agents/config.toml" in output(result)
+    assert not config.exists()
+    copies = list((home / ".dsh" / "state" / "ontoship").glob("*.config.toml.*.toml"))
+    assert len(copies) == 1, copies
+    assert copies[0].read_text("utf-8") == "[agents.reviewer-code]\nmodel = \"probe\"\n"
+
+
+def test_check_reports_legacy_project_layout_without_removing_it(
+    project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """spec: docs/plans/roles-layout-live-source.md#Г2 — --check только
+    называет локальный файл раскладки."""
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.delenv("DSH_HOME", raising=False)
+    assert run(project).returncode == 0
+    config = project / ".agents" / "config.toml"
+    config.write_text("[agents.critic]\nmodel = \"probe\"\n", "utf-8")
+
+    result = run(project, "--check")
+    assert result.returncode == 0, output(result)
+    assert "legacy project layout .agents/config.toml" in output(result)
+    assert config.exists()
+
+
+def test_dry_run_plans_legacy_project_layout_removal_without_writing(
+    project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """spec: docs/plans/roles-layout-live-source.md#Г2 — --dry-run печатает
+    план и не удаляет реестр."""
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.delenv("DSH_HOME", raising=False)
+    config = project / ".agents" / "config.toml"
+    config.parent.mkdir(parents=True)
+    config.write_text("[agents.critic]\nmodel = \"probe\"\n", "utf-8")
+
+    result = run(project, "--dry-run")
+    assert result.returncode == 0, output(result)
+    assert "would remove legacy .agents/config.toml" in output(result)
+    assert config.exists()
+    assert not (home / ".dsh" / "state" / "ontoship").exists()
+
+
+def test_pack_install_does_not_touch_legacy_project_layout(
+    project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """spec: docs/plans/roles-layout-live-source.md#Г2 — pack-only
+    установка локальный файл раскладки не трогает."""
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.delenv("DSH_HOME", raising=False)
+    config = project / ".agents" / "config.toml"
+    config.parent.mkdir(parents=True)
+    config.write_text("[agents.critic]\nmodel = \"probe\"\n", "utf-8")
+
+    result = run(project, "--pack", str(REPO / "skills" / "pack" / "reference-pack"))
+    assert result.returncode == 0, output(result)
+    assert config.exists()
+    assert config.read_text("utf-8") == "[agents.critic]\nmodel = \"probe\"\n"

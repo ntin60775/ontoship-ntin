@@ -1,19 +1,12 @@
-"""The roles-layout package on the probe snapshot (upgrade-engine ticket 07).
+"""The roles-layout package on the probe snapshot.
 
-The suite builds the engine binary and runs the real transition package
-against the repository fixture ``upgrade/probe``: the live layout of the host
-is the old-shape snapshot, the project still carries the role registry. The
-run brings the layout to the matrix of the target version, keeps the operator
-data the matrix does not carry and removes the registry; a consumer without
-the registry and with an equal layout gets a skip. Named copies of the files
-outside git are recorded in the run journal.
-
-spec: docs/plans/upgrade-engine.md#Г7 — пакет roles-layout: реестр ролей →
-      раскладка, сверка с матрицей, crisis-dry, peak_windows, именованные
-      копии, skip. Решения 11 и 18 разносят то же поведение: копии файлов вне
-      git — предел отката, а всё, что матрица несёт к выпуску, входит в пакет.
-      Роли паков и active/purpose живого файла — одобренное отличие оператора
-      («Разбор расхождений» тикета 07).
+spec: docs/plans/roles-layout-live-source.md#Г1 — живой файл хоста —
+      единственный источник; существующий файл не переписывается.
+spec: docs/plans/roles-layout-live-source.md#Г2 — реестр ролей проекта
+      снимается; матрица засевает только отсутствующий файл.
+spec: docs/plans/roles-layout-live-source.md#Г3 — раскладка и маршрут вне
+      матрицы — не ошибка.
+spec: docs/plans/roles-layout-live-source.md#Г4 — манифест с тремя шагами.
 """
 from __future__ import annotations
 
@@ -30,6 +23,7 @@ REPO = Path(__file__).resolve().parent.parent
 ENGINE = REPO / "upgrade" / "engine"
 PROBE = REPO / "upgrade" / "probe" / "build.sh"
 OLD_LAYOUT = REPO / "upgrade" / "probe" / "layouts.old.yaml"
+LIVE_LAYOUT = REPO / "upgrade" / "probe" / "layouts.live.yaml"
 MATRIX = REPO / "plugins" / "dsh-ontoship" / "layouts.example.yaml"
 
 LEDGER = """\
@@ -121,11 +115,11 @@ def _probe(tmp_path: Path, name: str = "probe-consumer") -> Path:
     return consumer
 
 
-def _home(tmp_path: Path) -> Path:
-    """An isolated host home whose live layout is the old-shape snapshot."""
+def _home(tmp_path: Path, fixture: Path = LIVE_LAYOUT) -> Path:
+    """An isolated host home whose live layout is the given snapshot."""
     home = tmp_path / "dsh-home"
-    (home / "ontoship").mkdir(parents=True)
-    shutil.copy(OLD_LAYOUT, home / "ontoship" / "layouts.yaml")
+    (home / "ontoship").mkdir(parents=True, exist_ok=True)
+    shutil.copy(fixture, home / "ontoship" / "layouts.yaml")
     return home
 
 
@@ -147,96 +141,30 @@ def _finish(binary: Path, producer: Path, env: dict[str, str],
     raise AssertionError(f"briefs do not end: {result.stdout}")
 
 
-def _role_map(layout: dict) -> dict[str, str]:
-    """The role table of one layout from the produced YAML text."""
-    roles: dict[str, str] = {}
-    inside = False
-    for line in layout.splitlines():
-        if line.strip() == "roles:":
-            inside = True
-            continue
-        if inside:
-            if line.startswith("    ") and not line.startswith("      "):
-                break
-            if ":" in line:
-                role, route = line.split(":", 1)
-                roles[role.strip()] = route.strip()
-    return roles
+def _journal(consumer: Path) -> dict:
+    return json.loads((consumer / ".agents" / "upgrade" / "journal.json").read_text("utf-8"))
 
 
-def _layouts(document: str) -> dict[str, dict]:
-    """Split the ``layouts:`` section into its ``- name:`` blocks."""
-    blocks: dict[str, dict] = {}
-    current: list[str] = []
-    name = None
-    inside = False
-    for line in document.splitlines():
-        if line == "layouts:":
-            inside = True
-            continue
-        if not inside:
-            continue
-        if line.startswith("  - name: "):
-            if name is not None:
-                blocks[name] = {"text": "\n".join(current), "roles": _role_map("\n".join(current))}
-            name = line.split(":", 1)[1].strip()
-            current = [line]
-            continue
-        if name is not None:
-            current.append(line)
-    if name is not None:
-        blocks[name] = {"text": "\n".join(current), "roles": _role_map("\n".join(current))}
-    return blocks
-
-
-def test_roles_layout_brings_the_host_layout_to_the_matrix(
+def test_roles_layout_keeps_live_file_and_removes_registry(
         binary: Path, producer: Path, tmp_path: Path) -> None:
-    """spec: docs/plans/upgrade-engine.md#Г7 — раскладка равна матрице, роли
-    ядра покрыты, crisis-dry снята, реестр ролей снят, повтор — skip."""
+    """spec: docs/plans/roles-layout-live-source.md#Г1 — живой файл
+    байтово тот же; spec: docs/plans/roles-layout-live-source.md#Г2 —
+    реестр снят."""
     consumer = _probe(tmp_path)
     home = _home(tmp_path)
     env = dict(os.environ, DSH_HOME=str(home))
+    layout_path = home / "ontoship" / "layouts.yaml"
+    before = layout_path.read_bytes()
 
     done = _finish(binary, producer, env, consumer)
     assert done.returncode == 0, (done.stdout, done.stderr)
     assert "roles_check" in done.stdout and "gaps: none" in done.stdout
-    reported = _report_roles(done.stdout)
-    assert set(reported) == set(_core_roles()) | {"reviewer-kontur-audit"}, reported
-
-    layout_path = home / "ontoship" / "layouts.yaml"
-    document = layout_path.read_text("utf-8")
-    assert "crisis-dry" not in document
-    assert "peak_windows:" in document
-    blocks = _layouts(document)
-    assert list(blocks) == ["fresh", "crisis"], list(blocks)
-    fresh = blocks["fresh"]["roles"]
-    crisis = blocks["crisis"]["roles"]
-    core = _core_roles()
-    assert len(core) == 10, core
-    for role in core:
-        assert fresh.get(role), f"роль ядра {role} не покрыта в fresh"
-        assert crisis.get(role), f"роль ядра {role} не покрыта в crisis"
-    # Маршруты ролей — из матрицы целевой версии, а не из литерала теста:
-    # живой файл спорить с ней не вправе.
-    matrix = _layouts(MATRIX.read_text("utf-8"))
-    for name, roles in (("fresh", fresh), ("crisis", crisis)):
-        for role, route in matrix[name]["roles"].items():
-            assert roles.get(role) == route, (name, role, roles.get(role), route)
-    # Роль пака и данные оператора: маршрут по раскладкам, active не переключён,
-    # purpose сохранён.
-    assert fresh["reviewer-kontur-audit"] == "q38"
-    assert crisis["reviewer-kontur-audit"] == "cash-pro"
-    # Данные оператора: активной остаётся crisis (как в снимке, а не fresh из
-    # матрицы), purpose со двоеточием не ломает YAML.
-    assert "active: false" in blocks["fresh"]["text"]
-    assert "active: true" in blocks["crisis"]["text"]
-    assert ('purpose: "подписка заканчивается: прямой DeepSeek уже off-peak"'
-            in blocks["crisis"]["text"])
-
+    assert set(_report_roles(done.stdout)) == set(_core_roles())
+    assert layout_path.read_bytes() == before
+    assert b"fresh-night" in layout_path.read_bytes()
     assert not (consumer / ".agents" / "config.toml").exists()
 
-    # Именованные копии до правки лежат в журнале прогона и равны снимку.
-    journal = json.loads((consumer / ".agents" / "upgrade" / "journal.json").read_text("utf-8"))
+    journal = _journal(consumer)
     verdicts = {entry["id"]: entry["verdict"] for entry in journal["packages"]}
     assert verdicts["roles-layout"] == "applicable"
     artifacts = [path for step in journal["steps"] for path in step.get("artifacts", [])]
@@ -245,12 +173,11 @@ def test_roles_layout_brings_the_host_layout_to_the_matrix(
     assert all(copy.is_file() for copy in copies), copies
     assert all(str(copy).startswith(str(home / "state" / "ontoship")) for copy in copies)
     layout_copy = next(copy for copy in copies if copy.name.startswith("layouts."))
-    assert layout_copy.read_bytes() == OLD_LAYOUT.read_bytes()
+    assert layout_copy.read_bytes() == before
     registry_copy = next(copy for copy in copies if ".config.toml." in copy.name)
     assert registry_copy.read_bytes() == (
         REPO / "upgrade" / "probe" / "tree" / ".agents" / "config.toml").read_bytes()
 
-    # Повтор: цель достигнута — no-op, пакет в плане виден как skip.
     repeat = _run(binary, producer, env, "apply", "--consumer", str(consumer))
     assert repeat.returncode == 0, repeat.stderr
     assert "no-op" in repeat.stdout
@@ -259,53 +186,152 @@ def test_roles_layout_brings_the_host_layout_to_the_matrix(
     assert "skip: roles-layout" in plan.stdout
 
 
-def test_roles_layout_skips_without_registry_and_equal_matrix(
+def test_roles_layout_skips_without_registry(
         binary: Path, producer: Path, tmp_path: Path) -> None:
-    """spec: docs/plans/upgrade-engine.md#Г7 — нет реестра и раскладка равна
-    матрице: skip виден в плане и журнале."""
+    """spec: docs/plans/roles-layout-live-source.md#Г2 — без реестра ролей
+    пакет skip и живой файл не меняется."""
+    consumer = _probe(tmp_path)
     home = _home(tmp_path)
     env = dict(os.environ, DSH_HOME=str(home))
-    first = _probe(tmp_path, "first")
-    assert _finish(binary, producer, env, first).returncode == 0
-    seeded = (home / "ontoship" / "layouts.yaml").read_bytes()
+    (consumer / ".agents" / "config.toml").unlink()
+    _git(consumer, "add", "-A")
+    _git(consumer, "commit", "-m", "без реестра ролей")
+    before = (home / "ontoship" / "layouts.yaml").read_bytes()
 
-    second = _probe(tmp_path, "second")
-    (second / ".agents" / "config.toml").unlink()
-    _git(second, "add", "-A")
-    _git(second, "commit", "-m", "без реестра ролей")
-
-    plan = _run(binary, producer, env, "plan", "--consumer", str(second))
+    plan = _run(binary, producer, env, "plan", "--consumer", str(consumer))
     assert plan.returncode == 0, plan.stderr
     assert "skip: roles-layout" in plan.stdout
-
-    done = _finish(binary, producer, env, second)
+    done = _finish(binary, producer, env, consumer)
     assert done.returncode == 0, (done.stdout, done.stderr)
-    journal = json.loads((second / ".agents" / "upgrade" / "journal.json").read_text("utf-8"))
-    verdicts = {entry["id"]: entry["verdict"] for entry in journal["packages"]}
-    assert verdicts["roles-layout"] == "skip"
-    assert (home / "ontoship" / "layouts.yaml").read_bytes() == seeded
+    assert (home / "ontoship" / "layouts.yaml").read_bytes() == before
 
 
-def test_roles_layout_refuses_a_role_outside_the_matrix(
+def test_roles_layout_refuses_zero_active_layouts(
         binary: Path, producer: Path, tmp_path: Path) -> None:
-    """spec: docs/plans/upgrade-engine.md#Г7 — маршрут роли вне матрицы не
-    угадывается: стоп с названной причиной, реестр не снят."""
+    """spec: docs/plans/roles-layout-live-source.md#Г3 — ноль активных
+    раскладок — стоп, реестр не снят."""
     consumer = _probe(tmp_path)
     home = _home(tmp_path)
     env = dict(os.environ, DSH_HOME=str(home))
     live = home / "ontoship" / "layouts.yaml"
-    live.write_text(live.read_text("utf-8").replace(
-        "reviewer-kontur-audit: q38", "reviewer-kontur-audit: cash-enterprise"), "utf-8")
+    marker = "  - name: fresh\n    active: true\n"
+    text = live.read_text("utf-8")
+    assert marker in text
+    live.write_text(text.replace(marker, "  - name: fresh\n    active: false\n", 1), "utf-8")
 
     result = _finish(binary, producer, env, consumer)
     assert result.returncode == 2, (result.stdout, result.stderr)
-    assert "вне матрицы" in result.stderr
+    assert "активных раскладок 0" in result.stderr
     assert (consumer / ".agents" / "config.toml").exists()
 
 
+def test_roles_layout_refuses_two_active_layouts(
+        binary: Path, producer: Path, tmp_path: Path) -> None:
+    """spec: docs/plans/roles-layout-live-source.md#Г3 — две активные
+    раскладки — стоп, реестр не снят."""
+    consumer = _probe(tmp_path)
+    home = _home(tmp_path)
+    env = dict(os.environ, DSH_HOME=str(home))
+    live = home / "ontoship" / "layouts.yaml"
+    marker = "  - name: fresh-night\n    active: false\n"
+    text = live.read_text("utf-8")
+    assert marker in text
+    live.write_text(text.replace(marker, "  - name: fresh-night\n    active: true\n", 1), "utf-8")
+
+    result = _finish(binary, producer, env, consumer)
+    assert result.returncode == 2, (result.stdout, result.stderr)
+    assert "активных раскладок 2" in result.stderr
+    assert (consumer / ".agents" / "config.toml").exists()
+
+
+def test_roles_layout_refuses_mixed_role_set(
+        binary: Path, producer: Path, tmp_path: Path) -> None:
+    """spec: docs/plans/roles-layout-live-source.md#Г3 — разный набор ролей
+    в раскладках — стоп, реестр не снят."""
+    consumer = _probe(tmp_path)
+    home = _home(tmp_path)
+    env = dict(os.environ, DSH_HOME=str(home))
+    live = home / "ontoship" / "layouts.yaml"
+    marker = "      scout: cash-off\n"
+    text = live.read_text("utf-8")
+    assert marker in text
+    live.write_text(text.replace(marker, marker + "      reviewer-extra: cash-off\n", 1), "utf-8")
+
+    result = _finish(binary, producer, env, consumer)
+    assert result.returncode == 2, (result.stdout, result.stderr)
+    assert "набор ролей раскладок разный" in result.stderr
+    assert (consumer / ".agents" / "config.toml").exists()
+
+
+def test_roles_layout_refuses_undeclared_route(
+        binary: Path, producer: Path, tmp_path: Path) -> None:
+    """spec: docs/plans/roles-layout-live-source.md#Г3 — роль на необъявленном
+    маршруте — стоп, реестр не снят."""
+    consumer = _probe(tmp_path)
+    home = _home(tmp_path)
+    env = dict(os.environ, DSH_HOME=str(home))
+    live = home / "ontoship" / "layouts.yaml"
+    text = live.read_text("utf-8")
+    marker = "      reviewer-spec: cash-latest-high\n"
+    assert marker in text
+    live.write_text(text.replace(marker,
+                                 "      reviewer-spec: cash-enterprise\n", 1), "utf-8")
+
+    result = _finish(binary, producer, env, consumer)
+    assert result.returncode == 2, (result.stdout, result.stderr)
+    assert "незаявленный маршрут" in result.stderr
+    assert (consumer / ".agents" / "config.toml").exists()
+
+
+def test_roles_layout_refuses_old_snapshot_without_core_roles(
+        binary: Path, producer: Path, tmp_path: Path) -> None:
+    """spec: docs/plans/roles-layout-live-source.md#Г3 — старый снимок без
+    трёх ролей ядра — стоп, реестр не снят."""
+    consumer = _probe(tmp_path)
+    home = _home(tmp_path, OLD_LAYOUT)
+    env = dict(os.environ, DSH_HOME=str(home))
+
+    result = _finish(binary, producer, env, consumer)
+    assert result.returncode == 2, (result.stdout, result.stderr)
+    assert "роль ядра" in result.stderr
+    assert (consumer / ".agents" / "config.toml").exists()
+
+
+def test_roles_layout_seeds_template_when_live_file_is_missing(
+        binary: Path, producer: Path, tmp_path: Path) -> None:
+    """spec: docs/plans/roles-layout-live-source.md#Г2 — файла хоста нет:
+    проверенный шаблон засевает файл, реестр снят."""
+    consumer = _probe(tmp_path)
+    home = tmp_path / "dsh-home"
+    env = dict(os.environ, DSH_HOME=str(home))
+
+    done = _finish(binary, producer, env, consumer)
+    assert done.returncode == 0, (done.stdout, done.stderr)
+    assert (home / "ontoship" / "layouts.yaml").read_bytes() == MATRIX.read_bytes()
+    assert not (consumer / ".agents" / "config.toml").exists()
+
+
+def test_roles_layout_does_not_read_matrix_when_live_exists(tmp_path: Path) -> None:
+    """spec: docs/plans/roles-layout-live-source.md#Г1 — при живом файле
+    матрица не читается: её отсутствие не мешает проверке."""
+    consumer = _probe(tmp_path)
+    home = _home(tmp_path)
+    producer = tmp_path / "producer"
+    (producer / "skills" / "init").mkdir(parents=True)
+    shutil.copy(REPO / "skills" / "init" / "roles.py",
+                producer / "skills" / "init" / "roles.py")
+    env = dict(os.environ, DSH_HOME=str(home), UPGRADE_PRODUCER=str(producer))
+    result = subprocess.run(
+        ["bash", str(REPO / "upgrade" / "packages" / "roles-layout" / "apply.sh"),
+         "check", str(consumer)],
+        env=env, capture_output=True, text=True, encoding="utf-8")
+    assert result.returncode == 0, (result.stdout, result.stderr)
+    assert "roles_check" in result.stdout
+
+
 def test_roles_layout_package_verifies(binary: Path) -> None:
-    """spec: docs/plans/upgrade-engine.md#Г7 — verify --package зелёный:
-    применимость, skip и шаги с ожиданиями и evidence."""
+    """spec: docs/plans/roles-layout-live-source.md#Г4 — verify --package
+    зелёный: применимость, skip и три шага с ожиданиями и evidence."""
     result = _run(binary, REPO, dict(os.environ), "verify", "--package",
                   "roles-layout")
     assert result.returncode == 0, result.stderr
