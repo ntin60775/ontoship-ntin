@@ -1,0 +1,40 @@
+$ sha256sum /home/prog7/.dsh/ontoship/layouts.yaml
+da898408fe85b5fe5e44b416db0af659901ba9bda074003b16b54e32a3b8820f  /home/prog7/.dsh/ontoship/layouts.yaml
+$ upgrade apply --resume --consumer /home/prog7/home/dev/work/cross-project
+exit=2
+stderr:
+upgrade: шаг kb-plan-format:3 (check) не выполнен: exit status 1
+stdout (хвост):
+docs/plans/moped-metrics-discrepancies.md:17: ISO-дата в теле: 2026-09-22
+docs/plans/moped-metrics-discrepancies.md:23: ISO-дата в теле: 2026-09-22
+docs/plans/moped-metrics-discrepancies.md:25: ISO-дата в теле: 2026-09-21
+docs/plans/moped-metrics-discrepancies.md:44: ISO-дата в теле: 2026-08-20
+docs/plans/moped-metrics-discrepancies.md:63: ISO-дата в теле: 2026-09-20
+docs/plans/moped-metrics-discrepancies.md:64: ISO-дата в теле: 2026-09-22
+docs/plans/moped-metrics-discrepancies.md:109: ISO-дата в теле: 2026-08-20
+docs/plans/moped-metrics-discrepancies.md:153: ISO-дата в теле: 2026-09-22
+docs/plans/moped-metrics-discrepancies.md:166: ISO-дата в теле: 2026-09-22
+docs/plans/moped-metrics-discrepancies.md:185: ISO-дата в теле: 2026-09-22
+docs/plans/moped-metrics-discrepancies.md:194: ISO-дата в теле: 2026-09-18
+проверено 2, исключено 0
+$ sha256sum /home/prog7/.dsh/ontoship/layouts.yaml
+da898408fe85b5fe5e44b416db0af659901ba9bda074003b16b54e32a3b8820f  /home/prog7/.dsh/ontoship/layouts.yaml
+$ test -f /home/prog7/home/dev/work/cross-project/.agents/config.toml && echo present || echo absent
+absent
+$ git -C /home/prog7/home/dev/work/cross-project show --stat --oneline HEAD
+290972f upgrade: пакет roles-layout
+ .agents/config.toml          | 38 --------------------------------------
+ .agents/upgrade/journal.json | 13 ++++++++++---
+ 2 files changed, 10 insertions(+), 41 deletions(-)
+$ git -C /home/prog7/home/dev/work/cross-project status --short
+ M .agents/upgrade/journal.json
+ M docs/plans/moped-health-metrics.md
+ M docs/plans/moped-metrics-discrepancies.md
+?? .agents/upgrade/lock
+$ python3 journal
+{'target': 'v3.0.0', 'finished': False, 'failed': 'шаг kb-plan-format:3 (check) не выполнен: exit status 1'}
+{'id': 'continue-state', 'verdict': 'skip', 'reason': 'предикат не выполнен: test -f docs/ops/continue.md'}
+{'id': 'roles-layout', 'verdict': 'applicable'}
+{'id': 'kb-dry-contract', 'verdict': 'skip', 'reason': 'предикат не выполнен: ! bash "$UPGRADE_PRODUCER/upgrade/packages/kb-dry-contract/apply.sh" scan "$UPGRADE_CONSUMER"'}
+{'id': 'kb-plan-format', 'verdict': 'applicable'}
+{'id': 'operator-text-rule', 'verdict': 'applicable'}

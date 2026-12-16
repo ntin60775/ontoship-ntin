@@ -3,7 +3,7 @@ node_type: plan
 title: roles-layout-live-source — живой файл раскладок — единственный источник
 service: _platform
 status: active
-unit: open
+unit: done
 updated: 2026-12-17
 tags: [plan, upgrade, layouts, roles, versioning]
 links:

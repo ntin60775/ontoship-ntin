@@ -1,0 +1,16 @@
+$ git rev-parse v3.0.1^{commit}
+b0d1e701485088bd1297f8f489564326eaa89b93
+$ git log --oneline v3.0.1..main
+f3148a0 fix(plugins): dsh-ontoship — пункты выпадающего списка не сжимаются
+$ git ls-remote origin refs/tags/v3.0.1 refs/heads/main
+f3148a035d554fba54a733a215df56128e621cd1	refs/heads/main
+3fdc552e583b18dfc8168771449ca908d9c92a02	refs/tags/v3.0.1
+$ git ls-remote origin "refs/tags/v3.0.1^{}"
+b0d1e701485088bd1297f8f489564326eaa89b93	refs/tags/v3.0.1^{}
+$ git clone --branch v3.0.1 --single-branch <repo> <tmp>
+$ (в <tmp>) git rev-parse HEAD
+b0d1e701485088bd1297f8f489564326eaa89b93
+$ (в <tmp>/upgrade/engine) go run . verify --release
+verify: ok
+exit=0
+# тег стоит на merge-коммите выпуска b0d1e70; позже main ушёл на f3148a0 (правка плагина, не этот юнит), тег не переносится.
