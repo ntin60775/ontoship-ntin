@@ -9,6 +9,7 @@ tickets/orchestrator-role/02-evidence/loop.log
 tickets/orchestrator-role/02-evidence/panel-report.md
 tickets/orchestrator-role/02-evidence/red-base.log
 tickets/orchestrator-role/02-evidence/roles.log
+tickets/orchestrator-role/02-evidence/scope-diff.log
 tickets/orchestrator-role/02-evidence/suite.log
 tickets/orchestrator-role/02-skill-loop.md
 
@@ -22,9 +23,10 @@ $ git diff --stat 93c16ac967a574d9f7efa6daee2d0ae7ff53dcf1..HEAD
  .../orchestrator-role/02-evidence/panel-report.md  |  16 ++
  tickets/orchestrator-role/02-evidence/red-base.log |  14 ++
  tickets/orchestrator-role/02-evidence/roles.log    |   5 +
+ .../orchestrator-role/02-evidence/scope-diff.log   |  30 ++++
  tickets/orchestrator-role/02-evidence/suite.log    |  21 +++
  tickets/orchestrator-role/02-skill-loop.md         |  19 +++
- 11 files changed, 435 insertions(+), 19 deletions(-)
+ 12 files changed, 465 insertions(+), 19 deletions(-)
 
 $ git diff --name-only <база>..HEAD | grep -E "^skills/ship/|^docs/reference/review-roles.md$|^skills/critic/"
 запрещённых путей нет
