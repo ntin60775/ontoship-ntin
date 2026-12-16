@@ -7,15 +7,14 @@ $ grep -A4 "version: v2.0.0" upgrade/ledger.yaml
 exit=0
 
 $ grep -n "^to:" upgrade/packages/kb-plan-format/manifest.yaml
-поля to нет
-exit=0
+exit=1 (совпадений нет — поля to нет)
 
 $ /tmp/pf05-upgrade verify --package kb-plan-format
 verify: ok
 exit=0
 
 # живой тег v2.0.0 ставит тикет 06; гейт выпуска проверен на клоне с временным тегом
-$ git -C /tmp/pf05-release.PF9LVK/repo tag v2.0.0; /tmp/pf05-upgrade verify --release --consumer .
+$ git -C /tmp/pf05-release.lUOrBZ/repo tag v2.0.0; /tmp/pf05-upgrade verify --release --consumer .
 verify: ok
 exit=0
 
