@@ -1,0 +1,18 @@
+[14:57:20] not-ready: start cwd=/tmp/orch03/not-ready phrase='онтошип оркестр, юнит toy'
+[14:57:21] not-ready: sessionId=session-e6c40d66-029c-4ea4-ac03-40474b74c951
+[14:57:35] not-ready: wait reason=idle cursor=62 asks=0 unanswered=0
+[14:57:35] not-ready: finish stopped_on_ask=False tokenUsage={'uncachedInputTokens': 21572, 'outputTokens': 1227, 'cacheReadTokens': 187776, 'cacheWriteTokens': 0} title=Антошип оркестр, юнит toy
+[14:58:10] env-check: start cwd=/tmp/orch03/ready phrase='Вызови roles_check и верни его вывод без изменений.'
+[14:58:16] env-check: start cwd=/tmp/orch03/ready phrase='Вызови roles_check и верни его вывод без изменений.'
+[14:58:16] env-check: sessionId=session-94f4d580-d8ff-420e-94d2-5a0a4dd46544
+[14:58:21] env-check: wait reason=idle cursor=26 asks=0 unanswered=0
+[14:58:21] env-check: finish stopped_on_ask=False tokenUsage={'uncachedInputTokens': 13058, 'outputTokens': 332, 'cacheReadTokens': 51072, 'cacheWriteTokens': 0} title=Вызови roles_check и верни
+[14:58:30] not-ready: start cwd=/tmp/orch03/not-ready phrase='онтошип оркестр, юнит toy'
+[14:58:30] not-ready: sessionId=session-48d4658e-0f55-4d76-8152-2e88e6ff602e
+[14:58:39] not-ready: wait reason=idle cursor=46 asks=0 unanswered=0
+[14:58:39] not-ready: finish stopped_on_ask=False tokenUsage={'uncachedInputTokens': 17175, 'outputTokens': 733, 'cacheReadTokens': 122368, 'cacheWriteTokens': 0} title=Онтошип оркестр, юнит toy
+[14:58:47] ready: start cwd=/tmp/orch03/ready phrase='онтошип оркестр, юнит toy'
+[14:58:48] ready: sessionId=session-34d8c3e5-3e94-448c-b6b3-bc62403654e2
+[15:01:48] ready: wait reason=timeout cursor=292 asks=0 unanswered=0
+[15:04:42] ready: wait reason=idle cursor=437 asks=0 unanswered=0
+[15:04:42] ready: finish stopped_on_ask=False tokenUsage={'uncachedInputTokens': 49800, 'outputTokens': 20098, 'cacheReadTokens': 3408512, 'cacheWriteTokens': 0} title=OntoShipper orchestra unit toy
