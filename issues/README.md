@@ -47,3 +47,4 @@
 - [27 — Корпус: четыре старых контракта противоречат канону — приёмка, chain, критик, маршрут роли](27-corpus-stale-contracts.md) — closed; метки: documentation, critic
 - [28 — Текст оператору: одно правило в корне проекта и проверка на реальном сбое](28-operator-text-one-rule.md) — open; метки: enhancement, documentation
 - [29 — DSH-only: снять ZCode/Qoder legacy и старые планы с контракта](29-dsh-only.md) — closed; метки: documentation, tests
+- [30 — Архив: проверка ясности свежим читателем](30-reader-clarity-archive.md) — closed; метки: enhancement, archive

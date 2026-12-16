@@ -131,4 +131,5 @@
 
 - [Ишью 08](08-ask-question-readability.md)
 - [Ишью 23](23-operator-message-readability.md)
+- [Архив: проверка ясности свежим читателем](30-reader-clarity-archive.md) — отложенный вариант.
 - Сессия 370bd610-4331-4303-b77b-a85ad157aefe (сырой лог в хранилище сессий).
