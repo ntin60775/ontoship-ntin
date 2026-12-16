@@ -39,12 +39,12 @@
 - [19 — Матрица маршрутов: документация описывает новую политику, код — старую](19-matrix-route-policy-gap.md) — open; метки: bug, documentation, roles
 - [20 — grilling: факт-чек перед план-гейтом не требует первоисточника](20-grilling-fact-check.md) — closed; метки: documentation, tests
 - [21 — critic: повтор первого прохода без нового подтверждения оператора](21-critic-first-pass-repeat.md) — closed; метки: documentation, tests
-- [22 — Справочники ship и pack не указывают блок «Форма ask-вопроса»](22-ask-form-reference-pointers.md) — open; метки: —
+- [22 — Справочники ship и pack не указывают блок «Форма ask-вопроса»](22-ask-form-reference-pointers.md) — closed; метки: —
 - [23 — Сообщения оператору читаются с первого взгляда](23-operator-message-readability.md) — closed; метки: enhancement
 - [24 — Таймаут субагента: механический предел времени жизни](24-subagent-lifetime-timeout.md) — open; метки: enhancement, roles
 - [25 — upgrade-engine: тест цепочки ждёт v1.0.0 при цели v1.2.0](25-upgrade-engine-stale-target-test.md) — closed; метки: bug, tests
 - [26 — `verify --release` не краснеет от записи реестра без git-тега](26-release-gate-record-without-tag.md) — closed; метки: bug, tests
 - [27 — Корпус: четыре старых контракта противоречат канону — приёмка, chain, критик, маршрут роли](27-corpus-stale-contracts.md) — closed; метки: documentation, critic
-- [28 — Текст оператору: одно правило в корне проекта и проверка на реальном сбое](28-operator-text-one-rule.md) — open; метки: enhancement, documentation
+- [28 — Текст оператору: одно правило в корне проекта и проверка на реальном сбое](28-operator-text-one-rule.md) — closed; метки: enhancement, documentation
 - [29 — DSH-only: снять ZCode/Qoder legacy и старые планы с контракта](29-dsh-only.md) — closed; метки: documentation, tests
 - [30 — Архив: проверка ясности свежим читателем](30-reader-clarity-archive.md) — closed; метки: enhancement, archive

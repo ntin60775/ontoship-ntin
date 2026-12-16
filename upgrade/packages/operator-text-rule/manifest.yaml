@@ -1,0 +1,16 @@
+id: operator-text-rule
+kind: migrate
+# Переход MAJOR v3.0.0: старый файл формы снят, полный текст правила текста
+# оператору переехал в управляемый блок AGENTS.md. Одна запись — один
+# переход; отбор `migrate` делает движок по версии потребителя.
+applies_when: []
+on_inapplicable: stop
+steps:
+  - type: run
+    run: bash "$UPGRADE_PRODUCER/upgrade/packages/operator-text-rule/apply.sh" migrate "$UPGRADE_CONSUMER"
+    expect: "управляемый блок AGENTS.md обновлён под правило текста оператору; старый файл message-form.md у потребителя удалён"
+    evidence: upgrade/packages/operator-text-rule/apply.sh
+  - type: check
+    check: bash "$UPGRADE_PRODUCER/upgrade/packages/operator-text-rule/apply.sh" check "$UPGRADE_CONSUMER"
+    expect: "управляемый блок AGENTS.md равен шаблону init; message-form.md у потребителя отсутствует"
+    evidence: upgrade/packages/operator-text-rule/apply.sh
