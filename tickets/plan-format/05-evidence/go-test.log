@@ -1,6 +1,6 @@
 === Go-тесты движка ===
 $ (cd upgrade/engine && go test -count=1 ./...)
-ok  	ontoship/upgrade/engine	3.655s
+ok  	ontoship/upgrade/engine	3.709s
 exit=0
 
 === Go-тесты валидатора формата ===
