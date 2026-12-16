@@ -1,0 +1,17 @@
+# К4.1 — запись v2.1.0 в реестре версий и её порядок
+$ grep -n "version: v2\.[01]\.0" upgrade/ledger.yaml
+18:  - version: v2.0.0
+22:  - version: v2.1.0
+$ grep -n -A4 "version: v2.1.0" upgrade/ledger.yaml
+22:  - version: v2.1.0
+23-    tag: v2.1.0
+24-    packages: []
+25-    reason: "виды пакетов reconcile и migrate, отбор по версии и поле upgrade в спеке юнита; прямая запись без перехода"
+$ git log -1 --format="%H %s" -- upgrade/ledger.yaml
+68e3e36f4c3b4df9f53d77045fe79ca4c7e14b35 docs(upgrade-package-kinds): запись v2.1.0 в реестре версий — тикет 04
+$ git log -1 --format="%H %s" v2.0.0..HEAD -- skills plugins/dsh-ontoship scripts/install.sh upgrade/engine upgrade/packages upgrade/stamp.schema.json tools/planformat
+6ea4c58e3286dc344fddfb50ea0f3963871117c7 fix(upgrade-package-kinds): находки панели тикета 03 — порядок выпуска, мутационная проба, онтология; отчёт и статус
+$ git merge-base --is-ancestor 6ea4c58e3286dc344fddfb50ea0f3963871117c7 68e3e36f4c3b4df9f53d77045fe79ca4c7e14b35
+exit=0 (0 — запись идёт после последнего изменения поставляемой поверхности)
+$ git rev-parse v2.0.0^{commit}
+4b03cfb31084f793fd72570b339e49185b0b2662

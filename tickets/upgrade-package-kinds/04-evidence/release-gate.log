@@ -1,0 +1,17 @@
+# К4.2 — гейт выпуска до тега и после тега на одном коммите main
+Release-коммит: ab519c90983ddb7e15402c43d353e3f7ef5fd7cd
+
+# до тега v2.1.0: тега нет, гейт называет причину
+$ upgrade verify --release --consumer .
+upgrade: verify: запись v2.1.0: тега v2.1.0 нет в git
+exit=2
+
+# тег v2.1.0 поставлен на тот же коммит
+$ upgrade verify --release --consumer .
+verify: ok
+exit=0
+
+$ git rev-parse HEAD
+ab519c90983ddb7e15402c43d353e3f7ef5fd7cd
+$ git rev-parse v2.1.0^{commit}
+ab519c90983ddb7e15402c43d353e3f7ef5fd7cd
