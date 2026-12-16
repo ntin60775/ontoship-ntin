@@ -1,0 +1,24 @@
+# К1.1 — бандл orchestrator зарегистрирован, --check его видит
+$ python3 -m pytest -q tests/test_skill_orchestrator.py::test_skill_bundle_is_registered
+.                                                                        [100%]
+1 passed in 0.08s
+exit=0
+
+# прямой прогон установки в temp-проекте
+$ scripts/install.sh <tmp-проект> && scripts/install.sh --check <tmp-проект>
+linked kb-search -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-role-01/skills/kb-search
+linked kb-curate -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-role-01/skills/kb-curate
+linked init -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-role-01/skills/init
+linked grilling -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-role-01/skills/grilling
+linked to-tickets -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-role-01/skills/to-tickets
+linked ship -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-role-01/skills/ship
+linked orchestrator -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-role-01/skills/orchestrator
+linked testing -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-role-01/skills/testing
+linked critic -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-role-01/skills/critic
+linked onto-doc -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-role-01/skills/onto-doc
+linked pack -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-role-01/skills/pack
+linked deliver -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-role-01/skills/deliver
+stamped /tmp/tmp.5yC0BWzwHX/.agents/ontoship.json (v2.0.0-6-g1778b61)
+ok orchestrator (link)
+check: ok
+exit=0
