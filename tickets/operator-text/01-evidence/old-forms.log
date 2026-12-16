@@ -37,10 +37,10 @@ $ grep -n "Поле вопроса несёт само решение\|Перв�
 
 # Те же три теста на базовом коммите 2e1bdf8 (файл теста скопирован в дерево базы)
 $ (в <tmp базы>) python3 -m pytest tests/test_operator_text_rule.py -q
-tests/test_operator_text_rule.py:196: AssertionError
+tests/test_operator_text_rule.py:202: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_operator_text_rule.py::test_old_forms_removed_and_pointers_present
 FAILED tests/test_operator_text_rule.py::test_contract_tests_and_anchors_updated
 FAILED tests/test_operator_text_rule.py::test_old_plan_marked_replaced - Asse...
-3 failed in 0.04s
+3 failed in 0.05s
 exit=1

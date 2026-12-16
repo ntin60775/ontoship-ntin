@@ -13,7 +13,7 @@ REPO = Path(__file__).resolve().parent.parent
 POINTER = "Текст оператору — по правилу из AGENTS.md."
 OLD_NAME_RE = re.compile(
     r"форм(?:а|ы|е|у|ой)?\s+(?:ask-вопроса|сообщения\s+оператору)"
-    r"|жанр\w*\s+ask-вопроса"
+    r"|жанр\w*\s+(?:ask-вопроса|сообщения\s+оператору)"
     r"|message-form",
     re.IGNORECASE,
 )
@@ -116,6 +116,12 @@ def test_old_forms_removed_and_pointers_present():
         agents, flags=re.DOTALL)
     assert "жанр ask-вопроса" not in outside.lower()
     assert "жанр сообщения оператору" not in outside.lower()
+
+    for name in ("Форма ask-вопроса", "Форма сообщения оператору",
+                 "Жанр ask-вопроса", "Жанр сообщения оператору",
+                 "message-form"):
+        wrapped = "текст\n" + name.replace(" ", "\n") + "\n"
+        assert _old_name_errors(wrapped), name
 
     for carrier in (REPO / "docs/reference/text-style.md",
                     REPO / "skills/grilling/SKILL.md", REPO / "AGENTS.md"):

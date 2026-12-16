@@ -1,6 +1,7 @@
 # T1 — Правило в корне, вычистка старых форм и пометка плана
 
 Блокеры: нет.
+Статус: влит 2026-12-16.
 
 Зачем: полный текст правила текста оператору должен лежать там, где его
 видит каждый агент, а старые копии и отдельный файл формы не должны
@@ -28,3 +29,33 @@
 | К1.6 | Г2 | `tickets/operator-text/01-evidence/tests-anchors.log` | `pytest tests/test_operator_text_rule.py::test_contract_tests_and_anchors_updated` | Старые тесты формы удалены; пять якорей `test_canon_sync.py` и контрактные тесты ship, grilling, to-tickets обновлены под новое правило; суть якорей сохранена |
 | К1.7 | Г2 | `tickets/operator-text/01-evidence/kb-gate.log` | `probe tickets/operator-text/01-evidence/kb-gate.log` | Поиск старых имён в рабочих носителях даёт ноль; изменения не выходят за перечисленные носители, личный файл не затронут; `gitmark index`, `lint --strict`, `map` и полный `pytest` зелёные; выводы сохранены |
 | К1.8 | Г3 | `tickets/operator-text/01-evidence/old-plan.log` | `pytest tests/test_operator_text_rule.py::test_old_plan_marked_replaced` | В `docs/plans/ask-question-readability.md` Г1–Г4 помечены «Заменено.» с новым домом, Г5 остаётся; тест зелёный |
+
+## Разбор расхождений
+
+Расхождений ожидание/факт не было: все критерии закрыты доказательствами
+из `01-evidence/`.
+
+## Панель
+
+Панель: reviewer-spec → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-tests → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-code → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-kb → q38 (qwen-token-plan/qwen3.8-flash), medium.
+
+Обязательные замечания закрыты в этом проходе: регекс проверки ловит все
+старые имена с переносом; в тикете есть разбор расхождений; спека юнита
+не называет удалённый носитель действующим; у указателя в `text-style.md`
+свой раздел; дата `updated` закрытого плана поднята. Необязательные
+замечания: длинные строки `review-roles.md` перенесены, замечание к
+«Цели» закрытого плана снято — закрытый план не переписывается,
+критерии помечены «Заменено.». Отчёт панели —
+`01-evidence/panel-report.md`.
+
+## Проверки
+
+- `python3 -m pytest tests/ -q` — 1164 passed, `01-evidence/kb-gate.log`.
+- `python3 skills/kb-search/gitmark.py index`, `lint --strict`, `map` —
+  чисто, `01-evidence/kb-gate.log`; `planformat check` — проверено 36,
+  исключено 5.
+- `init` на temp-проекте: первый прогон, повтор и обновление проекта со
+  старым блоком — `01-evidence/init-repeat.log`.
+- Механические гейты паков — паков нет (`.agents/packs` отсутствует),
+  названный пробел.
+- `sync`: main запушен в origin вместе с веткой тикета.

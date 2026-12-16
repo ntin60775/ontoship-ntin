@@ -4,7 +4,7 @@ title: ask-question-readability — ask-вопрос читается с пер�
 service: _platform
 status: active
 unit: done
-updated: 2026-12-15
+updated: 2026-12-16
 tags: [plan, ask-tool, text-style, skills, readability]
 links:
   part_of: [README.md]

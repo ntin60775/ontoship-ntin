@@ -6,14 +6,7 @@ $ python3 -m pytest tests/test_operator_text_rule.py::test_contract_tests_and_an
 exit=0
 
 $ git diff --name-status -- tests skills/ship/references/message-form.md
-D	skills/ship/references/message-form.md
-D	tests/test_ask_form_sync.py
-M	tests/test_canon_sync.py
-D	tests/test_message_form_sync.py
-M	tests/test_skill_grilling.py
-M	tests/test_skill_init.py
-M	tests/test_skill_ship.py
-M	tests/test_skill_to_tickets.py
+M	tests/test_operator_text_rule.py
 
 $ grep -n "Текст оператору — по правилу из AGENTS.md." tests/test_canon_sync.py
 138:    "Текст оператору — по правилу из AGENTS.md.",
