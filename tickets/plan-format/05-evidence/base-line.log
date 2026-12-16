@@ -1,0 +1,59 @@
+=== базовая линия: на b871f03 пакета kb-plan-format в реестре нет ===
+Продюсер: /tmp/pf05-base-prod.AcFl1Q/producer (git archive b871f03); снимок: /tmp/pf05-base.Uyfd6R/consumer — тот же засеянный корпус, что probe-before.log (закрытая zeta, открытая beta, исключённая entry-and-continuity).
+$ (cd /tmp/pf05-base-prod.AcFl1Q/producer && grep -n "kb-plan-format" upgrade/ledger.yaml)
+exit=1 (совпадений нет — записи пакета на базе нет)
+
+$ /tmp/pf05-planformat check /tmp/pf05-base.Uyfd6R/consumer
+docs/plans/beta.md:22: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+docs/plans/beta.md:1: нет обязательного раздела «Критерии готовности»
+docs/plans/beta.md:12: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+docs/plans/zeta.md:16: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+docs/plans/zeta.md:1: нет обязательного раздела «Критерии готовности»
+docs/plans/zeta.md:1: нет обязательного раздела «Решения»
+проверено 2, исключено 1
+exit=1
+
+$ (cd /tmp/pf05-base-prod.AcFl1Q/producer && /tmp/pf05-upgrade apply --consumer /tmp/pf05-base.Uyfd6R/consumer)
+copied kb-search -> /tmp/pf05-base.Uyfd6R/consumer/.agents/skills/kb-search
+copied kb-curate -> /tmp/pf05-base.Uyfd6R/consumer/.agents/skills/kb-curate
+copied init -> /tmp/pf05-base.Uyfd6R/consumer/.agents/skills/init
+copied grilling -> /tmp/pf05-base.Uyfd6R/consumer/.agents/skills/grilling
+copied to-tickets -> /tmp/pf05-base.Uyfd6R/consumer/.agents/skills/to-tickets
+copied ship -> /tmp/pf05-base.Uyfd6R/consumer/.agents/skills/ship
+copied testing -> /tmp/pf05-base.Uyfd6R/consumer/.agents/skills/testing
+copied critic -> /tmp/pf05-base.Uyfd6R/consumer/.agents/skills/critic
+copied onto-doc -> /tmp/pf05-base.Uyfd6R/consumer/.agents/skills/onto-doc
+copied pack -> /tmp/pf05-base.Uyfd6R/consumer/.agents/skills/pack
+copied deliver -> /tmp/pf05-base.Uyfd6R/consumer/.agents/skills/deliver
+stamped /tmp/pf05-base.Uyfd6R/consumer/.agents/ontoship.json (unknown)
+бриф:
+init: исполни скилл init в вызывающей сессии и продолжи прогон.
+1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin,
+spawn_batch_end и roles_check. Нет хотя бы одного — стоп с названной
+причиной «плагин dsh-ontoship не установлен в профиль <профиль>»; бандл
+плагина лежит в чекауте продюсера: plugins/dsh-ontoship.
+2) Покрытие ролей: вызови roles_check. Пробел покрытия или отказ
+ROLES_GAPS — стоп с названной причиной «непокрытые роли: <роли>,
+профиль <профиль>, раскладка <раскладка>».
+3) init: блок ontoship в AGENTS.md, пять строк .gitignore,
+issues/README.md.
+4) Поле layout печати .agents/ontoship.json — активная раскладка из
+roles_check.
+Затем: upgrade apply --resume --profile <профиль> --roles-check
+<результат roles_check>.
+exit=4
+
+$ (cd /tmp/pf05-base-prod.AcFl1Q/producer && /tmp/pf05-upgrade apply --consumer /tmp/pf05-base.Uyfd6R/consumer --resume)
+готово: v1.2.0
+акт upgrade: реестр потребителей не найден — акт не записан
+exit=0
+
+$ /tmp/pf05-planformat check /tmp/pf05-base.Uyfd6R/consumer
+docs/plans/beta.md:22: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+docs/plans/beta.md:1: нет обязательного раздела «Критерии готовности»
+docs/plans/beta.md:12: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+docs/plans/zeta.md:16: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+docs/plans/zeta.md:1: нет обязательного раздела «Критерии готовности»
+docs/plans/zeta.md:1: нет обязательного раздела «Решения»
+проверено 2, исключено 1
+exit=1 (корпус на базе остался с нарушениями)

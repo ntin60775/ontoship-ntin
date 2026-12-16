@@ -1,0 +1,21 @@
+=== К5.5: старый kb-dry-contract не изменён ===
+$ git diff --stat b871f03..HEAD -- upgrade/packages/kb-dry-contract
+exit=0
+
+$ grep -n "^## Готово" upgrade/probe/tree/docs/plans/legacy-unit.md upgrade/probe/tree/docs/plans/stale-unit.md
+upgrade/probe/tree/docs/plans/legacy-unit.md:23:## Готово
+upgrade/probe/tree/docs/plans/stale-unit.md:21:## Готово
+exit=0
+
+$ grep -n "## Готово\|#готово" tests/test_upgrade_kb_dry_contract.py | head
+43:## Готово
+70:## Готово
+79:{marker}: docs/plans/unit.md#готово — адрес на секцию
+113:## Готово
+184:    for want in ("пункт «Готово» без Г-ID", "#готово", "## Хроника",
+exit=0
+
+$ pytest -q tests/test_upgrade_kb_dry_contract.py
+......                                                                   [100%]
+6 passed in 0.52s
+exit=0

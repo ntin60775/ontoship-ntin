@@ -1,0 +1,19 @@
+id: kb-plan-format
+# Переход формата спеки: механика целиком в Go-бинаре из tools/planformat,
+# агентского шага нет. Go в PATH обязателен: без него шаг build отказывает
+# названной причиной, а не пропускается.
+applies_when: []
+on_inapplicable: stop
+steps:
+  - type: run
+    run: bash "$UPGRADE_PRODUCER/upgrade/packages/kb-plan-format/apply.sh" build "$UPGRADE_CONSUMER"
+    expect: "бинарь planformat собран из tools/planformat; нет Go в PATH — отказ шага с названной причиной"
+    evidence: tools/planformat/main.go
+  - type: run
+    run: bash "$UPGRADE_PRODUCER/upgrade/packages/kb-plan-format/apply.sh" migrate "$UPGRADE_CONSUMER"
+    expect: "проверяемый корпус приведён механически: «Готово» → «Критерии готовности», «Решения» в конец, пустой отсутствующий «Решения»; остальное не переписано"
+    evidence: tools/planformat/format.go
+  - type: check
+    check: bash "$UPGRADE_PRODUCER/upgrade/packages/kb-plan-format/apply.sh" check "$UPGRADE_CONSUMER"
+    expect: "planformat check — ноль нарушений: обязательные разделы в порядке, канонные имена, без ISO-дат в теле"
+    evidence: tools/planformat/format.go
