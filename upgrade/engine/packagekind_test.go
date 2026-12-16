@@ -66,9 +66,9 @@ func TestReconcileAlwaysSelectedAndMigrateByVersion(t *testing.T) {
 			step("run", "printf 'steady\\n' >> order.txt")),
 		"gated": kindManifest("gated", "reconcile", "skip",
 			[]string{"test -f absent.txt"},
-			step("run", "printf 'gated\\n' >> order.txt")),
+			step("run", "printf 'gated\\n' >> gated.txt")),
 		"old": kindManifest("old", "migrate", "stop", nil,
-			step("run", "printf 'old\\n' >> order.txt")),
+			step("run", "printf 'old\\n' >> old.txt")),
 		"fresh": kindManifest("fresh", "migrate", "stop", nil,
 			step("run", "printf 'fresh\\n' >> order.txt")),
 	})

@@ -1,19 +1,19 @@
 # К1.2 — go test ./... в upgrade/engine
 $ cd upgrade/engine && go test -count=1 ./... -v
 === RUN   TestApplyRunsStepsInLedgerOrder
---- PASS: TestApplyRunsStepsInLedgerOrder (0.08s)
+--- PASS: TestApplyRunsStepsInLedgerOrder (0.05s)
 === RUN   TestApplyNoOpOnTargetState
---- PASS: TestApplyNoOpOnTargetState (0.07s)
+--- PASS: TestApplyNoOpOnTargetState (0.04s)
 === RUN   TestApplyStopsOnDirtyTreeBeforeFirstStep
---- PASS: TestApplyStopsOnDirtyTreeBeforeFirstStep (0.02s)
+--- PASS: TestApplyStopsOnDirtyTreeBeforeFirstStep (0.01s)
 === RUN   TestApplyAskPausesAndResumeContinues
---- PASS: TestApplyAskPausesAndResumeContinues (0.05s)
+--- PASS: TestApplyAskPausesAndResumeContinues (0.04s)
 === RUN   TestApplyAskWithoutAnswerAsksAgain
---- PASS: TestApplyAskWithoutAnswerAsksAgain (0.03s)
+--- PASS: TestApplyAskWithoutAnswerAsksAgain (0.02s)
 === RUN   TestApplyAgentPausesWithBrief
 --- PASS: TestApplyAgentPausesWithBrief (0.04s)
 === RUN   TestApplyAbortReturnsToBase0
---- PASS: TestApplyAbortReturnsToBase0 (0.04s)
+--- PASS: TestApplyAbortReturnsToBase0 (0.05s)
 === RUN   TestApplyAbortRequiresARun
 --- PASS: TestApplyAbortRequiresARun (0.01s)
 === RUN   TestApplyRejectsDetachedHead
@@ -61,21 +61,21 @@ $ cd upgrade/engine && go test -count=1 ./... -v
 === RUN   TestKbDryContractScanNamesTheOldGenreAndPassesTheConvertedTree
 --- PASS: TestKbDryContractScanNamesTheOldGenreAndPassesTheConvertedTree (0.09s)
 === RUN   TestKbDryContractStopsWhenTheBriefWasNotExecuted
---- PASS: TestKbDryContractStopsWhenTheBriefWasNotExecuted (0.33s)
+--- PASS: TestKbDryContractStopsWhenTheBriefWasNotExecuted (0.31s)
 === RUN   TestProbeChainReachesTheTargetAndRepeatsAsNoop
---- PASS: TestProbeChainReachesTheTargetAndRepeatsAsNoop (0.64s)
+--- PASS: TestProbeChainReachesTheTargetAndRepeatsAsNoop (0.56s)
 === RUN   TestInstallStampHasTheEngineForm
 --- PASS: TestInstallStampHasTheEngineForm (0.02s)
 === RUN   TestInstallStampSurvivesTheEngineReader
---- PASS: TestInstallStampSurvivesTheEngineReader (0.04s)
+--- PASS: TestInstallStampSurvivesTheEngineReader (0.05s)
 === RUN   TestEngineStampPassesTheSchemaRules
 --- PASS: TestEngineStampPassesTheSchemaRules (0.00s)
 === RUN   TestStampUnknownAndBareShaAreAccepted
 --- PASS: TestStampUnknownAndBareShaAreAccepted (0.00s)
 === RUN   TestRolesLayoutSeedsTheMatrixOnTheProbe
---- PASS: TestRolesLayoutSeedsTheMatrixOnTheProbe (0.16s)
+--- PASS: TestRolesLayoutSeedsTheMatrixOnTheProbe (0.17s)
 === RUN   TestRolesLayoutSkipsWithoutRegistryAndEqualMatrix
---- PASS: TestRolesLayoutSkipsWithoutRegistryAndEqualMatrix (0.24s)
+--- PASS: TestRolesLayoutSkipsWithoutRegistryAndEqualMatrix (0.23s)
 === RUN   TestRolesLayoutStopsOnMixedRoleSet
 --- PASS: TestRolesLayoutStopsOnMixedRoleSet (0.05s)
 === RUN   TestRolesLayoutStopsOnRoleWithForeignRoute
@@ -147,23 +147,23 @@ $ cd upgrade/engine && go test -count=1 ./... -v
     --- PASS: TestKindSelectionAcrossStampForms/без_печати (0.01s)
     --- PASS: TestKindSelectionAcrossStampForms/ниже_base (0.01s)
 === RUN   TestContinueStateRemovesTheStateFileOnTheProbe
---- PASS: TestContinueStateRemovesTheStateFileOnTheProbe (0.13s)
+--- PASS: TestContinueStateRemovesTheStateFileOnTheProbe (0.11s)
 === RUN   TestContinueStateSkipsWithoutTheStateFile
---- PASS: TestContinueStateSkipsWithoutTheStateFile (0.05s)
+--- PASS: TestContinueStateSkipsWithoutTheStateFile (0.04s)
 === RUN   TestContinueStateVerifyPackageIsGreen
 --- PASS: TestContinueStateVerifyPackageIsGreen (0.00s)
 === RUN   TestProbeBuildIsReproducible
---- PASS: TestProbeBuildIsReproducible (0.04s)
+--- PASS: TestProbeBuildIsReproducible (0.03s)
 === RUN   TestContinueStateLeavesTheInstalledCoreAlone
---- PASS: TestContinueStateLeavesTheInstalledCoreAlone (0.12s)
+--- PASS: TestContinueStateLeavesTheInstalledCoreAlone (0.11s)
 === RUN   TestContinueStateArchiveDoesNotOverwrite
 --- PASS: TestContinueStateArchiveDoesNotOverwrite (0.11s)
 === RUN   TestContinueStateArchiveFailureKeepsTheFile
---- PASS: TestContinueStateArchiveFailureKeepsTheFile (0.05s)
+--- PASS: TestContinueStateArchiveFailureKeepsTheFile (0.04s)
 === RUN   TestApplyWritesUpgradeActWithLayoutAndRolesCheck
---- PASS: TestApplyWritesUpgradeActWithLayoutAndRolesCheck (0.08s)
+--- PASS: TestApplyWritesUpgradeActWithLayoutAndRolesCheck (0.05s)
 === RUN   TestApplyNamesTheMissingRegistryGap
---- PASS: TestApplyNamesTheMissingRegistryGap (0.05s)
+--- PASS: TestApplyNamesTheMissingRegistryGap (0.04s)
 === RUN   TestApplyNamesTheUnknownConsumerGap
 --- PASS: TestApplyNamesTheUnknownConsumerGap (0.05s)
 === RUN   TestApplyStopsOnUnknownLayoutBeforeCommitAndAct
@@ -185,7 +185,7 @@ $ cd upgrade/engine && go test -count=1 ./... -v
 === RUN   TestPackageSelectionByConsumerVersion/sha
 === RUN   TestPackageSelectionByConsumerVersion/без_печати
 === RUN   TestPackageSelectionByConsumerVersion/ниже_base
---- PASS: TestPackageSelectionByConsumerVersion (0.07s)
+--- PASS: TestPackageSelectionByConsumerVersion (0.06s)
     --- PASS: TestPackageSelectionByConsumerVersion/v1.0.0 (0.01s)
     --- PASS: TestPackageSelectionByConsumerVersion/v1.1.0 (0.01s)
     --- PASS: TestPackageSelectionByConsumerVersion/запись_с_пустым_packages (0.01s)
@@ -269,5 +269,5 @@ $ cd upgrade/engine && go test -count=1 ./... -v
 === RUN   TestVerifyTreatsDevDescriptionAsOlderThanBase
 --- PASS: TestVerifyTreatsDevDescriptionAsOlderThanBase (0.01s)
 PASS
-ok  	ontoship/upgrade/engine	4.201s
+ok  	ontoship/upgrade/engine	3.869s
 exit=0

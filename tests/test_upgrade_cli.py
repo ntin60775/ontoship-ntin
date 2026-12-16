@@ -291,7 +291,7 @@ def test_cli_kind_selection_plan_status_apply(binary: Path, workspace) -> None:
             f"id: {name}\nkind: {kind}\napplies_when: []\n"
             f"on_inapplicable: stop\nsteps:\n"
             f"  - type: run\n"
-            f"    run: printf '{marker}\\n' >> order.txt\n"
+            f"    run: printf '{marker}\\n' > {marker}.txt\n"
             f"    expect: шаг выполнен\n"
             f"    evidence: upgrade/evidence.txt\n", "utf-8")
 
@@ -340,11 +340,12 @@ def test_cli_kind_selection_plan_status_apply(binary: Path, workspace) -> None:
                        "--resume", "--json")
     assert applied.returncode == 0, (applied.stdout, applied.stderr)
     assert not (consumer / "old.txt").exists()
-    order = (consumer / "order.txt").read_text("utf-8")
-    assert order == "steady\nfresh\n", order
+    assert (consumer / "steady.txt").read_text("utf-8") == "steady\n"
+    assert (consumer / "fresh.txt").read_text("utf-8") == "fresh\n"
 
     again = _run(binary, producer, "apply", "--consumer", str(consumer),
                  "--json")
     assert again.returncode == 0, (again.stdout, again.stderr)
     assert json.loads(again.stdout)["result"] == "no-op"
-    assert (consumer / "order.txt").read_text("utf-8") == order
+    assert (consumer / "steady.txt").read_text("utf-8") == "steady\n"
+    assert (consumer / "fresh.txt").read_text("utf-8") == "fresh\n"

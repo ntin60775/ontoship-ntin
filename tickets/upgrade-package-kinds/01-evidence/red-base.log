@@ -28,7 +28,7 @@ $ (в <tmp> с базовым деревом) cd upgrade/engine && go test -coun
         packagekind_test.go:195: package steady: manifest: yaml: unmarshal errors:
               line 2: field kind not found in type main.rawManifest
 FAIL
-FAIL	ontoship/upgrade/engine	0.070s
+FAIL	ontoship/upgrade/engine	0.068s
 FAIL
 exit=1
 
