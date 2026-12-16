@@ -52,8 +52,7 @@ REQUIRED_PHRASES = (
     "план-гейт",
     "один вопрос на тикет",
     "ask-инструмент хоста",
-    "поле вопроса несёт само решение",
-    "не свидетельства",
+    "текст оператору — по правилу из agents.md",
     "вне рамок",
     "не выдумывай",
 )
@@ -315,15 +314,27 @@ def test_frontier_goes_through_the_host_ask_tool():
     assert "полотно вопросов в чате — дефект" in lowered
 
 
+def _operator_rule() -> str:
+    """The full operator-text rule lives in the managed block of AGENTS.md."""
+    text = (REPO / "AGENTS.md").read_text("utf-8")
+    match = re.search(r"<!-- BEGIN ontoship -->\n(.*?)<!-- END ontoship -->",
+                      text, re.DOTALL)
+    assert match, "the managed block is missing from AGENTS.md"
+    return re.sub(r"\s+", " ", match.group(1).lower())
+
+
 def test_ask_question_field_carries_the_decision_not_the_report():
     """invariant: docs/decisions/ontoship-core.md#три фазы — the ask question
     field carries the decision, not the report; evidence stays in chat before
-    the call, option descriptions carry consequences."""
+    the call, option descriptions carry consequences. The rule lives in the
+    managed AGENTS.md block, the skill only points to it."""
+    rule = _operator_rule()
+    assert "поле вопроса несёт само решение" in rule
+    assert "отчёт фактами и доказательства — в чате до вызова" in rule
+    assert "следствие выбора, не свидетельства" in rule
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = re.sub(r"\s+", " ", body.lower())
-    assert "поле вопроса несёт само решение" in lowered
-    assert "идут в чат текстом перед вызовом" in lowered
-    assert "следствие выбора, не свидетельства" in lowered
+    assert "текст оператору — по правилу из agents.md" in lowered
 
 
 def test_agent_never_answers_for_the_operator():
@@ -505,11 +516,11 @@ def test_contract_check_can_fail():
     assert missing_phrase != text
     assert any("дерево дизайна" in error for error in _contract_errors(missing_phrase))
 
-    stuffed = re.sub(r"поле\s+вопроса\s+несёт\s+само\s+решение",
-                     "Поле вопроса несёт отчёт и доказательства",
+    stuffed = re.sub(r"Текст\s+оператору\s+—\s+по\s+правилу\s+из\s+AGENTS\.md",
+                     "Текст оператору — по старому блоку",
                      text, flags=re.IGNORECASE)
     assert stuffed != text
-    assert any("поле вопроса несёт само решение" in error
+    assert any("текст оператору — по правилу из agents.md" in error
                for error in _contract_errors(stuffed))
 
     leaked_entity = text.replace("# Skill: grilling",

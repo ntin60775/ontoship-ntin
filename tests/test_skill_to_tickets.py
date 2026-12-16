@@ -68,6 +68,7 @@ REQUIRED_PHRASES = (
     "один вопрос на тикет",
     "принять как предложено",
     "одно решение",
+    "текст оператору — по правилу из agents.md",
     # bundle reference with the guard phrase (bundle-references ticket 01)
     "../testing/references/quality-rule.md",
     "файл бандла — первоисточник",

@@ -1,0 +1,26 @@
+# К1.1 — правило в управляемом блоке init (Г1)
+
+$ python3 -m pytest tests/test_skill_init.py::test_operator_text_rule_in_init_template -q
+.                                                                        [100%]
+1 passed in 0.02s
+exit=0
+
+# Тот же тест на базовом коммите 2e1bdf8 (тест скопирован в дерево базы)
+$ git archive 2e1bdf8 | tar -x -C <tmp>; cp tests/test_skill_init.py <tmp>/tests/
+$ (в <tmp>) python3 -m pytest tests/test_skill_init.py::test_operator_text_rule_in_init_template -q
+E         At index 0 diff: '<!-- BEGIN ontoship -->\n## База знаний (OntoShip)\n\n- Точка входа: [`docs/README.md`](docs/README.md) — главный индекс KB; у каждой папки есть индекс `README.md`.\n- Ищи до ответа или записи: загрузи скилл `kb-search`. Движок лежит в `.agents/skills/kb-search/gitmark.py`; корень — `.agents/skills`.\n- Новые или обновлённые документы: загрузи скилл `kb-curate` — сначала поиск, никогда не дублируй.\n- Сопровождение после правки документов:\n\n  ```sh\n  python3 .agents/skills/kb-search/gitmark.py index\n  python3 .agents/skills/kb-search/gitmark.py lin...
+E         
+E         ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests/test_skill_init.py:1108: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_init.py::test_operator_text_rule_in_init_template - A...
+1 failed in 0.03s
+exit=1
+
+# Remove-мутация якоря краснит (вызов проверяющей функции теста)
+$ (cd tests) python3 -c "... убрать якорь из текста и спросить _operator_rule_errors"
+стена отчёта в поле вопроса — тот же дефект => ["rule lost anchor 'стена отчёта в поле вопроса — тот же дефект'"]
+Поле вопроса несёт само решение => ["rule lost anchor 'Поле вопроса несёт само решение'"]
+Название варианта — 1–4 слова => ["rule lost anchor 'Название варианта — 1–4 слова'"]
+exit=0

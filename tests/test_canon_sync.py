@@ -133,10 +133,9 @@ PANEL_INTRO_ANCHORS = (
     "зацепка ≤10 слов",
     "пустая область",
     # issue 23: the dry aggregate stays internal; the operator gets a message
-    # in the operator-message form.
+    # by the single operator-text rule in the root AGENTS.md.
     "агрегат остаётся внутренним",
-    "по блоку «форма сообщения оператору»",
-    "message-form.md",
+    "Текст оператору — по правилу из AGENTS.md.",
     # review-output 2026-11-26: the finding line shape is explicit — the run-3
     # probe showed a place and a lead without the dash separator; the output
     # template is part of the contract, not a convention.
@@ -203,12 +202,10 @@ TRIVIALITY_ANCHORS = (
 # carries the self-sufficiency norm alone (BOUNDARIES_ANCHORS).
 METHOD_ANCHORS = (
     "Факты — работа агента; решения — работа оператора",
-    # ask-question-readability Г1: канон и зеркало называют жанр ask-вопроса
-    # дословно; паритет держит тот же набор METHOD_ANCHORS.
-    "жанр ask-вопроса",
-    # issue 23: сообщения оператору получили свой жанр и тот же паритет.
-    "жанр сообщения оператору",
-    "message-form.md",
+    # operator-text Г2: один полный текст в корневом AGENTS.md, канон и
+    # зеркало несут только строку-указатель; паритет держит тот же набор
+    # METHOD_ANCHORS.
+    "Текст оператору — по правилу из AGENTS.md.",
     "Никаких якорей `file:line` — они гниют",
     "`to-tickets` **вызывает агент**",
     "один прогон ревью (панель специалистов параллельно, один отчёт)",

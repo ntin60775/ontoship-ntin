@@ -1,0 +1,32 @@
+# К1.6 — старые тесты формы удалены, контрактные якоря обновлены (Г2)
+
+$ python3 -m pytest tests/test_operator_text_rule.py::test_contract_tests_and_anchors_updated -q
+.                                                                        [100%]
+1 passed in 0.02s
+exit=0
+
+$ git diff --name-status -- tests skills/ship/references/message-form.md
+D	skills/ship/references/message-form.md
+D	tests/test_ask_form_sync.py
+M	tests/test_canon_sync.py
+D	tests/test_message_form_sync.py
+M	tests/test_skill_grilling.py
+M	tests/test_skill_init.py
+M	tests/test_skill_ship.py
+M	tests/test_skill_to_tickets.py
+
+$ grep -n "Текст оператору — по правилу из AGENTS.md." tests/test_canon_sync.py
+138:    "Текст оператору — по правилу из AGENTS.md.",
+208:    "Текст оператору — по правилу из AGENTS.md.",
+
+$ grep -n "текст оператору — по правилу из agents.md" tests/test_skill_ship.py tests/test_skill_grilling.py tests/test_skill_to_tickets.py
+tests/test_skill_ship.py:100:    "текст оператору — по правилу из agents.md",
+tests/test_skill_ship.py:834:    assert "текст оператору — по правилу из agents.md" in lowered
+tests/test_skill_ship.py:988:    assert any("текст оператору — по правилу из agents.md" in error
+tests/test_skill_grilling.py:55:    "текст оператору — по правилу из agents.md",
+tests/test_skill_grilling.py:337:    assert "текст оператору — по правилу из agents.md" in lowered
+tests/test_skill_grilling.py:523:    assert any("текст оператору — по правилу из agents.md" in error
+tests/test_skill_to_tickets.py:71:    "текст оператору — по правилу из agents.md",
+
+$ grep -n "отчёт фактами и доказательства — в чате до вызова\|следствие выбора, не свидетельства" AGENTS.md
+133:- Отчёт фактами и доказательства — в чате до вызова, в описаниях вариантов пишут следствие выбора, не свидетельства; таблица и полотно в поле вопроса — дефект; стена отчёта в поле вопроса — тот же дефект, что полотно вопросов.
