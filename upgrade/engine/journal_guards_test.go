@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -168,12 +169,21 @@ func TestAbortRefusesOldJournalWithoutHead(t *testing.T) {
 	if code, _, stderr := applyWithBriefs(t, producer, consumer); code != exitAsk {
 		t.Fatalf("exit = %d, want ask: %s", code, stderr)
 	}
-	journal, err := readJournal(consumer)
-	if err != nil || journal == nil {
-		t.Fatalf("journal = %#v, err = %v", journal, err)
+	path := filepath.Join(consumer, ".agents", "upgrade", "journal.json")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
 	}
-	journal.Head = ""
-	if err := writeJournal(consumer, journal); err != nil {
+	var raw map[string]any
+	if err := json.Unmarshal(data, &raw); err != nil {
+		t.Fatal(err)
+	}
+	delete(raw, "head")
+	data, err = json.MarshalIndent(raw, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, data, 0o644); err != nil {
 		t.Fatal(err)
 	}
 	code, _, stderr := applyConsumer(t, producer, consumer, "--abort")
@@ -182,6 +192,63 @@ func TestAbortRefusesOldJournalWithoutHead(t *testing.T) {
 	}
 	if !strings.Contains(stderr, "без записанной головы") {
 		t.Fatalf("stderr = %q, want the old-journal refusal", stderr)
+	}
+}
+
+// spec: docs/plans/roles-layout-live-source.md#Г4 — журнал трёх шагов и
+// манифест с четвёртым шагом: resume отказывает, а не пропускает шаг.
+func TestResumeRefusesManifestWithFourthStep(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "stop", nil,
+			step("ask", "Первый?"),
+			step("ask", "Второй?"),
+			step("run", "true")),
+	})
+	consumer := buildConsumer(t)
+	if code, _, stderr := applyWithBriefs(t, producer, consumer); code != exitAsk {
+		t.Fatalf("exit = %d, want ask: %s", code, stderr)
+	}
+	changed := manifest("alpha", "stop", nil,
+		step("ask", "Первый?"),
+		step("ask", "Второй?"),
+		step("run", "true"),
+		step("run", "true"))
+	path := filepath.Join(producer, "upgrade", "packages", "alpha", "manifest.yaml")
+	if err := os.WriteFile(path, []byte(changed), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, _, stderr := applyConsumer(t, producer, consumer, "--resume", "--answer", "да")
+	if code != exitStop {
+		t.Fatalf("exit = %d, want stop", code)
+	}
+	if !strings.Contains(stderr, "манифест несёт 4 шагов, журнал 3") {
+		t.Fatalf("stderr = %q, want the fourth-step refusal", stderr)
+	}
+}
+
+// spec: docs/plans/roles-layout-live-source.md#Г4 — тип шага манифеста
+// сверяется с типом шага журнала, а не только число шагов.
+func TestResumeRefusesChangedManifestStepType(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "stop", nil, step("ask", "Продолжить?")),
+	})
+	consumer := buildConsumer(t)
+	if code, _, stderr := applyWithBriefs(t, producer, consumer); code != exitAsk {
+		t.Fatalf("exit = %d, want ask: %s", code, stderr)
+	}
+	changed := manifest("alpha", "stop", nil, step("run", "true"))
+	path := filepath.Join(producer, "upgrade", "packages", "alpha", "manifest.yaml")
+	if err := os.WriteFile(path, []byte(changed), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, _, stderr := applyConsumer(t, producer, consumer, "--resume", "--answer", "да")
+	if code != exitStop {
+		t.Fatalf("exit = %d, want stop", code)
+	}
+	if !strings.Contains(stderr, "в журнале типа ask, манифест run") {
+		t.Fatalf("stderr = %q, want the step-type refusal", stderr)
 	}
 }
 

@@ -1,7 +1,9 @@
-$ go test ./... -run "TestResumeRefusesChangedManifestStepCount|TestRolesLayoutPackageVerifies" -count=1 -v
+$ go test ./... -run "TestResumeRefusesChangedManifestStepCount|TestResumeRefusesManifestWithFourthStep|TestRolesLayoutPackageVerifies" -count=1 -v
+=== RUN   TestResumeRefusesManifestWithFourthStep
+--- PASS: TestResumeRefusesManifestWithFourthStep (0.03s)
 === RUN   TestResumeRefusesChangedManifestStepCount
 --- PASS: TestResumeRefusesChangedManifestStepCount (0.03s)
 === RUN   TestRolesLayoutPackageVerifies
 --- PASS: TestRolesLayoutPackageVerifies (0.00s)
 PASS
-ok  	ontoship/upgrade/engine	0.035s
+ok  	ontoship/upgrade/engine	0.067s

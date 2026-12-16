@@ -1,18 +1,24 @@
 $ git archive ba7e0ba | tar -x -C <tmp>
-$ cp journal_guards_test.go (без старого журнала) <tmp>/upgrade/engine/
-$ go test ./... -run "TestResumeStopsOnForeignChanges|TestFailedStepRecordsTouched|TestAgentBriefRecordsTouched|TestAbortRefusesMovedHead|TestSuccessClearsFailed|TestResumeRefusesChangedManifestStepCount" -count=1
+$ cp upgrade/engine/journal_guards_test.go <tmp>/upgrade/engine/
+$ go test ./... -run "TestResume|TestFailedStepRecordsTouched|TestAgentBriefRecordsTouched|TestAbort|TestSuccessClearsFailed" -count=1
 --- FAIL: TestResumeStopsOnForeignChanges (0.04s)
-    journal_guards_test.go:26: exit = 0, want 2
---- FAIL: TestFailedStepRecordsTouched (0.02s)
-    journal_guards_test.go:76: Touched = []string(nil), want partial.txt
+    journal_guards_test.go:27: exit = 0, want 2
+--- FAIL: TestFailedStepRecordsTouched (0.03s)
+    journal_guards_test.go:77: Touched = []string(nil), want partial.txt
 --- FAIL: TestAgentBriefRecordsTouched (0.03s)
-    journal_guards_test.go:119: Touched = []string(nil), want brief.txt
+    journal_guards_test.go:120: Touched = []string(nil), want brief.txt
 --- FAIL: TestAbortRefusesMovedHead (0.03s)
-    journal_guards_test.go:150: exit = 0, want stop
+    journal_guards_test.go:151: exit = 0, want stop
+--- FAIL: TestAbortRefusesOldJournalWithoutHead (0.03s)
+    journal_guards_test.go:191: exit = 0, want stop
+--- FAIL: TestResumeRefusesManifestWithFourthStep (0.02s)
+    journal_guards_test.go:223: exit = 3, want stop
+--- FAIL: TestResumeRefusesChangedManifestStepType (0.03s)
+    journal_guards_test.go:248: exit = 0, want stop
 --- FAIL: TestSuccessClearsFailed (0.04s)
-    journal_guards_test.go:179: journal = &main.Journal{Schema:"ontoship-upgrade-journal/1", Base0:"cb56936d09bc739ec2905f75c6e7e6687e7dcc38", Target:"v1.0.0", Packages:[]main.JournalPackage{main.JournalPackage{ID:"alpha", Verdict:"applicable", Reason:""}}, Steps:[]main.JournalStep{main.JournalStep{Package:"supply", Index:1, Type:"run", Status:"done", Answer:"", Artifacts:[]string(nil)}, main.JournalStep{Package:"supply", Index:2, Type:"agent", Status:"done", Answer:"", Artifacts:[]string(nil)}, main.JournalStep{Package:"alpha", Index:1, Type:"run", Status:"done", Answer:"", Artifacts:[]string(nil)}}, DriftSkills:[]string(nil), SupplyChannel:"link", Pause:(*main.Pause)(nil), Touched:[]string(nil), Failed:"шаг alpha:1 (run) не выполнен: exit status 7", Finished:true}, want finished without Failed
+    journal_guards_test.go:274: journal = &main.Journal{Schema:"ontoship-upgrade-journal/1", Base0:"629f9d6cecf1a6d58ac004b9c2f64723e91c9de0", Target:"v1.0.0", Packages:[]main.JournalPackage{main.JournalPackage{ID:"alpha", Verdict:"applicable", Reason:""}}, Steps:[]main.JournalStep{main.JournalStep{Package:"supply", Index:1, Type:"run", Status:"done", Answer:"", Artifacts:[]string(nil)}, main.JournalStep{Package:"supply", Index:2, Type:"agent", Status:"done", Answer:"", Artifacts:[]string(nil)}, main.JournalStep{Package:"alpha", Index:1, Type:"run", Status:"done", Answer:"", Artifacts:[]string(nil)}}, DriftSkills:[]string(nil), SupplyChannel:"link", Pause:(*main.Pause)(nil), Touched:[]string(nil), Failed:"шаг alpha:1 (run) не выполнен: exit status 7", Finished:true}, want finished without Failed
 --- FAIL: TestResumeRefusesChangedManifestStepCount (0.04s)
-    journal_guards_test.go:203: exit = 0, want stop
+    journal_guards_test.go:298: exit = 0, want stop
 FAIL
-FAIL	ontoship/upgrade/engine	0.196s
+FAIL	ontoship/upgrade/engine	0.336s
 FAIL

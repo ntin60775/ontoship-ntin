@@ -419,6 +419,10 @@ func stepsOf(root, consumer string, journal *Journal) ([]runStep, error) {
 			return nil, fmt.Errorf("журнал: пакет %s не несёт шага %d",
 				state.Package, state.Index)
 		}
+		if want := manifest.Steps[state.Index-1].Type; state.Type != want {
+			return nil, fmt.Errorf("журнал: пакет %s: шаг %d в журнале типа %s, манифест %s",
+				state.Package, state.Index, state.Type, want)
+		}
 		run = append(run, runStep{
 			Package: state.Package,
 			Index:   state.Index,
@@ -575,12 +579,13 @@ func abortRun(consumer string, opts applyOptions, stdout, stderr io.Writer) int 
 		return stop(stderr, err.Error())
 	}
 	if current != journal.Head {
+		moved := fmt.Sprintf("голова потребителя %s не равна записанной голове прогона %s: --abort остановлен", current, journal.Head)
 		if !journal.Finished {
-			return stop(stderr, fmt.Sprintf("голова потребителя %s не равна записанной голове прогона %s: --abort остановлен", current, journal.Head))
+			return stop(stderr, moved)
 		}
 		parent, err := git(consumer, "rev-parse", "HEAD^")
 		if err != nil || strings.TrimSpace(parent) != journal.Head {
-			return stop(stderr, fmt.Sprintf("голова потребителя %s не равна записанной голове прогона %s: --abort остановлен", current, journal.Head))
+			return stop(stderr, moved)
 		}
 	}
 	if err := requireOwnChangesOnly(consumer, journal); err != nil {
