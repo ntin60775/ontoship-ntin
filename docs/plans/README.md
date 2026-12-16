@@ -43,6 +43,7 @@ links:
 - [review-output.md](review-output.md)
 - [review-slices.md](review-slices.md)
 - [role-registry.md](role-registry.md)
+- [roles-layout-live-source.md](roles-layout-live-source.md)
 - [ship-isolation.md](ship-isolation.md)
 - [standards-autoship.md](standards-autoship.md)
 - [to-tickets-agent.md](to-tickets-agent.md)

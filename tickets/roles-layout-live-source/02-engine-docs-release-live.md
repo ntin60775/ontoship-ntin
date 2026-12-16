@@ -1,0 +1,42 @@
+# Т02 — движок, документы, выпуск v3.0.1 и живой прогон до стопа
+
+Блокеры: 01.
+
+Зачем: после исправления пакета открытый прогон `cross-project` нужно
+продолжать безопасно: движок не должен принимать чужие правки на
+`--resume` и сносить чужие коммиты через `--abort`, а документы и выпуск
+должны закрепить новый контракт. Живой прогон проходит `roles-layout` и
+останавливается на содержании KB потребителя — это отдельный ишью 32.
+
+## Демо-путь
+
+Go-тесты движка показывают: упавший и агентский шаг попадают в
+`Touched`, `--resume` пропускает только свои изменения, `--abort`
+отказывает при ушедшей голове и старом журнале, успех очищает
+`Failed`, лишний шаг манифеста — стоп. Закрытые спеки несут точечные
+пометки, `docs/ops/upgrade.md` описывает живой файл как источник, тесты
+пакета трассированы на новую спеку. `upgrade/ledger.yaml` несёт запись
+`v3.0.1`, `verify --release` зелёный, тег стоит на tip и запушен. После
+этого `upgrade apply --resume` в `cross-project` проходит
+`roles-layout`: живой файл байтово тот же, `.agents/config.toml` снят;
+дальше прогон останавливается на `kb-plan-format` с названной причиной.
+
+## Критерии приёмки
+
+| ID | проверяет | артефакт | проверка | ожидание |
+|---|---|---|---|---|
+| К2.1 | Г4 | `tickets/roles-layout-live-source/02-evidence/manifest-guard.log` | `probe tickets/roles-layout-live-source/02-evidence/manifest-guard.log` | манифест `roles-layout` с тремя шагами `check/copy/seed` и открытый журнал с теми же индексами проходят; манифест с четвёртым шагом `stepsOf` отвергает с названной причиной |
+| К2.2 | Г5 | `tickets/roles-layout-live-source/02-evidence/engine.log` | `probe tickets/roles-layout-live-source/02-evidence/engine.log` | `go test ./...` в `upgrade/engine` зелёный; тесты показывают `Touched` для упавшего и агентского шага, свой-только `--resume`, отказ `--abort` при ушедшей голове и старом журнале, сброс при своей голове, очистку `Failed` |
+| К2.3 | Г6 | `tickets/roles-layout-live-source/02-evidence/docs.log` | `probe tickets/roles-layout-live-source/02-evidence/docs.log` | `upgrade-engine.md`, `plan-format.md`, `delegation-presets.md`, `upgrade-package-kinds.md` несут названные пометки и оговорку об исключении; `docs/ops/upgrade.md` описывает живой файл как источник; маркеры тестов трассированы на эту спеку; `planformat check .` и `gitmark.py lint --strict` зелёные |
+| К2.4 | Г6 | `tickets/roles-layout-live-source/02-evidence/release.log` | `probe tickets/roles-layout-live-source/02-evidence/release.log` | `upgrade/ledger.yaml` несёт запись `v3.0.1` с `packages: []` и причиной; `upgrade verify --release` — `verify: ok`; тег на tip ветки; `git ls-remote --tags origin v3.0.1` равен локальному тегу |
+| К2.5 | Г7 | `tickets/roles-layout-live-source/02-evidence/live.log` | `probe tickets/roles-layout-live-source/02-evidence/live.log` | `upgrade apply --resume --consumer <cross-project>` проходит `roles-layout`: `sha256sum` живого файла до и после равны, `.agents/config.toml` снят; дальше стоп на `kb-plan-format` с названной причиной, журнал остаётся `finished: false`, печать и акт не пишутся |
+
+## Разбор расхождений
+
+- Живой прогон не закрывается: `kb-plan-format` требует ручной миграции
+  планов потребителя; это ишью 32, не дефект пакета.
+- Старый журнал без записанной головы `--abort` не откатывает; это
+  принятый предел, названный в Г5 и решениях.
+- Матрица и её расхождение с документацией остаются ишью 19.
+- Правки движка ограничены названными шестью местами; переписывания
+  механизма продолжения и других пакетов нет.
