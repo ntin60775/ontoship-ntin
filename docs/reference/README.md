@@ -17,10 +17,10 @@ links:
 - [testing.md](testing.md) — spec-, инвариантные и target-тесты; артефакт
   доказательства и разбор расхождений; доказательство ESEM 2026, планка
   качества и агентный цикл.
-- [harnesses.md](harnesses.md) — канонический корень `.agents/skills`
-  (единственный канал — установщик; ZCode-рельсы сняты) для zcode,
-  DSH и Qoder: матрица, ранги, `AGENTS.md`, доказательства из исходников;
-  панель, онто-док и проекции — на DSH; Qoder — пробел.
+- [harnesses.md](harnesses.md) — DSH — единственный харнесс: project-local
+  корень `.agents/skills` (установщик), хост-плагин `dsh-ontoship`,
+  ранги, `AGENTS.md`, панель, онто-док и проекции; доказательства из
+  исходников.
 - [dsh-session-probe.md](dsh-session-probe.md) — ведение сессий DSH через
   API без GUI: изолированный хост (копия DSH_HOME), авторизация
   launch-токен/cookie, unary-методы, ответ на ask (legacy — WS-мост

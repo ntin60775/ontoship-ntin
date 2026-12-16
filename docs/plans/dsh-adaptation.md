@@ -2,7 +2,7 @@
 node_type: plan
 title: DSH-адаптация — метод на нативных инструментах DSH
 service: _platform
-status: active
+status: archived
 unit: done
 updated: 2026-12-16
 tags: [plan, dsh, harness, review-panel, critic, onto-doc, init, config, live-proof]
@@ -17,6 +17,11 @@ links:
 ---
 
 # DSH-адаптация — метод на нативных инструментах DSH
+
+> Superseded: DSH-only. DSH — единственный харнесс; `dsh-ontoship` обязателен.
+> Действующие правила — [канон](../decisions/ontoship-core.md),
+> [README](../../README.md), [harnesses.md](../reference/harnesses.md) и
+> [delegation-presets.md](delegation-presets.md). План — история.
 
 ## Цель
 

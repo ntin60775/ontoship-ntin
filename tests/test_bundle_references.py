@@ -335,9 +335,9 @@ def test_bundle_files_carry_no_repo_paths():
 def _dsh_run_section_errors(root: Path = SKILLS) -> list[str]:
     """The onto-doc run reference carries the DSH procedure section.
 
-    spec: docs/plans/dsh-adaptation.md#Г5 — «Готово» 5: процедура
-    DSH-прогона живёт в файле бандла онто-дока; ZCode-раздел снят вместе с
-    рельсами, общая строка «DSH и Qoder — вне плана» не возвращается.
+    spec: docs/reference/harnesses.md#прогон-онто-дока-в-dsh — процедура DSH-прогона
+    живёт в файле бандла онто-дока; харнесс один — DSH, старые ZCode/Qoder-
+    разделы не возвращаются.
     """
     path = root / "onto-doc" / "references" / "ontodoc-run.md"
     if not path.is_file():
@@ -357,6 +357,8 @@ def _dsh_run_section_errors(root: Path = SKILLS) -> list[str]:
                           f"{phrase!r}")
     if "zcode" in text:
         errors.append("onto-doc: a ZCode procedure section is back")
+    if "qoder" in text:
+        errors.append("onto-doc: a Qoder procedure section is back")
     if "dsh и qoder — вне плана" in text:
         errors.append("onto-doc: the retired «DSH и Qoder — вне плана» "
                       "section is back")
@@ -364,9 +366,9 @@ def _dsh_run_section_errors(root: Path = SKILLS) -> list[str]:
 
 
 def test_run_reference_carries_the_dsh_procedure():
-    """spec: docs/plans/dsh-adaptation.md#Г5 — «Готово» 5: DSH-процедура
-онто-дока — раздел файла бандла; ZCode-раздел снят вместе с рельсами,
-    общая строка «DSH и Qoder — вне плана» не возвращается."""
+    """spec: docs/reference/harnesses.md#прогон-онто-дока-в-dsh — DSH-процедура
+    онто-дока — раздел файла бандла; харнесс один — DSH, старые ZCode/Qoder-
+    разделы не возвращаются."""
     errors = _dsh_run_section_errors()
     assert errors == [], "\n".join(errors)
 
@@ -375,8 +377,7 @@ def test_run_reference_dsh_section_can_fail(tmp_path: Path):
     """invariant: docs/decisions/ontoship-core.md#одно правило качества —
     the run reference check rejects a missing DSH section, an empty DSH
     section, a DSH section without the spawn, the single message or the
-    staged-diff check, a lost ZCode section and a resurrected combined
-    section."""
+    staged-diff check, and a returned ZCode/Qoder section."""
     path = SKILLS / "onto-doc" / "references" / "ontodoc-run.md"
     text = path.read_text("utf-8")
     assert _dsh_run_section_errors() == []
@@ -387,9 +388,8 @@ def test_run_reference_dsh_section_can_fail(tmp_path: Path):
                for error in _dsh_run_section_errors(
                    _write_tree(tmp_path, no_section)))
 
-    head, _, rest = text.partition(DSH_RUN_HEADING)
-    _, _, tail = rest.partition("## Qoder")
-    empty = f"{head}{DSH_RUN_HEADING}\n\n## Qoder{tail}"
+    head, _, _ = text.partition(DSH_RUN_HEADING)
+    empty = f"{head}{DSH_RUN_HEADING}\n"
     assert _dsh_run_section_errors(_write_tree(tmp_path, empty))
     assert any("DSH procedure section is empty" in error
                for error in _dsh_run_section_errors(
@@ -418,12 +418,10 @@ def test_run_reference_dsh_section_can_fail(tmp_path: Path):
                for error in _dsh_run_section_errors(
                    _write_tree(tmp_path, zcode_back)))
 
-    resurrected = text.replace("## Qoder — вне плана",
-                               "## DSH и Qoder — вне плана", 1)
-    assert resurrected != text
-    assert any("DSH и Qoder" in error
+    qoder_back = text + "\n## Qoder — вне плана\n\nСтарый харнесс.\n"
+    assert any("Qoder procedure section is back" in error
                for error in _dsh_run_section_errors(
-                   _write_tree(tmp_path, resurrected)))
+                   _write_tree(tmp_path, qoder_back)))
 
 
 def _write_tree(tmp_path: Path, run_text: str) -> Path:

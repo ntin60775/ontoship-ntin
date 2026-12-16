@@ -43,10 +43,8 @@ QUOTED_RE = _G5.QUOTED_RE
 BATCH_A = (
     "review-output",
     "deliver",
-    "harness-agnostic",
     "review-config",
     "standards-autoship",
-    "dsh-adaptation",
     "formal-convergence",
     "evidence-verification",
     "critic-canon",
@@ -75,7 +73,8 @@ BATCH_B = (
 
 # Вытесненные/архивные спеки: не переписываются, пометка сохраняется,
 # в корпус нулевого скана не входят (Г7).
-DISPLACED = ("entry-and-continuity", "review-slices")
+DISPLACED = ("entry-and-continuity", "review-slices", "dsh-adaptation",
+             "harness-agnostic")
 # Спека самого юнита: закрывается вместе с юнитом и с этого момента входит
 # в корпус нулевого скана — иначе закрытая спека жила бы вне правила Г7.
 SELF_UNIT = "dry-contract"

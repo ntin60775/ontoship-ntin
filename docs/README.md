@@ -11,8 +11,8 @@ links:
 # Документация
 
 База знаний ядра OntoShip. Она намеренно мала: канон, источники, из которых он вырос,
-и решения, которые из них следуют. История процесса и строгий профиль живут в
-репозитории `ontoship-zcode`, не здесь.
+и решения, которые из них следуют. История — в git; здесь — ядро и его
+текущие контракты.
 
 - [decisions/](decisions/README.md) — решения записи. Начни с
   [ontoship-core.md](decisions/ontoship-core.md), канона.
@@ -25,8 +25,8 @@ links:
 - [reference/](reference/README.md) — сквозные справочники.
   [sources.md](reference/sources.md) — три источника и что из каждого взято;
   [testing.md](reference/testing.md) — spec-, инвариантные и target-тесты;
-  [harnesses.md](reference/harnesses.md) — совместимость zcode, DSH и Qoder;
-  панель, онто-док и проекции на DSH-рельсах, ZCode-канал снят;
+  [harnesses.md](reference/harnesses.md) — DSH, единственный харнесс:
+  project-local `.agents/skills`, хост-плагин, панель, онто-док, проекции;
   [review-roles.md](reference/review-roles.md) — контракты ревью-ролей и регламент паков;
   [pack-contract.md](reference/pack-contract.md) — контракт паков стандартов,
   проектный носитель;

@@ -1455,9 +1455,8 @@ def _panel_dsh_section(text: str) -> str:
     """Slice the DSH launch section; empty when its heading is absent.
 
     The slice is delimited by the DSH heading and the next `###` heading, so a
-    phrase that survives only in the Qoder section does not satisfy the DSH
-    contract. The text is whitespace-normalized, like the rest of the
-    contract checks.
+    phrase outside the DSH section does not satisfy the DSH contract. The text
+    is whitespace-normalized, like the rest of the contract checks.
     """
     lowered = _normalized_lower(text)
     start = lowered.find(DSH_PANEL_HEADING)
@@ -1472,11 +1471,12 @@ def _panel_dsh_section(text: str) -> str:
 def _panel_errors(text: str) -> list[str]:
     """Return every violated DSH panel contract; empty means the file is sound.
 
-    spec: docs/plans/dsh-adaptation.md#Г3 — DSH-раздел панели: роль идёт
-    через `subagent` (spawn, не `subagent_fork`) с `provider`, `model` и
-    `reasoning_effort` из конфига, все роли в одном сообщении, отчёт один и
-    дедуплицирован; ZCode-раздел снят вместе с рельсами.
-    DSH-фразы ищутся только в DSH-секции, якоря panel-run — по всему файлу.
+    spec: docs/reference/harnesses.md#ревью-панель-в-dsh — DSH-раздел
+    панели: роль идёт через `spawn_role` (spawn, не `subagent_fork`) на
+    маршруте активной раскладки, все роли в одном сообщении, отчёт один и
+    дедуплицирован; харнесс один — DSH, старые ZCode/Qoder-разделы не
+    возвращаются. DSH-фразы ищутся только в DSH-секции, якоря panel-run — по
+    всему файлу.
     """
     lowered = _normalized_lower(text)
     errors: list[str] = []
@@ -1489,8 +1489,8 @@ def _panel_errors(text: str) -> list[str]:
                 errors.append(f"dsh-panel: DSH section lost {phrase!r}")
     if "dsh и qoder — вне плана" in lowered:
         errors.append("dsh-panel: the retired «DSH и Qoder — вне плана» line is back")
-    if "qoder" not in lowered:
-        errors.append("dsh-panel: the Qoder gap is not named")
+    if "qoder" in lowered:
+        errors.append("dsh-panel: a Qoder section is back")
     for phrase in test_canon_sync.PANEL_RUN_ANCHORS:
         if phrase.lower() not in lowered:
             errors.append(f"dsh-panel: lost panel-run anchor {phrase!r}")
@@ -1500,9 +1500,9 @@ def _panel_errors(text: str) -> list[str]:
 
 
 def test_dsh_panel_procedure_is_named():
-    """spec: docs/plans/dsh-adaptation.md#Г3 — «Готово» 3: DSH-раздел
-    панели в references/review-panel.md; ZCode-раздел снят с рельсами,
-    старая строка «DSH и Qoder — вне плана» заменена Qoder-пробелом."""
+    """spec: docs/reference/harnesses.md#ревью-панель-в-dsh —
+    DSH-раздел панели в references/review-panel.md; харнесс один — DSH,
+    старые ZCode/Qoder-разделы не возвращаются."""
     assert _panel_errors(PANEL_FILE.read_text("utf-8")) == []
 
 
@@ -1521,9 +1521,8 @@ def test_dsh_panel_contract_can_fail():
     """invariant: docs/decisions/ontoship-core.md#одно правило качества —
     the DSH panel contract rejects a lost spawn (guarded as one relation, not
     two tokens), a lost live route check, a lost route-stop rule, a lost
-    deduplication, a lost config source, a lost section heading, a lost
-    Qoder gap, a resurrected «DSH и Qoder — вне плана» line and a lost
-    panel-run anchor."""
+    deduplication, a lost config source, a lost section heading, a returned
+    ZCode/Qoder section and a lost panel-run anchor."""
     text = PANEL_FILE.read_text("utf-8")
     assert _panel_errors(text) == []
 
@@ -1555,18 +1554,14 @@ def test_dsh_panel_contract_can_fail():
     assert any("активный профиль" in error
                for error in _panel_errors(no_profile))
 
-    no_heading = text.replace(f"{DSH_PANEL_HEADING}\n\n", "", 1)
+    no_heading = re.sub(re.escape(DSH_PANEL_HEADING) + r"\n\n", "", text,
+                        count=1, flags=re.IGNORECASE)
     assert no_heading != text
     assert any("missing section" in error for error in _panel_errors(no_heading))
 
-    no_qoder = text.replace("Qoder", "другой харнесс")
-    assert no_qoder != text
-    assert any("Qoder" in error for error in _panel_errors(no_qoder))
-
-    resurrected = text.replace("### Qoder — вне плана",
-                               "### DSH и Qoder — вне плана", 1)
-    assert resurrected != text
-    assert any("DSH и Qoder" in error for error in _panel_errors(resurrected))
+    qoder_back = text + "\n### Qoder — вне плана\n\nСтарый харнесс.\n"
+    assert any("Qoder section is back" in error
+               for error in _panel_errors(qoder_back))
 
     rewritten = re.sub(re.escape(test_canon_sync.PANEL_RUN_ANCHORS[0]),
                        "Определение роли задаётся конфигом", text,

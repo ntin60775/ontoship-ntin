@@ -178,14 +178,19 @@ PLANS = REPO / "docs" / "plans"
 GOTOVO_HEADINGS = ("## Критерии готовности", "## Готово")
 LIST_ITEM_RE = re.compile(r"^(?:\d+\.|[-*])\s+(\*{0,2})(Г\d+)?", re.MULTILINE)
 G_ADDRESS_RE = re.compile(r"^Г(\d+)$")
-# 18 секционных адресов на канон/reference: носитель и первое слово секции.
+# 29 секционных адресов на канон/reference: носитель и первое слово секции.
 CANON_CARRIERS = frozenset({
     ("docs/decisions/ontoship-core.md", "три"),
     ("docs/decisions/ontoship-core.md", "вне"),
     ("docs/decisions/ontoship-core.md", "одно"),
     ("docs/reference/review-roles.md", "матрица-поставки"),
+    ("docs/reference/harnesses.md", "корни-скиллов"),
+    ("docs/reference/harnesses.md", "ревью-панель-в-dsh"),
+    ("docs/reference/harnesses.md", "прогон-онто-дока-в-dsh"),
+    ("docs/reference/harnesses.md", "что-это-значит-для-проекта"),
+    ("docs/reference/harnesses.md", "запасные-варианты-и-границы"),
 })
-CANON_SPEC_COUNT = 18
+CANON_SPEC_COUNT = 29
 # Счёт на момент конверсии: потеря маркера краснит, новый поднимает счёт.
 # 223 — замер базы; +2 — переклассификация решением оператора 2026-12-08;
 # −3 — снятие team-тестов вместе с их предметом (делегирование пресетов,
@@ -248,7 +253,7 @@ def _plan_anchor_errors(markers, plan_ids: dict[str, set[str]]) -> list[str]:
 
 
 def _frozen_marker_errors(markers) -> list[str]:
-    """Формы invariant:/target: и 18 канон-адресов целы после конверсии."""
+    """Формы invariant:/target: и 29 канон-адресов целы после конверсии."""
     errors: list[str] = []
     carriers = set()
     counts = {"invariant": 0, "target": 0, "canon": 0}
@@ -335,7 +340,7 @@ def test_invariant_target_canon_markers_unchanged():
     """spec: docs/plans/dry-contract.md#Г3 — формы invariant:/target: целы
     (217 и 26 на срезе: 222 после конверсии минус шесть маркеров матричных
     парити-тестов, снятых delegation-presets 04 вместе с реестром; счёт не
-    убыл) и не переадресованы на пункты; 18 маркеров на канон/reference
+    убыл) и не переадресованы на пункты; 29 маркеров на канон/reference
     остаются секционными. Мутации: пунктовый адрес у
     формы invariant:, `#Г<n>` у канон-маркера, пропавший канон-адрес
     краснят."""
@@ -350,6 +355,6 @@ def test_invariant_target_canon_markers_unchanged():
         [("invariant", "I2 — x")] * INVARIANT_FLOOR))
     canon = [("spec", f"{path}#{word} — x")
              for path, word in sorted(CANON_CARRIERS)]
-    assert any("expected 18" in error for error in _frozen_marker_errors(canon))
+    assert any("expected 29" in error for error in _frozen_marker_errors(canon))
     assert any("unknown carriers" in error for error in _frozen_marker_errors(
         canon * 4 + [("spec", "docs/reference/other.md#x — y")]))

@@ -5,16 +5,16 @@
 #        scripts/install.sh [--dry-run] [--copy] --pack <source> <project>
 #
 # The target layout is <project>/.agents/skills/<name>/SKILL.md — the project-local
-# skill root shared by zcode, DSH and Qoder. The default install links the skill
-# bundles to this repository; --copy makes a detached copy; --check verifies either
-# form, names every missing or drifted skill and validates installed standards
-# packs. Install modes clear legacy harness roots (they shadow the universal
-# install); real directories outside those roots are never touched.
+# DSH skill root. The default install links the skill bundles to this repository;
+# --copy makes a detached copy; --check verifies either form, names every missing
+# or drifted skill and validates installed standards packs. Install modes clear
+# the legacy DSH root `.dsh` (it shadows the universal install); real directories
+# outside that root are never touched.
 # --dry-run prints the planned links or copies and runs the same
 # preflight checks without writing. --pack <source> installs a standards pack into
 # <project>/.agents/packs/<name> after the pack contract validator passes; the
-# pack name comes from the manifest. Install modes clear legacy harness roots
-# (.dsh, .zcode, .qoder): symlinks pointing into this repository are removed,
+# pack name comes from the manifest. Install modes clear the legacy DSH root
+# (.dsh): symlinks pointing into this repository are removed,
 # real bundle copies are archived to ~/.dsh/state/ontoship/legacy-archive and
 # removed; symlinked roots pointing elsewhere are never followed. Retired
 # bundles (chain, migrate) are reported as warnings and never touched. The
@@ -27,7 +27,7 @@
 set -euo pipefail
 
 readonly SKILLS=(kb-search kb-curate init grilling to-tickets ship testing critic onto-doc pack deliver)
-readonly LEGACY_ROOTS=(.dsh .zcode .qoder)
+readonly LEGACY_ROOTS=(.dsh)
 # Bundles the core no longer ships. An old install may still carry one;
 # a retired entry is reported by --check and never touched.
 readonly RETIRED_SKILLS=(chain migrate)
@@ -43,8 +43,8 @@ usage() {
 usage: scripts/install.sh [--dry-run] [--copy | --check] <project>
        scripts/install.sh [--dry-run] [--copy] --pack <source> <project>
 
-Install the OntoShip core into <project>/.agents/skills, the project-local skill root
-shared by zcode, DSH and Qoder.
+Install the OntoShip core into <project>/.agents/skills, the project-local DSH
+skill root.
 
   (default)  symlink the skill bundles to this repository:
              kb-search, kb-curate, init, grilling, to-tickets, ship, testing,
@@ -55,7 +55,7 @@ shared by zcode, DSH and Qoder.
              .* and .agents; cannot be combined with --check
   --copy     copy the skill directories instead (detached install)
   --check    verify the install and validate installed packs; read-only: warn about
-             legacy .dsh/.zcode/.qoder entries (symlinks and real copies),
+             legacy .dsh entries (symlinks and real copies),
              retired bundles (chain, migrate) and a consumer pytest config
              whose norecursedirs drops .* and .agents; exit 1 and name each
              missing or drifted skill and each invalid pack
@@ -68,7 +68,7 @@ shared by zcode, DSH and Qoder.
 
 Idempotent; writes under <project>/.agents (skills and packs) and the version
 stamp <project>/.agents/ontoship.json (schema ontoship-stamp/1, layout unknown,
-version from git describe of this checkout); clears legacy .dsh/.zcode/.qoder
+version from git describe of this checkout); clears legacy .dsh
 entries (symlinks removed, real copies archived to
 ~/.dsh/state/ontoship/legacy-archive and removed); --check and --dry-run write
 no stamp; never runs the init skill.
