@@ -1,6 +1,6 @@
 # Ишью 29 — DSH-only: снять ZCode/Qoder legacy и старые планы с контракта
 
-Статус: open
+Статус: closed
 Метки: documentation, tests
 Источник: решение оператора после гейта проекций orchestrator-role (D1); сессия lead
 Проекция: —
@@ -40,3 +40,11 @@ ZCode-адаптера в текущем дереве уже нет; остал�
 - Закрыть D1 в отчёте гейта проекций orchestrator-role.
 
 Гейт `orchestrator-role` уже пройден; его спека от этой чистки не зависит.
+
+## Результат
+
+Закрыто DSH-only чисткой (коммит `a05830d`). `dsh-adaptation.md` и
+`harness-agnostic.md` — `status: archived` с `Superseded:`; harnesses.md,
+скиллы панели и онто-дока, установщик и тесты сведены к DSH; `.dsh` оставлен;
+legacy `.zcode`/`.qoder` из установки и тестов убран. D1 в записи гейта
+`orchestrator-role` закрыт; вердикт первого прохода №4 сохранён.
