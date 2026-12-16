@@ -20,7 +20,10 @@
 # bundles (chain, migrate) are reported as warnings and never touched. The
 # install is idempotent; it writes under <project>/.agents (skills and
 # packs), the version stamp <project>/.agents/ontoship.json and the legacy
-# archive. The stamp is the same form upgrade apply writes
+# archive. Core install modes remove the legacy project role registry
+# .agents/config.toml (archived to $DSH_HOME/state/ontoship); --check and
+# --dry-run do not write; pack-only installs never touch it. The stamp is
+# the same form upgrade apply writes
 # (upgrade/stamp.schema.json). It links the skills; it does not run the init
 # skill.
 
@@ -55,10 +58,11 @@ skill root.
              .* and .agents; cannot be combined with --check
   --copy     copy the skill directories instead (detached install)
   --check    verify the install and validate installed packs; read-only: warn about
-             legacy .dsh entries (symlinks and real copies),
-             retired bundles (chain, migrate) and a consumer pytest config
-             whose norecursedirs drops .* and .agents; exit 1 and name each
-             missing or drifted skill and each invalid pack
+             legacy .dsh entries (symlinks and real copies), the legacy project
+             role registry .agents/config.toml, retired bundles (chain, migrate)
+             and a consumer pytest config whose norecursedirs drops .* and
+             .agents; exit 1 and name each missing or drifted skill and each
+             invalid pack
   --pack <source>
              install a standards pack into <project>/.agents/packs/<name>; the
              source must pass the pack contract validator, the name comes from
@@ -70,8 +74,9 @@ Idempotent; writes under <project>/.agents (skills and packs) and the version
 stamp <project>/.agents/ontoship.json (schema ontoship-stamp/1, layout unknown,
 version from git describe of this checkout); clears legacy .dsh
 entries (symlinks removed, real copies archived to
-~/.dsh/state/ontoship/legacy-archive and removed); --check and --dry-run write
-no stamp; never runs the init skill.
+~/.dsh/state/ontoship/legacy-archive and removed) and the legacy project
+role registry .agents/config.toml (archived to ~/.dsh/state/ontoship and
+removed); --check and --dry-run write no stamp; never runs the init skill.
 EOF
 }
 
@@ -142,6 +147,7 @@ fi
 project=$(CDPATH= cd -- "$project" && pwd -P)
 readonly dest=$project/.agents/skills
 readonly packs_dest=$project/.agents/packs
+readonly config_dest=$project/.agents/config.toml
 readonly pack_validator=$REPO/skills/pack/validate_pack.py
 
 # The pack channel validates the source before any write: a refused pack
@@ -195,6 +201,43 @@ describe_entry() {
   else
     printf 'missing'
   fi
+}
+
+# The project role registry is the old project-local layout file. Core install
+# clears it after archiving: live layouts exist only in the host file.
+legacy_config_warning() {
+  local home archive
+  [[ -f $config_dest ]] || return 0
+  home=${DSH_HOME:-${HOME:+$HOME/.dsh}}
+  archive=${home:+$home/state/ontoship}
+  if [[ -n $archive ]]; then
+    printf 'warning: legacy project layout %s — the next install removes it (archive: %s)\n' \
+      "${config_dest#"$project"/}" "$archive" >&2
+  else
+    printf 'warning: legacy project layout %s — the next install removes it\n' \
+      "${config_dest#"$project"/}" >&2
+  fi
+}
+
+legacy_config_cleanup() {
+  local home copy_dest stamp
+  [[ -f $config_dest ]] || return 0
+  home=${DSH_HOME:-${HOME:+$HOME/.dsh}}
+  [[ -n $home ]] || die "DSH_HOME is not set and HOME is empty: cannot archive $config_dest"
+  stamp=$(date -u +%Y%m%dT%H%M%SZ) || die "cannot stamp the legacy layout copy"
+  copy_dest=$home/state/ontoship/$(basename -- "$project").config.toml.$stamp.$$.toml
+  if ((dry_run)); then
+    printf 'would remove legacy %s (copy: %s)\n' \
+      "${config_dest#"$project"/}" "$copy_dest"
+    return 0
+  fi
+  mkdir -p -- "$home/state/ontoship" ||
+    die "cannot create the legacy layout archive: $home/state/ontoship"
+  cp -p -- "$config_dest" "$copy_dest" ||
+    die "cannot archive the legacy layout: $config_dest -> $copy_dest"
+  rm -- "$config_dest" || die "cannot remove the legacy layout: $config_dest"
+  printf 'removed legacy %s (copy: %s)\n' \
+    "${config_dest#"$project"/}" "$copy_dest"
 }
 
 # Legacy harness roots that still point into this repository shadow the universal
@@ -472,6 +515,7 @@ pytest_config_warnings() {
 check() {
   local drift=0 pack_drift=0 name path entry reason
   legacy_warnings
+  legacy_config_warning
   retired_warnings
   pytest_config_warnings
   for name in "${SKILLS[@]}"; do
@@ -746,6 +790,7 @@ case $mode in
     else
       preflight_install
       legacy_cleanup
+      legacy_config_cleanup
       if ((dry_run)); then
         if [[ $mode == copy ]]; then
           plan_copies
