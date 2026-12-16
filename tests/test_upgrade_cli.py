@@ -182,6 +182,79 @@ def test_upgrade_cli_rejects_manifest_with_to(binary: Path, workspace) -> None:
     assert "field to not found" in result.stderr, result.stderr
 
 
+def test_plan_and_status_carry_package_selection(binary: Path, workspace) -> None:
+    """spec: docs/plans/plan-format.md#Г5 — `plan --json` и `status --json`
+    читают один отбор по версии потребителя: пройденная запись названа
+    пройденной, новая запись попадает в шаги, коды выхода 0/2/3/4 прежние."""
+    producer, consumer = workspace
+    ledger = "".join([
+        "schema: ontoship-ledger/1\n",
+        "base: v1.0.0\n",
+        "versions:\n",
+        "  - version: v1.0.0\n",
+        "    tag: v1.0.0\n",
+        "    packages: [alpha]\n",
+        "  - version: v1.1.0\n",
+        "    tag: v1.1.0\n",
+        "    packages: [beta]\n",
+    ])
+    (producer / "upgrade" / "ledger.yaml").write_text(ledger, "utf-8")
+    beta = producer / "upgrade" / "packages" / "beta"
+    beta.mkdir()
+    (beta / "manifest.yaml").write_text(
+        MANIFEST.replace("id: alpha", "id: beta").replace(
+            "printf 'alpha\\n'", "printf 'beta\\n'"), "utf-8")
+    (consumer / ".agents").mkdir()
+    (consumer / ".agents" / "ontoship.json").write_text(json.dumps({
+        "schema": "ontoship-stamp/1",
+        "version": "v1.0.0",
+        "channel": "copy",
+        "layout": "unknown",
+        "packages": ["alpha"],
+        "date": "2026-12-15",
+    }), "utf-8")
+    _git(consumer, "add", "-A")
+    _git(consumer, "commit", "-m", "stamp v1.0.0")
+
+    status_result = _run(binary, producer, "status", "--consumer",
+                         str(consumer), "--json")
+    assert status_result.returncode == 0, status_result.stderr
+    packages = {pkg["id"]: pkg for pkg in json.loads(status_result.stdout)["packages"]}
+    assert packages["alpha"]["verdict"] == "skip"
+    assert "пройден" in packages["alpha"]["reason"]
+    assert packages["beta"]["verdict"] == "applicable"
+
+    plan_result = _run(binary, producer, "plan", "--consumer",
+                       str(consumer), "--json")
+    assert plan_result.returncode == 0, plan_result.stderr
+    steps = json.loads(plan_result.stdout)["steps"]
+    assert not any(step["package"] == "alpha" and step["kind"] == "step"
+                   for step in steps)
+    assert any(step["package"] == "alpha" and step["kind"] == "skip"
+               and "пройден" in step["reason"] for step in steps)
+    assert any(step["package"] == "beta" and step["kind"] == "step"
+               for step in steps)
+    # The selection does not change the CLI exit codes: a fresh apply still
+    # stops at the init brief (4), a dirty tree still stops (2), a drifted
+    # installed core still asks (3); status/plan above were 0.
+    applied = _run(binary, producer, "apply", "--consumer", str(consumer))
+    assert applied.returncode == 4, (applied.stdout, applied.stderr)
+    aborted = _run(binary, producer, "apply", "--consumer", str(consumer),
+                   "--abort")
+    assert aborted.returncode == 0, (aborted.stdout, aborted.stderr)
+    (consumer / "dirty.txt").write_text("x", "utf-8")
+    dirty = _run(binary, producer, "apply", "--consumer", str(consumer))
+    assert dirty.returncode == 2, (dirty.stdout, dirty.stderr)
+    (consumer / "dirty.txt").unlink()
+    installed = consumer / ".agents" / "skills" / "demo"
+    installed.mkdir(parents=True, exist_ok=True)
+    (installed / "SKILL.md").write_text("# old demo\n", "utf-8")
+    _git(consumer, "add", "-A")
+    _git(consumer, "commit", "-m", "drifted installed core")
+    ask = _run(binary, producer, "apply", "--consumer", str(consumer))
+    assert ask.returncode == 3, (ask.stdout, ask.stderr)
+
+
 def test_upgrade_cli_exit_codes(binary: Path, workspace) -> None:
     """spec: docs/plans/upgrade-engine.md#Г4 — a dirty consumer tree stops
     with code 2 after apply and leaves the run unstarted."""

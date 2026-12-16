@@ -10,7 +10,9 @@ import (
 	"strings"
 )
 
-// Verdict is the result of a package's applicability predicates.
+// Verdict is the result of a package's applicability predicates and of the
+// version selection: applicable, skip (a false predicate or a passed record)
+// or stop.
 type Verdict struct {
 	ID       string
 	Verdict  string // applicable, skip or stop
@@ -57,17 +59,60 @@ func evaluate(root, consumer string, manifest *Manifest) Verdict {
 	return verdict
 }
 
-// packageVerdicts evaluates the packages of the ledger in record order.
+// packageVerdicts evaluates the packages of the ledger in record order. A
+// record not newer than a comparable consumer version is passed: its packages
+// are skipped with a named reason instead of running their predicates again.
+// No stamp, unknown, a bare sha and a version below base select every record,
+// so the package predicates decide.
 func packageVerdicts(root, consumer string, ledger *Ledger) ([]Verdict, error) {
+	stamp, err := readStamp(consumer)
+	if err != nil {
+		return nil, err
+	}
+	consumerVersion, filter := selectionVersion(ledger, stamp)
 	var verdicts []Verdict
-	for _, name := range ledger.PackagesInOrder() {
-		manifest, err := ValidatePackage(root, name)
-		if err != nil {
-			return nil, err
+	for _, record := range ledger.Versions {
+		recordVersion, versionOK := parseSemver(record.Version)
+		passed := filter && versionOK &&
+			!semverLess(consumerVersion, recordVersion)
+		for _, name := range record.Packages {
+			if passed {
+				verdicts = append(verdicts, Verdict{
+					ID:      name,
+					Verdict: "skip",
+					Reason: fmt.Sprintf(
+						"пакет пройден: запись %s не новее версии потребителя %s",
+						record.Version, stamp.Version),
+				})
+				continue
+			}
+			manifest, err := ValidatePackage(root, name)
+			if err != nil {
+				return nil, err
+			}
+			verdicts = append(verdicts, evaluate(root, consumer, manifest))
 		}
-		verdicts = append(verdicts, evaluate(root, consumer, manifest))
 	}
 	return verdicts, nil
+}
+
+// selectionVersion returns the consumer's SemVer part when records can be
+// filtered by it: a known release or dev description not below base. Other
+// stamp forms return filter=false, so every record is selected.
+func selectionVersion(ledger *Ledger, stamp *Stamp) ([3]int, bool) {
+	var zero [3]int
+	if stamp == nil {
+		return zero, false
+	}
+	parsed := parseStampVersion(stamp.Version)
+	if !parsed.known || !parsed.comparable {
+		return zero, false
+	}
+	base, baseOK := parseSemver(ledger.Base)
+	if !baseOK || semverLess(parsed.semver, base) {
+		return zero, false
+	}
+	return parsed.semver, true
 }
 
 // driftSkills compares the installed core (.agents/skills) with the producer

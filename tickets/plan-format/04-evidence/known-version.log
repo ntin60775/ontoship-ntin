@@ -1,0 +1,73 @@
+=== К4.2: печать v1.0.0 не повторяет пройденный kb-dry-contract ===
+Снимок: производитель /tmp/pf04-known.AdwarU/producer (записи v1.0.0 [kb-dry-contract], v1.1.0 [fresh]); потребитель /tmp/pf04-known.AdwarU/consumer с печатью v1.0.0.
+
+$ /tmp/pf04-upgrade status --consumer /tmp/pf04-known.AdwarU/consumer --json
+{
+  "version": "v1.0.0",
+  "version_known": true,
+  "supply": "канал copy, раскладка unknown",
+  "drift": "1 скилл: demo",
+  "drift_skills": [
+    "demo"
+  ],
+  "target": "v1.1.0",
+  "packages": [
+    {
+      "id": "kb-dry-contract",
+      "verdict": "skip",
+      "reason": "пакет пройден: запись v1.0.0 не новее версии потребителя v1.0.0"
+    },
+    {
+      "id": "fresh",
+      "verdict": "applicable"
+    }
+  ]
+}
+exit=0
+
+$ /tmp/pf04-upgrade plan --consumer /tmp/pf04-known.AdwarU/consumer | grep -v '^supply:'
+цель: v1.1.0
+skip: kb-dry-contract — пакет пройден: запись v1.0.0 не новее версии потребителя v1.0.0
+fresh: run printf 'fresh\n' >> fresh.txt — новый шаг выполнен
+exit=0
+
+$ /tmp/pf04-upgrade apply --consumer /tmp/pf04-known.AdwarU/consumer   # бриф init, код 4
+бриф:
+init: исполни скилл init в вызывающей сессии и продолжи прогон.
+1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin,
+spawn_batch_end и roles_check. Нет хотя бы одного — стоп с названной
+причиной «плагин dsh-ontoship не установлен в профиль <профиль>»; бандл
+плагина лежит в чекауте продюсера: plugins/dsh-ontoship.
+2) Покрытие ролей: вызови roles_check. Пробел покрытия или отказ
+ROLES_GAPS — стоп с названной причиной «непокрытые роли: <роли>,
+профиль <профиль>, раскладка <раскладка>».
+3) init: блок ontoship в AGENTS.md, пять строк .gitignore,
+issues/README.md.
+4) Поле layout печати .agents/ontoship.json — активная раскладка из
+roles_check.
+Затем: upgrade apply --resume --profile <профиль> --roles-check
+<результат roles_check>.
+exit=4
+
+$ /tmp/pf04-upgrade apply --consumer /tmp/pf04-known.AdwarU/consumer --resume   # исполняет только fresh
+готово: v1.1.0
+акт upgrade: реестр потребителей не найден — акт не записан
+exit=0
+
+$ test -e /tmp/pf04-known.AdwarU/consumer/old.txt
+old.txt нет — шаг пройденного пакета не повторён
+$ cat /tmp/pf04-known.AdwarU/consumer/fresh.txt
+fresh
+exit=0
+$ cat /tmp/pf04-known.AdwarU/consumer/.agents/ontoship.json
+{
+  "schema": "ontoship-stamp/1",
+  "version": "v1.1.0",
+  "channel": "copy",
+  "layout": "unknown",
+  "packages": [
+    "fresh"
+  ],
+  "date": "2026-12-16"
+}
+exit=0
