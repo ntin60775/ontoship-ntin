@@ -3,7 +3,7 @@ node_type: index
 title: Планы
 service: _platform
 status: active
-updated: 2026-12-15
+updated: 2026-12-16
 links:
   part_of: [../README.md]
 ---
@@ -46,5 +46,6 @@ links:
 - [to-tickets-agent.md](to-tickets-agent.md)
 - [understanding-check.md](understanding-check.md)
 - [upgrade-engine.md](upgrade-engine.md)
+- [upgrade-package-kinds.md](upgrade-package-kinds.md)
 - [worker-route-high.md](worker-route-high.md)
 - [workflow-skills.md](workflow-skills.md)
