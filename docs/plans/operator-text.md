@@ -2,7 +2,7 @@
 node_type: plan
 title: operator-text — одно правило текста оператору
 service: _platform
-status: draft
+status: active
 unit: open
 updated: 2026-12-16
 tags: [plan, operator, text, readability, skills, unit]
@@ -16,6 +16,8 @@ links:
 ---
 
 # operator-text — одно правило текста оператору
+
+Спека утверждена на план-гейте ask-проходом (вариант «утвердить»).
 
 ## Цель
 
