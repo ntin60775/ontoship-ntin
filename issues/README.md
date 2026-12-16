@@ -36,7 +36,7 @@
 - [16 — Миграция старых юнитов без спеки: cli-utf8, norm-fixes, team-profiles](16-old-unit-spec-migration.md) — open; метки: documentation, migration
 - [17 — Валидатор формата спеки: разделы, канонные имена, запрет дат](17-plan-format-validator.md) — closed; метки: documentation, tests, migration
 - [18 — install.sh `--check` не видит сломанный pytest-конфиг потребителя](18-deploy-pytest-config-warning.md) — closed; метки: deploy, tests
-- [19 — Матрица маршрутов: документация описывает новую политику, код — старую](19-matrix-route-policy-gap.md) — open; метки: bug, documentation, roles
+- [19 — Матрица маршрутов: документация описывает новую политику, код — старую](19-matrix-route-policy-gap.md) — closed; метки: bug, documentation, roles
 - [20 — grilling: факт-чек перед план-гейтом не требует первоисточника](20-grilling-fact-check.md) — closed; метки: documentation, tests
 - [21 — critic: повтор первого прохода без нового подтверждения оператора](21-critic-first-pass-repeat.md) — closed; метки: documentation, tests
 - [22 — Справочники ship и pack не указывают блок «Форма ask-вопроса»](22-ask-form-reference-pointers.md) — closed; метки: —
@@ -50,3 +50,4 @@
 - [30 — Архив: проверка ясности свежим читателем](30-reader-clarity-archive.md) — closed; метки: enhancement, archive
 - [31 — roles-layout: seed перезаписывает живую раскладку матрицей, а матрица знает только fresh и crisis](31-roles-layout-seed-destroys-live-layouts.md) — closed; метки: bug
 - [32 — cross-project: kb-plan-format останавливает обновление — планы МОПЭД не на формате](32-cross-project-kb-plan-format.md) — open; метки: bug, documentation, migration
+- [33 — layouts.example.yaml: снять шаблон раскладки, создание раскладки — панелью](33-layout-template-removal.md) — open; метки: enhancement, roles
