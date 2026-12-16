@@ -1,0 +1,30 @@
+# К2.7 — срез тикета не меняет skills/ship, docs/reference/review-roles.md и skills/critic
+$ git diff --name-only 93c16ac967a574d9f7efa6daee2d0ae7ff53dcf1..HEAD
+skills/README.md
+skills/orchestrator/SKILL.md
+tests/test_skill_orchestrator.py
+tickets/orchestrator-role/02-evidence/diagrams.log
+tickets/orchestrator-role/02-evidence/isolation.log
+tickets/orchestrator-role/02-evidence/loop.log
+tickets/orchestrator-role/02-evidence/panel-report.md
+tickets/orchestrator-role/02-evidence/red-base.log
+tickets/orchestrator-role/02-evidence/roles.log
+tickets/orchestrator-role/02-evidence/suite.log
+tickets/orchestrator-role/02-skill-loop.md
+
+$ git diff --stat 93c16ac967a574d9f7efa6daee2d0ae7ff53dcf1..HEAD
+ skills/README.md                                   |   4 +-
+ skills/orchestrator/SKILL.md                       | 174 +++++++++++++++++--
+ tests/test_skill_orchestrator.py                   | 186 ++++++++++++++++++++-
+ tickets/orchestrator-role/02-evidence/diagrams.log |   5 +
+ .../orchestrator-role/02-evidence/isolation.log    |   5 +
+ tickets/orchestrator-role/02-evidence/loop.log     |   5 +
+ .../orchestrator-role/02-evidence/panel-report.md  |  16 ++
+ tickets/orchestrator-role/02-evidence/red-base.log |  14 ++
+ tickets/orchestrator-role/02-evidence/roles.log    |   5 +
+ tickets/orchestrator-role/02-evidence/suite.log    |  21 +++
+ tickets/orchestrator-role/02-skill-loop.md         |  19 +++
+ 11 files changed, 435 insertions(+), 19 deletions(-)
+
+$ git diff --name-only <база>..HEAD | grep -E "^skills/ship/|^docs/reference/review-roles.md$|^skills/critic/"
+запрещённых путей нет
