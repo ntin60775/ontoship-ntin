@@ -1,0 +1,22 @@
+=== К3.4: verify --release на живом реестре ===
+
+$ (cd upgrade/engine && go build -o /tmp/pf03-upgrade .)
+exit=0
+
+$ /tmp/pf03-upgrade verify --release --consumer .
+verify: ok
+exit=0
+
+=== каждый каталог пакета объявлен ровно в одной записи ===
+
+$ grep -n "packages:" upgrade/ledger.yaml
+8:    packages: [continue-state, roles-layout, kb-dry-contract]
+12:    packages: []
+16:    packages: []
+exit=0
+
+$ for id in $(ls upgrade/packages); do n=$(grep '^    packages: \[' upgrade/ledger.yaml | grep -o -- "$id" | wc -l); printf '%s: %s\n' "$id" "$n"; done
+continue-state: 1
+kb-dry-contract: 1
+roles-layout: 1
+exit=0

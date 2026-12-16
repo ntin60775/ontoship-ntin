@@ -1,0 +1,55 @@
+=== К3.5: документы описывают версию из записи реестра и тега ===
+
+$ grep -n "^updated: 2026-12-16" docs/ops/upgrade.md docs/reference/versioning.md docs/plans/upgrade-engine.md
+docs/ops/upgrade.md:6:updated: 2026-12-16
+docs/reference/versioning.md:6:updated: 2026-12-16
+docs/plans/upgrade-engine.md:7:updated: 2026-12-16
+exit=0
+
+$ grep -n "Единственный носитель версии" docs/reference/versioning.md docs/ops/upgrade.md
+docs/reference/versioning.md:60:Единственный носитель версии — запись реестра версий и её git-тег, а не
+docs/ops/upgrade.md:30:Единственный носитель версии пакета — запись реестра версий и её git-тег,
+exit=0
+
+$ grep -n "запись реестра версий\|git-тег\|принадлежит записи\|в двух записях\|дважды в записи\|один id" docs/reference/versioning.md docs/ops/upgrade.md
+docs/reference/versioning.md:55:реестр версий. Каталог пакета объявлен ровно в одной записи: один id —
+docs/reference/versioning.md:60:Единственный носитель версии — запись реестра версий и её git-тег, а не
+docs/reference/versioning.md:63:Пакет принадлежит записи, где объявлен: один id пакета — одна запись,
+docs/ops/upgrade.md:30:Единственный носитель версии пакета — запись реестра версий и её git-тег,
+docs/ops/upgrade.md:31:а не манифест. Пакет принадлежит записи, где объявлен, и один id пакета
+exit=0
+
+=== в docs/plans/upgrade-engine.md снято устаревшее «контура CI нет» ===
+
+$ grep -n "Контура CI в репозитории нет" docs/plans/upgrade-engine.md
+exit=1
+# совпадений нет
+
+$ grep -n "Контур CI в репозитории есть" docs/plans/upgrade-engine.md
+203:  локально. Контур CI в репозитории есть: `.github/workflows/ci.yml`
+exit=0
+
+$ grep -n "Манифест пакета" -A 2 docs/plans/upgrade-engine.md
+87:- **Г3 — Манифест пакета.** `upgrade/packages/<id>/manifest.yaml`:
+88-  `id`, `applies_when` (предикаты состояния),
+89-  `on_inapplicable`, `steps` (`run` / `check` / `ask` / `agent`); у шага —
+exit=0
+
+=== проверки документов ===
+
+$ python3 -m pytest -q tests/test_versioning.py::test_upgrade_ops_names_version_carrier_and_one_id_rule
+.                                                                        [100%]
+1 passed in 0.01s
+exit=0
+
+$ python3 -m pytest -q tests/test_versioning.py tests/test_canon_sync.py
+........................................................................ [ 56%]
+.......................................................                  [100%]
+127 passed in 0.34s
+exit=0
+
+$ python3 skills/kb-search/gitmark.py lint --strict
+
+scope: 638 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (83 файлов · —)
+exit=0

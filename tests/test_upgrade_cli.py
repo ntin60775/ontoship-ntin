@@ -50,7 +50,6 @@ cp -R "$UPGRADE_PRODUCER/skills/." "$UPGRADE_CONSUMER/.agents/skills/"
 
 MANIFEST = """\
 id: alpha
-to: v1.0.0
 applies_when: []
 on_inapplicable: stop
 steps:
@@ -170,6 +169,17 @@ def test_upgrade_cli_json_contract(binary: Path, workspace) -> None:
                     "--json")
     assert verified.returncode == 0, verified.stderr
     assert json.loads(verified.stdout)["ok"] is True
+
+
+def test_upgrade_cli_rejects_manifest_with_to(binary: Path, workspace) -> None:
+    """spec: docs/plans/plan-format.md#Г4 — поле `to` удалено из схемы
+    манифеста: манифест с `to` отвергается с названной причиной."""
+    producer, _ = workspace
+    manifest = producer / "upgrade" / "packages" / "alpha" / "manifest.yaml"
+    manifest.write_text("to: v1.0.0\n" + manifest.read_text("utf-8"), "utf-8")
+    result = _run(binary, producer, "verify", "--package", "alpha")
+    assert result.returncode == 2, (result.stdout, result.stderr)
+    assert "field to not found" in result.stderr, result.stderr
 
 
 def test_upgrade_cli_exit_codes(binary: Path, workspace) -> None:
