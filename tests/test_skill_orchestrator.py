@@ -1,12 +1,16 @@
-"""Contract for the orchestrator skill (orchestrator-role ticket 01).
+"""Contract for the orchestrator skill (orchestrator-role tickets 01–02).
 
 The bundle must be discoverable as ``<root>/orchestrator/SKILL.md`` and carry
 the entry slice: the application phrase, INIT reading of the unit state, the
 summary, the stops of a non-executable step and the expected role set with
-its gaps. Roles, isolation, loop, report and diagrams are later slices.
+its gaps. It also carries the ticket loop: roles and delegation, worktree
+isolation, one panel run, auto-acceptance, the report and both diagrams.
 
 spec: docs/plans/orchestrator-role.md#Г1 — скилл-бандл и команда в ядре
 spec: docs/plans/orchestrator-role.md#Г2 — INIT, сводка и готовность
+spec: docs/plans/orchestrator-role.md#Г3 — роли, делегирование и изоляция
+spec: docs/plans/orchestrator-role.md#Г4 — петля, предел и отчёт
+spec: docs/plans/orchestrator-role.md#Г5 — схемы как носитель скилла
 """
 from __future__ import annotations
 
@@ -175,3 +179,181 @@ def test_expected_roles_and_hard_stops() -> None:
         assert phrase in stops, phrase
     dropped = text.replace("`worker`", "", 1)
     assert _missing(_section(dropped, "INIT"), ROLE_INIT_PHRASES) != []
+
+MERMAID_RE = re.compile(r"```mermaid\n(.*?)```", re.DOTALL)
+EDGE_RE = re.compile(r"\b([A-Za-z_]\w*)\s*--\s*(.*?)\s*-->\s*([A-Za-z_]\w*)")
+NODE_RE = re.compile(
+    r"\b([A-Za-z_]\w*)\s*(?:\[\"([^\"]+)\"\]|\{\"([^\"]+)\"\}|"
+    r"\[([^\]]+)\]|\{([^}]+)\})")
+
+ROLE_PHRASES = (
+    "получает тикет",
+    "связанные критерии спеки",
+    "«Рамки» и «Ограничения»",
+    "реализацию и тесты",
+    "субагентов не вызывает",
+    "`maxDepth: 1`",
+    "запускает написанные тесты",
+    "отдаёт отчёт",
+    "код и тесты не пишет",
+    "через `spawn_role`",
+    "`spawn_batch_begin`",
+    "`spawn_batch_end`",
+    "`roles_check`",
+    "`dsh-ontoship`",
+    "Роль пака — из манифеста установленного пака",
+    "одна повторная попытка",
+    "`send_message`",
+    "продолжаемая сессия",
+    "`cwd`",
+    "внутри пачки",
+)
+ISOLATION_PHRASES = (
+    "Имя ветки и каталога выводится из юнита и номера тикета",
+    "`enter_worktree`",
+    "`from` = tip целевой ветки",
+    "`WORKTREE_ALREADY_EXISTS`",
+    "`repositoryRoot`",
+    "`baseCommit`",
+    "`.agents/skills`",
+    "ссылки `.agents/skills` от `repositoryRoot`",
+    "Целевая ветка не меняется до автоприёмки",
+    "коммитит код и тесты в ветку worktree",
+    "строка `Статус: влит <дата>`",
+    "`exit_worktree`",
+    "`git worktree remove <path>`",
+    "удаление слитой ветки",
+    "Конфликт мержа",
+    "вопрос оператору",
+)
+LOOP_PHRASES = (
+    "не больше трёх доработок",
+    "счётчик включает эти три причины",
+    "Четвёртой доработки нет",
+    "пересматривает всю работу воркера",
+    "отчитывается оператору",
+    "новый запуск начинает счёт заново",
+    "новый файл состояния не заводится",
+    "Предел действует на запуск, не сквозь перезапуски",
+    "Панель — один прогон на тикет",
+    "контракту `ship`",
+    "после правок по P1/P2 панель не перезапускается",
+    "правки закрываются тестами, проверками, гейтами и автоприёмкой",
+    "признак уже бывшего прогона",
+    "строки `Панель:` файла тикета",
+    "Автоприёмка идёт только на полном зелёном контуре",
+    "критерии закрыты доказательствами",
+    "вывод тестов, проверок и гейтов прочитан",
+    "dev/prod-проверки пройдены",
+    "`00-logic-report.md` и `00-obligations.md` на месте",
+    "остановки спеки пройдены",
+    "P1/P2 панели закрыты",
+    "Непройденная автоприёмка",
+    "вопрос оператору, не возврат воркеру",
+    "в счётчик доработок она не входит",
+    "P3 панели — триаж",
+    "отчёт называет тикет",
+    "что сделано",
+    "чем доказано (тесты, проверки, гейты, панель)",
+    "число доработок",
+    "число запусков ролей",
+    "что дальше",
+    "весь юнит",
+    "мерж и push каждого принятого тикета",
+    "По умолчанию один тикет",
+    "Проверки dev и prod ведёт оркестратор",
+    "механик гоняет тесты",
+    "денежного порога нет",
+    "счётчик токенов агенту недоступен",
+    "Красный прогон, красный гейт и P1/P2 панели",
+)
+
+
+def _diagram_labels(diagram: str) -> dict[str, str]:
+    labels: dict[str, str] = {}
+    for match in NODE_RE.finditer(diagram):
+        label = next(group for group in match.groups()[1:]
+                     if group is not None)
+        labels[match.group(1)] = label
+    return labels
+
+
+def _acceptance_edge_to_worker(diagram: str) -> bool:
+    labels = _diagram_labels(diagram)
+    for match in EDGE_RE.finditer(diagram):
+        source, edge, target = match.groups()
+        if ("Полная приёмка" in labels.get(source, "")
+                and "воркер" in labels.get(target, "").lower()
+                and "нет" in edge):
+            return True
+    return False
+
+
+def test_roles_and_delegation_contract() -> None:
+    """spec: docs/plans/orchestrator-role.md#Г3 — К2.1: роли, вход воркера и
+    механика, пачка spawn_role, роли паков и одна повторная попытка."""
+    text = SKILL.read_text("utf-8")
+    roles = _section(text, "Роли")
+    assert _missing(roles, ROLE_PHRASES) == []
+    assert _missing(text, ("роли паков", "без подмены", "раскладку и пробелы",
+                           "вопрос оператору")) == []
+    assert _missing(text, ROLE_GLOBAL_PHRASES) == []
+    dropped = text.replace("`maxDepth: 1`", "", 1)
+    assert _missing(_section(dropped, "Роли"), ROLE_PHRASES) != []
+
+
+def test_worktree_isolation_and_merge_contract() -> None:
+    """spec: docs/plans/orchestrator-role.md#Г3 — К2.2: изолированный
+    worktree, восстановление скиллов, cwd, коммиты в ветку, мерж и снос."""
+    text = SKILL.read_text("utf-8")
+    isolation = _section(text, "Изоляция worktree")
+    assert _missing(isolation, ISOLATION_PHRASES) == []
+    assert _missing(text, ("worktree рабочим каталогом", "`cwd`")) == []
+    mutated = text.replace("`WORKTREE_ALREADY_EXISTS`",
+                           "`WORKTREE_EXISTS`", 1)
+    assert _missing(_section(mutated, "Изоляция worktree"),
+                    ISOLATION_PHRASES) != []
+
+
+def test_loop_limit_panel_autoacceptance_and_report() -> None:
+    """spec: docs/plans/orchestrator-role.md#Г4 — К2.3: предел доработок,
+    один прогон панели, автоприёмка, отчёт и команда «весь юнит»."""
+    text = SKILL.read_text("utf-8")
+    assert _missing(text, LOOP_PHRASES) == []
+    mutated = text.replace("не больше трёх доработок",
+                           "не больше четырёх доработок", 1)
+    assert _missing(mutated, ("не больше трёх доработок",)) != []
+
+
+def test_two_diagrams_and_no_acceptance_edge() -> None:
+    """spec: docs/plans/orchestrator-role.md#Г5 — К2.4: две блок-схемы в
+    спеке и скилле, отсутствие ребра неполная приёмка → воркер."""
+    text = SKILL.read_text("utf-8")
+    spec = (REPO / "docs/plans/orchestrator-role.md").read_text("utf-8")
+    skill_diagrams = MERMAID_RE.findall(text)
+    spec_diagrams = MERMAID_RE.findall(spec)
+    assert len(skill_diagrams) >= 2
+    assert len(spec_diagrams) >= 2
+    main = skill_diagrams[0]
+    for node in ("Воркер: фича + тесты", "Механик: прогон, отчёт",
+                 "Панель уже была?", "Автоприёмка: зелёный контур?",
+                 "Мерж тикета, снос worktree", "Вопрос оператору, стоп"):
+        assert node in main, node
+    assert text.index("```mermaid") < text.index("## INIT")
+    assert "```mermaid" not in text.split("## Схема", 1)[0]
+    isolation = _section(text, "Изоляция worktree")
+    match = MERMAID_RE.search(isolation)
+    assert match, "no isolation diagram in the worktree section"
+    diagram = match.group(1)
+    for node in ("enter_worktree", "merge commit", "exit_worktree",
+                 "Следующий тикет"):
+        assert node in diagram, node
+    assert not _acceptance_edge_to_worker(diagram)
+    probe = diagram.replace("Вопрос оператору, стоп", "Воркер: работа", 1)
+    assert _acceptance_edge_to_worker(probe)
+    spec_main, spec_isolation = spec_diagrams[0], spec_diagrams[1]
+    for node in ("Воркер: фича + тесты", "Автоприёмка: зелёный контур?"):
+        assert node in spec_main, node
+    for node in ("enter_worktree", "merge commit", "exit_worktree"):
+        assert node in spec_isolation, node
+    assert not _acceptance_edge_to_worker(spec_isolation)
