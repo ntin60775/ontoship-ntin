@@ -172,17 +172,26 @@ func ValidateLedger(ledger *Ledger, root string) []string {
 }
 
 // ReleaseProblems are the release-gate rules on top of the structural ones
-// (the caller adds ValidateLedger): a hole (a tag not below base without a
-// record) and an orphan package (a package directory no record declares).
+// (the caller adds ValidateLedger): a recorded version has a git tag, a hole
+// (a tag not below base without a record) and an orphan package (a package
+// directory no record declares).
 func ReleaseProblems(ledger *Ledger, root string, tags []string) []string {
 	var problems []string
 	declared := map[string]bool{}
 	recorded := map[string]bool{}
+	tagged := map[string]bool{}
+	for _, tag := range tags {
+		tagged[tag] = true
+	}
 	for _, record := range ledger.Versions {
 		for _, name := range record.Packages {
 			declared[name] = true
 		}
 		recorded[record.Tag] = true
+		if strings.TrimSpace(record.Tag) != "" && !tagged[record.Tag] {
+			problems = append(problems, fmt.Sprintf(
+				"запись %s: тега %s нет в git", record.Version, record.Tag))
+		}
 	}
 	available := map[string]bool{}
 	entries, err := os.ReadDir(filepath.Join(root, "upgrade", "packages"))

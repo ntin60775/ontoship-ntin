@@ -42,7 +42,8 @@ def test_versioning_names_semver_meaning_and_unit() -> None:
         "Юнит приносит запись в реестр версий",
         "Тег ставит `release`",
         "`upgrade verify --release`",
-        "запись версии есть в реестре версий, пакеты записи валидны",
+        "запись версии есть в реестре версий, у каждой записи есть тег в git, "
+        "пакеты записи валидны",
     )
     for anchor in anchors:
         assert anchor in flat, f"регламент не называет: {anchor!r}"
