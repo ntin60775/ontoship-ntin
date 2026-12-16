@@ -2,7 +2,7 @@
 node_type: plan
 title: upgrade-package-kinds — виды пакетов обновления и решение юнита
 service: _platform
-status: draft
+status: active
 unit: open
 updated: 2026-12-16
 upgrade: record
