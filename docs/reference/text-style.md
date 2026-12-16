@@ -3,7 +3,7 @@ node_type: reference
 title: Канон текстов — скиллы, правила, справочники, сообщения гейтов
 service: _platform
 status: active
-updated: 2026-12-15
+updated: 2026-12-16
 tags: [text-style, canon, skills, gates, typography]
 links:
   part_of: [README.md]
@@ -129,6 +129,11 @@ ontoship, канона и справочников (`docs/decisions/`, `docs/ref
 > - Принять (рекомендую)
 > - Править
 > - Убрать
+
+## Жанр сообщения оператору
+
+Жанр — блок «Форма сообщения оператору» в
+[`skills/ship/references/message-form.md`](../../skills/ship/references/message-form.md).
 
 ## Процесс
 
