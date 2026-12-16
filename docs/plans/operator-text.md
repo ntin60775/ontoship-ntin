@@ -5,6 +5,7 @@ service: _platform
 status: active
 unit: open
 updated: 2026-12-16
+upgrade: record
 tags: [plan, operator, text, readability, skills, unit]
 links:
   part_of: [README.md]
