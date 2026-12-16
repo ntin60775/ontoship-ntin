@@ -3,7 +3,7 @@ node_type: plan
 title: operator-text — одно правило текста оператору
 service: _platform
 status: active
-unit: open
+unit: done
 updated: 2026-12-16
 upgrade: package
 tags: [plan, operator, text, readability, skills, unit]
