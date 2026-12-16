@@ -9,7 +9,7 @@ import (
 
 // spec: docs/plans/upgrade-engine.md#Г4 — verify сверяет печать, реестр и
 // дерево, проверяет evidence-пути, а verify --release красный на записи без
-// пакетов и на теге без записи.
+// пакетов, на теге без записи и на записи без тега.
 
 // tagProducer commits the producer tree and puts the named tags on it.
 func tagProducer(t *testing.T, root string, tags ...string) {
@@ -66,6 +66,23 @@ func TestVerifyReleaseRedOnRecordWithoutPackages(t *testing.T) {
 	}
 	if !strings.Contains(stderr, "reason обязателен при пустом packages") {
 		t.Fatalf("stderr = %q", stderr)
+	}
+}
+
+func TestVerifyReleaseRedOnRecordWithoutTag(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+	})
+	consumer := buildConsumer(t)
+
+	code, _, stderr := runEngine(t, producer,
+		"verify", "--release", "--consumer", consumer)
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d", code, exitStop)
+	}
+	if !strings.Contains(stderr, "запись v1.0.0: тега v1.0.0 нет в git") {
+		t.Fatalf("stderr = %q, want the named missing tag", stderr)
 	}
 }
 

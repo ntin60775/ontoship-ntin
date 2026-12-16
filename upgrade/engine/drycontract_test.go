@@ -1,7 +1,7 @@
 // Package-level probe for the third transition package (upgrade-engine Т08):
 // the closed specs of the snapshot are brought to the dry-contract genre, the
 // traffic addresses become plan items, the chronicle leaves the text, and the
-// whole three-package chain reaches v1.0.0.
+// whole three-package chain reaches the ledger target.
 package main
 
 import (
@@ -13,11 +13,13 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"gopkg.in/yaml.v3"
 )
 
 // spec: docs/plans/upgrade-engine.md#Г7 — пакет kb-dry-contract: жанр
 // спеки, адреса #Г<n>, вычистка хроники, skip; цепочка трёх пакетов на
-// снимке upgrade/probe до v1.0.0.
+// снимке upgrade/probe до цели реестра.
 // spec: docs/plans/upgrade-engine.md#Г7 — число брифов цепочки: один init
 // плюс по одному на пакет с agent-шагом; журнал и повтор — no-op.
 
@@ -269,8 +271,32 @@ func TestKbDryContractStopsWhenTheBriefWasNotExecuted(t *testing.T) {
 	}
 }
 
+// ledgerTarget reads the last ledger record without the code under test:
+// the target is data, and a version literal in the test goes stale with every
+// new record.
+func ledgerTarget(t *testing.T, root string) string {
+	t.Helper()
+	path := filepath.Join(root, "upgrade", "ledger.yaml")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("реестр: %v", err)
+	}
+	var ledger struct {
+		Versions []struct {
+			Version string `yaml:"version"`
+		} `yaml:"versions"`
+	}
+	if err := yaml.Unmarshal(data, &ledger); err != nil {
+		t.Fatalf("реестр: %v", err)
+	}
+	if len(ledger.Versions) == 0 {
+		t.Fatalf("реестр без записей: %s", path)
+	}
+	return ledger.Versions[len(ledger.Versions)-1].Version
+}
+
 // spec: docs/plans/upgrade-engine.md#Г7 — цепочка трёх пакетов на снимке до
-// v1.0.0: три брифа (init и по одному на пакет с agent-шагом), status и
+// цели реестра: три брифа (init и по одному на пакет с agent-шагом), status и
 // verify зелёные, план на целевом состоянии — skip, повтор — no-op.
 func TestProbeChainReachesTheTargetAndRepeatsAsNoop(t *testing.T) {
 	producer := repoRoot(t)
@@ -322,8 +348,9 @@ func TestProbeChainReachesTheTargetAndRepeatsAsNoop(t *testing.T) {
 	if err := json.Unmarshal([]byte(statusOut), &status); err != nil {
 		t.Fatalf("status --json: %v: %q", err, statusOut)
 	}
-	if status.Version != "v1.0.0" || !status.VersionKnown || status.Target != "v1.0.0" {
-		t.Fatalf("status = %#v, want the target version", status)
+	wanted := ledgerTarget(t, producer)
+	if status.Version != wanted || !status.VersionKnown || status.Target != wanted {
+		t.Fatalf("status = %#v, want target %s", status, wanted)
 	}
 	if status.Unfinished != "" || status.Drift != "нет" {
 		t.Fatalf("status = %#v, want a finished run and no drift", status)
