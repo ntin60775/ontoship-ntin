@@ -24,6 +24,8 @@ bin_path() {
 
 build() {
   local consumer=$1 dir
+  [[ -n ${UPGRADE_PRODUCER:-} ]] ||
+    die "не задан UPGRADE_PRODUCER: запуск пакета идёт через движок"
   command -v go >/dev/null 2>&1 || die "Go не найден в PATH: бинарь planformat не собрать"
   [[ -f $UPGRADE_PRODUCER/tools/planformat/go.mod ]] ||
     die "нет модуля tools/planformat в чекауте продюсера: $UPGRADE_PRODUCER"

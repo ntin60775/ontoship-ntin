@@ -1,7 +1,8 @@
-// Package-level probe for the third transition package (upgrade-engine Т08):
+// Package-level probe for the transition packages (upgrade-engine Т08):
 // the closed specs of the snapshot are brought to the dry-contract genre, the
-// traffic addresses become plan items, the chronicle leaves the text, and the
-// whole three-package chain reaches the ledger target.
+// traffic addresses become plan items, the chronicle leaves the text, the
+// format is migrated and checked, and the whole four-package chain reaches
+// the ledger target.
 package main
 
 import (
@@ -18,7 +19,7 @@ import (
 )
 
 // spec: docs/plans/upgrade-engine.md#Г7 — пакет kb-dry-contract: жанр
-// спеки, адреса #Г<n>, вычистка хроники, skip; цепочка трёх пакетов на
+// спеки, адреса #Г<n>, вычистка хроники, skip; цепочка четырёх пакетов на
 // снимке upgrade/probe до цели реестра.
 // spec: docs/plans/upgrade-engine.md#Г7 — число брифов цепочки: один init
 // плюс по одному на пакет с agent-шагом; журнал и повтор — no-op.

@@ -152,6 +152,8 @@ updated: 2026-12-01
 | 1 | проба |
 """
 
+DATED_OLD = DATED.replace("## Критерии готовности", "## Готово")
+
 
 def _write_consumer(root: Path, files: dict[str, str]) -> None:
     plans = root / "docs" / "plans"
@@ -261,3 +263,56 @@ def test_iso_date_stops_check_and_leaves_the_file_unchanged(
     assert "ISO-дата в теле: 2026-12-15" in check.stdout, check.stdout
     assert "dated.md" in check.stdout
     assert (consumer / "docs" / "plans" / "dated.md").read_bytes() == dated_before
+
+
+def test_migrate_preserves_iso_date_when_it_renames(tmp_path: Path) -> None:
+    """spec: docs/plans/plan-format.md#Г6 — механическая миграция старого
+    жанра переименовывает раздел, но не трогает ISO-дату: check её назовёт."""
+    consumer = tmp_path / "consumer"
+    _write_consumer(consumer, {"dated-old.md": DATED_OLD})
+    assert _run("build", consumer).returncode == 0
+    migrated = _run("migrate", consumer)
+    assert migrated.returncode == 0, migrated.stderr
+    assert "изменено 1, оставлено ручных 1" in migrated.stdout, migrated.stdout
+    assert "ISO-дата в теле" in migrated.stdout, migrated.stdout
+    text = (consumer / "docs" / "plans" / "dated-old.md").read_text("utf-8")
+    assert "## Критерии готовности" in text
+    assert "2026-12-15" in text
+    check = _run("check", consumer)
+    assert check.returncode == 1, check.stdout + check.stderr
+    assert "ISO-дата в теле: 2026-12-15" in check.stdout, check.stdout
+
+
+def test_build_without_go_fails_with_named_reason(tmp_path: Path) -> None:
+    """spec: docs/plans/plan-format.md#Г6 — без Go шаг build отказывает
+    названной причиной, а не skip и не сырым unbound variable."""
+    consumer = tmp_path / "consumer"
+    _write_consumer(consumer, {"zeta.md": OLD_CLOSED})
+    empty = tmp_path / "empty-path"
+    empty.mkdir()
+    bash = shutil.which("bash")
+    assert bash is not None
+    env = dict(os.environ, UPGRADE_PRODUCER=str(REPO), PATH=str(empty))
+    result = subprocess.run(
+        [bash, str(SCRIPT), "build", str(consumer)],
+        capture_output=True, text=True, encoding="utf-8", env=env)
+    assert result.returncode != 0, result.stdout + result.stderr
+    assert "Go не найден в PATH" in result.stderr, result.stderr
+    assert "unbound variable" not in result.stderr, result.stderr
+
+
+def test_build_without_producer_fails_with_named_reason(tmp_path: Path) -> None:
+    """spec: docs/plans/plan-format.md#Г6 — шаг build не падает сырым
+    unbound variable без UPGRADE_PRODUCER."""
+    consumer = tmp_path / "consumer"
+    _write_consumer(consumer, {"zeta.md": OLD_CLOSED})
+    bash = shutil.which("bash")
+    assert bash is not None
+    env = dict(os.environ)
+    env.pop("UPGRADE_PRODUCER", None)
+    result = subprocess.run(
+        [bash, str(SCRIPT), "build", str(consumer)],
+        capture_output=True, text=True, encoding="utf-8", env=env)
+    assert result.returncode != 0, result.stdout + result.stderr
+    assert "не задан UPGRADE_PRODUCER" in result.stderr, result.stderr
+    assert "unbound variable" not in result.stderr, result.stderr
