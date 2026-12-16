@@ -3,6 +3,7 @@
 **Спека:** [docs/plans/plan-format.md](../../docs/plans/plan-format.md)
 
 Блокеры: 03.
+Статус: влит 2026-12-16.
 
 Причина ребра: отбор читает принадлежность пакета записи реестра; пока
 каталог пакета может быть объявлен в двух записях, версия пакета
@@ -53,3 +54,16 @@
 | К4.3 | Г5 | `tickets/plan-format/04-evidence/unknown-branch.log` | `probe tickets/plan-format/04-evidence/unknown-branch.log` | `unknown`, sha и отсутствие печати дают все пакеты; версия ниже `base` — все пакеты; запись с `packages: []` шагов не даёт |
 | К4.4 | Г5 | `tickets/plan-format/04-evidence/old-package-stop.log` | `probe tickets/plan-format/04-evidence/old-package-stop.log` | старый `kb-dry-contract` на засеянном корпусе нового формата останавливает прогон названной причиной, тихого skip нет; `--abort` возвращает к BASE0 |
 | К4.5 | Г5 | `tickets/plan-format/04-evidence/cli.log` | `pytest tests/test_upgrade_cli.py::test_plan_and_status_carry_package_selection` | `plan --json` и `status --json` несут тот же отбор; коды выхода 0/2/3/4 не изменились |
+
+## Разбор расхождений
+
+По правилу `docs/reference/testing.md`, «Артефакт доказательства»:
+
+не было
+
+## Панель
+
+Панель: reviewer-spec → cash-plan-high, high; reviewer-tests → cash-plan-high, high; reviewer-code → cash-plan-high, high; reviewer-kb → пропуск: пустая область.
+
+Находки панели: P2 — в тикете не было лога красной базы, добавлен `04-evidence/red-base.log`; P3 — в логе известной версии не было `plan --json`, лог дополнен. P1 нет, других P2/P3 нет.
+
