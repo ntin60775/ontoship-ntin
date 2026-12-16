@@ -1,0 +1,72 @@
+# К3.4 — ишью 28 и 22 закрыты, строки индекса closed (Г6)
+
+$ grep -n "^Статус:" issues/28-operator-text-one-rule.md issues/22-ask-form-reference-pointers.md
+issues/28-operator-text-one-rule.md:3:Статус: closed
+issues/22-ask-form-reference-pointers.md:3:Статус: closed
+
+$ grep -n "Закрыто" issues/28-operator-text-one-rule.md issues/22-ask-form-reference-pointers.md
+issues/28-operator-text-one-rule.md:8:Закрыто: правило текста оператору живёт в управляемом блоке `AGENTS.md`,
+issues/22-ask-form-reference-pointers.md:8:Закрыто: старого блока «Форма ask-вопроса» больше нет — носители сняты
+
+$ grep -n "28 —\|22 —" issues/README.md
+42:- [22 — Справочники ship и pack не указывают блок «Форма ask-вопроса»](22-ask-form-reference-pointers.md) — closed; метки: —
+48:- [28 — Текст оператору: одно правило в корне проекта и проверка на реальном сбое](28-operator-text-one-rule.md) — closed; метки: enhancement, documentation
+
+$ git diff dcffd5f..HEAD -- issues
+diff --git a/issues/22-ask-form-reference-pointers.md b/issues/22-ask-form-reference-pointers.md
+index 877a531..beb0d7e 100644
+--- a/issues/22-ask-form-reference-pointers.md
++++ b/issues/22-ask-form-reference-pointers.md
+@@ -1,10 +1,13 @@
+ # Ишью 22 — Справочники ship и pack не указывают блок «Форма ask-вопроса»
+ 
+-Статус: open
++Статус: closed
+ Метки: —
+ Источник: ревью-панель тикета 01 юнита ask-question-readability
+ Проекция: —
+ 
++Закрыто: старого блока «Форма ask-вопроса» больше нет — носители сняты
++юнитом operator-text, правило одно в `AGENTS.md`.
++
+ В `skills/ship/references/review-panel.md` и
+ `skills/pack/references/pack-contract.md` есть места, где справочник
+ отправляет вопрос оператору, но указателя на блок «Форма ask-вопроса» нет.
+diff --git a/issues/28-operator-text-one-rule.md b/issues/28-operator-text-one-rule.md
+index 5d53c19..2d77c04 100644
+--- a/issues/28-operator-text-one-rule.md
++++ b/issues/28-operator-text-one-rule.md
+@@ -1,10 +1,13 @@
+ # Ишью 28 — Текст оператору: одно правило в корне проекта и проверка на реальном сбое
+ 
+-Статус: open
++Статус: closed
+ Метки: enhancement, documentation
+ Источник: сессия 370bd610-4331-4303-b77b-a85ad157aefe (на скриншоте — статус с внутренними кодами), разбор ишью 8 и 23
+ Проекция: —
+ 
++Закрыто: правило текста оператору живёт в управляемом блоке `AGENTS.md`,
++старые носители сняты, живая проба прошла; выпуск v3.0.0.
++
+ ## Проблема
+ 
+ Внутренние коды и сырые отчёты проверяющих снова дошли до оператора. Это
+diff --git a/issues/README.md b/issues/README.md
+index 13d6ffd..f99c555 100644
+--- a/issues/README.md
++++ b/issues/README.md
+@@ -39,12 +39,12 @@
+ - [19 — Матрица маршрутов: документация описывает новую политику, код — старую](19-matrix-route-policy-gap.md) — open; метки: bug, documentation, roles
+ - [20 — grilling: факт-чек перед план-гейтом не требует первоисточника](20-grilling-fact-check.md) — closed; метки: documentation, tests
+ - [21 — critic: повтор первого прохода без нового подтверждения оператора](21-critic-first-pass-repeat.md) — closed; метки: documentation, tests
+-- [22 — Справочники ship и pack не указывают блок «Форма ask-вопроса»](22-ask-form-reference-pointers.md) — open; метки: —
++- [22 — Справочники ship и pack не указывают блок «Форма ask-вопроса»](22-ask-form-reference-pointers.md) — closed; метки: —
+ - [23 — Сообщения оператору читаются с первого взгляда](23-operator-message-readability.md) — closed; метки: enhancement
+ - [24 — Таймаут субагента: механический предел времени жизни](24-subagent-lifetime-timeout.md) — open; метки: enhancement, roles
+ - [25 — upgrade-engine: тест цепочки ждёт v1.0.0 при цели v1.2.0](25-upgrade-engine-stale-target-test.md) — closed; метки: bug, tests
+ - [26 — `verify --release` не краснеет от записи реестра без git-тега](26-release-gate-record-without-tag.md) — closed; метки: bug, tests
+ - [27 — Корпус: четыре старых контракта противоречат канону — приёмка, chain, критик, маршрут роли](27-corpus-stale-contracts.md) — closed; метки: documentation, critic
+-- [28 — Текст оператору: одно правило в корне проекта и проверка на реальном сбое](28-operator-text-one-rule.md) — open; метки: enhancement, documentation
++- [28 — Текст оператору: одно правило в корне проекта и проверка на реальном сбое](28-operator-text-one-rule.md) — closed; метки: enhancement, documentation
+ - [29 — DSH-only: снять ZCode/Qoder legacy и старые планы с контракта](29-dsh-only.md) — closed; метки: documentation, tests
+ - [30 — Архив: проверка ясности свежим читателем](30-reader-clarity-archive.md) — closed; метки: enhancement, archive

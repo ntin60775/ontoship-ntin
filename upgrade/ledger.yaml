@@ -27,3 +27,7 @@ versions:
     tag: v2.2.0
     packages: []
     reason: "новый поставляемый скилл orchestrator — оркестратор юнита и ведение тикета ролями активной раскладки; перехода потребителей нет"
+  - version: v3.0.0
+    tag: v3.0.0
+    packages: [operator-text-rule]
+    reason: "MAJOR: снят отдельный файл формы message-form.md и старые блоки форм в скиллах; полный текст правила текста оператору — в управляемом блоке AGENTS.md; потребителям нужен переход operator-text-rule"

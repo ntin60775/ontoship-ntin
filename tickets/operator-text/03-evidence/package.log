@@ -1,0 +1,60 @@
+# К3.2 — пакет перехода operator-text-rule: манифест, шаг и применение (Г5)
+
+$ cat upgrade/packages/operator-text-rule/manifest.yaml
+id: operator-text-rule
+kind: migrate
+# Переход MAJOR v3.0.0: старый файл формы снят, полный текст правила текста
+# оператору переехал в управляемый блок AGENTS.md. Одна запись — один
+# переход; отбор `migrate` делает движок по версии потребителя.
+applies_when: []
+on_inapplicable: stop
+steps:
+  - type: run
+    run: bash "$UPGRADE_PRODUCER/upgrade/packages/operator-text-rule/apply.sh" migrate "$UPGRADE_CONSUMER"
+    expect: "управляемый блок AGENTS.md обновлён под правило текста оператору; старый файл message-form.md у потребителя удалён"
+    evidence: upgrade/packages/operator-text-rule/apply.sh
+  - type: check
+    check: bash "$UPGRADE_PRODUCER/upgrade/packages/operator-text-rule/apply.sh" check "$UPGRADE_CONSUMER"
+    expect: "управляемый блок AGENTS.md равен шаблону init; message-form.md у потребителя отсутствует"
+    evidence: upgrade/packages/operator-text-rule/apply.sh
+
+$ /tmp/optext-upgrade verify --package operator-text-rule --consumer .
+verify: ok
+exit=0
+
+$ consumer: /tmp/optext-t03-consumer.bmlf2X (AGENTS.md со старым блоком, .agents/skills/ship/references/message-form.md)
+$ grep -c "^## Правило текста оператору$" AGENTS.md
+0
+$ if test -e .agents/skills/ship/references/message-form.md; then echo "файл формы: есть"; else echo "файл формы: нет"; fi
+файл формы: есть
+
+$ /tmp/optext-upgrade plan --consumer <consumer> | grep "^operator-text-rule:"
+operator-text-rule: run bash "$UPGRADE_PRODUCER/upgrade/packages/operator-text-rule/apply.sh" migrate "$UPGRADE_CONSUMER" — управляемый блок AGENTS.md обновлён под правило текста оператору; старый файл message-form.md у потребителя удалён
+operator-text-rule: check bash "$UPGRADE_PRODUCER/upgrade/packages/operator-text-rule/apply.sh" check "$UPGRADE_CONSUMER" — управляемый блок AGENTS.md равен шаблону init; message-form.md у потребителя отсутствует
+
+$ UPGRADE_PRODUCER=<worktree> UPGRADE_CONSUMER=<consumer> bash upgrade/packages/operator-text-rule/apply.sh migrate <consumer>
+AGENTS.md: управляемый блок обновлён
+message-form.md: удалён
+exit=0
+
+$ UPGRADE_PRODUCER=<worktree> bash upgrade/packages/operator-text-rule/apply.sh check <consumer>
+operator-text-rule: ok — блок AGENTS.md равен шаблону init, message-form.md отсутствует
+exit=0
+
+$ grep -c "^## Правило текста оператору$" AGENTS.md
+1
+$ if test -e .agents/skills/ship/references/message-form.md; then echo "файл формы: есть"; else echo "файл формы: нет"; fi
+файл формы: нет
+$ git -C <consumer> diff --name-status HEAD
+D	.agents/skills/ship/references/message-form.md
+M	AGENTS.md
+$ git -C <consumer> diff --stat HEAD
+ .agents/skills/ship/references/message-form.md |  1 -
+ AGENTS.md                                      | 12 ++++++++++++
+ 2 files changed, 12 insertions(+), 1 deletion(-)
+
+# повтор шага migrate — no-op
+$ UPGRADE_PRODUCER=<worktree> UPGRADE_CONSUMER=<consumer> bash upgrade/packages/operator-text-rule/apply.sh migrate <consumer>
+AGENTS.md: блок уже равен шаблону
+message-form.md: отсутствует
+exit=0

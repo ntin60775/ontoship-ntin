@@ -1,0 +1,27 @@
+# К3.1 — запись MAJOR v3.0.0 с пакетом operator-text-rule (Г5)
+
+$ grep -n "^upgrade:" docs/plans/operator-text.md
+8:upgrade: package
+
+$ grep -n -A4 "version: v3.0.0" upgrade/ledger.yaml
+30:  - version: v3.0.0
+31-    tag: v3.0.0
+32-    packages: [operator-text-rule]
+33-    reason: "MAJOR: снят отдельный файл формы message-form.md и старые блоки форм в скиллах; полный текст правила текста оператору — в управляемом блоке AGENTS.md; потребителям нужен переход operator-text-rule"
+
+$ git diff dcffd5f..HEAD -- upgrade/ledger.yaml
+diff --git a/upgrade/ledger.yaml b/upgrade/ledger.yaml
+index 2d1b05f..c7246b1 100644
+--- a/upgrade/ledger.yaml
++++ b/upgrade/ledger.yaml
+@@ -27,3 +27,7 @@ versions:
+     tag: v2.2.0
+     packages: []
+     reason: "новый поставляемый скилл orchestrator — оркестратор юнита и ведение тикета ролями активной раскладки; перехода потребителей нет"
++  - version: v3.0.0
++    tag: v3.0.0
++    packages: [operator-text-rule]
++    reason: "MAJOR: снят отдельный файл формы message-form.md и старые блоки форм в скиллах; полный текст правила текста оператору — в управляемом блоке AGENTS.md; потребителям нужен переход operator-text-rule"
+
+$ grep -n "kind:" upgrade/packages/operator-text-rule/manifest.yaml
+2:kind: migrate

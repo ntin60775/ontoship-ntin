@@ -1,9 +1,12 @@
 # Ишью 22 — Справочники ship и pack не указывают блок «Форма ask-вопроса»
 
-Статус: open
+Статус: closed
 Метки: —
 Источник: ревью-панель тикета 01 юнита ask-question-readability
 Проекция: —
+
+Закрыто: старого блока «Форма ask-вопроса» больше нет — носители сняты
+юнитом operator-text, правило одно в `AGENTS.md`.
 
 В `skills/ship/references/review-panel.md` и
 `skills/pack/references/pack-contract.md` есть места, где справочник
