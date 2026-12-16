@@ -16,6 +16,8 @@
   базовый коммит `68e5289`.
 - `not-ready`: ядро установлено, спеки и тикетов юнита нет.
 
+Запись сессии готового юнита — `transcripts/ready.md`.
+
 ## Хост и раскладка
 
 - Изолированный DSH-хост: `DSH_HOME=/tmp/orch03/dsh-home` (копия профиля
@@ -28,8 +30,13 @@
 - Модель корневой сессии — `deepseek-account/deepseek-flash`, high;
   preset `standard`.
 
+Сохранённые артефакты хоста: `host-profile.json` — `package.json` профиля
+`web` (в `dsh.profile.bundles` есть `dsh-ontoship`), `host-layouts.yaml` —
+активная раскладка `fresh` изолированного хоста.
+
 Вывод `roles_check` (`roles-check.txt`, сессия окружения
-`session-94f4d580-d8ff-420e-94d2-5a0a4dd46544`):
+`session-94f4d580-d8ff-420e-94d2-5a0a4dd46544`; полная запись —
+`transcripts/env-check.md`):
 
 ```text
 profile: web
@@ -48,6 +55,9 @@ roles:
   worker -> cash-latest-high (deepseek-account/deepseek-flash, high)
 gaps: none
 ```
+
+Хронология запуска — `runner.log`; состав сессий и их маршруты —
+`session-list.json`.
 
 ## Примечание о запуске
 

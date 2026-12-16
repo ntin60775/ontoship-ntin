@@ -1,8 +1,3 @@
-[14:57:20] not-ready: start cwd=/tmp/orch03/not-ready phrase='онтошип оркестр, юнит toy'
-[14:57:21] not-ready: sessionId=session-e6c40d66-029c-4ea4-ac03-40474b74c951
-[14:57:35] not-ready: wait reason=idle cursor=62 asks=0 unanswered=0
-[14:57:35] not-ready: finish stopped_on_ask=False tokenUsage={'uncachedInputTokens': 21572, 'outputTokens': 1227, 'cacheReadTokens': 187776, 'cacheWriteTokens': 0} title=Антошип оркестр, юнит toy
-[14:58:10] env-check: start cwd=/tmp/orch03/ready phrase='Вызови roles_check и верни его вывод без изменений.'
 [14:58:16] env-check: start cwd=/tmp/orch03/ready phrase='Вызови roles_check и верни его вывод без изменений.'
 [14:58:16] env-check: sessionId=session-94f4d580-d8ff-420e-94d2-5a0a4dd46544
 [14:58:21] env-check: wait reason=idle cursor=26 asks=0 unanswered=0

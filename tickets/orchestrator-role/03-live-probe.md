@@ -45,3 +45,16 @@
 `node_modules` в копии указывали внутрь копии. Симлинки перевязаны на
 абсолюты, хост перезапущен; предварительный прогон `not-ready` невалиден
 и в evidence не входит. Остальных расхождений не было.
+
+
+## Панель
+
+Панель: reviewer-spec → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-tests → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-kb → q38-med (qwen-token-plan/qwen3.8-flash), medium; reviewer-code — пропуск (пустая область, кода в срезе нет).
+
+Обязательные находки панели закрыты правками прохода: профиль и раскладка
+сохранены файлами `host-profile.json` и `host-layouts.yaml`; невалидная
+сессия удалена из evidence-журнала, `runner.log` и `session-list.json`
+пересобраны; ссылки на `transcripts/env-check.md`, `transcripts/ready.md`,
+`runner.log` и `session-list.json` добавлены. Необязательные находки
+разобраны: примечание о маршрутах peak twin, пустой вывод `git status` и
+счёт коммитов в `sync` названы в evidence. Критичных находок не осталось.

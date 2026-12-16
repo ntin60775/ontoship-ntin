@@ -1,6 +1,6 @@
 {
  "type": "server-response",
- "rpcId": "orch03-ef6d3695deb2",
+ "rpcId": "orch03-ce837e061f9c",
  "result": {
   "ok": true,
   "value": {
@@ -612,75 +612,6 @@
        },
        "agentPreset": "standard",
        "workingDirectory": "/tmp/orch03/ready",
-       "inbox": {
-        "next-turn": [],
-        "next-step": []
-       },
-       "permissions": {
-        "currentValue": "danger-full-access"
-       },
-       "subagentCatalog": [],
-       "worktree": [],
-       "forgeWorktree": null,
-       "subagentTiming": {
-        "settledMs": 0
-       },
-       "subagent": null,
-       "agentTeam": {
-        "enabled": false,
-        "tasks": []
-       },
-       "plan": {
-        "active": false,
-        "pending": false
-       },
-       "conversationContinuation": null
-      }
-     }
-    },
-    {
-     "sessionId": "session-e6c40d66-029c-4ea4-ac03-40474b74c951",
-     "updatedAt": 1797425842239,
-     "agentAvailable": false,
-     "formatStatus": "current",
-     "running": false,
-     "blank": false,
-     "cwd": "/tmp/orch03/not-ready",
-     "projections": {
-      "kind": "cached",
-      "asOfSeq": 62,
-      "values": {
-       "forgeChangeRequests": [],
-       "userQuestions": {
-        "active": [],
-        "settled": []
-       },
-       "sessionListMetadata": {
-        "blank": false,
-        "lastPromptAt": 1797425842239
-       },
-       "tokenUsage": {
-        "uncachedInputTokens": 21572,
-        "outputTokens": 1227,
-        "cacheReadTokens": 187776,
-        "cacheWriteTokens": 0
-       },
-       "title": "Антошип оркестр, юнит toy",
-       "goal": null,
-       "modelSelection": {
-        "lastUsed": {
-         "provider": "deepseek-account",
-         "model": "deepseek-flash",
-         "reasoningEffort": "high"
-        },
-        "next": {
-         "provider": "deepseek-account",
-         "model": "deepseek-flash",
-         "reasoningEffort": "high"
-        }
-       },
-       "agentPreset": "standard",
-       "workingDirectory": "/tmp/orch03/not-ready",
        "inbox": {
         "next-turn": [],
         "next-step": []
