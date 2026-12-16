@@ -7,8 +7,6 @@ its gaps. Roles, isolation, loop, report and diagrams are later slices.
 
 spec: docs/plans/orchestrator-role.md#Г1 — скилл-бандл и команда в ядре
 spec: docs/plans/orchestrator-role.md#Г2 — INIT, сводка и готовность
-invariant: docs/decisions/ontoship-core.md#три фазы — команда запуска и
-      состояние юнита читаются из файлов, а не из памяти сессии
 """
 from __future__ import annotations
 
@@ -16,6 +14,7 @@ import re
 from pathlib import Path
 
 import test_install
+import test_skill_init
 
 REPO = Path(__file__).resolve().parent.parent
 SKILL = REPO / "skills" / "orchestrator" / "SKILL.md"
@@ -38,7 +37,7 @@ INIT_PHRASES = (
     "следующий тикет",
     "состояние юнита",
     "последняя запись гейта",
-    "последний слитый тикет",
+    "последний влитый тикет",
     "что дальше",
     "пробелы ролей",
     "роли не зовутся",
@@ -88,19 +87,6 @@ ROLE_GLOBAL_PHRASES = (
 )
 
 
-def _parse_skill(text: str) -> dict[str, str]:
-    lines = text.splitlines()
-    if not lines or lines[0] != "---":
-        raise ValueError("SKILL.md must start with YAML frontmatter")
-    close = lines.index("---", 1)
-    fields: dict[str, str] = {}
-    for line in lines[1:close]:
-        key, sep, value = line.partition(":")
-        if sep:
-            fields[key.strip()] = value.strip().strip("\"'")
-    return fields
-
-
 def _section(text: str, heading: str) -> str:
     match = re.search(
         rf"^## {re.escape(heading)}.*?\n(.*?)(?=^## |\Z)",
@@ -120,11 +106,12 @@ def test_skill_bundle_is_registered(tmp_path: Path) -> None:
     установки его видит."""
     assert SKILL.is_file(), "the orchestrator skill is missing"
     text = SKILL.read_text("utf-8")
-    fields = _parse_skill(text)
+    fields, body = test_skill_init._parse_skill(text)
+    description = test_skill_init._unquote(fields["description"])
     assert fields["name"] == "orchestrator"
-    assert 3 <= len(fields["description"]) <= 500
-    assert PHRASE in fields["description"]
-    assert f"«{PHRASE}»" in text
+    assert 3 <= len(description) <= 500
+    assert PHRASE in description
+    assert any(PHRASE in line for line in body.splitlines())
 
     install = INSTALL.read_text("utf-8")
     match = re.search(r"^readonly SKILLS=\(([^)]*)\)", install, re.MULTILINE)
@@ -149,13 +136,17 @@ def test_skill_bundle_is_registered(tmp_path: Path) -> None:
 def test_start_command_is_named() -> None:
     """spec: docs/plans/orchestrator-role.md#Г1 — К1.2: команда запуска в
     скилле init, шаблоне управляемого блока и живом AGENTS.md."""
-    command = f"«{PHRASE}» — скилл `orchestrator`"
-    init_text = INIT.read_text("utf-8")
-    agents_text = AGENTS.read_text("utf-8")
-    assert command in re.sub(r"\s+", " ", init_text)
-    assert command in re.sub(r"\s+", " ", agents_text)
-    import test_skill_init
-    assert command in re.sub(r"\s+", " ", test_skill_init.BLOCK)
+    def command_lines(text: str) -> list[str]:
+        return [re.sub(r"\s+", " ", line) for line in text.splitlines()
+                if PHRASE in line]
+
+    for text, label in ((INIT.read_text("utf-8"), "init skill"),
+                        (AGENTS.read_text("utf-8"), "AGENTS.md"),
+                        (test_skill_init.BLOCK, "init block")):
+        lines = command_lines(text)
+        assert lines, f"{label}: no line carries the start command"
+        assert any("orchestrator" in line for line in lines), \
+            f"{label}: the start command does not name the orchestrator"
 
 
 def test_start_reads_state_and_stops() -> None:

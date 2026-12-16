@@ -1,0 +1,16 @@
+# Краснота новых тестов на базовом коммите
+$ git archive 6d7afe3 | tar -x -C <tmp>; cp tests/test_skill_orchestrator.py <tmp>/tests/
+$ (в <tmp> с базовым коммитом) python3 -m pytest -q tests/test_skill_orchestrator.py
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp.pFRFRkp3VP/skills/orchestrator/SKILL.md'
+
+/usr/lib/python3.13/pathlib/_local.py:539: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_skill_orchestrator.py::test_skill_bundle_is_registered - As...
+FAILED tests/test_skill_orchestrator.py::test_start_command_is_named - Assert...
+FAILED tests/test_skill_orchestrator.py::test_start_reads_state_and_stops - F...
+FAILED tests/test_skill_orchestrator.py::test_expected_roles_and_hard_stops
+4 failed in 0.27s
+exit=1
