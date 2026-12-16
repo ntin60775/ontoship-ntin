@@ -1,0 +1,5 @@
+# К1.5 — ожидаемый набор ролей, пробелы и стопы
+$ python3 -m pytest -q tests/test_skill_orchestrator.py::test_expected_roles_and_hard_stops
+.                                                                        [100%]
+1 passed in 0.02s
+exit=0

@@ -26,7 +26,7 @@
 
 set -euo pipefail
 
-readonly SKILLS=(kb-search kb-curate init grilling to-tickets ship testing critic onto-doc pack deliver)
+readonly SKILLS=(kb-search kb-curate init grilling to-tickets ship orchestrator testing critic onto-doc pack deliver)
 readonly LEGACY_ROOTS=(.dsh)
 # Bundles the core no longer ships. An old install may still carry one;
 # a retired entry is reported by --check and never touched.
@@ -47,8 +47,8 @@ Install the OntoShip core into <project>/.agents/skills, the project-local DSH
 skill root.
 
   (default)  symlink the skill bundles to this repository:
-             kb-search, kb-curate, init, grilling, to-tickets, ship, testing,
-             critic, onto-doc, pack, deliver
+             kb-search, kb-curate, init, grilling, to-tickets, ship,
+             orchestrator, testing, critic, onto-doc, pack, deliver
   --dry-run  print the planned links (or copies with --copy), the planned legacy
              removals, and run the same preflight checks without writing;
              warn about a consumer pytest config whose norecursedirs drops

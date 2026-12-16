@@ -1,0 +1,51 @@
+# К1.3 — срез тикета не меняет skills/ship
+$ git diff --name-only 6d7afe3d34f0ba301e2c9228e4691c25f2bb3fbc..HEAD
+AGENTS.md
+scripts/install.sh
+skills/README.md
+skills/init/SKILL.md
+skills/orchestrator/SKILL.md
+tests/test_install.py
+tests/test_pack_channel.py
+tests/test_skill_init.py
+tests/test_skill_orchestrator.py
+tickets/orchestrator-role/01-evidence/bundle.log
+tickets/orchestrator-role/01-evidence/command.log
+tickets/orchestrator-role/01-evidence/red-base.log
+tickets/orchestrator-role/01-evidence/roles.log
+tickets/orchestrator-role/01-evidence/ship-diff.log
+tickets/orchestrator-role/01-evidence/start.log
+tickets/orchestrator-role/01-evidence/suite.log
+tickets/orchestrator-role/01-skill-entry.md
+
+$ git diff --stat 6d7afe3d34f0ba301e2c9228e4691c25f2bb3fbc..HEAD
+ AGENTS.md                                          |   2 +-
+ scripts/install.sh                                 |   6 +-
+ skills/README.md                                   |  16 +-
+ skills/init/SKILL.md                               |   2 +-
+ skills/orchestrator/SKILL.md                       |  63 ++++++++
+ tests/test_install.py                              |   2 +-
+ tests/test_pack_channel.py                         |   2 +-
+ tests/test_skill_init.py                           |   2 +-
+ tests/test_skill_orchestrator.py                   | 177 +++++++++++++++++++++
+ tickets/orchestrator-role/01-evidence/bundle.log   |  24 +++
+ tickets/orchestrator-role/01-evidence/command.log  |   5 +
+ tickets/orchestrator-role/01-evidence/red-base.log |  16 ++
+ tickets/orchestrator-role/01-evidence/roles.log    |   5 +
+ .../orchestrator-role/01-evidence/ship-diff.log    |  35 ++++
+ tickets/orchestrator-role/01-evidence/start.log    |   5 +
+ tickets/orchestrator-role/01-evidence/suite.log    |  37 +++++
+ tickets/orchestrator-role/01-skill-entry.md        |  11 ++
+ 17 files changed, 395 insertions(+), 15 deletions(-)
+
+$ git diff --name-only <база>..HEAD | grep -c "^skills/ship/"
+0
+
+# носители команды запуска
+$ grep -rn 'онтошип оркестр, юнит <slug>' AGENTS.md skills/init/SKILL.md skills/orchestrator/SKILL.md tests/test_skill_init.py
+AGENTS.md:126:- Команды: «стартуй юнит» — открыть draft-спеку; «онтошип оркестр, юнит <slug>» — скилл `orchestrator`; `ship` — командой `/ship` или «исполняй тикет N»; «деплой и обновление [имя_проекта]» — скилл `deliver`.
+skills/init/SKILL.md:113:- Команды: «стартуй юнит» — открыть draft-спеку; «онтошип оркестр, юнит <slug>» — скилл `orchestrator`; `ship` — командой `/ship` или «исполняй тикет N»; «деплой и обновление [имя_проекта]» — скилл `deliver`.
+skills/orchestrator/SKILL.md:3:description: "Поставляемый оркестратор юнита: по фразе оператора «онтошип оркестр, юнит <slug>» читает спеку, тикеты, записи гейтов и раскладку ролей, даёт сводку юнита, называет следующий шаг и останавливается, когда шаг — не исполнение, а также называет пробелы ролей и окружения."
+skills/orchestrator/SKILL.md:4:whenToUse: "Оператор позвал «онтошип оркестр, юнит <slug>»: собрать сводку юнита и назвать следующий шаг."
+skills/orchestrator/SKILL.md:13:Применяй скилл по фразе оператора «онтошип оркестр, юнит <slug>»:
+tests/test_skill_init.py:223:- Команды: «стартуй юнит» — открыть draft-спеку; «онтошип оркестр, юнит <slug>» — скилл `orchestrator`; `ship` — командой `/ship` или «исполняй тикет N»; «деплой и обновление [имя_проекта]» — скилл `deliver`.

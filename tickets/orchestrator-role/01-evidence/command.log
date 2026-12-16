@@ -1,0 +1,5 @@
+# К1.2 — команда «онтошип оркестр, юнит <slug>» в init, шаблоне блока и живом AGENTS.md
+$ python3 -m pytest -q tests/test_skill_orchestrator.py::test_start_command_is_named
+.                                                                        [100%]
+1 passed in 0.02s
+exit=0

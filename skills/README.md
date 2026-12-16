@@ -3,7 +3,7 @@ node_type: index
 title: Скиллы — бандлы метода
 service: _platform
 status: active
-updated: 2026-12-15
+updated: 2026-12-16
 tags: [index, skills, bundles]
 links:
   part_of: [../README.md]
@@ -14,12 +14,12 @@ links:
 Состав скиллов ведёт один машинный носитель — массив `SKILLS`
 установщика `scripts/install.sh`; канал один —
 `<project>/.agents/skills`. Ядро KB — `kb-search`, `kb-curate`, `init`;
-фазы метода — `grilling`, `to-tickets`, `ship`; правило качества —
-`testing`; проекционная валидация спеки — `critic`; док-часть —
-`onto-doc`; контракт паков стандартов — `pack`; поставка и обновление
-ядра в проекте — `deliver`; переходы потребителя (файл состояния, реестр
-ролей, жанр dry-contract) исполняет движок `upgrade` пакетами, не бандл:
-бандл `migrate` выведен.
+фазы метода — `grilling`, `to-tickets`, `ship`; ведение юнита —
+`orchestrator`; правило качества — `testing`; проекционная валидация
+спеки — `critic`; док-часть — `onto-doc`; контракт паков стандартов —
+`pack`; поставка и обновление ядра в проекте — `deliver`; переходы
+потребителя (файл состояния, реестр ролей, жанр dry-contract) исполняет
+движок `upgrade` пакетами, не бандл: бандл `migrate` выведен.
 
 - [kb-search/](kb-search/SKILL.md) — движок GitMark и поиск по KB.
 - [kb-curate/](kb-curate/SKILL.md) — CREATE, UPDATE, DEPRECATE, LINK,
@@ -32,6 +32,8 @@ links:
   тикеты.
 - [ship/](ship/SKILL.md) — один проход: worktree, тесты, ревью-панель,
   merge.
+- [orchestrator/](orchestrator/SKILL.md) — оркестратор юнита: сводка
+  состояния, следующий шаг и проверка ролей раскладки.
 - [testing/](testing/SKILL.md) — классы тестов и планка качества.
 - [critic/](critic/SKILL.md) — проекционная валидация спеки до нарезки:
   первый проход инвариантов, затем консилиум; один прогон на юнит;

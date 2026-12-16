@@ -41,7 +41,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parent.parent
 INSTALL = REPO / "scripts" / "install.sh"
-SKILLS = ("kb-search", "kb-curate", "init", "grilling", "to-tickets", "ship", "testing", "critic", "onto-doc", "pack", "deliver")
+SKILLS = ("kb-search", "kb-curate", "init", "grilling", "to-tickets", "ship", "orchestrator", "testing", "critic", "onto-doc", "pack", "deliver")
 RETIRED = ("chain", "migrate")
 
 # Method-section files shipped inside the bundles (bundle-references 01);
