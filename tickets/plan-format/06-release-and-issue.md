@@ -34,3 +34,23 @@ refs/tags/v2.0.0` совпадает с локальным; ишью 17 в ст�
 | К6.1 | Г7 | `tickets/plan-format/06-evidence/release-gate.log` | `probe tickets/plan-format/06-evidence/release-gate.log` | `upgrade verify --release` на tip основной ветки — `verify: ok`, нарушений реестра, записей и пакетов нет |
 | К6.2 | Г7 | `tickets/plan-format/06-evidence/tag.log` | `probe tickets/plan-format/06-evidence/tag.log` | `git rev-parse v2.0.0^{commit}` равен `git rev-parse main`; `git ls-remote origin refs/tags/v2.0.0` совпадает с локальным тегом |
 | К6.3 | Г7 | `tickets/plan-format/06-evidence/issue-17.log` | `probe tickets/plan-format/06-evidence/issue-17.log` | ишью 17 несёт `Статус: closed` и текст под новый план; строка 17 в `issues/README.md` — closed |
+
+## Доказательства
+
+| Критерий | Артефакт | Чем доказано |
+|---|---|---|
+| К6.1 | `06-evidence/release-gate.log` | `upgrade verify --release` на tip `main` — `verify: ok`; до тега гейт красный по отсутствующему тегу `v2.0.0` |
+| К6.2 | `06-evidence/tag.log` | тег `v2.0.0` на release-коммите, локальный и `ls-remote` совпадают |
+| К6.3 | `06-evidence/issue-17.log` | ишью 17 и строка индекса — closed, текст под сделанное |
+
+## Разбор расхождений
+
+- **Базовая строка тикета.** Демо-путь говорит «запись реестра
+  отсутствует»; на базе тикета 06 запись `v2.0.0` уже несёт тикет 05,
+  отсутствует только тег. Факт базы: запись есть, `verify --release` красный
+  по тегу `v2.0.0`.
+- **Порядок выпуска.** Тег `v2.0.0` ставится на tip `main` после merge и
+  review; `release-gate.log` и `tag.log` снимаются в этот момент с дерева
+  тега, затем фиксируются в тикете. До merge тега нет, поэтому артефакт К6.2
+  закрывается на целевом коммите, а не в worktree; тег не переносится,
+  доказательства выпуска идут следующим docs-коммитом.
