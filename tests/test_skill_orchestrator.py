@@ -175,3 +175,157 @@ def test_expected_roles_and_hard_stops() -> None:
         assert phrase in stops, phrase
     dropped = text.replace("`worker`", "", 1)
     assert _missing(_section(dropped, "INIT"), ROLE_INIT_PHRASES) != []
+
+MERMAID_RE = re.compile(r"```mermaid\n(.*?)```", re.DOTALL)
+
+ROLE_PHRASES = (
+    "получает тикет",
+    "связанные критерии спеки",
+    "«рамки» и «ограничения» дословно",
+    "реализацию и тесты",
+    "субагентов не вызывает",
+    "`maxdepth: 1`",
+    "запускает написанные тесты",
+    "отдаёт отчёт",
+    "код и тесты не пишет",
+    "через `spawn_role`",
+    "`spawn_batch_begin`",
+    "`spawn_batch_end`",
+    "`roles_check`",
+    "`dsh-ontoship`",
+    "роль пака — из манифеста установленного пака",
+    "одна повторная попытка",
+    "`send_message`",
+    "продолжаемая сессия",
+    "`cwd`",
+)
+ROLE_GLOBAL_PHRASES_2 = (
+    "роли паков",
+    "вопрос оператору",
+    "без подмены",
+)
+ISOLATION_PHRASES = (
+    "имя ветки и каталога выводится из юнита и номера тикета",
+    "`enter_worktree`",
+    "`from` = tip целевой ветки",
+    "`worktree_already_exists`",
+    "`repositoryroot`",
+    "`basecommit`",
+    "`.agents/skills`",
+    "`mkdir -p .agents/skills`",
+    "`ln -sfn",
+    "целевая ветка не меняется до автоприёмки",
+    "коммитит код и тесты в ветку worktree",
+    "строка `статус: влит <дата>`",
+    "`exit_worktree`",
+    "`git worktree remove <path>`",
+    "удаление слитой ветки",
+    "конфликт мержа",
+    "вопрос оператору",
+)
+LOOP_PHRASES = (
+    "не больше трёх доработок",
+    "счётчик включает эти три причины",
+    "четвёртой доработки нет",
+    "пересматривает всю работу воркера",
+    "отчитывается оператору",
+    "новый запуск начинает счёт заново",
+    "новый файл состояния не заводится",
+    "предел действует на запуск, не сквозь перезапуски",
+    "панель — один прогон на тикет",
+    "контракту `ship`",
+    "после правок по p1/p2 панель не перезапускается",
+    "правки закрываются тестами, проверками, гейтами и автоприёмкой",
+    "признак уже бывшего прогона",
+    "строки `панель:` файла тикета",
+    "автоприёмка идёт только на полном зелёном контуре",
+    "критерии закрыты доказательствами",
+    "вывод тестов, проверок и гейтов прочитан",
+    "dev/prod-проверки пройдены",
+    "`00-logic-report.md` и `00-obligations.md` на месте",
+    "остановки спеки пройдены",
+    "p1/p2 панели закрыты",
+    "непройденная автоприёмка",
+    "вопрос оператору, не возврат воркеру",
+    "в счётчик доработок она не входит",
+    "p3 панели — триаж",
+    "отчёт называет тикет",
+    "что сделано",
+    "чем доказано (тесты, проверки, гейты, панель)",
+    "число доработок",
+    "число запусков ролей",
+    "что дальше",
+    "весь юнит",
+    "мерж и push каждого принятого тикета",
+    "по умолчанию один тикет",
+    "проверки dev и prod ведёт оркестратор",
+    "механик гоняет тесты",
+    "денежного порога нет",
+    "счётчик токенов агенту недоступен",
+    "красный прогон, красный гейт и p1/p2 панели",
+)
+
+
+def _missing_ci(text: str, phrases: tuple[str, ...]) -> list[str]:
+    flat = re.sub(r"\s+", " ", text).lower()
+    return [phrase for phrase in phrases if phrase.lower() not in flat]
+
+
+def test_roles_and_delegation_contract() -> None:
+    """spec: docs/plans/orchestrator-role.md#Г3 — К2.1: роли, вход воркера и
+    механика, пачка spawn_role, роли паков и одна повторная попытка."""
+    text = SKILL.read_text("utf-8")
+    roles = _section(text, "Роли")
+    assert _missing_ci(roles, ROLE_PHRASES) == []
+    assert _missing_ci(text, ROLE_GLOBAL_PHRASES_2) == []
+    dropped = text.replace("`maxDepth: 1`", "", 1)
+    assert _missing_ci(_section(dropped, "Роли"), ROLE_PHRASES) != []
+
+
+def test_worktree_isolation_and_merge_contract() -> None:
+    """spec: docs/plans/orchestrator-role.md#Г3 — К2.2: изолированный
+    worktree, восстановление скиллов, cwd, коммиты в ветку, мерж и снос."""
+    text = SKILL.read_text("utf-8")
+    isolation = _section(text, "Изоляция worktree")
+    assert _missing_ci(isolation, ISOLATION_PHRASES) == []
+    assert _missing_ci(text, ("worktree рабочим каталогом", "`cwd`")) == []
+    dropped = text.replace("`WORKTREE_ALREADY_EXISTS`", "", 1)
+    assert _missing_ci(_section(dropped, "Изоляция worktree"),
+                       ISOLATION_PHRASES) != []
+
+
+def test_loop_limit_panel_autoacceptance_and_report() -> None:
+    """spec: docs/plans/orchestrator-role.md#Г4 — К2.3: предел доработок,
+    один прогон панели, автоприёмка, отчёт и команда «весь юнит»."""
+    text = SKILL.read_text("utf-8")
+    assert _missing_ci(text, LOOP_PHRASES) == []
+    dropped = text.replace("не больше трёх доработок", "", 1)
+    assert _missing_ci(dropped, ("не больше трёх доработок",)) != []
+
+
+def test_two_diagrams_and_no_acceptance_edge() -> None:
+    """spec: docs/plans/orchestrator-role.md#Г5 — К2.4: две блок-схемы в
+    спеке и скилле, отсутствие ребра неполная приёмка → воркер."""
+    text = SKILL.read_text("utf-8")
+    spec = (REPO / "docs/plans/orchestrator-role.md").read_text("utf-8")
+    skill_diagrams = MERMAID_RE.findall(text)
+    spec_diagrams = MERMAID_RE.findall(spec)
+    assert len(skill_diagrams) >= 2
+    assert len(spec_diagrams) >= 2
+    main = skill_diagrams[0]
+    for node in ("Воркер: фича + тесты", "Механик: прогон, отчёт",
+                 "Панель уже была?", "Автоприёмка: зелёный контур?",
+                 "Мерж тикета, снос worktree", "Вопрос оператору, стоп"):
+        assert node in main, node
+    assert text.index("```mermaid") < text.index("## INIT")
+    assert "```mermaid" not in text.split("## Схема", 1)[0]
+    isolation = _section(text, "Изоляция worktree")
+    match = MERMAID_RE.search(isolation)
+    assert match, "no isolation diagram in the worktree section"
+    diagram = match.group(1)
+    for node in ("enter_worktree", "merge commit", "exit_worktree",
+                 "Следующий тикет"):
+        assert node in diagram, node
+    flat = re.sub(r"\s+", " ", diagram)
+    assert "A -- нет --> Q" in flat
+    assert re.search(r"A -- нет --> W", flat) is None
