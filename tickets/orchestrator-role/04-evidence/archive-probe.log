@@ -1,0 +1,33 @@
+# Проба с дерева тега v2.2.0
+$ git archive v2.2.0 | tar -x -C <tmp>/tree
+$ <tmp>/tree/scripts/install.sh --copy <tmp>/project
+copied orchestrator -> /tmp/tmp.wnEdQvFIHT/project/.agents/skills/orchestrator
+stamped /tmp/tmp.wnEdQvFIHT/project/.agents/ontoship.json (unknown)
+$ <tmp>/tree/scripts/install.sh --check <tmp>/project
+ok kb-search (copy)
+ok kb-curate (copy)
+ok init (copy)
+ok grilling (copy)
+ok to-tickets (copy)
+ok ship (copy)
+ok orchestrator (copy)
+ok testing (copy)
+ok critic (copy)
+ok onto-doc (copy)
+ok pack (copy)
+ok deliver (copy)
+check: ok
+install_exit=0
+
+$ (cd <tmp>/tree && python3 -m pytest -q)
+FAILED tests/test_upgrade_kb_plan_format.py::test_manifest_declares_transition_without_agent_step
+FAILED tests/test_upgrade_roles_layout.py::test_roles_layout_package_verifies
+6 failed, 1169 passed in 22.71s
+pytest_exit=1
+
+$ (cd <tmp>/tree && python3 skills/kb-search/gitmark.py index && python3 skills/kb-search/gitmark.py lint --strict)
+✓ index: 87 файлов · 737 чанков · 202 ссылок · trigram=on → .gitmark/index.db
+
+scope: 718 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (87 файлов · —)
+kb_exit=0

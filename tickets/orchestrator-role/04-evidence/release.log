@@ -3,4 +3,9 @@ $ /tmp/orch04-upgrade verify --release --consumer .
 upgrade: verify: запись v2.2.0: тега v2.2.0 нет в git
 exit=2
 
-# после тега v2.2.0 на tip main гейт должен быть зелёным (дозапись следующим проходом)
+# после тега v2.2.0 на tip main
+$ git rev-parse main
+209729445c92e09572c56d161fd97047f3fd133f
+$ /tmp/orch04-upgrade verify --release --consumer .
+verify: ok
+exit=0

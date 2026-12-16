@@ -1,0 +1,35 @@
+# Проба с чистого клона тега v2.2.0 (git-метаданные нужны тестам)
+$ git clone --branch v2.2.0 --single-branch <repo> <tmp>/clone
+$ git -C <clone> rev-parse HEAD
+209729445c92e09572c56d161fd97047f3fd133f
+$ <clone>/scripts/install.sh --copy <tmp>/project
+copied orchestrator -> /tmp/tmp.zQQpG4IjIa/project/.agents/skills/orchestrator
+stamped /tmp/tmp.zQQpG4IjIa/project/.agents/ontoship.json (v2.2.0)
+$ <clone>/scripts/install.sh --check <tmp>/project
+ok kb-search (copy)
+ok kb-curate (copy)
+ok init (copy)
+ok grilling (copy)
+ok to-tickets (copy)
+ok ship (copy)
+ok orchestrator (copy)
+ok testing (copy)
+ok critic (copy)
+ok onto-doc (copy)
+ok pack (copy)
+ok deliver (copy)
+check: ok
+install_exit=0
+
+$ (cd <clone> && python3 -m pytest -q)
+........................................................................ [ 98%]
+.......................                                                  [100%]
+1175 passed in 21.06s
+pytest_exit=0
+
+$ (cd <clone> && python3 skills/kb-search/gitmark.py index && python3 skills/kb-search/gitmark.py lint --strict)
+✓ index: 87 файлов · 737 чанков · 202 ссылок · trigram=on → .gitmark/index.db
+
+scope: 718 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (87 файлов · —)
+kb_exit=0

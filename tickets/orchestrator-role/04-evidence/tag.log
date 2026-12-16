@@ -1,0 +1,14 @@
+# К4.3 — тег v2.2.0 на tip main и в origin
+$ git cat-file -t v2.2.0
+commit
+$ git rev-parse v2.2.0^{commit}
+209729445c92e09572c56d161fd97047f3fd133f
+$ git rev-parse main
+209729445c92e09572c56d161fd97047f3fd133f
+$ git tag -l v2.2.0
+v2.2.0
+$ git ls-remote origin refs/tags/v2.2.0
+209729445c92e09572c56d161fd97047f3fd133f	refs/tags/v2.2.0
+
+локальный тег и main совпадают: да
+тег поставлен по команде оператора release (ask: «Запустить release»).
