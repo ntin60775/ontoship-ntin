@@ -1,0 +1,51 @@
+=== К3.1: поле to удалено из манифестов и фикстур ===
+
+$ (cd upgrade/engine && go build -o /tmp/pf03-upgrade .)
+exit=0
+
+$ grep -rn "^to:" upgrade/packages upgrade/engine/testdata tests/test_upgrade_cli.py
+exit=1
+# совпадений нет: grep выходит 1 на пустом наборе
+
+$ grep -rn "^to:" upgrade/packages/*/manifest.yaml upgrade/engine/testdata/example/manifest.yaml tests/test_upgrade_cli.py | wc -l
+0
+exit=0
+
+=== парсер: манифест без to разбирается, манифест с to отвергается ===
+
+$ cd upgrade/engine && go test -count=1 -v -run 'TestParseManifestValid|TestParseManifestRejectsBrokenManifest/to_field' ./...
+=== RUN   TestParseManifestValid
+--- PASS: TestParseManifestValid (0.00s)
+=== RUN   TestParseManifestRejectsBrokenManifest
+=== RUN   TestParseManifestRejectsBrokenManifest/to_field
+--- PASS: TestParseManifestRejectsBrokenManifest (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/to_field (0.00s)
+PASS
+ok  	ontoship/upgrade/engine	0.003s
+exit=0
+
+=== CLI: verify --package на манифесте без to и с добавленным to ===
+
+$ rm -rf /tmp/pf03-manifest-probe && mkdir -p /tmp/pf03-manifest-probe/upgrade/packages/example
+$ printf ... > /tmp/pf03-manifest-probe/upgrade/ledger.yaml
+$ printf ... > /tmp/pf03-manifest-probe/upgrade/evidence.txt
+$ cat > /tmp/pf03-manifest-probe/upgrade/packages/example/manifest.yaml <<EOF
+id: example
+applies_when: []
+on_inapplicable: stop
+steps:
+  - type: run
+    run: true
+    expect: ok
+    evidence: upgrade/evidence.txt
+EOF
+$ git -C /tmp/pf03-manifest-probe init -q
+$ cd /tmp/pf03-manifest-probe && /tmp/pf03-upgrade verify --package example --consumer .
+verify: ok
+exit=0
+
+$ printf 'to: v1.0.0\n' >> /tmp/pf03-manifest-probe/upgrade/packages/example/manifest.yaml
+$ cd /tmp/pf03-manifest-probe && /tmp/pf03-upgrade verify --package example --consumer .
+upgrade: verify: package example: manifest: yaml: unmarshal errors:
+  line 9: field to not found in type main.rawManifest
+exit=2

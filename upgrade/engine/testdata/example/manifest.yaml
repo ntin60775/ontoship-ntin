@@ -1,5 +1,4 @@
 id: example
-to: v1.0.0
 applies_when: []
 on_inapplicable: skip
 steps:

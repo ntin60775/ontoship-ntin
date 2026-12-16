@@ -1,0 +1,148 @@
+=== база: 02a4a8f83458c63c53e78365d5a3d477ad59014d (копия в /tmp, проба добавлена только в копию) ===
+
+$ rm -rf /tmp/pf03-red-base && mkdir -p /tmp/pf03-red-base
+$ git archive 02a4a8f83458c63c53e78365d5a3d477ad59014d | tar -x -C /tmp/pf03-red-base
+exit=0
+
+$ cat > /tmp/pf03-red-base/upgrade/engine/duplicate_probe_test.go <<EOF
+package main
+
+import (
+	"strings"
+	"testing"
+)
+
+// spec: docs/plans/plan-format.md#Г4 — проба «id в двух записях» на базе.
+func TestVerifyReleaseRedOnDuplicatePackage(t *testing.T) {
+	ledger := ledgerOf("v1.0.0",
+		record("v1.0.0", []string{"alpha"}, ""),
+		record("v1.1.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+	})
+	tagProducer(t, producer, "v1.0.0", "v1.1.0")
+	consumer := buildConsumer(t)
+
+	code, stdout, stderr := runEngine(t, producer,
+		"verify", "--release", "--consumer", consumer)
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d (stdout %q, stderr %q)",
+			code, exitStop, stdout, stderr)
+	}
+	if !strings.Contains(stderr, "пакет alpha объявлен в двух записях") {
+		t.Fatalf("stderr = %q, want the repeated package id", stderr)
+	}
+}
+EOF
+
+$ cd /tmp/pf03-red-base/upgrade/engine && go test -count=1 -v -run TestVerifyReleaseRedOnDuplicatePackage ./...
+=== RUN   TestVerifyReleaseRedOnDuplicatePackage
+    duplicate_probe_test.go:22: exit = 0, want 2 (stdout "verify: ok\n", stderr "")
+--- FAIL: TestVerifyReleaseRedOnDuplicatePackage (0.02s)
+FAIL
+FAIL	ontoship/upgrade/engine	0.021s
+FAIL
+exit=1
+# красная: verify --release вернул verify: ok, повтор id не назвал
+
+$ cat > /tmp/pf03-red-base/tests/test_pf03_duplicate_probe.py <<EOF
+from test_upgrade_ledger import _parse_ledger, validate_ledger
+
+DUPLICATE = """\
+schema: ontoship-ledger/1
+base: v1.0.0
+versions:
+  - version: v1.0.0
+    tag: v1.0.0
+    packages: [alpha]
+    reason: первый выпуск
+  - version: v1.1.0
+    tag: v1.1.0
+    packages: [alpha]
+    reason: повтор id в двух записях
+"""
+
+
+def test_duplicate_package_probe(tmp_path):
+    packages = tmp_path / "packages"
+    (packages / "alpha").mkdir(parents=True)
+    errors = validate_ledger(_parse_ledger(DUPLICATE), packages,
+                             ["v1.0.0", "v1.1.0"])
+    assert any("пакет alpha объявлен в двух записях" in error
+               for error in errors), errors
+EOF
+
+$ cd /tmp/pf03-red-base && python3 -m pytest -q tests/test_pf03_duplicate_probe.py
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________________ test_duplicate_package_probe _________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-607/test_duplicate_package_probe0')
+
+    def test_duplicate_package_probe(tmp_path):
+        packages = tmp_path / "packages"
+        (packages / "alpha").mkdir(parents=True)
+        errors = validate_ledger(_parse_ledger(DUPLICATE), packages,
+                                 ["v1.0.0", "v1.1.0"])
+>       assert any("пакет alpha объявлен в двух записях" in error
+                   for error in errors), errors
+E       AssertionError: []
+E       assert False
+E        +  where False = any(<generator object test_duplicate_package_probe.<locals>.<genexpr> at 0x7f59813de740>)
+
+tests/test_pf03_duplicate_probe.py:23: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pf03_duplicate_probe.py::test_duplicate_package_probe - Ass...
+1 failed in 0.09s
+exit=1
+# красная: validate_ledger вернул [] без ошибки о повторе id
+
+=== после среза: ветка pf03-package-version ===
+
+$ (cd upgrade/engine && go build -o /tmp/pf03-upgrade .)
+exit=0
+
+$ cd upgrade/engine && go test -count=1 -v -run TestVerifyReleaseRedOnDuplicatePackage ./...
+=== RUN   TestVerifyReleaseRedOnDuplicatePackage
+--- PASS: TestVerifyReleaseRedOnDuplicatePackage (0.02s)
+PASS
+ok  	ontoship/upgrade/engine	0.021s
+exit=0
+
+$ python3 -m pytest -q tests/test_upgrade_ledger.py::test_ledger_red_fixtures
+.                                                                        [100%]
+1 passed in 0.02s
+exit=0
+
+=== verify --release на фикстуре с повтором id называет повтор ===
+
+$ rm -rf /tmp/pf03-duplicate-fixture && mkdir -p /tmp/pf03-duplicate-fixture/upgrade/packages/alpha
+$ cat > /tmp/pf03-duplicate-fixture/upgrade/ledger.yaml <<EOF
+schema: ontoship-ledger/1
+base: v1.0.0
+versions:
+  - version: v1.0.0
+    tag: v1.0.0
+    packages: [alpha]
+    reason: первый выпуск
+  - version: v1.1.0
+    tag: v1.1.0
+    packages: [alpha]
+    reason: повтор id в двух записях
+EOF
+$ cat > /tmp/pf03-duplicate-fixture/upgrade/packages/alpha/manifest.yaml <<EOF
+id: alpha
+applies_when: []
+on_inapplicable: stop
+steps:
+  - type: run
+    run: true
+    expect: ok
+    evidence: upgrade/evidence.txt
+EOF
+$ printf 'evidence\n' > /tmp/pf03-duplicate-fixture/upgrade/evidence.txt
+$ git -C /tmp/pf03-duplicate-fixture init -q && git -C /tmp/pf03-duplicate-fixture -c user.email=test@example.com -c user.name=test add -A && git -C /tmp/pf03-duplicate-fixture -c user.email=test@example.com -c user.name=test commit -q -m fixture && git -C /tmp/pf03-duplicate-fixture tag v1.0.0 && git -C /tmp/pf03-duplicate-fixture tag v1.1.0
+exit=0
+$ cd /tmp/pf03-duplicate-fixture && /tmp/pf03-upgrade verify --release --consumer .
+upgrade: verify: пакет alpha объявлен в двух записях: v1.0.0 и v1.1.0
+exit=2

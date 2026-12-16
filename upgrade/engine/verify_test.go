@@ -38,7 +38,7 @@ func tagProducer(t *testing.T, root string, tags ...string) {
 func TestVerifyReleaseGreenOnRecordWithPackages(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
 	tagProducer(t, producer, "v1.0.0")
 	consumer := buildConsumer(t)
@@ -72,7 +72,7 @@ func TestVerifyReleaseRedOnRecordWithoutPackages(t *testing.T) {
 func TestVerifyReleaseRedOnRecordWithoutTag(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
 	consumer := buildConsumer(t)
 
@@ -89,7 +89,7 @@ func TestVerifyReleaseRedOnRecordWithoutTag(t *testing.T) {
 func TestVerifyReleaseRedOnTagWithoutRecord(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
 	tagProducer(t, producer, "v1.0.0", "v1.1.0")
 	consumer := buildConsumer(t)
@@ -104,11 +104,34 @@ func TestVerifyReleaseRedOnTagWithoutRecord(t *testing.T) {
 	}
 }
 
+// spec: docs/plans/plan-format.md#Г4 — один id — одна запись: каталог
+// пакета в двух записях — красный verify --release с названным повтором id.
+func TestVerifyReleaseRedOnDuplicatePackage(t *testing.T) {
+	ledger := ledgerOf("v1.0.0",
+		record("v1.0.0", []string{"alpha"}, ""),
+		record("v1.1.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
+	})
+	tagProducer(t, producer, "v1.0.0", "v1.1.0")
+	consumer := buildConsumer(t)
+
+	code, stdout, stderr := runEngine(t, producer,
+		"verify", "--release", "--consumer", consumer)
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d (stdout %q, stderr %q)",
+			code, exitStop, stdout, stderr)
+	}
+	if !strings.Contains(stderr, "пакет alpha объявлен в двух записях") {
+		t.Fatalf("stderr = %q, want the repeated package id", stderr)
+	}
+}
+
 func TestVerifyReleaseRedOnOrphanPackage(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
-		"beta":  manifest("beta", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
+		"beta":  manifest("beta", "stop", nil, step("run", "true")),
 	})
 	tagProducer(t, producer, "v1.0.0")
 	consumer := buildConsumer(t)
@@ -126,7 +149,7 @@ func TestVerifyReleaseRedOnOrphanPackage(t *testing.T) {
 func TestVerifyPackageChecksEvidencePath(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
 	if err := os.Remove(filepath.Join(producer, "upgrade", "evidence.txt")); err != nil {
 		t.Fatal(err)
@@ -145,7 +168,7 @@ func TestVerifyPackageChecksEvidencePath(t *testing.T) {
 func TestVerifyWithoutStampIsNotAStop(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
 	consumer := buildConsumer(t)
 	code, stdout, stderr := runEngine(t, producer,
@@ -161,7 +184,7 @@ func TestVerifyWithoutStampIsNotAStop(t *testing.T) {
 func TestVerifyStopsOnStampOutsideLedger(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
 	consumer := buildConsumer(t)
 	if err := writeStamp(consumer, validStamp("v1.5.0")); err != nil {
@@ -181,7 +204,7 @@ func TestVerifyStopsOnStampOutsideLedger(t *testing.T) {
 func TestVerifyNamesAStampOlderThanBase(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
 	consumer := buildConsumer(t)
 	if err := writeStamp(consumer, validStamp("v0.9.0")); err != nil {
@@ -202,7 +225,7 @@ func TestVerifyNamesAStampOlderThanBase(t *testing.T) {
 func TestVerifyTreatsDevDescriptionAsOlderThanBase(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
 	consumer := buildConsumer(t)
 	if err := writeStamp(consumer, validStamp("v0.8.0-131-g46d4b7c")); err != nil {
