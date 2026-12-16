@@ -1,0 +1,132 @@
+# Красная база до миграции: текущие код и тесты, корпус docs/plans из 7cfe7f5
+$ tar -C . --exclude=.git --exclude=.agents --exclude=.pytest_cache --exclude=__pycache__ --exclude=./planformat -cf - . | tar -C /tmp/pf02-red-base.KEbbLP -xf -
+exit=0
+$ rm -rf /tmp/pf02-red-base.KEbbLP/docs/plans && git archive 7cfe7f5615ec4e512c8d92c21a000dd4abe3b535 docs/plans | tar -x -C /tmp/pf02-red-base.KEbbLP
+exit=0
+$ cd /tmp/pf02-red-base.KEbbLP && python3 -m pytest -q tests/test_plan_format.py::test_current_corpus_is_clean
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________________ test_current_corpus_is_clean _________________________
+
+planformat_binary = PosixPath('/tmp/pytest-of-prog7/pytest-557/planformat-bin0/planformat')
+
+    def test_current_corpus_is_clean(planformat_binary: Path):
+        """spec: docs/plans/plan-format.md#Г2 — корпус после миграции: все
+        проверяемые спеки несут шесть разделов в канонном порядке, ISO-дат в
+        теле нет, валидатор печатает «проверено 35, исключено 3» и код 0."""
+        proc = _run(planformat_binary, REPO, "check")
+>       assert proc.returncode == 0, proc.stdout + proc.stderr
+E       AssertionError: docs/plans/ask-question-readability.md:32: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/ask-question-readability.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/bundle-references.md:30: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/bundle-references.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/bundle-references.md:1: нет обязательного раздела «Решения»
+E         docs/plans/canon-section-in-bundles.md:29: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/canon-section-in-bundles.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/canon-section-in-bundles.md:1: нет обязательного раздела «Решения»
+E         docs/plans/chairman-role.md:41: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/chairman-role.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/chairman-role.md:30: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/continue-removal.md:66: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/continue-removal.md:1: нет обязательного раздела «Цель»
+E         docs/plans/continue-removal.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/continue-removal.md:21: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/core-kb.md:21: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/core-kb.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/core-kb.md:1: нет обязательного раздела «Решения»
+E         docs/plans/core-roles-count.md:39: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/core-roles-count.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/core-roles-count.md:27: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/critic-canon.md:74: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/critic-canon.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/critic-canon.md:31: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/critic-consilium.md:27: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/critic-consilium.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/critic-consilium.md:86: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/delegation-presets.md:47: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/delegation-presets.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/delegation-presets.md:29: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/delegation-roles.md:46: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/delegation-roles.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/delegation-roles.md:32: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/deliver.md:76: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/deliver.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/deliver.md:34: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/dry-contract.md:64: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/dry-contract.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/dry-contract.md:45: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/dsh-adaptation.md:123: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/dsh-adaptation.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/dsh-adaptation.md:31: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/evidence-verification.md:56: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/evidence-verification.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/evidence-verification.md:44: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/formal-convergence.md:43: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/formal-convergence.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/formal-convergence.md:31: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/harness-agnostic.md:20: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/harness-agnostic.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/harness-agnostic.md:1: нет обязательного раздела «Решения»
+E         docs/plans/install-dry-run.md:34: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/install-dry-run.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/install-dry-run.md:23: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/kb-scope.md:54: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/kb-scope.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/kb-scope.md:27: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/onto-doc.md:51: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/onto-doc.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/onto-doc.md:35: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/plan-format.md:55: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/plan-format.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/plan-gate-ask.md:29: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/plan-gate-ask.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/plan-gate-ask.md:1: нет обязательного раздела «Решения»
+E         docs/plans/pytest-corpus.md:40: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/pytest-corpus.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/pytest-corpus.md:31: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/registry-source.md:47: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/registry-source.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/registry-source.md:34: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/review-config.md:61: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/review-config.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/review-config.md:42: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/review-loose-ends.md:31: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/review-loose-ends.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/review-loose-ends.md:23: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/review-output.md:45: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/review-output.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/review-output.md:27: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/role-registry.md:31: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/role-registry.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/role-registry.md:22: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/ship-isolation.md:30: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/ship-isolation.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/ship-isolation.md:22: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/standards-autoship.md:53: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/standards-autoship.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/standards-autoship.md:28: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/to-tickets-agent.md:27: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/to-tickets-agent.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/to-tickets-agent.md:1: нет обязательного раздела «Решения»
+E         docs/plans/understanding-check.md:37: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/understanding-check.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/understanding-check.md:26: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/upgrade-engine.md:65: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/upgrade-engine.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/upgrade-engine.md:35: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/worker-route-high.md:38: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/worker-route-high.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/worker-route-high.md:28: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         docs/plans/workflow-skills.md:30: неканоническое имя раздела «Готово»; ожидается «Критерии готовности»
+E         docs/plans/workflow-skills.md:1: нет обязательного раздела «Критерии готовности»
+E         docs/plans/workflow-skills.md:21: нарушен порядок разделов: «Решения» должен идти после «Контекст»
+E         проверено 35, исключено 3
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/tmp/pytest-of-prog7/pytest-557/planformat-bin0/planformat', 'check', '.'], returncode=1, stdo...kills.md:21: нарушен порядок разделов: «Решения» должен идти после «Контекст»\nпроверено 35, исключено 3\n', stderr='').returncode
+
+tests/test_plan_format.py:151: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_plan_format.py::test_current_corpus_is_clean - AssertionErr...
+1 failed in 0.22s
+exit=1

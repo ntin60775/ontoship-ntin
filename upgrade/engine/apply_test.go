@@ -17,9 +17,9 @@ func TestApplyRunsStepsInLedgerOrder(t *testing.T) {
 	ledger := ledgerOf("v1.0.0",
 		record("v1.0.0", []string{"zulu", "alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"zulu": manifest("zulu", "v1.0.0", "stop", nil,
+		"zulu": manifest("zulu", "stop", nil,
 			step("run", `printf 'zulu\n' >> order.txt`)),
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("run", `printf 'alpha\n' >> order.txt`)),
 	})
 	consumer := buildConsumer(t)
@@ -67,7 +67,7 @@ func TestApplyRunsStepsInLedgerOrder(t *testing.T) {
 func TestApplyNoOpOnTargetState(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("run", "printf 'once\\n' >> order.txt")),
 	})
 	consumer := buildConsumer(t)
@@ -106,7 +106,7 @@ func TestApplyNoOpOnTargetState(t *testing.T) {
 func TestApplyStopsOnDirtyTreeBeforeFirstStep(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("run", "printf 'ran\\n' >> order.txt")),
 	})
 	consumer := buildConsumer(t)
@@ -132,7 +132,7 @@ func TestApplyStopsOnDirtyTreeBeforeFirstStep(t *testing.T) {
 func TestApplyAskPausesAndResumeContinues(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("run", `printf 'a\n' >> order.txt`),
 			step("ask", "Продолжить?"),
 			step("run", `printf 'b\n' >> order.txt`)),
@@ -187,7 +187,7 @@ func TestApplyAskPausesAndResumeContinues(t *testing.T) {
 func TestApplyAskWithoutAnswerAsksAgain(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("ask", "Продолжить?")),
 	})
 	consumer := buildConsumer(t)
@@ -206,7 +206,7 @@ func TestApplyAskWithoutAnswerAsksAgain(t *testing.T) {
 func TestApplyAgentPausesWithBrief(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("agent", "Исполнить бриф init"),
 			step("run", `printf 'after-brief\n' >> order.txt`)),
 	})
@@ -241,7 +241,7 @@ func TestApplyAgentPausesWithBrief(t *testing.T) {
 func TestApplyAbortReturnsToBase0(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("run", "printf 'made\\n' > made.txt")),
 	})
 	consumer := buildConsumer(t)
@@ -282,7 +282,7 @@ func TestApplyAbortReturnsToBase0(t *testing.T) {
 func TestApplyAbortRequiresARun(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("run", "true")),
 	})
 	consumer := buildConsumer(t)
@@ -298,7 +298,7 @@ func TestApplyAbortRequiresARun(t *testing.T) {
 func TestApplyRejectsDetachedHead(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("run", "true")),
 	})
 	consumer := buildConsumer(t)
@@ -317,7 +317,7 @@ func TestApplyRejectsDetachedHead(t *testing.T) {
 func TestApplyStopsOnFailedRunStep(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("run", "exit 7")),
 	})
 	consumer := buildConsumer(t)
@@ -333,7 +333,7 @@ func TestApplyStopsOnFailedRunStep(t *testing.T) {
 func TestApplyStopsOnFalsePredicate(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop",
+		"alpha": manifest("alpha", "stop",
 			[]string{"test -f absent.txt"},
 			step("run", "true")),
 	})
@@ -350,10 +350,10 @@ func TestApplyStopsOnFalsePredicate(t *testing.T) {
 func TestApplySkipsInapplicablePackage(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha", "beta"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "skip",
+		"alpha": manifest("alpha", "skip",
 			[]string{"test -f absent.txt"},
 			step("run", "printf 'alpha\\n' >> order.txt")),
-		"beta": manifest("beta", "v1.0.0", "stop", nil,
+		"beta": manifest("beta", "stop", nil,
 			step("run", "printf 'beta\\n' >> order.txt")),
 	})
 	consumer := buildConsumer(t)
@@ -380,7 +380,7 @@ func TestApplySkipsInapplicablePackage(t *testing.T) {
 func TestApplyDryRunNamesStepsWithoutExecuting(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("run", "printf 'ran\\n' >> order.txt")),
 	})
 	consumer := buildConsumer(t)
@@ -408,7 +408,7 @@ func TestApplyDryRunNamesStepsWithoutExecuting(t *testing.T) {
 func TestApplyResumeWithoutRun(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
 	consumer := buildConsumer(t)
 	code, _, stderr := applyConsumer(t, producer, consumer, "--resume")
@@ -423,7 +423,7 @@ func TestApplyResumeWithoutRun(t *testing.T) {
 func TestApplyCommitsPackageEndingWithAskOnResume(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("run", `printf 'work\n' > made.txt`),
 			step("ask", "Принять результат?")),
 	})
@@ -451,7 +451,7 @@ func TestApplyCommitsPackageEndingWithAskOnResume(t *testing.T) {
 func TestApplyAbortAfterPauseAllowsOwnChanges(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("run", `printf 'work\n' > made.txt`),
 			step("ask", "Принять результат?")),
 	})
@@ -482,7 +482,7 @@ func TestApplyAbortAfterPauseAllowsOwnChanges(t *testing.T) {
 func TestApplyAbortRefusesForeignChanges(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("ask", "Принять результат?")),
 	})
 	consumer := buildConsumer(t)
@@ -504,7 +504,7 @@ func TestApplyAbortRefusesForeignChanges(t *testing.T) {
 func TestApplyRefusalIsTerminal(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("ask", "Продолжить?")),
 	})
 	consumer := buildConsumer(t)
@@ -533,7 +533,7 @@ func TestApplyRefusalIsTerminal(t *testing.T) {
 func TestApplyFailureKeepsTheRunResumable(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("run", "true"),
 			step("run", "exit 7")),
 	})

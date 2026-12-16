@@ -83,8 +83,9 @@ func TestVerifyPackageAcceptsExampleFixture(t *testing.T) {
 	}
 }
 
-func TestVerifyPackageRejectsBrokenManifest(t *testing.T) {
-	broken := strings.Replace(validManifest, "to: v1.0.0\n", "", 1)
+func TestVerifyPackageRejectsManifestWithTo(t *testing.T) {
+	broken := strings.Replace(validManifest,
+		"id: example\n", "id: example\nto: v1.0.0\n", 1)
 	root := producerRoot(t, map[string]string{"example": broken})
 	code, stdout, stderr := runCLI([]string{"verify", "--package", "example"}, root)
 	if code != exitStop {
@@ -93,7 +94,7 @@ func TestVerifyPackageRejectsBrokenManifest(t *testing.T) {
 	if stdout != "" {
 		t.Fatalf("stdout = %q, want empty", stdout)
 	}
-	if !strings.Contains(stderr, "upgrade:") || !strings.Contains(stderr, "missing to") {
+	if !strings.Contains(stderr, "upgrade:") || !strings.Contains(stderr, "field to not found") {
 		t.Fatalf("stderr = %q, want a named reason", stderr)
 	}
 }

@@ -59,7 +59,7 @@ func seedConsumerStampWithLayout(t *testing.T, consumer, layout string) {
 func TestApplyWritesUpgradeActWithLayoutAndRolesCheck(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("run", "printf 'done\\n' >> order.txt")),
 	})
 	consumer := buildConsumer(t)
@@ -128,7 +128,7 @@ func TestApplyWritesUpgradeActWithLayoutAndRolesCheck(t *testing.T) {
 func TestApplyNamesTheMissingRegistryGap(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("run", `printf 'done\n' >> order.txt`)),
 	})
 	consumer := buildConsumer(t)
@@ -144,7 +144,7 @@ func TestApplyNamesTheMissingRegistryGap(t *testing.T) {
 func TestApplyNamesTheUnknownConsumerGap(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("run", `printf 'done\n' >> order.txt`)),
 	})
 	consumer := buildConsumer(t)
@@ -173,7 +173,7 @@ func TestApplyNamesTheUnknownConsumerGap(t *testing.T) {
 func TestApplyStopsOnUnknownLayoutBeforeCommitAndAct(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("run", `printf 'done\n' >> order.txt`)),
 	})
 	consumer := buildConsumer(t)
@@ -204,7 +204,7 @@ func TestApplyStopsOnUnknownLayoutBeforeCommitAndAct(t *testing.T) {
 func TestAskRefusalWritesFailedAct(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("ask", "Удалить дрейф?")),
 	})
 	consumer := buildConsumer(t)
@@ -263,7 +263,7 @@ func TestRegistryLockHoldsExclusiveFlock(t *testing.T) {
 func TestApplyStopsWithoutActFactsAndKeepsTheRunUnfinished(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("run", "printf 'done\\n' >> order.txt")),
 	})
 	consumer := buildConsumer(t)

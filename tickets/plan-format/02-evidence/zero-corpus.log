@@ -1,0 +1,15 @@
+# К2.6 — нулевая выборка и отказ входа/чтения
+$ python3 -m pytest -q tests/test_plan_format.py::test_zero_corpus_refuses
+.                                                                        [100%]
+1 passed in 0.15s
+exit=0
+$ python3 -m pytest -q tests/test_plan_format.py::test_read_refusal_returns_code_2
+.                                                                        [100%]
+1 passed in 0.14s
+exit=0
+$ ./planformat check /tmp/pf02-zero.FgamyU
+planformat: отказ: нет проверяемых спек (проверено 0, исключено 1)
+exit=2
+$ ./planformat check /tmp/pf02-missing.Az8DdK
+planformat: отказ: нет каталога docs/plans в /tmp/pf02-missing.Az8DdK: stat /tmp/pf02-missing.Az8DdK/docs/plans: no such file or directory
+exit=2

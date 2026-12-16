@@ -18,7 +18,7 @@ import (
 func TestSupplyRunsInstallThenHandsTheInitBrief(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
 	consumer := buildConsumer(t)
 
@@ -230,7 +230,7 @@ func TestSupplyIgnoresBytecodeDrift(t *testing.T) {
 func TestSupplyStopsWithoutTheLayoutPlugin(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
 	if err := os.RemoveAll(filepath.Join(producer, "plugins")); err != nil {
 		t.Fatal(err)
@@ -257,7 +257,7 @@ func TestSupplyStopsWithoutTheLayoutPlugin(t *testing.T) {
 func TestSupplyStopsOnRoleCoverageGap(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
 	matrix := `routes:
   - name: q38
@@ -305,7 +305,7 @@ layouts:
 func TestSupplyDryRunNamesStepsWithoutExecuting(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("run", `printf 'ran\n' >> order.txt`)),
 	})
 	consumer := buildConsumer(t)
@@ -332,7 +332,7 @@ func TestSupplyDryRunNamesStepsWithoutExecuting(t *testing.T) {
 func TestSupplyRepeatOnTargetStateIsNoOp(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
 	consumer := buildConsumer(t)
 
@@ -368,7 +368,7 @@ func TestSupplyRepeatOnTargetStateIsNoOp(t *testing.T) {
 func TestSupplyStopsWithoutTheInstallScript(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
 	if err := os.RemoveAll(filepath.Join(producer, "scripts")); err != nil {
 		t.Fatal(err)
@@ -393,7 +393,7 @@ func TestSupplyStopsWithoutTheInstallScript(t *testing.T) {
 func TestSupplyKeepsTheStampChannel(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
 	consumer := buildConsumer(t)
 	if err := writeStamp(consumer, validStamp("v0.9.0")); err != nil {
@@ -421,7 +421,7 @@ func TestSupplyKeepsTheStampChannel(t *testing.T) {
 func TestSupplyReadsTheChannelFromTheTree(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
 	consumer := buildConsumer(t)
 	// A copy install without a stamp: the core is a real directory.
@@ -454,7 +454,7 @@ func TestSupplyReadsTheChannelFromTheTree(t *testing.T) {
 func TestSupplyStopsOnChannelMismatch(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
 	consumer := buildConsumer(t)
 	// The stamp says copy, the tree is a link install.
@@ -489,13 +489,13 @@ func TestSupplyStopsOnChannelMismatch(t *testing.T) {
 func TestSupplyIDIsReserved(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
 	dir := filepath.Join(producer, "upgrade", "packages", supplyPackage)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	body := manifest(supplyPackage, "v1.0.0", "stop", nil, step("run", "true"))
+	body := manifest(supplyPackage, "stop", nil, step("run", "true"))
 	if err := os.WriteFile(filepath.Join(dir, "manifest.yaml"), []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}

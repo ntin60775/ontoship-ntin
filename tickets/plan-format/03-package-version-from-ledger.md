@@ -3,6 +3,7 @@
 **Спека:** [docs/plans/plan-format.md](../../docs/plans/plan-format.md)
 
 Блокеры: нет.
+Статус: влит 2026-12-16.
 
 **Что построить.** Версия пакета перестаёт быть полем манифеста: поле `to`
 удаляется из манифестов, схемы, парсера, фикстур, тестов и движка.
@@ -53,3 +54,11 @@
 | К3.3 | Г4 | `tickets/plan-format/03-evidence/red-fixture.log` | `probe tickets/plan-format/03-evidence/red-fixture.log` | проба «id в двух записях» на базовом коммите красная, после среза зелёная; `verify --release` на фикстуре называет повтор id, а не молчит |
 | К3.4 | Г4 | `tickets/plan-format/03-evidence/verify-release.log` | `probe tickets/plan-format/03-evidence/verify-release.log` | на живом реестре `upgrade verify --release` — `verify: ok`; каждый каталог пакета объявлен ровно в одной записи |
 | К3.5 | Г4 | `tickets/plan-format/03-evidence/docs.log` | `probe tickets/plan-format/03-evidence/docs.log` | `versioning.md` и `ops/upgrade.md` называют запись реестра и тег единственным носителем версии; в `plans/upgrade-engine.md` устаревшего «CI нет» нет |
+
+## Разбор расхождений
+
+не было
+
+## Панель
+
+Панель: reviewer-spec → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-tests → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-code → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-kb → q38 (qwen-token-plan/qwen3.8-flash), xhigh.

@@ -1,0 +1,33 @@
+# К2.1 — модуль planformat, сборка и CI-пути
+$ go version
+go version go1.27.1 linux/amd64
+exit=0
+$ go build ./tools/planformat
+exit=0
+$ ls -l planformat
+-rwxrwxr-x 1 prog7 prog7 3071894 дек 15 18:41 planformat
+exit=0
+$ file planformat
+planformat: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, Go BuildID=rGsy7yoBOTY8QPSBZKqN/QivEkoAdI1lsiKZY1V1j/OVeXun55DYhEa8f77AWc/uWf6TwEWtYKGAKGW0ZxK, BuildID[sha1]=7bc12bc7c7ceb04401521429e11f283b0283974f, with debug_info, not stripped
+exit=0
+$ ./planformat
+planformat: отказ: usage: planformat <check|migrate> <project>
+
+  check    validate plan specs under docs/plans/
+  migrate  rename Готово, move Решения to the end, add an empty Решения
+exit=2
+$ (cd tools/planformat && go test ./...)
+ok  	ontoship/planformat	(cached)
+exit=0
+$ grep -n 'tools/planformat\|go.work' .github/workflows/go.yml
+8:      - "tools/planformat/**"
+9:      - "go.work"
+14:      - "tools/planformat/**"
+15:      - "go.work"
+39:        working-directory: tools/planformat
+exit=0
+$ grep -n '"build"' tests/test_plan_format.py
+54:        [_go(), "build", "-o", str(target), "."],
+exit=0
+$ grep -n 'go run' tests/test_plan_format.py tools/planformat/main.go
+exit=1

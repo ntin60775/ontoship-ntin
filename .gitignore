@@ -25,3 +25,4 @@ __pycache__/
 plugins/dsh-ontoship/node_modules/
 # go build leaves the module binary in place
 upgrade/engine/engine
+/planformat

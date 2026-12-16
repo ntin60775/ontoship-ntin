@@ -1,0 +1,8 @@
+# К2.3 — проверяемый корпус после механики
+$ python3 -m pytest -q tests/test_plan_format.py::test_current_corpus_is_clean
+.                                                                        [100%]
+1 passed in 0.24s
+exit=0
+$ ./planformat check .
+проверено 35, исключено 3
+exit=0

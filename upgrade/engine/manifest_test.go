@@ -6,12 +6,11 @@ import (
 	"testing"
 )
 
-// spec: docs/plans/upgrade-engine.md#Г3 — манифест пакета: id, to,
+// spec: docs/plans/upgrade-engine.md#Г3 — манифест пакета: id,
 // applies_when, on_inapplicable, steps с expect и evidence; шаг без expect —
-// невалидный манифест.
+// невалидный манифест; поля to нет, манифест с to отвергается парсером.
 
 const validManifest = `id: example
-to: v1.0.0
 applies_when: []
 on_inapplicable: skip
 steps:
@@ -38,7 +37,7 @@ func TestParseManifestValid(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ParseManifest: %v", err)
 	}
-	if manifest.ID != "example" || manifest.To != "v1.0.0" {
+	if manifest.ID != "example" {
 		t.Fatalf("manifest = %+v", manifest)
 	}
 	if manifest.OnInapplicable != "skip" {
@@ -81,8 +80,7 @@ func TestParseManifestRejectsBrokenManifest(t *testing.T) {
 	}{
 		{"missing id", strings.Replace(validManifest, "id: example\n", "", 1), "missing id"},
 		{"bad id", strings.Replace(validManifest, "id: example", "id: Example", 1), "does not match"},
-		{"missing to", strings.Replace(validManifest, "to: v1.0.0\n", "", 1), "missing to"},
-		{"bad to", strings.Replace(validManifest, "to: v1.0.0", "to: 1.0.0", 1), "not SemVer"},
+		{"to field", strings.Replace(validManifest, "id: example\n", "id: example\nto: v1.0.0\n", 1), "field to not found"},
 		{"missing applies_when", strings.Replace(validManifest, "applies_when: []\n", "", 1), "missing applies_when"},
 		{"bad on_inapplicable", strings.Replace(validManifest, "on_inapplicable: skip", "on_inapplicable: maybe", 1), "neither skip nor stop"},
 		{"unknown field", strings.Replace(validManifest, "id: example\n", "id: example\nextra: 1\n", 1), "extra"},

@@ -14,7 +14,7 @@ import (
 func TestStatusWithoutStamp(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "skip",
+		"alpha": manifest("alpha", "skip",
 			[]string{"test -f absent.txt"}, step("run", "true")),
 	})
 	consumer := buildConsumer(t)
@@ -40,7 +40,7 @@ func TestStatusWithoutStamp(t *testing.T) {
 func TestStatusReportsDriftAgainstProducerCanon(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
 	consumer := buildConsumer(t)
 	// The installed copy of the demo skill differs from the producer canon.
@@ -68,7 +68,7 @@ func TestStatusReportsDriftAgainstProducerCanon(t *testing.T) {
 func TestStatusNamesUnfinishedRun(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil,
+		"alpha": manifest("alpha", "stop", nil,
 			step("ask", "Продолжить?")),
 	})
 	consumer := buildConsumer(t)
@@ -89,10 +89,10 @@ func TestPlanListsStepsInRecordOrderAndSkips(t *testing.T) {
 	ledger := ledgerOf("v1.0.0",
 		record("v1.0.0", []string{"alpha", "beta"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "skip",
+		"alpha": manifest("alpha", "skip",
 			[]string{"test -f absent.txt"},
 			step("run", "first"), step("check", "second")),
-		"beta": manifest("beta", "v1.0.0", "stop", nil, step("run", "third")),
+		"beta": manifest("beta", "stop", nil, step("run", "third")),
 	})
 	consumer := buildConsumer(t)
 
@@ -161,7 +161,7 @@ func TestRunLockRefusesASecondRun(t *testing.T) {
 func TestStatusCountsExtraInstalledSkillAsDrift(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
 	consumer := buildConsumer(t)
 	// The consumer carries demo equal to the canon and a skill the target
@@ -197,7 +197,7 @@ func TestStatusCountsExtraInstalledSkillAsDrift(t *testing.T) {
 func TestStatusCountsExtraFileInsideSkillAsDrift(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
 	consumer := buildConsumer(t)
 	installed := filepath.Join(consumer, ".agents", "skills", "demo")
@@ -229,9 +229,9 @@ func TestMixedStateWithoutStampPlansByPredicates(t *testing.T) {
 	ledger := ledgerOf("v1.0.0",
 		record("v1.0.0", []string{"state-file", "role-registry"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"state-file": manifest("state-file", "v1.0.0", "skip",
+		"state-file": manifest("state-file", "skip",
 			[]string{"test -f docs/ops/continue.md"}, step("run", "true")),
-		"role-registry": manifest("role-registry", "v1.0.0", "skip",
+		"role-registry": manifest("role-registry", "skip",
 			[]string{"test -f .agents/config.toml"}, step("run", "true")),
 	})
 	// The consumer already went through the transitions: the state file is
@@ -275,7 +275,7 @@ func mustLedger(t *testing.T, producer string) *Ledger {
 func TestStatusDriftFollowsLinkedInstall(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
-		"alpha": manifest("alpha", "v1.0.0", "stop", nil, step("run", "true")),
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
 	consumer := buildConsumer(t)
 	installed := filepath.Join(consumer, ".agents", "skills")

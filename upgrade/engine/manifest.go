@@ -3,7 +3,6 @@
 // Package manifest schema (upgrade/packages/<id>/manifest.yaml):
 //
 //	id               package id, matches the directory name
-//	to               target version, SemVer (vMAJOR.MINOR.PATCH)
 //	applies_when     list of state predicates; an empty list means always
 //	on_inapplicable  skip | stop (default stop)
 //	steps            non-empty list of steps
@@ -35,7 +34,6 @@ var (
 // Manifest is a validated transition package manifest.
 type Manifest struct {
 	ID             string
-	To             string
 	AppliesWhen    []string
 	OnInapplicable string
 	Steps          []Step
@@ -51,7 +49,6 @@ type Step struct {
 
 type rawManifest struct {
 	ID             *string    `yaml:"id"`
-	To             *string    `yaml:"to"`
 	AppliesWhen    *[]string  `yaml:"applies_when"`
 	OnInapplicable *string    `yaml:"on_inapplicable"`
 	Steps          *[]rawStep `yaml:"steps"`
@@ -94,11 +91,6 @@ func ParseManifest(data []byte) (*Manifest, error) {
 		problems = append(problems, "missing id")
 	} else if !idRe.MatchString(*raw.ID) {
 		problems = append(problems, fmt.Sprintf("id %q does not match [a-z0-9][a-z0-9-]*", *raw.ID))
-	}
-	if !nonEmpty(raw.To) {
-		problems = append(problems, "missing to")
-	} else if !semverRe.MatchString(*raw.To) {
-		problems = append(problems, fmt.Sprintf("to %q is not SemVer vMAJOR.MINOR.PATCH", *raw.To))
 	}
 	if raw.AppliesWhen == nil {
 		problems = append(problems, "missing applies_when")
@@ -186,7 +178,6 @@ func ParseManifest(data []byte) (*Manifest, error) {
 	}
 	manifest := &Manifest{
 		ID:             *raw.ID,
-		To:             *raw.To,
 		OnInapplicable: onInapplicable,
 		Steps:          steps,
 	}

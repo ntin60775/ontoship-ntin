@@ -115,6 +115,42 @@ func semverLess(a, b [3]int) bool {
 	return false
 }
 
+// duplicatePackageProblems enforces one id — one record: a package directory
+// declared twice in one record or in two records is a structural violation.
+func duplicatePackageProblems(ledger *Ledger) []string {
+	var problems []string
+	owner := map[string]string{}
+	for _, record := range ledger.Versions {
+		seen := map[string]bool{}
+		reported := map[string]bool{}
+		for _, name := range record.Packages {
+			if strings.TrimSpace(name) == "" {
+				continue
+			}
+			if seen[name] {
+				if !reported[name] {
+					problems = append(problems, fmt.Sprintf(
+						"пакет %s объявлен дважды в записи %s",
+						name, record.Version))
+					reported[name] = true
+				}
+				continue
+			}
+			seen[name] = true
+			if previous, ok := owner[name]; ok {
+				if previous != record.Version {
+					problems = append(problems, fmt.Sprintf(
+						"пакет %s объявлен в двух записях: %s и %s",
+						name, previous, record.Version))
+				}
+				continue
+			}
+			owner[name] = record.Version
+		}
+	}
+	return problems
+}
+
 // ValidateLedger returns the structural violations of the ledger; empty means
 // valid. The release-gate rules (hole, orphan) live in ReleaseProblems.
 func ValidateLedger(ledger *Ledger, root string) []string {
@@ -168,6 +204,7 @@ func ValidateLedger(ledger *Ledger, root string) []string {
 			problems = append(problems, fmt.Sprintf("пакет не найден: %s", name))
 		}
 	}
+	problems = append(problems, duplicatePackageProblems(ledger)...)
 	return problems
 }
 
@@ -177,6 +214,7 @@ func ValidateLedger(ledger *Ledger, root string) []string {
 // directory no record declares).
 func ReleaseProblems(ledger *Ledger, root string, tags []string) []string {
 	var problems []string
+	problems = append(problems, duplicatePackageProblems(ledger)...)
 	declared := map[string]bool{}
 	recorded := map[string]bool{}
 	tagged := map[string]bool{}

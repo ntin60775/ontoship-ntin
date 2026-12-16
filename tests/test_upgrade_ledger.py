@@ -8,8 +8,8 @@ parser because the project's pytest contour installs only pytest — no
 PyYAML.
 
 Red fixtures: broken record order, a hole (a tag not below `base` without a
-record), empty `packages` without `reason`, an orphan package directory;
-the valid ledger is green.
+record), empty `packages` without `reason`, an orphan package directory, a
+package id in two records or twice in one record; the valid ledger is green.
 
 spec: docs/plans/upgrade-engine.md#Г2 — реестр версий: схема, base, порядок
       записей, SemVer, дыра, reason, пакеты
@@ -95,6 +95,7 @@ def validate_ledger(data: dict, packages_dir: Path, tags: list[str]) -> list[str
         errors.append("versions: нет списка записей")
         versions = []
     declared: set[str] = set()
+    declared_by: dict[str, str] = {}
     recorded_tags: set[str] = set()
     previous: tuple[int, int, int] | None = None
     previous_version = None
@@ -124,6 +125,23 @@ def validate_ledger(data: dict, packages_dir: Path, tags: list[str]) -> list[str
                 not isinstance(package, str) for package in packages):
             errors.append(f"запись {version!r}: packages не список строк")
             packages = []
+        seen: set[str] = set()
+        reported: set[str] = set()
+        for package in packages:
+            if not package.strip():
+                continue
+            if package in seen:
+                if package not in reported:
+                    errors.append(f"пакет {package} объявлен дважды в записи "
+                                  f"{version}")
+                    reported.add(package)
+                continue
+            seen.add(package)
+            if package in declared_by and declared_by[package] != version:
+                errors.append(f"пакет {package} объявлен в двух записях: "
+                              f"{declared_by[package]} и {version}")
+                continue
+            declared_by.setdefault(package, version)
         declared.update(packages)
         if "reason" in record:
             reason = record.get("reason")
@@ -234,6 +252,22 @@ WRONG_SCHEMA = VALID.replace("schema: ontoship-ledger/1",
                              "schema: ontoship-ledger/2")
 BAD_BASE = VALID.replace("base: v1.0.0", "base: 1.0")
 MISSING_PACKAGE = VALID.replace("packages: [alpha]", "packages: [missing]")
+DUPLICATE = """\
+schema: ontoship-ledger/1
+base: v1.0.0
+versions:
+  - version: v1.0.0
+    tag: v1.0.0
+    packages: [alpha]
+    reason: первый выпуск
+  - version: v1.1.0
+    tag: v1.1.0
+    packages: [alpha]
+    reason: повтор id в двух записях
+"""
+
+DUPLICATE_IN_ONE_RECORD = VALID.replace(
+    "packages: [alpha]", "packages: [alpha, alpha]")
 
 
 def _errors(tmp_path: Path, name: str, text: str, packages: tuple[str, ...],
@@ -250,8 +284,9 @@ def test_ledger_red_fixtures(tmp_path: Path) -> None:
     """spec: docs/plans/upgrade-engine.md#Г2 — the fixture matrix: broken
     record order, a hole (tag not below `base` without a record), empty
     `packages` without `reason`, an orphan package, a foreign schema, a
-    non-SemVer `base` and a declared package without its directory are red;
-    the valid ledger is green."""
+    non-SemVer `base`, a declared package without its directory, a package
+    id in two records and a package id twice in one record are red; the valid
+    ledger is green."""
     assert _errors(tmp_path, "valid", VALID, ("alpha",),
                    ["v1.0.0"]) == []
 
@@ -277,3 +312,15 @@ def test_ledger_red_fixtures(tmp_path: Path) -> None:
                    ["v1.0.0"]), "base не SemVer не покраснел"
     assert _errors(tmp_path, "missing", MISSING_PACKAGE, (),
                    ["v1.0.0"]), "пакет без каталога не покраснел"
+
+    errors = _errors(tmp_path, "duplicate", DUPLICATE, ("alpha",),
+                     ["v1.0.0", "v1.1.0"])
+    assert any("пакет alpha объявлен в двух записях" in error
+               for error in errors), (
+        f"повтор id в двух записях не покраснел: {errors}")
+
+    errors = _errors(tmp_path, "duplicate-one-record",
+                     DUPLICATE_IN_ONE_RECORD, ("alpha",), ["v1.0.0"])
+    assert any("пакет alpha объявлен дважды в записи v1.0.0" in error
+               for error in errors), (
+        f"повтор id внутри одной записи не покраснел: {errors}")

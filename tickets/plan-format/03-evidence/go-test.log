@@ -1,0 +1,76 @@
+=== К3.2: go test -count=1 ./... в upgrade/engine ===
+
+=== целевой прогон: схема, парсер, фикстура и отказ на to ===
+
+$ cd upgrade/engine && go test -count=1 -v -run 'TestParseManifest|TestExampleManifestFixture|TestVerifyPackageRejectsManifestWithTo' ./...
+=== RUN   TestVerifyPackageRejectsManifestWithTo
+--- PASS: TestVerifyPackageRejectsManifestWithTo (0.00s)
+=== RUN   TestParseManifestValid
+--- PASS: TestParseManifestValid (0.00s)
+=== RUN   TestParseManifestDefaultsOnInapplicableToStop
+--- PASS: TestParseManifestDefaultsOnInapplicableToStop (0.00s)
+=== RUN   TestParseManifestRejectsBrokenManifest
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_id
+=== RUN   TestParseManifestRejectsBrokenManifest/bad_id
+=== RUN   TestParseManifestRejectsBrokenManifest/to_field
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_applies_when
+=== RUN   TestParseManifestRejectsBrokenManifest/bad_on_inapplicable
+=== RUN   TestParseManifestRejectsBrokenManifest/unknown_field
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_steps
+=== RUN   TestParseManifestRejectsBrokenManifest/empty_steps
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_step_type
+=== RUN   TestParseManifestRejectsBrokenManifest/unknown_step_type
+=== RUN   TestParseManifestRejectsBrokenManifest/wrong_payload
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_payload
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_expect
+=== RUN   TestParseManifestRejectsBrokenManifest/missing_evidence
+--- PASS: TestParseManifestRejectsBrokenManifest (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_id (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/bad_id (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/to_field (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_applies_when (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/bad_on_inapplicable (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/unknown_field (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_steps (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/empty_steps (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_step_type (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/unknown_step_type (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/wrong_payload (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_payload (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_expect (0.00s)
+    --- PASS: TestParseManifestRejectsBrokenManifest/missing_evidence (0.00s)
+=== RUN   TestParseManifestRejectsStepWithoutExpect
+--- PASS: TestParseManifestRejectsStepWithoutExpect (0.00s)
+=== RUN   TestExampleManifestFixture
+--- PASS: TestExampleManifestFixture (0.00s)
+PASS
+ok  	ontoship/upgrade/engine	0.007s
+exit=0
+
+=== общий прогон go test ===
+
+$ cd upgrade/engine && go test -count=1 ./...
+ok  	ontoship/upgrade/engine	3.428s
+exit=0
+
+=== полный pytest ===
+
+$ python3 -m pytest -q
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 25%]
+........................................................................ [ 31%]
+........................................................................ [ 37%]
+........................................................................ [ 44%]
+........................................................................ [ 50%]
+........................................................................ [ 56%]
+........................................................................ [ 62%]
+........................................................................ [ 69%]
+........................................................................ [ 75%]
+........................................................................ [ 81%]
+........................................................................ [ 88%]
+........................................................................ [ 94%]
+...............................................................          [100%]
+1143 passed in 19.25s
+exit=0

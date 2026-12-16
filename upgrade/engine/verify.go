@@ -55,6 +55,7 @@ func verifyRun(root, consumer string, opts verifyOptions, stdout, stderr io.Writ
 		report.Problems = append(report.Problems, problems...)
 		report.Note = note
 	}
+	report.Problems = uniqueProblems(report.Problems)
 	report.OK = len(report.Problems) == 0
 	if opts.json {
 		data, err := json.MarshalIndent(report, "", "  ")
@@ -141,4 +142,19 @@ func convergenceProblems(root, consumer string, ledger *Ledger) ([]string, strin
 // summaryLine joins problems for a one-line report.
 func summaryLine(problems []string) string {
 	return strings.Join(problems, "; ")
+}
+
+// uniqueProblems keeps each named violation once: structural and release
+// rules may name the same duplicate package id.
+func uniqueProblems(problems []string) []string {
+	seen := map[string]bool{}
+	unique := make([]string, 0, len(problems))
+	for _, problem := range problems {
+		if seen[problem] {
+			continue
+		}
+		seen[problem] = true
+		unique = append(unique, problem)
+	}
+	return unique
 }

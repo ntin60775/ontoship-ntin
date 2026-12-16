@@ -3,6 +3,7 @@
 **Спека:** [docs/plans/plan-format.md](../../docs/plans/plan-format.md)
 
 Блокеры: 01.
+Статус: влит 2026-12-16.
 
 Причина ребра: парсеры должны узнавать оба имени до того, как мигратор
 перепишет заголовки спек, — иначе валидатор критериев, трассировка и скан
@@ -56,6 +57,11 @@
 кодом 1; после механики и агентской правки спорного — код 0 и «проверено
 35, исключено 3»; третье — повторный `migrate` не меняет ни одного файла.
 
+Красная база до миграции — `tickets/plan-format/02-evidence/red-base.log`:
+на дереве с текущими кодом и тестами и корпусом `docs/plans` базового
+коммита `7cfe7f5615ec4e512c8d92c21a000dd4abe3b535` проба
+`pytest tests/test_plan_format.py::test_current_corpus_is_clean` падает.
+
 ## Критерии приёмки
 
 | ID | проверяет | артефакт | проверка | ожидание |
@@ -69,3 +75,13 @@
 | К2.7 | Г3 | `tickets/plan-format/02-evidence/migrate.log` | `pytest tests/test_plan_format.py::test_migrate_renames_and_is_idempotent` | `migrate` переименовывает раздел, переносит «Решения» в конец, добавляет пустой отсутствующий, повторный запуск — no-op, печатает изменённые и оставленные ручные, исключённые не трогает |
 | К2.8 | Г3 | `tickets/plan-format/02-evidence/migration.log` | `probe tickets/plan-format/02-evidence/migration.log` | 35 проверяемых спек в жанре, `continue-removal` несёт «Цель», `critic-consilium` — «Решения» в конце; три исключённые не изменены; живые локаторы `#готово` в телах проверяемых спек (ссылка в `kb-scope.md` на пункт Г4 `core-kb.md`) переведены; diff только по проверяемым спекам |
 | К2.9 | Г3 | `tickets/plan-format/02-evidence/full-pytest.log` | `probe tickets/plan-format/02-evidence/full-pytest.log` | полный `pytest` зелёный после миграции, включая якорные наборы канона и трассировку |
+
+## Разбор расхождений
+
+По правилу `docs/reference/testing.md`, «Артефакт доказательства»:
+
+не было
+
+## Панель
+
+Панель: reviewer-spec → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-tests → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-code → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-kb → q38 (qwen-token-plan/qwen3.8-flash), xhigh.
