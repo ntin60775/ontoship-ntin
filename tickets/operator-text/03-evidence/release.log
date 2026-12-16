@@ -1,7 +1,39 @@
 # К3.3 — релизный гейт выпуска и тег v3.0.0 (Г5)
 
-# Запись v3.0.0 и пакет — коммит 55c5cb9; тег ставит operator release после приёмки.
+# Запись v3.0.0 и пакет — коммит 55c5cb9; тег ставит команда оператора `release` после приёмки.
 # До тега гейт обязан быть красным и называть отсутствие тега:
 $ /tmp/optext-upgrade verify --release --consumer .
 upgrade: verify: запись v3.0.0: тега v3.0.0 нет в git
 exit=2
+
+# После команды оператора release: тег v3.0.0 на tip main (b871609)
+$ git rev-parse v3.0.0^{commit}
+b871609e251f8ee938fddfa61bc431d6657d60d8
+$ git rev-parse main
+b871609e251f8ee938fddfa61bc431d6657d60d8
+$ git tag -l v3.0.0
+v3.0.0
+$ git ls-remote origin refs/tags/v3.0.0
+b871609e251f8ee938fddfa61bc431d6657d60d8	refs/tags/v3.0.0
+$ /tmp/optext-t03-tag.L0SySu/upgrade verify --release --consumer /tmp/optext-t03-tag.L0SySu/clone
+verify: ok
+exit=0
+
+# Проба с дерева тега: чистый клон v3.0.0; main на момент выпуска b871609,
+# доказательства идут следующим docs-коммитом, тег не переносится.
+$ git clone --branch v3.0.0 --single-branch <repo> /tmp/optext-t03-tag.L0SySu/clone
+$ git -C /tmp/optext-t03-tag.L0SySu/clone rev-parse HEAD
+b871609e251f8ee938fddfa61bc431d6657d60d8
+$ /tmp/optext-t03-tag.L0SySu/clone/scripts/install.sh --copy /tmp/optext-t03-tag.L0SySu/project
+... ok deliver (copy)
+$ /tmp/optext-t03-tag.L0SySu/clone/scripts/install.sh --check /tmp/optext-t03-tag.L0SySu/project
+ok deliver (copy)
+check: ok
+exit=0
+$ (в /tmp/optext-t03-tag.L0SySu/clone) python3 -m pytest tests/ -q
+1167 passed in 22.45s
+$ (в /tmp/optext-t03-tag.L0SySu/clone/upgrade/engine) go test -count=1 ./...
+ok  	ontoship/upgrade/engine	4.787s
+$ (в /tmp/optext-t03-tag.L0SySu/clone) python3 skills/kb-search/gitmark.py index && python3 skills/kb-search/gitmark.py lint --strict
+✓ index: 86 файлов · 725 чанков · 201 ссылок · trigram=on → .gitmark/index.db
+✓ чисто  (86 файлов · —)

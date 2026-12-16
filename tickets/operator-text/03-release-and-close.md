@@ -71,5 +71,8 @@
   `03-evidence/checks.log`.
 - `upgrade verify --release` — до тега красный по отсутствующему тегу,
   после команды оператора `release` — зелёный (`03-evidence/release.log`).
+- Тег `v3.0.0` стоит на tip main (`b871609`) и в origin; проба с чистого
+  клона тега: `install --copy/--check`, 1167 passed, go test, KB lint
+  чисты — `03-evidence/release.log`.
 - Механические гейты паков — паков нет, названный пробел.
 - `sync`: main запушен в origin вместе с веткой тикета.
