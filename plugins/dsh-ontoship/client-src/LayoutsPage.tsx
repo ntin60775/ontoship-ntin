@@ -158,6 +158,18 @@ function Dropdown({ label, value, choices, placeholder, disabled, title, classNa
     const current = menu.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]')
       ?? menu.current?.querySelector<HTMLButtonElement>('button')
     current?.focus({ preventScroll: true })
+    // Two frames: the host may restyle the menu after mount (for example scale
+    // its fonts), which changes row heights before the selected row is measured.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        const list = menu.current
+        if (list === null || current === null || current === undefined) return
+        const option = current.getBoundingClientRect()
+        const box = list.getBoundingClientRect()
+        if (option.top < box.top) list.scrollTop -= box.top - option.top
+        else if (option.bottom > box.bottom) list.scrollTop += option.bottom - box.bottom
+      })
+    })
     const outside = (event: MouseEvent): void => {
       if (event.target instanceof Node && root.current?.contains(event.target) === true) return
       setOpen(false)
@@ -170,6 +182,7 @@ function Dropdown({ label, value, choices, placeholder, disabled, title, classNa
     document.addEventListener('mousedown', outside)
     document.addEventListener('keydown', escape)
     return () => {
+      cancelAnimationFrame(frame)
       document.removeEventListener('mousedown', outside)
       document.removeEventListener('keydown', escape)
     }

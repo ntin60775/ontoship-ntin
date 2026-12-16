@@ -107,7 +107,7 @@ textarea.ont-purpose { resize: vertical; min-height: 46px; color: var(--dsw-alia
   max-width: 320px; max-height: 260px; overflow: auto; padding: 4px;
   background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l2);
   border-radius: 8px; box-shadow: 0 10px 30px rgb(0 0 0 / .45); }
-.ont-dd-opt { font: inherit; font-size: 12.5px; line-height: 1.4; text-align: left;
+.ont-dd-opt { flex: none; font: inherit; font-size: 12.5px; line-height: 1.4; text-align: left;
   color: var(--dsw-alias-label-primary); background: transparent; border: 0;
   border-radius: 5px; padding: 5px 8px; cursor: pointer; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; }
