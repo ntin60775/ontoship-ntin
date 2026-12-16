@@ -8,14 +8,14 @@ $ python3 -m pytest tests/ -q
 ........................................................................ [ 92%]
 ........................................................................ [ 98%]
 ............                                                             [100%]
-1164 passed in 21.34s
+1164 passed in 25.66s
 
 $ python3 skills/kb-search/gitmark.py index
 ✓ index: 86 файлов · 725 чанков · 201 ссылок · trigram=on → .gitmark/index.db
 
 $ python3 skills/kb-search/gitmark.py lint --strict
 
-scope: 724 файлов исключено по 4 префиксам
+scope: 725 файлов исключено по 4 префиксам
 [32m✓ чисто[0m  (86 файлов · —)
 
 $ python3 skills/kb-search/gitmark.py map -o docs-map.html
@@ -24,12 +24,13 @@ $ python3 skills/kb-search/gitmark.py map -o docs-map.html
 $ (cd tools/planformat && go run . check ../..)
 проверено 36, исключено 5
 
-$ git diff --name-status 0abe853
-M	tests/test_assertion_diff.py
+$ git diff --name-status main
+A	tickets/operator-text/02-evidence/checks.log
 A	tickets/operator-text/02-evidence/input.md
 A	tickets/operator-text/02-evidence/probe.md
 A	tickets/operator-text/02-evidence/reader.md
 A	tickets/operator-text/02-evidence/writer.md
+M	tickets/operator-text/02-live-probe.md
 
 $ ls .agents/packs 2>/dev/null || echo "паков нет"
 паков нет
