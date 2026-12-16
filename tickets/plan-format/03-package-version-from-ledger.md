@@ -3,6 +3,7 @@
 **Спека:** [docs/plans/plan-format.md](../../docs/plans/plan-format.md)
 
 Блокеры: нет.
+Статус: влит 2026-12-16.
 
 **Что построить.** Версия пакета перестаёт быть полем манифеста: поле `to`
 удаляется из манифестов, схемы, парсера, фикстур, тестов и движка.
@@ -57,3 +58,7 @@
 ## Разбор расхождений
 
 не было
+
+## Панель
+
+Панель: reviewer-spec → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-tests → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-code → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-kb → q38 (qwen-token-plan/qwen3.8-flash), xhigh.
