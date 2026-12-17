@@ -1,4 +1,4 @@
-### К2.1: шаблон раскладки снят из живых носителей; ветка b822a65, база 3ee69b5
+### К2.1: шаблон раскладки снят из живых носителей; ветка 50c592b, база 3ee69b5
 $ git ls-files plugins/dsh-ontoship/layouts.example.yaml
 exit=0 (пусто)
 $ test ! -e plugins/dsh-ontoship/layouts.example.yaml
@@ -20,34 +20,20 @@ docs/plans/roles-layout-live-source.md
 docs/plans/upgrade-engine.md
 docs/plans/worker-route-high.md
 issues/19-matrix-route-policy-gap.md
-issues/31-roles-layout-seed-destroys-live-layouts.md
-issues/33-layout-template-removal.md
-issues/README.md
-tickets/chairman-role/00-logic-spec.md
-tickets/chairman-role/01-evidence/base-check.log
-tickets/chairman-role/01-evidence/layout-example.log
-tickets/chairman-role/01-role-record.md
-tickets/core-roles-count/00-consilium/cover.md
-tickets/core-roles-count/00-consilium/failures.md
-tickets/core-roles-count/00-consilium/first-pass.md
-tickets/core-roles-count/00-consilium/proofs.md
-tickets/core-roles-count/00-logic-spec.md
-tickets/delegation-presets/00-consilium/triage.md
-tickets/delegation-presets/02-evidence/spawn-smoke.md
-tickets/delegation-presets/02-plugin-spawn.md
-tickets/delegation-presets/05-evidence/erp-demo.md
-tickets/delegation-presets/05-evidence/erp-demo-rollback.md
-tickets/delegation-presets/05-evidence/ontoship.md
-tickets/delegation-presets/05-evidence/recheck-2026-12-10.md
-tickets/delegation-roles/00-consilium/chairman.md
-$ grep -rn "layouts.example.yaml" docs/plans issues tickets docs/ops/registry-migration.md | grep -E "\\]\\(.*layouts\\.example\\.yaml"
-tickets/layouts-panel-creation/00-facts.log:103:docs/plans/standards-autoship.md:213:  [layouts.example.yaml](../../plugins/dsh-ontoship/layouts.example.yaml),
-exit=0 (1 = markdown-ссылок нет)
+### markdown-ссылки на удалённый файл: в живых документах KB (docs/, skills/, README)
+$ grep -rn "layouts.example.yaml" docs skills README.md | grep -E "\\]\\(.*layouts\\.example\\.yaml"
+exit=1 (1 = в живых документах ссылок нет)
+Примечание: в исторической записи tickets/layouts-panel-creation/00-facts.log (плановый лог юнита) процитирована прежняя строка со ссылкой; это не живой документ KB, история не переписывается.
+### фикстура тестов не копия снятого шаблона
+$ sha256sum plugins/dsh-ontoship/test/fixtures/layouts.yaml
+94eeca4d4c9429022621565bf4873b65b845886128055fa7db642068a4c15923  plugins/dsh-ontoship/test/fixtures/layouts.yaml
+$ git show 3ee69b5:plugins/dsh-ontoship/layouts.example.yaml | sha256sum
+48fe8c63286b95c1a9312d99f47508613f967d04e5e538b9f65c046c23149333  -
 ### пометки «Заменено.» в закрытых спеках
 --- docs/plans/roles-layout-live-source.md
-25:> **Заменено.** Шаблон `layouts.example.yaml` из Г2 снят: раскладка
-106:  минимальные пометки «Заменено.» и оговорку об исключении:
-252:| 8 | Закрытые спеки получают точечные пометки «Заменено.» и оговорку об исключении по списку Г6; история не переписывается | оператор | не трогать закрытые спеки, принять противоречие корпуса |
+25:> **Заменено.** Шаблон `layouts.example.yaml` из «Цели» и решения 1
+107:  минимальные пометки «Заменено.» и оговорку об исключении:
+253:| 8 | Закрытые спеки получают точечные пометки «Заменено.» и оговорку об исключении по списку Г6; история не переписывается | оператор | не трогать закрытые спеки, принять противоречие корпуса |
 --- docs/plans/delegation-presets.md
 15:> **Заменено.** Г11 «Регламент переноса» заменён: перенос ведёт пакет
 20:> **Заменено.** Решение 13 о приоритете матрицы продюсера для
@@ -55,13 +41,13 @@ exit=0 (1 = markdown-ссылок нет)
 199:  и `config.toml`. В каждой закрытой спеке — строка «Заменено.»,
 --- docs/plans/upgrade-engine.md
 22:> **Заменено.** Решение 18, фрагмент `roles-layout` Г7 и части решения 11
-31:> **Заменено.** Шаблон `layouts.example.yaml` из Г7 снят: раскладка
+31:> **Заменено.** Шаблон `layouts.example.yaml` из решения 18 снят: раскладка
 143:  протокол не дублирует шаги пакетов. Пометки «Заменено.» ставятся в
 248:- **Поставляемая поверхность** — **Заменено.** Определение — в
 --- docs/plans/worker-route-high.md
 19:> **Заменено.** Шаблон `layouts.example.yaml` из Г1 снят: раскладка
 --- docs/plans/chairman-role.md
-21:> **Заменено.** Шаблон `layouts.example.yaml` из Г1 и Г3 снят: раскладка
+21:> **Заменено.** Шаблон `layouts.example.yaml` из Г1 и «Контекста» снят:
 --- docs/plans/delegation-roles.md
 21:> **Заменено.** Шаблон `layouts.example.yaml` из Г4 снят: раскладка
 210:| 8 | Закрытая `role-registry.md` перезаписывается решением оператора: ядро — девять, новые имена; вторичные пины «шесть» называются в отчёте гейта | оператор, 11.12 | пометки «Заменено.»; принять расхождение |
@@ -100,7 +86,7 @@ scope: 734 файлов исключено по 4 префиксам
 exit=0
 $ python3 -m pytest -q
 ...........................                                              [100%]
-1179 passed in 22.89s
+1179 passed in 21.36s
 exit=0
 $ npm --prefix plugins/dsh-ontoship test
 ℹ tests 135
@@ -110,5 +96,5 @@ $ npm --prefix plugins/dsh-ontoship test
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1302.784285
+ℹ duration_ms 992.062327
 exit=0

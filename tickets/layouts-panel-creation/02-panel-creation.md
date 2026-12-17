@@ -53,6 +53,37 @@ GUI и домашний каталог оператора не трогаютс�
   доказывает живая проба К2.5 скриншотами; тесты плагина доказывают канал и
   запись.
 - Пометки о неизменности пакета (`plan-format.md`,
-  `upgrade-package-kinds.md`) и правка `docs/ops/upgrade.md` — тикет 01;
-  пометки о снятии шаблона, README плагина и KB-ссылки — этот тикет.
+  `upgrade-package-kinds.md`) — тикет 01; окончательное снятие слова
+  «шаблон» из `docs/ops/upgrade.md` (правка тикета 01 была про поставку
+  без матрицы и пакет без засева), пометки о снятии шаблона, README
+  плагина и KB-ссылки — этот тикет.
   Выпуск, закрытие ишью 33 и финальные проверки — тикет 03.
+- К2.2 «имена ролей ядра не встречаются литералом» и Г3 «схема требует
+  `chairman` с маршрутом» дают расхождение: литерал `chairman` остаётся
+  в `src/schema.ts` как обязательная роль схемы, это не второй перечень
+  ролей; остальные имена ролей ядра из `src/` и `client-src/` убраны,
+  второго списка ролей в плагине нет. Проверка —
+  `test/source-contract.test.ts`.
+- Иных расхождений ожидание/факт не было.
+
+## Панель
+
+Панель: reviewer-spec → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-tests → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-code → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-kb → q38 (qwen-token-plan/qwen3.8-flash), medium.
+
+P1/P2 закрыты правками прохода. P1: тестовая фикстура была дословной
+копией снятого шаблона — заменена самостоятельным документом, sha256
+отличается; в тикете не было разбора расхождения К2.2/Г3 про `chairman`
+и строки «не было» — добавлены в «Разбор расхождений». P2:
+`test/source-contract.test.ts` исключал `chairman` во всех файлах —
+сужен до `src/schema.ts`; README утверждал, что отчёт `roles_check`
+печатается всегда, — назван отказ `LAYOUTS_NOT_CONFIGURED` до отчёта;
+подняты даты `updated` в изменённых KB-документах.
+
+P3 закрыты: трассировка теста первой пустой раскладки (Г3), неверный
+маркер Г4 в `batch.test.ts` заменён на покрываемую цель, замок и `fsync`
+первого создания наблюдаются тестом, мёртвая ветка `batch.ts`, JSDoc
+`layout-edit.ts`, дубли и проверка rendered→parse→validate в
+`writer.ts`, заглавная буква в `LayoutsPage.tsx`, ссылки в пометках
+`chairman-role.md`, `roles-layout-live-source.md` и `upgrade-engine.md`;
+в `template.log` подпись про markdown-ссылки исправлена. Краснота новых
+тестов показана прогоном против базового среза в `red-base.log`.

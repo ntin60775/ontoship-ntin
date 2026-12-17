@@ -1,11 +1,11 @@
-### К2.4: отказ «раскладка не настроена» до создания раскладки; ветка b822a65
+### К2.4: отказ «раскладка не настроена» до создания раскладки; ветка 9ec843d
 ### тесты инструментов: roles_check, spawn_role, spawn_batch_begin отказывают названной причиной
 
 > dsh-ontoship@0.1.0 test
 > node test/run.ts host-tools
 
-✔ tools refuse with the named not-configured reason and spawn nothing (3.741959ms)
-✔ a refused begin does not leave a batch open (84.908684ms)
+✔ tools refuse with the named not-configured reason and spawn nothing (3.52212ms)
+✔ a refused begin does not leave a batch open (83.444174ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 2
@@ -13,12 +13,12 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 232.528249
+ℹ duration_ms 233.679774
 exit=0
 ### код отказа и текст
-plugins/dsh-ontoship/src/loader.ts:26:export const LAYOUTS_NOT_CONFIGURED = 'LAYOUTS_NOT_CONFIGURED'
-plugins/dsh-ontoship/src/loader.ts:31:    LAYOUTS_NOT_CONFIGURED,
-plugins/dsh-ontoship/src/loader.ts:32:    `раскладка не настроена: ${path}; создайте раскладку в панели «Раскладки Онтошип»`,
+plugins/dsh-ontoship/src/loader.ts:29:export const LAYOUTS_NOT_CONFIGURED = 'LAYOUTS_NOT_CONFIGURED'
+plugins/dsh-ontoship/src/loader.ts:34:    LAYOUTS_NOT_CONFIGURED,
+plugins/dsh-ontoship/src/loader.ts:35:    `раскладка не настроена: ${path}; создайте раскладку в панели «Раскладки Онтошип»`,
 plugins/dsh-ontoship/src/panel-messages.ts:19:  LAYOUTS_NOT_CONFIGURED: 'раскладка не настроена — создайте её в панели',
 plugins/dsh-ontoship/src/host.ts:212:      ctx.logger.info(`ontoship: раскладка не настроена: ${state.path}; создайте раскладку в панели «Раскладки Онтошип»`)
 ### тест скилла init и тест брифа движка
@@ -30,7 +30,7 @@ $ (cd upgrade/engine && go test -count=1 -run TestSupplyRunsInstallThenHandsTheI
 === RUN   TestSupplyRunsInstallThenHandsTheInitBrief
 --- PASS: TestSupplyRunsInstallThenHandsTheInitBrief (0.02s)
 PASS
-ok  	ontoship/upgrade/engine	0.020s
+ok  	ontoship/upgrade/engine	0.021s
 exit=0
 ### бриф init и скилл init называют причину и панель
 upgrade/engine/supply.go:24:2) Покрытие ролей: вызови roles_check. Отказ «раскладка не настроена»
