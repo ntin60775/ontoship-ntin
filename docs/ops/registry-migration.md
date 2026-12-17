@@ -12,7 +12,6 @@ links:
     - ../reference/review-roles.md
     - ../../skills/deliver/SKILL.md
     - ../../plugins/dsh-ontoship/README.md
-    - ../../plugins/dsh-ontoship/layouts.example.yaml
 ---
 
 # Перенос реестра ролей в раскладку DSH

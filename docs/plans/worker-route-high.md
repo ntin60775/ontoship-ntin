@@ -16,6 +16,11 @@ links:
 
 # worker-route-high — маршрут worker на high по замеру
 
+> **Заменено.** Шаблон `layouts.example.yaml` из Г1 снят: раскладка
+> живёт только в живом файле `$DSH_HOME/ontoship/layouts.yaml` и
+> создаётся в панели; матрица продюсера больше не носитель. Действующий
+> контракт — [layouts-panel-creation.md](layouts-panel-creation.md).
+
 ## Цель
 
 `worker` на прямом DeepSeek идёт с уровнем `high` вместо `max`: замер на
