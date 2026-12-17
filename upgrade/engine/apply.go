@@ -354,13 +354,13 @@ func newJournal(root, consumer, target string, verdicts []Verdict) (*Journal, []
 	if err != nil {
 		return nil, nil, err
 	}
-	channel, err := supplyChannel(consumer)
+	channel, err := supplyChannel(root, consumer)
 	if err != nil {
 		return nil, nil, err
 	}
 	journal.DriftSkills = drift
 	journal.SupplyChannel = channel
-	supply, err := supplySteps(consumer, drift, channel)
+	supply, err := supplySteps(root, consumer, drift, channel)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -389,7 +389,7 @@ func newJournal(root, consumer, target string, verdicts []Verdict) (*Journal, []
 // steps are rebuilt from the engine, not from a manifest.
 func stepsOf(root, consumer string, journal *Journal) ([]runStep, error) {
 	manifests := map[string]*Manifest{}
-	supply, err := supplySteps(consumer, journal.DriftSkills, journal.SupplyChannel)
+	supply, err := supplySteps(root, consumer, journal.DriftSkills, journal.SupplyChannel)
 	if err != nil {
 		return nil, err
 	}

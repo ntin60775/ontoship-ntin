@@ -38,9 +38,9 @@ roles_check.
 // The channel of the installed core is kept: a copy install stays a copy, a
 // link install stays a link (deliver, step 4: a channel changes on the
 // operator's word, never silently).
-func supplySteps(consumer string, drift []string, channel string) ([]Step, error) {
+func supplySteps(root, consumer string, drift []string, channel string) ([]Step, error) {
 	if channel == "" {
-		detected, err := supplyChannel(consumer)
+		detected, err := supplyChannel(root, consumer)
 		if err != nil {
 			return nil, err
 		}
@@ -92,12 +92,12 @@ func supplySteps(consumer string, drift []string, channel string) ([]Step, error
 }
 
 // supplyChannel names the installed channel from the stamp and the tree.
-func supplyChannel(consumer string) (string, error) {
+func supplyChannel(root, consumer string) (string, error) {
 	stamp, err := readStamp(consumer)
 	if err != nil {
 		return "", err
 	}
-	return installChannel(consumer, stamp)
+	return installChannel(root, consumer, stamp)
 }
 
 // shellQuote wraps one path for the shell step payload.
@@ -111,7 +111,7 @@ func shellQuote(value string) string {
 // or, with no stamp either, the link default of a fresh install. A stamp and
 // a tree that disagree, and a mixed tree, are a stop: the channel was changed
 // outside deliver.
-func installChannel(consumer string, stamp *Stamp) (string, error) {
+func installChannel(root, consumer string, stamp *Stamp) (string, error) {
 	stamped := ""
 	if stamp != nil && stamp.Channel != "" && stamp.Channel != "unknown" {
 		stamped = stamp.Channel
@@ -126,8 +126,15 @@ func installChannel(consumer string, stamp *Stamp) (string, error) {
 		}
 		return "link", nil
 	}
+	owned, err := ownedSkillNames(root)
+	if err != nil {
+		return "", err
+	}
 	links, dirs := 0, 0
 	for _, entry := range entries {
+		if !owned[entry.Name()] {
+			continue
+		}
 		switch {
 		case entry.Type()&os.ModeSymlink != 0:
 			links++

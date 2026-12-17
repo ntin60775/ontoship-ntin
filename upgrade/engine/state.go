@@ -149,6 +149,13 @@ func driftNames(root, consumer string, includeMissing bool) ([]string, error) {
 			canonSkills[entry.Name()] = true
 		}
 	}
+	ownedSkills := make(map[string]bool, len(canonSkills)+len(retiredSkillNames))
+	for name := range canonSkills {
+		ownedSkills[name] = true
+	}
+	for name := range retiredSkillNames {
+		ownedSkills[name] = true
+	}
 	consumerSkills := filepath.Join(consumer, ".agents", "skills")
 	installed, err := os.ReadDir(consumerSkills)
 	if err != nil && !os.IsNotExist(err) {
@@ -158,6 +165,9 @@ func driftNames(root, consumer string, includeMissing bool) ([]string, error) {
 	seen := map[string]bool{}
 	for _, entry := range installed {
 		name := entry.Name()
+		if !ownedSkills[name] {
+			continue
+		}
 		seen[name] = true
 		if !canonSkills[name] ||
 			!sameTree(filepath.Join(producerSkills, name),
@@ -178,6 +188,35 @@ func driftNames(root, consumer string, includeMissing bool) ([]string, error) {
 	}
 	sort.Strings(names)
 	return names, nil
+}
+
+// retiredSkillNames are names OntoShip used to ship and keeps under control:
+// install.sh reports them for manual removal. Every other name in
+// .agents/skills belongs to the project and is not an OntoShip skill.
+var retiredSkillNames = map[string]bool{
+	"chain":   true,
+	"migrate": true,
+}
+
+// ownedSkillNames is the set of skill names OntoShip controls: the current
+// core and the retired names above. Project-owned skills are excluded from
+// both drift and channel detection.
+func ownedSkillNames(root string) (map[string]bool, error) {
+	producerSkills := filepath.Join(root, "skills")
+	canon, err := os.ReadDir(producerSkills)
+	if err != nil {
+		return nil, fmt.Errorf("канон целевой версии: %w", err)
+	}
+	owned := make(map[string]bool, len(canon)+len(retiredSkillNames))
+	for _, entry := range canon {
+		if entry.IsDir() {
+			owned[entry.Name()] = true
+		}
+	}
+	for name := range retiredSkillNames {
+		owned[name] = true
+	}
+	return owned, nil
 }
 
 // resolvePath follows a symlinked install entry to the bytes it carries. A
