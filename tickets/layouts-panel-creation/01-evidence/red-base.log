@@ -1,0 +1,67 @@
+
+### К1.5: базовый коммит ea0deaf (ea0deafb7e4463d4cf7b4c59573dc7c854fe4a1a); проверки на нём красные
+
+### К1.5: базовый пакет roles-layout засевает живой файл из шаблона и не останавливается без файла
+$ bash -c cd\ \'/tmp/t01-evidence/base-src\'\ \&\&\ UPGRADE_PRODUCER=\'/tmp/t01-evidence/base-src\'\ DSH_HOME=\'/tmp/t01-evidence/red-pkg/home\'\ bash\ \'/tmp/t01-evidence/base-src/upgrade/packages/roles-layout/apply.sh\'\ check\ \'/tmp/t01-evidence/red-pkg/consumer\'
+roles_check: раскладка fresh — отчёт пакета roles-layout по файлу /tmp/t01-evidence/base-src/plugins/dsh-ontoship/layouts.example.yaml
+layout: fresh
+pool: q38, glm-high, qmax
+roles:
+  chairman -> cash-latest (deepseek-account/deepseek-flash, max)
+  critic -> qmax (qwen-token-plan-max/qwen4-max, medium)
+  curator -> q38 (qwen-token-plan/qwen3.8-flash, xhigh)
+  mechanic -> cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214, high)
+  reviewer-code -> cash-plan (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214, max)
+  reviewer-kb -> cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214, high)
+  reviewer-spec -> qmax (qwen-token-plan-max/qwen4-max, medium)
+  reviewer-tests -> cash-plan (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214, max)
+  scout -> ds-low (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214, low)
+  worker -> cash-latest-high (deepseek-account/deepseek-flash, high)
+gaps: none
+live: файла нет — будет засеян шаблоном: /tmp/t01-evidence/red-pkg/home/ontoship/layouts.yaml
+exit=0
+$ bash -c cd\ \'/tmp/t01-evidence/base-src\'\ \&\&\ UPGRADE_PRODUCER=\'/tmp/t01-evidence/base-src\'\ DSH_HOME=\'/tmp/t01-evidence/red-pkg/home\'\ bash\ \'/tmp/t01-evidence/base-src/upgrade/packages/roles-layout/apply.sh\'\ seed\ \'/tmp/t01-evidence/red-pkg/consumer\'
+seeded /tmp/t01-evidence/red-pkg/home/ontoship/layouts.yaml: шаблон первого старта
+removed .agents/config.toml: реестр ролей снят
+roles_check: раскладка fresh — отчёт пакета roles-layout по файлу /tmp/t01-evidence/red-pkg/home/ontoship/layouts.yaml
+layout: fresh
+pool: q38, glm-high, qmax
+roles:
+  chairman -> cash-latest (deepseek-account/deepseek-flash, max)
+  critic -> qmax (qwen-token-plan-max/qwen4-max, medium)
+  curator -> q38 (qwen-token-plan/qwen3.8-flash, xhigh)
+  mechanic -> cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214, high)
+  reviewer-code -> cash-plan (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214, max)
+  reviewer-kb -> cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214, high)
+  reviewer-spec -> qmax (qwen-token-plan-max/qwen4-max, medium)
+  reviewer-tests -> cash-plan (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214, max)
+  scout -> ds-low (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214, low)
+  worker -> cash-latest-high (deepseek-account/deepseek-flash, high)
+gaps: none
+exit=0
+$ test -f /tmp/t01-evidence/red-pkg/home/ontoship/layouts.yaml
+exit=0 (0 = файл засеян)
+$ test -f /tmp/t01-evidence/red-pkg/consumer/.agents/config.toml
+exit=1 (1 = реестр снят)
+
+### К1.5: базовый движок требует шаблон layouts.example.yaml в поставке
+базовая сборка exit=0
+$ bash -c cd\ \'/tmp/t01-evidence/red-prod-no-template\'\ \&\&\ \'/tmp/t01-evidence/red-base-upgrade\'\ apply\ --consumer\ \'/tmp/t01-evidence/red-cons\'
+upgrade: бриф init: плагин dsh-ontoship не поставляется чекаутом продюсера — нет plugins/dsh-ontoship/layouts.example.yaml; покрытие ролей не проверить
+exit=2
+
+### К1.5: базовые docs/ops/upgrade.md, plan-format.md, upgrade-package-kinds.md не несут новых правок
+$ grep -n матрица\ раскладок\\\|не\ засевает\\\|прямого\ вызова\\\|раскладка\ не\ настроена /tmp/t01-evidence/base-src/docs/ops/upgrade.md
+105:а его матрица раскладок покрывает роли — роль без маршрута или раскладка
+exit=0
+$ bash -c grep\ -n\ \'не\ засевает\\\|прямого\ вызова\\\|раскладка\ не\ настроена\'\ \'/tmp/t01-evidence/base-src/docs/ops/upgrade.md\'\ \|\|\ echo\ \'новых\ правок\ в\ docs/ops/upgrade.md\ нет\'
+новых правок в docs/ops/upgrade.md нет
+exit=0
+$ grep -n roles-layout\\\|две\ ревизии\\\|вторая\\\|drop /tmp/t01-evidence/base-src/docs/plans/plan-format.md
+163:  Исключение решением оператора: пакет `roles-layout` исправлен на месте
+166:  [roles-layout-live-source.md](roles-layout-live-source.md).
+226:- Пакеты `kb-dry-contract`, `roles-layout`, `continue-state` несут в
+exit=0
+$ grep -n Заменено\ для\\\|вторая\\\|дважды\\\|drop /tmp/t01-evidence/base-src/docs/plans/upgrade-package-kinds.md
+21:> **Заменено для `roles-layout`.** Оговорка решения 10 о неизменности
+exit=0
