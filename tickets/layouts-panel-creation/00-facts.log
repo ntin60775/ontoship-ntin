@@ -1,0 +1,141 @@
+# Сверка фактов спеки layouts-panel-creation
+# коммит: 2e65669
+
+## 1. Шаблон и пакет
+файл есть
+22:    "layouts.example.yaml",
+
+## 2. Загрузчик: засев и событие
+8:import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+73:        copyFileSync(this.examplePath, this.layoutsPath)
+79:          event: 'layouts_seeded',
+175:export function shippedExamplePath(moduleUrl: string = import.meta.url): string {
+
+## 3. Схема: минимумы и chairman
+140:      v.add(`${path}.weekdays`, 'must be a non-empty list', `${where}: перечислите хотя бы один день недели.`)
+164:    v.add('routes', 'must be a non-empty list', 'Маршруты: нужен хотя бы один маршрут.')
+220:          'must be a non-empty list of window names',
+254:    v.add('layouts', 'must be a non-empty list', 'Раскладки: нужна хотя бы одна раскладка.')
+341:          'must describe the chairman role "chairman"',
+546:      `exactly one layout must be active, found ${active.length}`,
+592:    throw new OntoshipError('LAYOUTS_INVALID', `exactly one layout must be active, found ${active.length}`, {
+
+## 4. Панель и запись требуют существующий файл
+120:  if (!state.ok) throw state.error
+532:    const current = loader.refresh()
+542:    const before = readFileSync(target, 'utf8')
+572:      const live = sha256(readFileSync(target, 'utf8'))
+
+## 5. Клиент: новая раскладка — копия активной; окон пика нет
+14:  addLayout as addLayoutToDocument,
+664:  function addLayoutRow(): void {
+668:      addLayoutToDocument(document)
+944:                      onClick={addLayoutRow}
+4
+
+## 6. Пакет roles-layout: три шага и шаблон в check/seed
+10:    run: bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" check "$UPGRADE_CONSUMER"
+11:    expect: "живой файл проверен по инвариантам пакета: активная раскладка, набор ролей, объявленные маршруты, роли ядра; отчёт roles_check по живому файлу; при его отсутствии — шаблон и план засева"
+14:    run: bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" copy "$UPGRADE_CONSUMER"
+15:    expect: живой файл (когда есть) и реестр ролей сняты именованными копиями до миграции; имена копий в журнале прогона
+18:    run: bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" seed "$UPGRADE_CONSUMER"
+19:    expect: существующий живой файл не изменён; при отсутствии засеян проверенным шаблоном; реестр ролей снят; roles_check по живому файлу без пробелов
+3:# единственный источник раскладок. Матрица — только шаблон первого старта.
+7:# check  — проверяет живой файл (или шаблон, когда файла нет) по инвариантам
+11:#          проверяет шаблон и засевает файл; затем снимает реестр ролей.
+14:readonly template_rel=plugins/dsh-ontoship/layouts.example.yaml
+201:    [[ -f $template ]] || die "шаблон не найден: $template"
+205:    printf 'live: файла нет — будет засеян шаблоном: %s\n' "$live"
+242:action_seed() {
+252:    [[ -f $template ]] || die "шаблон не найден: $template"
+269:      printf 'seeded %s: шаблон первого старта\n' "$live"
+290:  template=${UPGRADE_PRODUCER:?не задан UPGRADE_PRODUCER}/$template_rel
+300:    seed) action_seed ;;
+
+## 7. Журнал: номер и тип шага и число шагов
+422:		if want := manifest.Steps[state.Index-1].Type; state.Type != want {
+422:		if want := manifest.Steps[state.Index-1].Type; state.Type != want {
+455:			return nil, fmt.Errorf("журнал: пакет %s: манифест несёт %d шагов, журнал %d",
+
+## 8. Движок: проверка поставки читает шаблон
+28:ROLES_GAPS — стоп с названной причиной «непокрытые роли: <роли>,
+181:// deliveryProblems names what the delivery cannot do: the install script, the
+192:func deliveryProblems(root string) []string {
+198:	path := filepath.Join(root, "plugins", "dsh-ontoship", "layouts.example.yaml")
+203:				"нет plugins/dsh-ontoship/layouts.example.yaml; покрытие ролей не проверить")
+223:					"бриф init: пробел покрытия ролей — раскладка %s, роль %s без маршрута",
+227:					"бриф init: пробел покрытия ролей — раскладка %s, роль %s ведёт на незаявленный маршрут %s",
+239:				"бриф init: пробел покрытия ролей — раскладка %s не несёт роли: %s",
+
+## 9. Роли ядра и roles_check
+17:CORE_ROLES = ("reviewer-spec", "reviewer-tests", "reviewer-code", "reviewer-kb", "critic",
+18-              "chairman", "curator", "worker", "mechanic", "scout")
+19-PANEL_ROLES = ("reviewer-spec", "reviewer-tests", "reviewer-code", "reviewer-kb")
+39:  const roles: RoleRow[] = Object.keys(layout.roles).sort().map(role => {
+
+## 10. Порядок init: записи до проверки покрытия
+42:## 0. Проверь харнесс и плагин
+57:## 1. Найди корень проекта
+67:## 2. Обнови AGENTS.md
+92:## База знаний (OntoShip)
+107:## Вход в работу (OntoShip)
+115:## Правило текста оператору
+141:## 3. Обнови .gitignore
+160:## 4. Проверь покрытие ролей
+
+## 11. Тесты и фикстуры на шаблоне
+plugins/dsh-ontoship/test/helpers.ts
+tests/__pycache__/test_skill_critic.cpython-313-pytest-9.1.1.pyc
+tests/__pycache__/test_upgrade_cli.cpython-313-pytest-9.1.1.pyc
+tests/__pycache__/test_upgrade_continue_state.cpython-313-pytest-9.1.1.pyc
+tests/__pycache__/test_upgrade_roles_layout.cpython-313-pytest-9.1.1.pyc
+tests/test_skill_critic.py
+tests/test_upgrade_cli.py
+tests/test_upgrade_continue_state.py
+tests/test_upgrade_roles_layout.py
+upgrade/engine/engine
+upgrade/engine/fixtures_test.go
+upgrade/engine/layout_test.go
+upgrade/engine/supply.go
+upgrade/engine/supply_test.go
+
+## 12. KB-ссылки на шаблон
+docs/plans/standards-autoship.md:213:  [layouts.example.yaml](../../plugins/dsh-ontoship/layouts.example.yaml),
+docs/ops/registry-migration.md:15:    - ../../plugins/dsh-ontoship/layouts.example.yaml
+docs/ops/registry-migration.md:49:первым стартом: `plugins/dsh-ontoship/layouts.example.yaml`. Значения
+docs/ops/registry-migration.md:140:diff -u "$PRODUCER/plugins/dsh-ontoship/layouts.example.yaml" \
+docs/ops/registry-migration.md:172:`plugins/dsh-ontoship/layouts.example.yaml`, заводится только решением
+docs/ops/registry-migration.md:307:матрицы `layouts.example.yaml`.
+
+## 13. Закрытые спеки называют шаблон действующим
+docs/plans/roles-layout-live-source.md:35:`plugins/dsh-ontoship/layouts.example.yaml` остаётся шаблоном первого
+docs/plans/roles-layout-live-source.md:83:  сохранён; манифест сохраняет ровно три шага `check`, `copy`, `seed` в
+docs/plans/roles-layout-live-source.md:87:  `cross-project` (три шага) и красный тест на манифест с четвёртым
+docs/plans/roles-layout-live-source.md:165:  не хардкодятся. Матрица остаётся шаблоном первого старта и предметом
+docs/plans/roles-layout-live-source.md:240:| 1 | Живой `$DSH_HOME/ontoship/layouts.yaml` — единственный источник раскладок; пакет не меняет существующий файл; лишние раскладки и маршруты сохраняются; матрица — только шаблон первого старта | оператор | сверка с матрицей и снятие `fresh-night`, как сейчас |
+docs/plans/roles-layout-live-source.md:250:| 11 | Манифест `roles-layout` сохраняет три шага `check`, `copy`, `seed` в том же порядке; лишний шаг — отказ `stepsOf` | агент, по решению 10 | новый журнал или отказ продолжать |
+docs/plans/delegation-presets.md:24:> матрица в силе только как шаблон первого старта.
+
+## 14. Реестр версий
+  - version: v3.0.0
+    tag: v3.0.0
+    packages: [operator-text-rule]
+    reason: "MAJOR: снят отдельный файл формы message-form.md и старые блоки форм в скиллах; полный текст правила текста оператору — в управляемом блоке AGENTS.md; потребителям нужен переход operator-text-rule"
+  - version: v3.0.1
+    tag: v3.0.1
+    packages: []
+    reason: "исправление roles-layout: живой файл раскладок — единственный источник, проектный реестр ролей снимается; движок защищает свои и чужие правки на resume и abort; перехода потребителей нет"
+
+## 15. Установка снимает проектный реестр
+208:legacy_config_warning() {
+222:legacy_config_cleanup() {
+518:  legacy_config_warning
+793:      legacy_config_cleanup
+
+## 16. Ишью 33
+# Ишью 33 — layouts.example.yaml: снять шаблон раскладки, создание раскладки — панелью
+
+Статус: open
+Метки: enhancement, roles
+Источник: сессия 2026-12-17; ишью 19
+Проекция: —

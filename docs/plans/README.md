@@ -32,6 +32,7 @@ links:
 - [harness-agnostic.md](harness-agnostic.md)
 - [install-dry-run.md](install-dry-run.md)
 - [kb-scope.md](kb-scope.md)
+- [layouts-panel-creation.md](layouts-panel-creation.md)
 - [norm-fixes.md](norm-fixes.md)
 - [onto-doc.md](onto-doc.md)
 - [operator-text.md](operator-text.md)
