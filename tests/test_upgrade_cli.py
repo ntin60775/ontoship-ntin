@@ -88,11 +88,11 @@ def workspace(tmp_path: Path) -> tuple[Path, Path]:
         MANIFEST, "utf-8")
     (producer / "skills" / "demo").mkdir(parents=True)
     (producer / "skills" / "demo" / "SKILL.md").write_text("# demo\n", "utf-8")
-    # The delivery checks read the layout matrix of the plugin the producer
-    # ships: the real matrix of the checkout, not a copy.
+    # The delivery checks read the layout plugin the producer ships: the
+    # plugin package of the checkout, not a layout template.
     (producer / "plugins" / "dsh-ontoship").mkdir(parents=True)
-    shutil.copy(REPO / "plugins" / "dsh-ontoship" / "layouts.example.yaml",
-                producer / "plugins" / "dsh-ontoship" / "layouts.example.yaml")
+    shutil.copy(REPO / "plugins" / "dsh-ontoship" / "package.json",
+                producer / "plugins" / "dsh-ontoship" / "package.json")
     (producer / "scripts").mkdir()
     (producer / "scripts" / "install.sh").write_text(INSTALL, "utf-8")
     (producer / "scripts" / "install.sh").chmod(0o755)

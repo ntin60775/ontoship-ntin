@@ -1,0 +1,106 @@
+
+### К1.1: годный живой файл с лишними раскладками fresh-night, crisis-dry и маршрутом qmax-xhigh: check/copy/drop; база ветки: a023e6dce073a45d081a7c04ac55daf203561e04 (от main ea0deaf)
+$ sha256sum /tmp/t01-evidence/pkg1/home/ontoship/layouts.yaml
+6131115749c799859bde0aa4749139160fe6f68e8269a5db40d5f6bc549bafbc  /tmp/t01-evidence/pkg1/home/ontoship/layouts.yaml
+exit=0
+$ grep -n fresh-night\\\|qmax-xhigh /tmp/t01-evidence/pkg1/home/ontoship/layouts.yaml
+51:  - name: qmax-xhigh
+94:  # Кредитная раскладка `fresh-night`: те же прямые маршруты, но в ночь
+161:  - name: fresh-night
+exit=0
+$ bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/layouts-panel-creation-01/upgrade/packages/roles-layout/apply.sh check /tmp/t01-evidence/pkg1/consumer
+roles_check: раскладка fresh — отчёт пакета roles-layout по файлу /tmp/t01-evidence/pkg1/home/ontoship/layouts.yaml
+layout: fresh
+pool: q38, cash-latest-high, qmax
+roles:
+  chairman -> cash-latest-high (deepseek-account/deepseek-flash, high)
+  critic -> qmax (qwen-token-plan-max/qwen4-max, medium)
+  curator -> q38 (qwen-token-plan/qwen3.8-flash, medium)
+  mechanic -> cash-low (deepseek-account/deepseek-flash, low)
+  reviewer-code -> cash-latest-high (deepseek-account/deepseek-flash, high)
+  reviewer-kb -> q38 (qwen-token-plan/qwen3.8-flash, medium)
+  reviewer-spec -> cash-latest-high (deepseek-account/deepseek-flash, high)
+  reviewer-tests -> cash-latest-high (deepseek-account/deepseek-flash, high)
+  scout -> cash-off (deepseek-account/deepseek-flash, off)
+  worker -> cash-latest-high (deepseek-account/deepseek-flash, high)
+gaps: none
+exit=0
+$ bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/layouts-panel-creation-01/upgrade/packages/roles-layout/apply.sh copy /tmp/t01-evidence/pkg1/consumer
+copied раскладка: /tmp/t01-evidence/pkg1/home/state/ontoship/layouts.20261217T100743Z.yaml
+artifact: /tmp/t01-evidence/pkg1/home/state/ontoship/layouts.20261217T100743Z.yaml
+copied реестр ролей: /tmp/t01-evidence/pkg1/home/state/ontoship/consumer.config.toml.20261217T100743Z.toml
+artifact: /tmp/t01-evidence/pkg1/home/state/ontoship/consumer.config.toml.20261217T100743Z.toml
+exit=0
+$ bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/layouts-panel-creation-01/upgrade/packages/roles-layout/apply.sh drop /tmp/t01-evidence/pkg1/consumer
+removed .agents/config.toml: реестр ролей снят
+roles_check: раскладка fresh — отчёт пакета roles-layout по файлу /tmp/t01-evidence/pkg1/home/ontoship/layouts.yaml
+layout: fresh
+pool: q38, cash-latest-high, qmax
+roles:
+  chairman -> cash-latest-high (deepseek-account/deepseek-flash, high)
+  critic -> qmax (qwen-token-plan-max/qwen4-max, medium)
+  curator -> q38 (qwen-token-plan/qwen3.8-flash, medium)
+  mechanic -> cash-low (deepseek-account/deepseek-flash, low)
+  reviewer-code -> cash-latest-high (deepseek-account/deepseek-flash, high)
+  reviewer-kb -> q38 (qwen-token-plan/qwen3.8-flash, medium)
+  reviewer-spec -> cash-latest-high (deepseek-account/deepseek-flash, high)
+  reviewer-tests -> cash-latest-high (deepseek-account/deepseek-flash, high)
+  scout -> cash-off (deepseek-account/deepseek-flash, off)
+  worker -> cash-latest-high (deepseek-account/deepseek-flash, high)
+gaps: none
+exit=0
+$ sha256sum /tmp/t01-evidence/pkg1/home/ontoship/layouts.yaml
+6131115749c799859bde0aa4749139160fe6f68e8269a5db40d5f6bc549bafbc  /tmp/t01-evidence/pkg1/home/ontoship/layouts.yaml
+exit=0
+$ test -f /tmp/t01-evidence/pkg1/consumer/.agents/config.toml
+exit=1
+
+### К1.1: без живого файла при наличии реестра ролей check и drop — стоп «раскладка не настроена», файл не создан, реестр ролей на месте
+$ bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/layouts-panel-creation-01/upgrade/packages/roles-layout/apply.sh check /tmp/t01-evidence/pkg2/consumer
+roles-layout: раскладка не настроена: нет живого файла раскладки: /tmp/t01-evidence/pkg2/home/ontoship/layouts.yaml
+exit=1
+$ bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/layouts-panel-creation-01/upgrade/packages/roles-layout/apply.sh drop /tmp/t01-evidence/pkg2/consumer
+roles-layout: раскладка не настроена: нет живого файла раскладки: /tmp/t01-evidence/pkg2/home/ontoship/layouts.yaml
+exit=1
+$ test -f /tmp/t01-evidence/pkg2/home/ontoship/layouts.yaml
+exit=1
+$ test -f /tmp/t01-evidence/pkg2/consumer/.agents/config.toml
+exit=0
+
+### К1.1: без реестра ролей и без живого файла — пропуск (applies_when: test -f .agents/config.toml → false, on_inapplicable: skip)
+$ bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/layouts-panel-creation-01/upgrade/packages/roles-layout/apply.sh check /tmp/t01-evidence/pkg3/consumer
+check: ни реестра ролей, ни живого файла — пропуск
+exit=0
+$ bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/layouts-panel-creation-01/upgrade/packages/roles-layout/apply.sh drop /tmp/t01-evidence/pkg3/consumer
+drop: ни реестра ролей, ни живого файла — пропуск
+exit=0
+$ test -f /tmp/t01-evidence/pkg3/consumer/.agents/config.toml
+exit=1
+
+### К1.1: нарушения живой раскладки — стоп; ноль активных, две активные, разный набор ролей, неизвестный маршрут, пробел роли ядра
+--- zero-active
+$ bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/layouts-panel-creation-01/upgrade/packages/roles-layout/apply.sh check /tmp/t01-evidence/pkg4/consumer
+roles-layout: файл раскладки: активных раскладок 0, нужна ровно одна: /tmp/t01-evidence/pkg4/home-zero-active/ontoship/layouts.yaml
+exit=1
+--- two-active
+$ bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/layouts-panel-creation-01/upgrade/packages/roles-layout/apply.sh check /tmp/t01-evidence/pkg4/consumer
+roles-layout: файл раскладки: активных раскладок 2, нужна ровно одна: /tmp/t01-evidence/pkg4/home-two-active/ontoship/layouts.yaml
+exit=1
+--- mixed-roles
+$ bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/layouts-panel-creation-01/upgrade/packages/roles-layout/apply.sh check /tmp/t01-evidence/pkg4/consumer
+roles-layout: файл раскладки: набор ролей раскладок разный (fresh-night:-scout): /tmp/t01-evidence/pkg4/home-mixed-roles/ontoship/layouts.yaml
+exit=1
+--- undeclared-route
+$ bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/layouts-panel-creation-01/upgrade/packages/roles-layout/apply.sh check /tmp/t01-evidence/pkg4/consumer
+roles-layout: файл раскладки: fresh-night, роль mechanic ведёт на незаявленный маршрут ghost-route: /tmp/t01-evidence/pkg4/home-undeclared-route/ontoship/layouts.yaml
+exit=1
+--- core-gap
+$ bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/layouts-panel-creation-01/upgrade/packages/roles-layout/apply.sh check /tmp/t01-evidence/pkg4/consumer
+roles-layout: файл раскладки: fresh не покрывает роль ядра worker: /tmp/t01-evidence/pkg4/home-core-gap/ontoship/layouts.yaml
+exit=1
+
+### К1.1: тесты пакета
+$ python3 -m pytest -q tests/test_upgrade_roles_layout.py
+............                                                             [100%]
+12 passed in 0.88s
+exit=0

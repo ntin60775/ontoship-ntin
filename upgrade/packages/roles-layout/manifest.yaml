@@ -1,20 +1,21 @@
 id: roles-layout
 kind: reconcile
 # Применимость: проектный реестр ролей ещё есть — его снимает пакет. Живой
-# файл хоста — источник раскладок; матрица — только шаблон первого старта.
+# файл хоста — единственный источник раскладок; пакет его не пишет и шаблон
+# не читает.
 applies_when:
   - 'test -f .agents/config.toml'
 on_inapplicable: skip
 steps:
   - type: run
     run: bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" check "$UPGRADE_CONSUMER"
-    expect: "живой файл проверен по инвариантам пакета: активная раскладка, набор ролей, объявленные маршруты, роли ядра; отчёт roles_check по живому файлу; при его отсутствии — шаблон и план засева"
+    expect: "живой файл проверен по инвариантам пакета: активная раскладка, набор ролей, объявленные маршруты, роли ядра; отчёт roles_check по живому файлу; без реестра ролей и файла — пропуск, при реестре без файла — стоп «раскладка не настроена»"
     evidence: upgrade/packages/roles-layout/apply.sh
   - type: run
     run: bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" copy "$UPGRADE_CONSUMER"
     expect: живой файл (когда есть) и реестр ролей сняты именованными копиями до миграции; имена копий в журнале прогона
     evidence: upgrade/packages/roles-layout/apply.sh
   - type: run
-    run: bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" seed "$UPGRADE_CONSUMER"
-    expect: существующий живой файл не изменён; при отсутствии засеян проверенным шаблоном; реестр ролей снят; roles_check по живому файлу без пробелов
+    run: bash "$UPGRADE_PRODUCER/upgrade/packages/roles-layout/apply.sh" drop "$UPGRADE_CONSUMER"
+    expect: "живой файл не изменён и проверен по инвариантам; реестр ролей снят; roles_check по живому файлу без пробелов; без реестра ролей и файла — пропуск, при реестре без файла — стоп «раскладка не настроена»"
     evidence: upgrade/packages/roles-layout/apply.sh

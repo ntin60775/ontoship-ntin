@@ -1,0 +1,62 @@
+
+### К1.4: docs/ops/upgrade.md описывает проверку поставки без матрицы и пакет без засева; ветка a023e6d, main ea0deaf
+$ grep -n матриц\\\|не\ засевает\\\|прямого\ вызова\\\|раскладка\ не\ настроена docs/ops/upgrade.md
+26:`.agents/config.toml`; раскладку пакет не создаёт и не засевает),
+106:раскладок `plugins/dsh-ontoship` с `package.json`. Шаблон и матрицу
+111:Пакет `roles-layout` живой файл не пишет и не засевает: при отсутствии
+113:с причиной «раскладка не настроена» и путём к файлу, файл не создаётся,
+115:прямого вызова пакета: штатный `apply` сначала ставит ядро
+exit=0
+
+### К1.4: точечные пометки о втором исключении для пакета roles-layout в plan-format.md и upgrade-package-kinds.md
+$ grep -n roles-layout\\\|вторая\\\|дважды\\\|drop\\\|layouts-panel-creation docs/plans/plan-format.md
+163:  Исключение решением оператора — две ревизии пакета `roles-layout` под
+165:  [roles-layout-live-source.md](roles-layout-live-source.md) изменила
+166:  `applies_when` и ожидания шагов; вторая
+167:  [layouts-panel-creation.md](layouts-panel-creation.md) (ишью 33) заменила
+168:  действие третьего шага `seed` на `drop`, пакет больше не засевает живой
+229:- Пакеты `kb-dry-contract`, `roles-layout`, `continue-state` несут в
+exit=0
+$ grep -n roles-layout\\\|вторая\\\|дважды\\\|drop\\\|layouts-panel-creation docs/plans/upgrade-package-kinds.md
+21:> **Заменено для `roles-layout` дважды.** Оговорка решения 10 о
+24:> [roles-layout-live-source.md](roles-layout-live-source.md) (изменены
+25:> `applies_when` и ожидания шагов), вторая —
+26:> [layouts-panel-creation.md](layouts-panel-creation.md) (третий шаг `seed`
+27:> заменён на `drop`, засев снят; число, порядок и типы шагов прежние).
+47:  Текущие пакеты размечены: `roles-layout` — `reconcile`,
+167:  История `v1.0.0`–`v2.0.0` не переписывается; `roles-layout` из `v1.0.0`
+180:  `roles-layout` объявлен в записи `v1.0.0`; отбор по версии из
+exit=0
+
+### К1.4: маркеры тестов пакета трассированы на эту спеку
+$ grep -n spec:\ docs/plans/layouts-panel-creation.md tests/test_upgrade_roles_layout.py
+3:spec: docs/plans/layouts-panel-creation.md#Г5 — пакет не засевает живой
+149:    """spec: docs/plans/layouts-panel-creation.md#Г5 — живой файл
+191:    """spec: docs/plans/layouts-panel-creation.md#Г5 — без реестра ролей
+211:    """spec: docs/plans/layouts-panel-creation.md#Г5 — ноль активных
+230:    """spec: docs/plans/layouts-panel-creation.md#Г5 — две активные
+249:    """spec: docs/plans/layouts-panel-creation.md#Г5 — разный набор ролей
+268:    """spec: docs/plans/layouts-panel-creation.md#Г5 — роль на необъявленном
+288:    """spec: docs/plans/layouts-panel-creation.md#Г5 — старый снимок без
+302:    """spec: docs/plans/layouts-panel-creation.md#Г5 — файла хоста нет при
+320:    """spec: docs/plans/layouts-panel-creation.md#Г5 — шаблон не читается:
+344:    """spec: docs/plans/layouts-panel-creation.md#Г5 — прямая проверка и
+366:    """spec: docs/plans/layouts-panel-creation.md#Г5 — нет ни реестра,
+383:    """spec: docs/plans/layouts-panel-creation.md#Г5 — verify --package
+exit=0
+$ bash -c grep\ -n\ \'матрица\ засевает\ только\ отсутствующий\ файл\'\ tests/test_upgrade_roles_layout.py\ \|\|\ echo\ \'устаревшая\ трассировка\ на\ засев:\ нет\'
+устаревшая трассировка на засев: нет
+exit=0
+
+### К1.4: формат планов и база знаний
+$ go run ./tools/planformat check .
+проверено 40, исключено 5
+exit=0
+$ python3 skills/kb-search/gitmark.py index
+✓ index: 90 файлов · 758 чанков · 219 ссылок · trigram=on → .gitmark/index.db
+exit=0
+$ python3 skills/kb-search/gitmark.py lint --strict
+
+scope: 734 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (90 файлов · —)
+exit=0

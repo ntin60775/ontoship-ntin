@@ -17,36 +17,20 @@ mkdir -p "$UPGRADE_CONSUMER/.agents/skills"
 cp -R "$UPGRADE_PRODUCER/skills/." "$UPGRADE_CONSUMER/.agents/skills/"
 `
 
-// pluginMatrix is the layout matrix the delivery checks read: two layouts with
-// the same roles, every role on a declared route.
-const pluginMatrix = `routes:
-  - name: q38
-  - name: cash
-layouts:
-  - name: fresh
-    active: true
-    roles:
-      critic: q38
-      reviewer-code: cash
-  - name: crisis
-    active: false
-    roles:
-      critic: q38
-      reviewer-code: cash
-`
-
 // buildProducer writes a producer checkout with the ledger, one evidence
-// file, the core to install, the layout plugin matrix and the named packages,
-// then makes it a git repo (the ledger hole check reads git tags).
+// file, the core to install, the layout plugin package and the named
+// packages, then makes it a git repo (the ledger hole check reads git tags).
+// The producer ships no layouts.example.yaml: the delivery check reads only
+// the plugin package (layouts-panel-creation Г6).
 func buildProducer(t *testing.T, ledger string, packages map[string]string) string {
 	t.Helper()
 	root := t.TempDir()
 	files := map[string]string{
-		"upgrade/ledger.yaml":                       ledger,
-		"upgrade/evidence.txt":                      "evidence\n",
-		"skills/demo/SKILL.md":                      "# demo\n",
-		"scripts/install.sh":                        installStub,
-		"plugins/dsh-ontoship/layouts.example.yaml": pluginMatrix,
+		"upgrade/ledger.yaml":               ledger,
+		"upgrade/evidence.txt":              "evidence\n",
+		"skills/demo/SKILL.md":              "# demo\n",
+		"scripts/install.sh":                installStub,
+		"plugins/dsh-ontoship/package.json": "{\"name\": \"dsh-ontoship\"}\n",
 	}
 	for id, manifest := range packages {
 		files[filepath.Join("upgrade", "packages", id, "manifest.yaml")] = manifest

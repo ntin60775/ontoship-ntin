@@ -1,0 +1,63 @@
+
+### К1.3: сборка движка с ветки a023e6d (main ea0deaf)
+$ go build -o /tmp/t01-evidence/supply-upgrade ./upgrade/engine
+exit=0
+
+### К1.3: продюсер без каталога плагина — стоп с названной причиной, до шага установки
+$ bash -c cd\ \'/tmp/t01-evidence/supply-prod-noplugin\'\ \&\&\ \'/tmp/t01-evidence/supply-upgrade\'\ apply\ --consumer\ \'/tmp/t01-evidence/supply-cons-noplugin\'
+upgrade: бриф init: плагин dsh-ontoship не поставляется чекаутом продюсера — нет plugins/dsh-ontoship/package.json
+exit=2
+$ test -f /tmp/t01-evidence/supply-prod-noplugin/install-args.log
+exit=1
+
+### К1.3: продюсер с каталогом плагина (package.json) и без шаблона — проходит, install исполнен, бриф init назван
+$ bash -c cd\ \'/tmp/t01-evidence/supply-prod-no-template\'\ \&\&\ \'/tmp/t01-evidence/supply-upgrade\'\ apply\ --consumer\ \'/tmp/t01-evidence/supply-cons-no-template\'
+бриф:
+init: исполни скилл init в вызывающей сессии и продолжи прогон.
+1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin,
+spawn_batch_end и roles_check. Нет хотя бы одного — стоп с названной
+причиной «плагин dsh-ontoship не установлен в профиль <профиль>»; бандл
+плагина лежит в чекауте продюсера: plugins/dsh-ontoship.
+2) Покрытие ролей: вызови roles_check. Отказ «раскладка не настроена»
+— стоп с этой причиной и указанием создать раскладку в панели. Пробел
+покрытия или отказ ROLES_GAPS — стоп с названной причиной «непокрытые
+роли: <роли>, профиль <профиль>, раскладка <раскладка>».
+3) init: блок ontoship в AGENTS.md, пять строк .gitignore,
+issues/README.md.
+4) Поле layout печати .agents/ontoship.json — активная раскладка из
+roles_check.
+Затем: upgrade apply --resume --profile <профиль> --roles-check
+<результат roles_check>.
+exit=4
+$ test -f /tmp/t01-evidence/supply-prod-no-template/install-args.log
+exit=0
+
+### К1.3: путь шаблона занят каталогом — поставка всё равно проходит (шаблон не читается)
+$ bash -c cd\ \'/tmp/t01-evidence/supply-prod-template-dir\'\ \&\&\ \'/tmp/t01-evidence/supply-upgrade\'\ apply\ --consumer\ \'/tmp/t01-evidence/supply-cons-template-dir\'
+бриф:
+init: исполни скилл init в вызывающей сессии и продолжи прогон.
+1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin,
+spawn_batch_end и roles_check. Нет хотя бы одного — стоп с названной
+причиной «плагин dsh-ontoship не установлен в профиль <профиль>»; бандл
+плагина лежит в чекауте продюсера: plugins/dsh-ontoship.
+2) Покрытие ролей: вызови roles_check. Отказ «раскладка не настроена»
+— стоп с этой причиной и указанием создать раскладку в панели. Пробел
+покрытия или отказ ROLES_GAPS — стоп с названной причиной «непокрытые
+роли: <роли>, профиль <профиль>, раскладка <раскладка>».
+3) init: блок ontoship в AGENTS.md, пять строк .gitignore,
+issues/README.md.
+4) Поле layout печати .agents/ontoship.json — активная раскладка из
+roles_check.
+Затем: upgrade apply --resume --profile <профиль> --roles-check
+<результат roles_check>.
+exit=4
+
+### К1.3: статическая проверка — движок не упоминает шаблон
+$ bash -c grep\ -n\ \'layouts.example.yaml\'\ upgrade/engine/supply.go\ \|\|\ echo\ \'шаблон\ в\ supply.go\ не\ упоминается\'
+шаблон в supply.go не упоминается
+exit=0
+
+### К1.3: Go-тесты движка
+$ bash -c cd\ upgrade/engine\ \&\&\ go\ test\ -count=1\ ./...
+ok  	ontoship/upgrade/engine	4.604s
+exit=0

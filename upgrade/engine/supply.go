@@ -4,10 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"sort"
 	"strings"
-
-	"gopkg.in/yaml.v3"
 )
 
 // supplyPackage carries the delivery steps of the engine. They are not a
@@ -24,9 +21,10 @@ const initBrief = `init: исполни скилл init в вызывающей 
 spawn_batch_end и roles_check. Нет хотя бы одного — стоп с названной
 причиной «плагин dsh-ontoship не установлен в профиль <профиль>»; бандл
 плагина лежит в чекауте продюсера: plugins/dsh-ontoship.
-2) Покрытие ролей: вызови roles_check. Пробел покрытия или отказ
-ROLES_GAPS — стоп с названной причиной «непокрытые роли: <роли>,
-профиль <профиль>, раскладка <раскладка>».
+2) Покрытие ролей: вызови roles_check. Отказ «раскладка не настроена»
+— стоп с этой причиной и указанием создать раскладку в панели. Пробел
+покрытия или отказ ROLES_GAPS — стоп с названной причиной «непокрытые
+роли: <роли>, профиль <профиль>, раскладка <раскладка>».
 3) init: блок ontoship в AGENTS.md, пять строк .gitignore,
 issues/README.md.
 4) Поле layout печати .agents/ontoship.json — активная раскладка из
@@ -178,118 +176,25 @@ func pendingSupplyBrief(run []runStep, journal *Journal) bool {
 	return false
 }
 
-// deliveryProblems names what the delivery cannot do: the install script, the
-// layout plugin the init brief needs, and a matrix with a role gap. The plugin
-// gate itself stays with the calling session (decision 2); the engine refuses
-// a brief nobody could fulfil instead of handing it silently.
-//
-// The matrix rules below (a role on a declared route, one role set in every
-// layout) are the plugin's schema rules (plugins/dsh-ontoship/src/schema.ts,
-// checkRoleSets and checkRoleRoutes). The engine repeats them on purpose: it
-// is a Go binary that cannot load the plugin, and it must refuse a brief the
-// session's roles_check would reject before the install touches the tree. The
-// matrix itself stays one file, and the plugin owns its schema.
+// deliveryProblems names what the delivery cannot do: the install script and
+// the layout plugin the init brief needs. The plugin gate itself stays with
+// the calling session (decision 2); the engine refuses a brief nobody could
+// fulfil instead of handing it silently. The layout lives in the host file
+// and the role coverage belongs to init and roles_check: the engine reads no
+// template and no matrix (layouts-panel-creation Г6).
 func deliveryProblems(root string) []string {
 	var problems []string
 	if _, err := os.Stat(filepath.Join(root, "scripts", "install.sh")); err != nil {
 		problems = append(problems,
 			"поставка ядра: нет scripts/install.sh в чекауте продюсера")
 	}
-	path := filepath.Join(root, "plugins", "dsh-ontoship", "layouts.example.yaml")
-	data, err := os.ReadFile(path)
-	if err != nil {
-		return append(problems,
+	pluginPackage := filepath.Join(root, "plugins", "dsh-ontoship", "package.json")
+	if info, err := os.Stat(pluginPackage); err != nil || info.IsDir() {
+		problems = append(problems,
 			"бриф init: плагин dsh-ontoship не поставляется чекаутом продюсера — "+
-				"нет plugins/dsh-ontoship/layouts.example.yaml; покрытие ролей не проверить")
-	}
-	var matrix deliveryMatrix
-	if err := yaml.Unmarshal(data, &matrix); err != nil {
-		return append(problems,
-			"бриф init: матрица раскладок не читается: "+err.Error())
-	}
-	if len(matrix.Layouts) == 0 {
-		return append(problems,
-			"бриф init: матрица раскладок пуста — покрытие ролей не проверить")
-	}
-	routes := map[string]bool{}
-	for _, route := range matrix.Routes {
-		routes[route.Name] = true
-	}
-	for _, layout := range matrix.Layouts {
-		for _, role := range sortedRoles(layout.Roles) {
-			switch route := layout.Roles[role]; {
-			case route == "":
-				problems = append(problems, fmt.Sprintf(
-					"бриф init: пробел покрытия ролей — раскладка %s, роль %s без маршрута",
-					layout.Name, role))
-			case !routes[route]:
-				problems = append(problems, fmt.Sprintf(
-					"бриф init: пробел покрытия ролей — раскладка %s, роль %s ведёт на незаявленный маршрут %s",
-					layout.Name, role, route))
-			}
-		}
-	}
-	// Every layout must carry the same role set (spec decision 18): a role one
-	// layout drops is a hole the active layout may hit.
-	reference := roleSet(matrix.Layouts[0].Roles)
-	for _, layout := range matrix.Layouts[1:] {
-		set := roleSet(layout.Roles)
-		if missing := setDifference(reference, set); len(missing) > 0 {
-			problems = append(problems, fmt.Sprintf(
-				"бриф init: пробел покрытия ролей — раскладка %s не несёт роли: %s",
-				layout.Name, strings.Join(missing, ", ")))
-		}
-		if extra := setDifference(set, reference); len(extra) > 0 {
-			problems = append(problems, fmt.Sprintf(
-				"бриф init: раскладка %s несёт роли вне набора: %s",
-				layout.Name, strings.Join(extra, ", ")))
-		}
+				"нет plugins/dsh-ontoship/package.json")
 	}
 	return problems
-}
-
-// deliveryMatrix is the layout matrix the plugin ships: the routes it declares
-// and the roles of every layout. Only the parts the delivery checks read are
-// typed; the rest of the matrix belongs to the plugin.
-type deliveryMatrix struct {
-	Routes []struct {
-		Name string `yaml:"name"`
-	} `yaml:"routes"`
-	Layouts []struct {
-		Name  string            `yaml:"name"`
-		Roles map[string]string `yaml:"roles"`
-	} `yaml:"layouts"`
-}
-
-// sortedRoles lists the role names of a layout in a stable order.
-func sortedRoles(roles map[string]string) []string {
-	names := make([]string, 0, len(roles))
-	for role := range roles {
-		names = append(names, role)
-	}
-	sort.Strings(names)
-	return names
-}
-
-// roleSet is the set of roles a layout carries.
-func roleSet(roles map[string]string) map[string]bool {
-	set := make(map[string]bool, len(roles))
-	for role := range roles {
-		set[role] = true
-	}
-	return set
-}
-
-// setDifference returns the sorted members of left that are not in right.
-func setDifference(left, right map[string]bool) []string {
-	var difference []string
-	for name := range left {
-		if !right[name] {
-			difference = append(difference, name)
-		}
-	}
-	sort.Strings(difference)
-	return difference
 }
 
 // firstLine keeps the first line of a multi-line payload for the one-line
