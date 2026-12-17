@@ -117,10 +117,11 @@ scan_addresses() {
   local consumer=$1 hit file rest line spec anchor target n status=0 listing
   local -a hits=()
   listing=$(mktemp) || die "временный файл списка не создан"
-  grep -RnoE \
+  grep -rnoE \
     --include='*.py' --include='*.md' --include='*.go' --include='*.sh' \
     --exclude-dir=.git --exclude-dir=.agents --exclude-dir=.gitmark \
     --exclude-dir=tickets --exclude-dir=.scratch --exclude-dir=vendor \
+    --exclude-dir=node_modules --exclude-dir=.claude \
     -- "$address_re" "$consumer" >"$listing" || status=$?
   if ((status > 1)); then
     rm -f -- "$listing"
