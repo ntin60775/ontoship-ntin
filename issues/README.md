@@ -51,3 +51,4 @@
 - [31 — roles-layout: seed перезаписывает живую раскладку матрицей, а матрица знает только fresh и crisis](31-roles-layout-seed-destroys-live-layouts.md) — closed; метки: bug
 - [32 — cross-project: kb-plan-format останавливает обновление — планы МОПЭД не на формате](32-cross-project-kb-plan-format.md) — closed; метки: bug, documentation, migration
 - [33 — layouts.example.yaml: снять шаблон раскладки, создание раскладки — панелью](33-layout-template-removal.md) — open; метки: enhancement, roles
+- [34 — Evals гейтов: находки, стоимость, что поймали бы без них](34-gate-evals.md) — open; метки: enhancement, evals
