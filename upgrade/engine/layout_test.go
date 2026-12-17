@@ -10,8 +10,8 @@ import (
 
 // layoutsProducer builds a probe producer carrying the roles-layout package,
 // the layout plugin package and the machine source of the core roles the
-// package checks against. It ships no layouts.example.yaml: the package reads
-// only the live host file (layouts-panel-creation Г5).
+// package checks against. The producer ships no layout document: the package
+// reads only the live host file (layouts-panel-creation Г5).
 func layoutsProducer(t *testing.T, packages ...string) string {
 	t.Helper()
 	producer := probeProducer(t, packages...)

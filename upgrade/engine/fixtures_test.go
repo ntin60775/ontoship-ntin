@@ -20,8 +20,8 @@ cp -R "$UPGRADE_PRODUCER/skills/." "$UPGRADE_CONSUMER/.agents/skills/"
 // buildProducer writes a producer checkout with the ledger, one evidence
 // file, the core to install, the layout plugin package and the named
 // packages, then makes it a git repo (the ledger hole check reads git tags).
-// The producer ships no layouts.example.yaml: the delivery check reads only
-// the plugin package (layouts-panel-creation Г6).
+// The producer ships no layout document: the delivery check reads only the
+// plugin package (layouts-panel-creation Г6).
 func buildProducer(t *testing.T, ledger string, packages map[string]string) string {
 	t.Helper()
 	root := t.TempDir()

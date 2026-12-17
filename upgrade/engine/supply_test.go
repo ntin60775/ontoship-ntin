@@ -265,9 +265,6 @@ func TestSupplyPassesWithPluginAndWithoutTheTemplate(t *testing.T) {
 	producer := buildProducer(t, ledger, map[string]string{
 		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
-	if _, ok := readFile(t, producer, "plugins/dsh-ontoship/layouts.example.yaml"); ok {
-		t.Fatal("фикстура неожиданно несёт шаблон раскладки")
-	}
 	consumer := buildConsumer(t)
 
 	code, _, stderr := applyConsumer(t, producer, consumer)
@@ -279,15 +276,16 @@ func TestSupplyPassesWithPluginAndWithoutTheTemplate(t *testing.T) {
 	}
 }
 
-// spec: docs/plans/layouts-panel-creation.md#Г6 — шаблон раскладки движок не
-// читает: даже каталог на его месте не мешает проверке поставки.
-func TestSupplyDoesNotReadTheLayoutTemplate(t *testing.T) {
+// spec: docs/plans/layouts-panel-creation.md#Г6 — движок не читает
+// посторонний файл рядом с пакетом плагина: даже каталог на его месте не
+// мешает проверке поставки.
+func TestSupplyIgnoresExtraPluginDirectory(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
 		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
-	template := filepath.Join(producer, "plugins", "dsh-ontoship", "layouts.example.yaml")
-	if err := os.MkdirAll(template, 0o755); err != nil {
+	decoy := filepath.Join(producer, "plugins", "dsh-ontoship", "decoy")
+	if err := os.MkdirAll(decoy, 0o755); err != nil {
 		t.Fatal(err)
 	}
 	consumer := buildConsumer(t)

@@ -315,30 +315,6 @@ def test_roles_layout_stops_without_live_file_and_keeps_registry(
     assert (consumer / ".agents" / "config.toml").exists()
 
 
-def test_roles_layout_ignores_template_when_live_exists(
-        producer: Path, tmp_path: Path) -> None:
-    """spec: docs/plans/layouts-panel-creation.md#Г5 — шаблон не читается:
-    даже каталог на его месте не мешает check и drop."""
-    consumer = _probe(tmp_path)
-    home = _home(tmp_path)
-    # Не файл, а каталог на месте шаблона: если пакет попробует его прочесть,
-    # проверка упадёт.
-    (producer / "plugins" / "dsh-ontoship" / "layouts.example.yaml").mkdir()
-    env = dict(os.environ, DSH_HOME=str(home), UPGRADE_PRODUCER=str(producer))
-    before = (home / "ontoship" / "layouts.yaml").read_bytes()
-    check = subprocess.run(
-        ["bash", str(APPLY), "check", str(consumer)],
-        env=env, capture_output=True, text=True, encoding="utf-8")
-    assert check.returncode == 0, (check.stdout, check.stderr)
-    assert "roles_check" in check.stdout
-    drop = subprocess.run(
-        ["bash", str(APPLY), "drop", str(consumer)],
-        env=env, capture_output=True, text=True, encoding="utf-8")
-    assert drop.returncode == 0, (drop.stdout, drop.stderr)
-    assert (home / "ontoship" / "layouts.yaml").read_bytes() == before
-    assert not (consumer / ".agents" / "config.toml").exists()
-
-
 def test_roles_layout_check_and_drop_stop_without_live_file(
         producer: Path, tmp_path: Path) -> None:
     """spec: docs/plans/layouts-panel-creation.md#Г5 — прямая проверка и
