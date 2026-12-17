@@ -49,5 +49,5 @@
 - [29 — DSH-only: снять ZCode/Qoder legacy и старые планы с контракта](29-dsh-only.md) — closed; метки: documentation, tests
 - [30 — Архив: проверка ясности свежим читателем](30-reader-clarity-archive.md) — closed; метки: enhancement, archive
 - [31 — roles-layout: seed перезаписывает живую раскладку матрицей, а матрица знает только fresh и crisis](31-roles-layout-seed-destroys-live-layouts.md) — closed; метки: bug
-- [32 — cross-project: kb-plan-format останавливает обновление — планы МОПЭД не на формате](32-cross-project-kb-plan-format.md) — open; метки: bug, documentation, migration
+- [32 — cross-project: kb-plan-format останавливает обновление — планы МОПЭД не на формате](32-cross-project-kb-plan-format.md) — closed; метки: bug, documentation, migration
 - [33 — layouts.example.yaml: снять шаблон раскладки, создание раскладки — панелью](33-layout-template-removal.md) — open; метки: enhancement, roles
