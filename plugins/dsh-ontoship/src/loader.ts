@@ -22,6 +22,9 @@ export interface LayoutsLoaderOptions {
   readonly journal?: Journal
 }
 
+/** A state whose document has been read and validated. */
+export type ConfiguredLayoutsState = Extract<LayoutsState, { ok: true }>
+
 /** The stable refusal code of tools and skills while the layout is missing. */
 export const LAYOUTS_NOT_CONFIGURED = 'LAYOUTS_NOT_CONFIGURED'
 
@@ -39,11 +42,16 @@ export function refuseNotConfigured(state: LayoutsState): void {
   if (!state.ok && !state.configured) throw layoutsNotConfiguredError(state.path)
 }
 
-/** The configured document, or the state's own refusal. */
-export function requireLayoutsDocument(state: LayoutsState): LayoutsFile {
-  if (state.ok) return state.layouts
+/** The ready state, narrowed for callers that need the hash and document. */
+export function requireConfiguredState(state: LayoutsState): ConfiguredLayoutsState {
+  if (state.ok) return state
   if (!state.configured) throw layoutsNotConfiguredError(state.path)
   throw state.error
+}
+
+/** The configured document, or the state's own refusal. */
+export function requireLayoutsDocument(state: LayoutsState): LayoutsFile {
+  return requireConfiguredState(state).layouts
 }
 
 /** Read, validate and observe the live `layouts.yaml`. */

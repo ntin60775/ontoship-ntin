@@ -15,7 +15,7 @@ spec: docs/plans/delegation-roles.md#Г2 — the role set is identical in every 
  */
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, readdirSync, statSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs'
+import { existsSync, fsyncSync, readFileSync, readdirSync, statSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { parse, stringify } from 'yaml'
@@ -146,7 +146,7 @@ test('a stale expected hash is refused instead of overwriting an external edit',
   const target = join(dir, 'layouts.yaml')
 
   const external = mutableDocument(state)
-  for (const layout of external.layouts) layout.active = layout.name === 'crisis'
+  for (const layout of external.layouts) layout.active = layout.name === 'other'
   writeDocument(dir, external)
   const externalText = readFileSync(target, 'utf8')
 
@@ -177,7 +177,7 @@ test('an external edit between validation and rename is refused, not clobbered',
   fresh.roles['reviewer-code'] = 'qmax'
 
   const external = mutableDocument(state)
-  for (const layout of external.layouts) layout.active = layout.name === 'crisis'
+  for (const layout of external.layouts) layout.active = layout.name === 'other'
   const externalText = serializeLayouts(validateLayouts(external))
 
   assert.throws(
@@ -209,13 +209,13 @@ test('a panel write during an open batch does not change the pinned batch', asyn
 
   assert.equal(batch.hash, state.hash)
   assert.equal(batch.layout, 'fresh')
-  assert.equal(activeLayout(batch.state.layouts).roles['reviewer-code'], 'cash-plan')
+  assert.equal(activeLayout(batch.state.layouts).roles['reviewer-code'], 'cash')
   assert.equal(activeLayout(written.state.layouts).roles['reviewer-code'], 'qmax')
 
   const now = new Date('2026-12-10T00:00:00+02:00')
   const isAlive = async (): Promise<boolean> => true
   const pinned = await resolveRole({ state: batch.state, role: 'reviewer-code', now, isAlive })
-  assert.equal(pinned.baseRoute.name, 'cash-plan')
+  assert.equal(pinned.baseRoute.name, 'cash')
 
   const next = batches.open('session-b', loader.requireState(), now)
   const applied = await resolveRole({ state: next.state, role: 'reviewer-code', now, isAlive })
@@ -349,9 +349,9 @@ test('a file whose layouts differ in role sets is refused, then fixed by hand an
   const broken = parse(readFileSync(FIXTURE, 'utf8')) as {
     layouts: Array<{ name: string; roles: Record<string, string | null> }>
   }
-  const crisis = broken.layouts.find(layout => layout.name === 'crisis')
-  assert.ok(crisis !== undefined)
-  delete crisis.roles.mechanic
+  const other = broken.layouts.find(layout => layout.name === 'other')
+  assert.ok(other !== undefined)
+  delete other.roles.curator
   writeFileSync(target, stringify(broken), 'utf8')
 
   const host = fakeHost(dir)
@@ -362,10 +362,10 @@ test('a file whose layouts differ in role sets is refused, then fixed by hand an
   assert.equal(read.error?.code, 'LAYOUTS_INVALID')
   const problems = read.error?.details.problems as string[]
   assert.ok(
-    problems.includes('Раскладка «crisis»: нет роли «mechanic» — набор ролей должен совпадать во всех раскладках файла.'),
+    problems.includes('Раскладка «other»: нет роли «curator» — набор ролей должен совпадать во всех раскладках файла.'),
     `problems: ${problems.join(' | ')}`,
   )
-  assert.match(read.error?.message ?? '', /layouts\.crisis\.roles: missing role "mechanic"/)
+  assert.match(read.error?.message ?? '', /layouts\.other\.roles: missing role "curator"/)
 
   // The snapshot refuses instead of presenting the broken document as open.
   const loader = new LayoutsLoader({ dataDir: dir })
@@ -375,7 +375,7 @@ test('a file whose layouts differ in role sets is refused, then fixed by hand an
     (error: unknown) => {
       assert.ok(error instanceof OntoshipError)
       assert.equal(error.code, 'LAYOUTS_INVALID')
-      assert.match(error.message, /layouts\.crisis\.roles: missing role "mechanic"/)
+      assert.match(error.message, /layouts\.other\.roles: missing role "curator"/)
       return true
     },
   )
@@ -386,9 +386,9 @@ test('a file whose layouts differ in role sets is refused, then fixed by hand an
     if (state.ok) observed.push(state.layouts.layouts.map(layout => layout.name).join(','))
   })
   t.after(stop)
-  crisis.roles.mechanic = 'cash'
+  other.roles.curator = 'q38'
   writeFileSync(target, stringify(broken), 'utf8')
-  await waitFor(() => observed.includes('fresh,crisis'))
+  await waitFor(() => observed.includes('fresh,other'))
 
   let fixed = await host.call(PANEL_READ, {})
   const deadline = Date.now() + 3000
@@ -402,16 +402,16 @@ test('a file whose layouts differ in role sets is refused, then fixed by hand an
     document: { layouts: Array<{ name: string; roles: Record<string, string | null> }> }
   }
   assert.equal(snapshot.layout, 'fresh')
-  const fixedCrisis = snapshot.document.layouts.find(layout => layout.name === 'crisis')
-  assert.equal(fixedCrisis?.roles.mechanic, 'cash')
-  // The example carries these roles in every layout; compare with the
+  const fixedOther = snapshot.document.layouts.find(layout => layout.name === 'other')
+  assert.equal(fixedOther?.roles.curator, 'q38')
+  // The fixture carries these roles in every layout; compare with the
   // literal, not with another layout's output.
-  const exampleRoles = [
-    'chairman', 'critic', 'curator', 'mechanic', 'reviewer-code', 'reviewer-kb',
-    'reviewer-spec', 'reviewer-tests', 'scout', 'worker',
+  const fixtureRoles = [
+    'chairman', 'critic', 'curator', 'reviewer-code', 'reviewer-kb',
+    'reviewer-spec', 'reviewer-tests',
   ]
   for (const layout of snapshot.document.layouts) {
-    assert.deepEqual(Object.keys(layout.roles).sort(), exampleRoles, `layout ${layout.name} must carry the example's roles`)
+    assert.deepEqual(Object.keys(layout.roles).sort(), fixtureRoles, `layout ${layout.name} must carry the fixture's roles`)
   }
 })
 
@@ -423,7 +423,7 @@ function commentedLayouts(): string {
   return `# Раскладки Онтошип: файл с комментариями оператора\n${readFileSync(FIXTURE, 'utf8')
     .replace('routes:\n  - name: q38', 'routes:\n  # первый маршрут — дешёвый flash\n  - name: q38')
     .replace('    provider: qwen-token-plan\n', '    provider: qwen-token-plan  # провайдер q38\n')
-    .replace('      chairman: cash-latest\n', '      # председатель ниже\n      chairman: cash-latest  # председатель\n')}`
+    .replace('      chairman: glm-high\n', '      # председатель ниже\n      chairman: glm-high  # председатель\n')}`
 }
 
 function commentedLoader(t: { after(callback: () => void): void }): { dir: string; loader: LayoutsLoader; state: LayoutsState; text: string } {
@@ -451,7 +451,7 @@ test('a write keeps top, route and layout comments and only edits the changed va
   q38.effort = 'high'
   const fresh = document.layouts.find(layout => layout.name === 'fresh')
   assert.ok(fresh !== undefined)
-  fresh.roles['chairman'] = 'cash-latest'
+  fresh.roles['chairman'] = 'glm-high'
 
   const outcome = writeLayouts(loader, document, state.hash)
   const after = readFileSync(target, 'utf8')
@@ -461,7 +461,7 @@ test('a write keeps top, route and layout comments and only edits the changed va
     '# первый маршрут — дешёвый flash',
     'provider: qwen-token-plan  # провайдер q38',
     '# председатель ниже',
-    'chairman: cash-latest  # председатель',
+    'chairman: glm-high  # председатель',
   ]) {
     assert.ok(after.includes(comment), `comment lost: ${comment}`)
   }
@@ -476,13 +476,13 @@ test('a write keeps top, route and layout comments and only edits the changed va
   }
   assert.ok(after.includes('    effort: high'))
   assert.ok(!after.includes('    model: qwen3.8-flash\n    effort: xhigh'))
-  assert.ok(after.includes('      chairman: cash-latest  # председатель'))
+  assert.ok(after.includes('      chairman: glm-high  # председатель'))
   assert.equal(outcome.hash, sha256(after))
   assert.equal(existsSync(layoutsLockPath(target)), false)
 
   const reloaded = validateLayouts(parse(after))
   assert.equal(reloaded.routes.find(route => route.name === 'q38')?.effort, 'high')
-  assert.equal(activeLayout(reloaded).roles['chairman'], 'cash-latest')
+  assert.equal(activeLayout(reloaded).roles['chairman'], 'glm-high')
 })
 
 test('a layout purpose is written into the file and dropped when cleared', (t) => {
@@ -726,7 +726,7 @@ test('pool and peak-target edits keep the inline and top comments', (t) => {
   assert.ok(planBack !== undefined)
   planBack.peak = 'route'
   planBack.peak_target = 'cash'
-  planBack.peak_windows = ['qwen-day-morning', 'qwen-day-midday', 'qwen-day-evening', 'qwen-day-weekend']
+  planBack.peak_windows = ['morning', 'afternoon']
   writeLayouts(loader, add, loader.requireState().hash)
   const restored = readFileSync(join(dir, 'layouts.yaml'), 'utf8')
   assert.ok(restored.includes('peak: route\n    peak_target: cash\n'))
@@ -760,7 +760,7 @@ test('a route added and another removed through the panel land in the file with 
     'provider: qwen-token-plan', // the inline comment below travels with it
     '# провайдер q38',
     '# председатель ниже',
-    'chairman: cash-latest',
+    'chairman: glm-high',
     '# председатель',
   ]) {
     assert.ok(after.includes(comment), `comment lost: ${comment}`)
@@ -770,8 +770,8 @@ test('a route added and another removed through the panel land in the file with 
   const reloaded = validateLayouts(parse(after))
   assert.equal(reloaded.routes.some(route => route.name === 'route-1'), true)
   assert.equal(reloaded.routes.some(route => route.name === 'cash-wait'), false)
-  assert.equal(reloaded.routes.find(route => route.name === 'cash-plan')?.peak, 'route')
-  assert.equal(reloaded.routes.find(route => route.name === 'cash-plan')?.peakTarget, 'cash')
+  assert.equal(reloaded.routes.find(route => route.name === 'cash')?.peak, 'route')
+  assert.equal(reloaded.routes.find(route => route.name === 'cash')?.peakTarget, 'cash-plan')
 })
 
 test('a renamed route is still checked against its own last-read fields', () => {
@@ -798,14 +798,14 @@ test('a layout added and another removed through the panel land in the file', (t
 
   const name = addLayout(document)
   assert.equal(name, 'layout-1')
-  assert.equal(removeLayout(document, 'crisis'), true)
+  assert.equal(removeLayout(document, 'other'), true)
   assert.deepEqual(document.layouts.map(layout => layout.name), ['fresh', 'layout-1'])
 
   writeLayouts(loader, document, state.hash)
   const after = readFileSync(loader.layoutsPath, 'utf8')
 
   assert.match(after, /- name: layout-1/)
-  assert.doesNotMatch(after, /- name: crisis/)
+  assert.doesNotMatch(after, /- name: other/)
   for (const comment of [
     '# Раскладки Онтошип: файл с комментариями оператора',
     '# председатель ниже',
@@ -981,14 +981,24 @@ test('the first valid document creates layouts.yaml atomically under the lock', 
   const target = join(dir, 'layouts.yaml')
   const document = validLayouts()
   let hooked = false
+  let synced = 0
   const outcome = writeLayouts(loader, document, undefined, {
+    fsync(fd) {
+      synced += 1
+      assert.ok(fd > 0, 'fsync receives the staged file descriptor')
+      assert.equal(existsSync(target), false, 'the sync runs before the rename')
+      assert.equal(stagingFiles(dir).length, 1, 'the sync runs on the complete temporary file')
+      fsyncSync(fd)
+    },
     beforeRename() {
       hooked = true
       assert.equal(existsSync(target), false, 'the target must not exist before the rename')
+      assert.equal(existsSync(layoutsLockPath(target)), true, 'the write holds the lock before the rename')
       assert.equal(stagingFiles(dir).length, 1, 'one complete temporary file is staged')
     },
   })
   assert.equal(hooked, true)
+  assert.equal(synced, 1, 'the staged file is fsynced once')
   assert.equal(outcome.state.ok, true)
   assert.equal(existsSync(target), true)
   assert.deepEqual(stagingFiles(dir), [])

@@ -94,6 +94,10 @@ test('the last layout and unknown names are refused', () => {
   assert.equal(renameLayout(draft, 'ghost', 'x'), false)
 })
 
+/**
+ * spec: docs/plans/layouts-panel-creation.md#Г3 — the first layout of an empty
+ * not-configured draft is empty, not a copy of an active layout.
+ */
 test('the first layout of an empty not-configured document is empty, not a copy', () => {
   const draft: LayoutDocument = { layouts: [] }
   const name = addLayout(draft)

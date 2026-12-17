@@ -44,6 +44,8 @@ import { wireDocument, type WireDocument } from './wire.ts'
 export interface WriteHooks {
   /** Runs after the temporary file is complete and before it replaces the target. */
   beforeRename?(): void
+  /** Runs instead of `fsyncSync` on the staged file, so a test can observe the sync. */
+  fsync?(fd: number): void
 }
 
 /** What one accepted write leaves behind. */
@@ -524,7 +526,8 @@ function stageAndRename(
     writeFileSync(temporary, text, { encoding: 'utf8', mode })
     const fd = openSync(temporary, 'r')
     try {
-      fsyncSync(fd)
+      const sync = hooks.fsync ?? fsyncSync
+      sync(fd)
     } finally {
       closeSync(fd)
     }
@@ -566,13 +569,6 @@ export function writeLayouts(
   const next = wireDocument(validated)
 
   const target = loader.layoutsPath
-  if (expectedHash !== undefined && !existsSync(target)) {
-    throw new OntoshipError(
-      'LAYOUTS_CONFLICT',
-      `${target} disappeared since it was read; reload the panel and repeat the edit`,
-      { expected: expectedHash },
-    )
-  }
   if (expectedHash === undefined) {
     // The first save creates the data directory when needed.
     mkdirSync(dirname(target), { recursive: true })
@@ -590,6 +586,13 @@ export function writeLayouts(
         )
       }
       const text = serializeLayouts(validated)
+      const check = wireDocument(validateLayouts(parse(text)))
+      if (!sameWire(check, next)) {
+        throw new OntoshipError(
+          'LAYOUTS_RENDER',
+          'the serialized layouts did not reproduce the requested document; nothing was written',
+        )
+      }
       stageAndRename(target, text, 0o644, hooks, () => {
         if (existsSync(target)) {
           throw new OntoshipError(

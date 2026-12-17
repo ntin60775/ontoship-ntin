@@ -36,7 +36,9 @@ export function nextLayoutName(taken: readonly string[]): string {
 }
 
 /**
- * Append a copy of the active layout (pool and roles) and make it active.
+ * Append a layout and make it active. In a configured file it is a copy of the
+ * active layout (pool and roles); an empty not-configured draft has no active
+ * layout, so its first layout is empty and the operator fills it.
  * @param document - the drafted document, mutated in place.
  * @returns the new layout's name.
  */

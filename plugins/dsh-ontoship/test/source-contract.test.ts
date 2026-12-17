@@ -1,8 +1,8 @@
 /**
  * spec: docs/plans/layouts-panel-creation.md#Г2 — the plugin keeps no second
- * list of core roles: only the schema's mandatory `chairman` invariant names
- * one of the roles from `skills/init/roles.py`; the rest appear as no literal
- * in `src/` or `client-src/`.
+ * list of core roles: the schema's mandatory `chairman` invariant is the only
+ * place in `src/` or `client-src/` that names a role from
+ * `skills/init/roles.py`, and no other core role name appears as a literal.
  */
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
@@ -13,6 +13,7 @@ import { PLUGIN_ROOT } from './helpers.ts'
 const REPO = join(PLUGIN_ROOT, '..', '..')
 const ROLES = join(REPO, 'skills', 'init', 'roles.py')
 const SCHEMA_ROLE = 'chairman'
+const SCHEMA = join(PLUGIN_ROOT, 'src', 'schema.ts')
 
 function coreRoles(): string[] {
   const text = readFileSync(ROLES, 'utf8')
@@ -32,7 +33,7 @@ function sourceFiles(root: string): string[] {
   return files
 }
 
-test('core role names are not literals in the plugin source except the schema chairman', () => {
+test('only the schema names a core role, and only the mandatory chairman', () => {
   const roles = coreRoles()
   assert.ok(roles.length > 0, 'the machine source names no core roles')
   assert.ok(roles.includes(SCHEMA_ROLE), 'the machine source must carry the schema role')
@@ -40,10 +41,14 @@ test('core role names are not literals in the plugin source except the schema ch
     ...sourceFiles(join(PLUGIN_ROOT, 'src')),
     ...sourceFiles(join(PLUGIN_ROOT, 'client-src')),
   ].map(path => ({ path, text: readFileSync(path, 'utf8') }))
-  for (const role of roles) {
-    if (role === SCHEMA_ROLE) continue
-    const pattern = new RegExp(`(?<![a-z0-9-])${role}(?![a-z0-9-])`)
-    for (const { path, text } of texts) {
+  const roleText = new Set(roles)
+  for (const { path, text } of texts) {
+    for (const role of roleText) {
+      const pattern = new RegExp(`(?<![a-z0-9-])${role}(?![a-z0-9-])`)
+      if (role === SCHEMA_ROLE && path === SCHEMA) {
+        assert.match(text, pattern, `${path} must carry the mandatory schema role "${role}"`)
+        continue
+      }
       assert.doesNotMatch(text, pattern, `${path} names the core role "${role}"`)
     }
   }

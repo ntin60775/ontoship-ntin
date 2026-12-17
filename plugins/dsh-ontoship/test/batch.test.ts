@@ -1,5 +1,5 @@
 /**
- * spec: docs/plans/layouts-panel-creation.md#Г4 — a missing layout opens no batch
+ * spec: docs/plans/delegation-presets.md#Г5 — a spawn batch pins the active layout and file hash
  * К2.6 (Г5): a batch is an explicit run — `spawn_batch_begin` pins the active
  * layout and the file hash, `spawn_batch_end` closes it. An edit between them
  * changes neither a role route nor a pool slot; the next batch applies it.

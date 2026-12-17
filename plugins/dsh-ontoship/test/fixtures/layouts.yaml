@@ -1,48 +1,20 @@
 version: 1
-
-# Окна пика — это часы, когда подписка Qwen дорога, а прямой DeepSeek уже
-# со скидкой: в них маршрут cash-plan уходит на прямой cash. Скидка Qwen
-# (22:00–08:00 пекинского) и пик DeepSeek (будни 09:00–12:00 и 14:00–18:00
-# пекинского) сюда не входят: в пик DeepSeek подписка дешевле, ночью — обе
-# со скидкой, поэтому там работает подписка.
 peak_windows:
-  - name: qwen-day-morning
-    timezone: Asia/Shanghai
-    weekdays: [mon, tue, wed, thu, fri]
-    start: "08:00"
-    end: "09:00"
-  - name: qwen-day-midday
-    timezone: Asia/Shanghai
-    weekdays: [mon, tue, wed, thu, fri]
-    start: "12:00"
-    end: "14:00"
-  - name: qwen-day-evening
-    timezone: Asia/Shanghai
-    weekdays: [mon, tue, wed, thu, fri]
-    start: "18:00"
-    end: "22:00"
-  - name: qwen-day-weekend
-    timezone: Asia/Shanghai
-    weekdays: [sat, sun]
-    start: "08:00"
-    end: "22:00"
-
-  # Пик прямого DeepSeek: будни Пекина 09:00–12:00 и 14:00–18:00, кроме
-  # китайских праздников. В эти часы прямой маршрут уходит на подписку.
-  - name: ds-peak-morning
+  - name: morning
     timezone: Asia/Shanghai
     weekdays: [mon, tue, wed, thu, fri]
     start: "09:00"
     end: "12:00"
-  - name: ds-peak-afternoon
+  - name: afternoon
     timezone: Asia/Shanghai
     weekdays: [mon, tue, wed, thu, fri]
     start: "14:00"
     end: "18:00"
-
-# `family` — модель независимо от провайдера: cash-plan, cash-plan-high и
-# ds-low несут семейство deepseek-flash, поэтому пиковый двойник ведёт их
-# на прямой маршрут того же семейства и того же уровня.
+  - name: custom
+    timezone: Asia/Shanghai
+    weekdays: [sun]
+    start: "10:00"
+    end: "11:00"
 routes:
   - name: q38
     provider: qwen-token-plan
@@ -50,79 +22,28 @@ routes:
     effort: xhigh
     family: qwen3.8-flash
     peak: normal
-  - name: qmax
-    provider: qwen-token-plan-max
-    model: qwen4-max
-    effort: medium
-    family: qwen4-max
-    peak: normal
-  - name: qmax-xhigh
-    provider: qwen-token-plan-max
-    model: qwen4-max
-    effort: xhigh
-    family: qwen4-max
-    peak: normal
   - name: glm-high
     provider: qwen-token-plan-glm
     model: glm-5.4
     effort: high
     family: glm-5.4
     peak: normal
-  - name: cash-plan
-    provider: qwen-token-plan-deepseek
-    model: deepseek-v4.1-flash-1214
-    effort: max
-    family: deepseek-flash
-    peak: route
-    peak_target: cash
-    peak_windows: [qwen-day-morning, qwen-day-midday, qwen-day-evening, qwen-day-weekend]
-  - name: cash-plan-high
-    provider: qwen-token-plan-deepseek
-    model: deepseek-v4.1-flash-1214
-    effort: high
-    family: deepseek-flash
-    peak: route
-    peak_target: cash-high
-    peak_windows: [qwen-day-morning, qwen-day-midday, qwen-day-evening, qwen-day-weekend]
-  - name: ds-low
-    provider: qwen-token-plan-deepseek
-    model: deepseek-v4.1-flash-1214
-    effort: low
-    family: deepseek-flash
-    peak: route
-    peak_target: cash-low
-    peak_windows: [qwen-day-morning, qwen-day-midday, qwen-day-evening, qwen-day-weekend]
-  - name: cash-low
-    provider: deepseek-account
-    model: deepseek-flash
-    effort: low
-    family: deepseek-flash
+  - name: qmax
+    provider: qwen-token-plan-max
+    model: qwen4-max
+    effort: medium
+    family: qwen4-max
     peak: normal
-  - name: cash-high
-    provider: deepseek-account
-    model: deepseek-flash
-    effort: high
-    family: deepseek-flash
-    peak: normal
-  - name: cash-latest
+  - name: cash
     provider: deepseek-account
     model: deepseek-flash
     effort: max
     family: deepseek-flash
     peak: route
     peak_target: cash-plan
-    peak_windows: [ds-peak-morning, ds-peak-afternoon]
-  - name: cash-latest-high
-    provider: deepseek-account
-    model: deepseek-flash
-    effort: high
-    family: deepseek-flash
-    peak: route
-    peak_target: cash-plan-high
-    peak_windows: [ds-peak-morning, ds-peak-afternoon]
-  - name: cash
-    provider: deepseek-account
-    model: deepseek-flash
+  - name: cash-plan
+    provider: qwen-token-plan-deepseek
+    model: deepseek-v4.1-flash-1017
     effort: max
     family: deepseek-flash
     peak: normal
@@ -132,39 +53,26 @@ routes:
     effort: max
     family: deepseek-flash
     peak: wait
-  - name: cash-pro
-    provider: deepseek-account
-    model: deepseek-v4-pro
-    effort: max
-    family: deepseek-v4-pro
-    peak: normal
-
 layouts:
   - name: fresh
     active: true
     pool: [q38, glm-high, qmax]
     roles:
       reviewer-spec: qmax
-      reviewer-tests: cash-plan
-      reviewer-code: cash-plan
-      reviewer-kb: cash-plan-high
-      critic: qmax
-      chairman: cash-latest
-      curator: q38
-      worker: cash-latest-high
-      mechanic: cash-plan-high
-      scout: ds-low
-  - name: crisis
-    active: false
-    pool: [cash, cash-pro]
-    roles:
-      reviewer-spec: cash-pro
-      reviewer-tests: cash
+      reviewer-tests: glm-high
       reviewer-code: cash
-      reviewer-kb: cash
-      critic: cash-pro
-      chairman: cash
-      curator: cash
-      worker: cash
-      mechanic: cash
-      scout: cash
+      reviewer-kb: q38
+      critic: glm-high
+      chairman: glm-high
+      curator: q38
+  - name: other
+    active: false
+    pool: [q38, glm-high]
+    roles:
+      reviewer-spec: qmax
+      reviewer-tests: glm-high
+      reviewer-code: cash
+      reviewer-kb: q38
+      critic: glm-high
+      chairman: glm-high
+      curator: q38
