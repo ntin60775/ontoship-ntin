@@ -1,0 +1,114 @@
+### К2.1: шаблон раскладки снят из живых носителей; ветка b822a65, база 3ee69b5
+$ git ls-files plugins/dsh-ontoship/layouts.example.yaml
+exit=0 (пусто)
+$ test ! -e plugins/dsh-ontoship/layouts.example.yaml
+exit=0
+$ grep -rn "layouts.example.yaml" plugins/dsh-ontoship/package.json
+exit=1
+### поиск по живым носителям: код, тесты, скиллы, scripts/, upgrade/, README, docs/ops/upgrade.md, docs/reference/
+$ grep -rn "layouts.example.yaml" plugins/dsh-ontoship/src plugins/dsh-ontoship/client-src plugins/dsh-ontoship/test upgrade/engine scripts skills plugins/dsh-ontoship/README.md docs/ops/upgrade.md docs/reference
+exit=1 (1 = нигде нет)
+### исторические упоминания: docs/plans, issues, tickets, тело docs/ops/registry-migration.md
+$ grep -rln "layouts.example.yaml" docs/plans issues tickets docs/ops/registry-migration.md
+docs/ops/registry-migration.md
+docs/plans/chairman-role.md
+docs/plans/core-roles-count.md
+docs/plans/delegation-presets.md
+docs/plans/delegation-roles.md
+docs/plans/layouts-panel-creation.md
+docs/plans/roles-layout-live-source.md
+docs/plans/upgrade-engine.md
+docs/plans/worker-route-high.md
+issues/19-matrix-route-policy-gap.md
+issues/31-roles-layout-seed-destroys-live-layouts.md
+issues/33-layout-template-removal.md
+issues/README.md
+tickets/chairman-role/00-logic-spec.md
+tickets/chairman-role/01-evidence/base-check.log
+tickets/chairman-role/01-evidence/layout-example.log
+tickets/chairman-role/01-role-record.md
+tickets/core-roles-count/00-consilium/cover.md
+tickets/core-roles-count/00-consilium/failures.md
+tickets/core-roles-count/00-consilium/first-pass.md
+tickets/core-roles-count/00-consilium/proofs.md
+tickets/core-roles-count/00-logic-spec.md
+tickets/delegation-presets/00-consilium/triage.md
+tickets/delegation-presets/02-evidence/spawn-smoke.md
+tickets/delegation-presets/02-plugin-spawn.md
+tickets/delegation-presets/05-evidence/erp-demo.md
+tickets/delegation-presets/05-evidence/erp-demo-rollback.md
+tickets/delegation-presets/05-evidence/ontoship.md
+tickets/delegation-presets/05-evidence/recheck-2026-12-10.md
+tickets/delegation-roles/00-consilium/chairman.md
+$ grep -rn "layouts.example.yaml" docs/plans issues tickets docs/ops/registry-migration.md | grep -E "\\]\\(.*layouts\\.example\\.yaml"
+tickets/layouts-panel-creation/00-facts.log:103:docs/plans/standards-autoship.md:213:  [layouts.example.yaml](../../plugins/dsh-ontoship/layouts.example.yaml),
+exit=0 (1 = markdown-ссылок нет)
+### пометки «Заменено.» в закрытых спеках
+--- docs/plans/roles-layout-live-source.md
+25:> **Заменено.** Шаблон `layouts.example.yaml` из Г2 снят: раскладка
+106:  минимальные пометки «Заменено.» и оговорку об исключении:
+252:| 8 | Закрытые спеки получают точечные пометки «Заменено.» и оговорку об исключении по списку Г6; история не переписывается | оператор | не трогать закрытые спеки, принять противоречие корпуса |
+--- docs/plans/delegation-presets.md
+15:> **Заменено.** Г11 «Регламент переноса» заменён: перенос ведёт пакет
+20:> **Заменено.** Решение 13 о приоритете матрицы продюсера для
+26:> **Заменено.** Шаблон `layouts.example.yaml` из Г4 снят: раскладка
+199:  и `config.toml`. В каждой закрытой спеке — строка «Заменено.»,
+--- docs/plans/upgrade-engine.md
+22:> **Заменено.** Решение 18, фрагмент `roles-layout` Г7 и части решения 11
+31:> **Заменено.** Шаблон `layouts.example.yaml` из Г7 снят: раскладка
+143:  протокол не дублирует шаги пакетов. Пометки «Заменено.» ставятся в
+248:- **Поставляемая поверхность** — **Заменено.** Определение — в
+--- docs/plans/worker-route-high.md
+19:> **Заменено.** Шаблон `layouts.example.yaml` из Г1 снят: раскладка
+--- docs/plans/chairman-role.md
+21:> **Заменено.** Шаблон `layouts.example.yaml` из Г1 и Г3 снят: раскладка
+--- docs/plans/delegation-roles.md
+21:> **Заменено.** Шаблон `layouts.example.yaml` из Г4 снят: раскладка
+210:| 8 | Закрытая `role-registry.md` перезаписывается решением оператора: ядро — девять, новые имена; вторичные пины «шесть» называются в отчёте гейта | оператор, 11.12 | пометки «Заменено.»; принять расхождение |
+--- docs/plans/core-roles-count.md
+19:> **Заменено.** Шаблон `layouts.example.yaml` из «Контекста» снят: раскладка
+95:  Строка «Заменено.» — пометка вытеснения: она снимает контракт спеки
+154:| 1 | Числительное уходит там, где счёт не предмет: «маршруты ролей ядра», «раскладка ролей ядра»; в утверждениях о маршрутах и раскладке количество ролей не называется | оператор | «девять» вместо «шесть»; строка «Заменено.» в шапке плана |
+### прежние пометки delegation-presets и upgrade-engine не называют матрицу в силе
+20:> **Заменено.** Решение 13 о приоритете матрицы продюсера для
+24:> носитель: шаблон снят, раскладка создаётся в панели.
+28:> создаётся в панели; матрица продюсера больше не носитель. Действующий
+127:  значения реестра переносятся в неё один раз по матрице продюсера:
+130:  Расхождения с матрицей продюсера снимаются, а не переносятся. Откат —
+197:  кворум 2 из 3); `docs/reference/review-roles.md#матрица-поставки`
+204:  снимаются вместе с матрицей поставки — это не перечень ролей, а
+216:  расхождений: побеждает матрица продюсера.
+25:> хоста — единственный источник раскладок, матрица продюсера больше не
+27:> матрицей больше нет. `--resume` принимает только свои правки, `--abort`
+33:> создаётся в панели; матрица продюсера больше не носитель. Действующий
+118:  (реестр ролей → раскладка: сверка с матрицей целевой версии — все
+121:  когда реестра нет и раскладка равна матрице), `kb-dry-contract` (жанр
+294:  (`worker`, `mechanic`, `scout`), десять ролей ядра, матрица расширена;
+296:  (peak_windows, маршруты) матрицу тоже меняет — пакет берёт её на
+333:| 18 | Пакет `roles-layout` сверяет живую раскладку с матрицей продюсера (`plugins/dsh-ontoship/layouts.example.yaml` целевой версии) и вносит её данные, включая роли `worker`, `mechanic`, `scout`, одинаковый набор ролей во всех раскладках и снятие `crisis-dry`; условие применимости — реестр ролей есть или раскладка расходится с матрицей, иначе `skip`. Всё, что матрица несёт к выпуску, входит в пакет — отдельного пакета юниту с раскладкой не нужно | оператор | отдельный пакет на каждый юнит с раскладкой |
+### маркеры тестов плагина трассированы на спеку
+8
+### planformat, KB-lint, pytest, тесты плагина
+$ go run ./tools/planformat check .
+проверено 40, исключено 5
+exit=0
+$ python3 skills/kb-search/gitmark.py index
+✓ index: 90 файлов · 758 чанков · 226 ссылок · trigram=on → .gitmark/index.db
+$ python3 skills/kb-search/gitmark.py lint --strict
+scope: 734 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (90 файлов · —)
+exit=0
+$ python3 -m pytest -q
+...........................                                              [100%]
+1179 passed in 22.89s
+exit=0
+$ npm --prefix plugins/dsh-ontoship test
+ℹ tests 135
+ℹ suites 0
+ℹ pass 135
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1302.784285
+exit=0

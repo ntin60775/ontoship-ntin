@@ -1,0 +1,69 @@
+### К2.3: раскладка создаётся в панели с нуля, первая запись атомарна; ветка b822a65
+### тесты записи
+✔ an invalid first document is refused with named problems and leaves no file (1.000536ms)
+✔ an invalid first document without the chairman role is refused and writes no file (1.091697ms)
+✔ a file that appeared before the first write is a conflict and is not overwritten (2.622391ms)
+✔ a first save refuses when the file already exists and no hash was supplied (2.230444ms)
+✔ the host channel creates the first layouts file and then writes with the hash (20.492031ms)
+✔ the observation picks up a layouts file created outside the panel (67.400833ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 995.804075
+exit=0
+### атомарная запись под замком: временный файл, fsync, rename
+6: * fsynced and renamed over the target under a sibling lock file. A validation
+8: * rename leaves the original file untouched; no caller ever sees half a
+15:  fsyncSync,
+19:  renameSync,
+57:export const LAYOUTS_LOCK_STALE_MS = 30_000
+88: * {@link LAYOUTS_LOCK_STALE_MS} is removed once and creation is retried; a
+119:      if (age > LAYOUTS_LOCK_STALE_MS) {
+140:        'LAYOUTS_LOCKED',
+142:          + `a lock older than ${LAYOUTS_LOCK_STALE_MS / 1000}s is removed automatically, otherwise retry after the writer stops`,
+143:        { lock: path, ageMs: age, staleAfterMs: LAYOUTS_LOCK_STALE_MS },
+148:    'LAYOUTS_LOCKED',
+256:    // A renamed entry has no name to match, but its comments hang on the node
+258:    // so a rename carries the operator's comments instead of dropping them.
+509: * Stage one complete temporary file next to the target, fsync it, run the
+510: * test hook, check the live condition and rename it into place. A refusal or
+511: * failure before the rename leaves the target untouched and removes the
+527:      fsyncSync(fd)
+533:    renameSync(temporary, target)
+550: * @param expectedHash - sha256 the caller read; a mismatch refuses the write.
+553: * @param hooks - test-only failure injection at the rename boundary.
+560:  expectedHash?: string,
+569:  if (expectedHash !== undefined && !existsSync(target)) {
+571:      'LAYOUTS_CONFLICT',
+573:      { expected: expectedHash },
+576:  if (expectedHash === undefined) {
+580:  // The lock covers the hash check, the staging write and the rename: a second
+584:    if (expectedHash === undefined) {
+587:          'LAYOUTS_CONFLICT',
+596:            'LAYOUTS_CONFLICT',
+606:            'LAYOUTS_CONFLICT',
+### имена тестов на замок, устаревание, конфликт, атомарное создание
+plugins/dsh-ontoship/test/panel-write.test.ts:620:test('the write holds the sibling lock from the hash check to the rename', (t) => {
+plugins/dsh-ontoship/test/panel-write.test.ts:678:test('a stale lock is removed by age and the write proceeds', (t) => {
+plugins/dsh-ontoship/test/panel-write.test.ts:976:test('the first valid document creates layouts.yaml atomically under the lock', (t) => {
+plugins/dsh-ontoship/test/panel-write.test.ts:1043:test('a file that appeared before the first write is a conflict and is not overwritten', (t) => {
+plugins/dsh-ontoship/test/layout-edit.test.ts:97:test('the first layout of an empty not-configured document is empty, not a copy', () => {
+### сборка клиента
+$ npm --prefix plugins/dsh-ontoship run build
+
+> dsh-ontoship@0.1.0 build
+> node scripts/build-client.mjs
+
+built /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/layouts-panel-creation-02/plugins/dsh-ontoship/dist/client.js (102300 bytes, esbuild 0.28.2)
+externals: react, react/jsx-runtime
+exit=0
+### панель в черновике без файла: первая раскладка не копия активной; chairman обязателен
+plugins/dsh-ontoship/test/layout-edit.test.ts:97:test('the first layout of an empty not-configured document is empty, not a copy', () => {
+plugins/dsh-ontoship/test/panel-write.test.ts:1022:test('an invalid first document without the chairman role is refused and writes no file', (t) => {
+### живая проба: маршруты, пул, роли и chairman заведены в панели, сохранение создало файл (live-probe.log, live-layout-created.yaml)
+### Цена и бюджет пробы
+Живая проба — два изолированных каталога: чистый (веб-профиль на :3081 и профиль без панели на одном $DSH_HOME) и с существующим файлом; один платный spawn_role (worker, маршрут main — deepseek-official/deepseek-flash, high) плюс вызовы roles_check и init на том же маршруте; один проход на пробу чистого каталога и один — на существующий файл, повторов не было. Токен-счётчик агенту недоступен — названный пробел; денежный порог не задан. Рабочий GUI на :3080 и его $DSH_HOME не перезапускались и не менялись.

@@ -1,0 +1,42 @@
+### К2.4: отказ «раскладка не настроена» до создания раскладки; ветка b822a65
+### тесты инструментов: roles_check, spawn_role, spawn_batch_begin отказывают названной причиной
+
+> dsh-ontoship@0.1.0 test
+> node test/run.ts host-tools
+
+✔ tools refuse with the named not-configured reason and spawn nothing (3.741959ms)
+✔ a refused begin does not leave a batch open (84.908684ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 232.528249
+exit=0
+### код отказа и текст
+plugins/dsh-ontoship/src/loader.ts:26:export const LAYOUTS_NOT_CONFIGURED = 'LAYOUTS_NOT_CONFIGURED'
+plugins/dsh-ontoship/src/loader.ts:31:    LAYOUTS_NOT_CONFIGURED,
+plugins/dsh-ontoship/src/loader.ts:32:    `раскладка не настроена: ${path}; создайте раскладку в панели «Раскладки Онтошип»`,
+plugins/dsh-ontoship/src/panel-messages.ts:19:  LAYOUTS_NOT_CONFIGURED: 'раскладка не настроена — создайте её в панели',
+plugins/dsh-ontoship/src/host.ts:212:      ctx.logger.info(`ontoship: раскладка не настроена: ${state.path}; создайте раскладку в панели «Раскладки Онтошип»`)
+### тест скилла init и тест брифа движка
+$ python3 -m pytest -q tests/test_skill_init.py -k not_configured
+.                                                                        [100%]
+1 passed, 29 deselected in 0.11s
+exit=0
+$ (cd upgrade/engine && go test -count=1 -run TestSupplyRunsInstallThenHandsTheInitBrief -v .)
+=== RUN   TestSupplyRunsInstallThenHandsTheInitBrief
+--- PASS: TestSupplyRunsInstallThenHandsTheInitBrief (0.02s)
+PASS
+ok  	ontoship/upgrade/engine	0.020s
+exit=0
+### бриф init и скилл init называют причину и панель
+upgrade/engine/supply.go:24:2) Покрытие ролей: вызови roles_check. Отказ «раскладка не настроена»
+upgrade/engine/supply.go:25:— стоп с этой причиной и указанием создать раскладку в панели. Пробел
+skills/init/SKILL.md:172:   `LAYOUTS_NOT_CONFIGURED` с причиной «раскладка не настроена» — тоже
+### прежний отказ ROLES_GAPS не изменён
+plugins/dsh-ontoship/src/roles-check.ts:84:    throw new OntoshipError('ROLES_GAPS', report.text, { gaps: report.gaps })
+plugins/dsh-ontoship/test/roles-check.test.ts:64:    assert.equal(error.code, 'ROLES_GAPS')
+plugins/dsh-ontoship/test/roles-check.test.ts:65:    assert.match(error.message, /^\[ROLES_GAPS\] profile: web/m)
