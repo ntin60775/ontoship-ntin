@@ -68,6 +68,8 @@ interface Editor {
   readonly draft: Doc
   readonly base: Doc
   readonly hash: string
+  /** False while the live file is absent; Save then creates it without a hash. */
+  readonly configured: boolean
   /** Routes whose family field the operator edited, so Save can accept the same value back. */
   readonly familyTouched: ReadonlySet<string>
   /** Draft route name to the name the file has, so a rename keeps the route's own rule. */
@@ -335,6 +337,7 @@ function editorOf(snapshot: PanelSnapshot): Editor {
     draft: document,
     base: clone(document),
     hash: snapshot.hash,
+    configured: snapshot.configured,
     familyTouched: new Set(),
     origin: new Map(document.routes.map(route => [route.name, route.name])),
   }
@@ -527,7 +530,7 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
         setEditor((current) => {
           if (current === undefined) return editorOf(next)
           // The file is unchanged: the draft and the counter both stay.
-          if (next.hash === current.hash) return current
+          if (next.configured === current.configured && next.hash === current.hash) return current
           // An external edit follows only into a clean draft; a draft with
           // unsaved edits is never replaced under the operator's hands.
           if (!sameDocument(current.draft, current.base)) return current
@@ -567,7 +570,7 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
     setSaveError(undefined)
     setSavedAt(undefined)
     try {
-      const written = await api.write(next, editor.hash)
+      const written = await api.write(next, editor.configured ? editor.hash : undefined)
       if (!mounted.current) return
       lastWrite.current = Date.now()
       setSnapshot(written)
@@ -626,10 +629,16 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
   const doc = editor?.draft
   const active = doc?.layouts.find(layout => layout.active)
   const routes = doc?.routes ?? []
-  const editable = !busy && doc !== undefined && active !== undefined
+  const notConfigured = snapshot !== undefined && !snapshot.configured
+  // Without a file the panel starts from an empty draft: routes and the first
+  // layout are edited without an active layout until the operator adds one.
+  const editable = !busy && doc !== undefined && (active !== undefined || editor?.configured === false)
   const dirty = editor !== undefined && !sameDocument(editor.draft, editor.base)
   /** The file moved on while the draft holds unapplied edits. */
-  const stale = editor !== undefined && snapshot !== undefined && snapshot.hash !== editor.hash
+  const stale = editor !== undefined && snapshot !== undefined && (
+    editor.configured !== snapshot.configured
+    || (editor.configured && editor.hash !== snapshot.hash)
+  )
   const baseActive = editor?.base.layouts.find(layout => layout.active)
   const baseRoutes = editor?.base.routes ?? []
 
@@ -734,6 +743,13 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
     // A write in flight rebuilds the editor from the file when it lands, so a
     // role added into the draft meanwhile would vanish without a word.
     if (!editable || editor === undefined) return
+    if (editor.draft.layouts.length === 0) {
+      setRoleError({
+        title: 'Роль не добавлена',
+        problems: ['сначала добавьте раскладку кнопкой «+ раскладка»'],
+      })
+      return
+    }
     const name = roleDraftName.trim()
     const draft = clone(editor.draft)
     try {
@@ -917,6 +933,13 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
         </div>
 
         {readError !== undefined && <NoticeView notice={readError} />}
+        {notConfigured && (
+          <div className="ont-banner info" role="status">
+            <div className="ont-banner-title">Раскладка не настроена</div>
+            Файла раскладок ещё нет. Заведите маршруты, раскладку, пул и роли и нажмите
+            «Сохранить» — первое сохранение создаст файл.
+          </div>
+        )}
 
         {doc === undefined
           ? <div className="ont-empty">{readError === undefined ? 'загрузка раскладок…' : 'раскладки не открыты — см. ошибку выше'}</div>
@@ -927,8 +950,10 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                   <h2>
                     Раскладки Онтошип
                     <Hint label="что делает «+ раскладка» и как переключить активную">
-                      Новая раскладка — копия активной: пул и таблица ролей наследуются,
-                      имя по умолчанию layout-1, layout-2, …, копия сразу активна в черновике.
+                      {active === undefined
+                        ? 'Файла раскладок ещё нет: первая раскладка создаётся пустой, не копией активной; маршруты, пул и роли заводит оператор. '
+                        : 'Новая раскладка — копия активной: пул и таблица ролей наследуются; '}
+                      Имя по умолчанию layout-1, layout-2, …, новая раскладка сразу активна в черновике.
                       Сделать активной — кружок слева от имени; после «Сохранить» следующая
                       сборка берёт пул и роли активной раскладки. Дальше правьте имя, пул, роли
                       и назначение; файл меняется только по «Сохранить». Единственную раскладку
@@ -939,8 +964,10 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                       type="button"
                       className="ont-addroute"
                       disabled={!editable}
-                      aria-label="добавить раскладку — копию активной"
-                      title="копия активной раскладки: пул и роли наследуются, копия сразу становится активной"
+                      aria-label={active === undefined ? 'добавить первую раскладку' : 'добавить раскладку — копию активной'}
+                      title={active === undefined
+                        ? 'первая раскладка создаётся пустой: маршруты, пул и роли заводит оператор'
+                        : 'копия активной раскладки: пул и роли наследуются, копия сразу становится активной'}
                       onClick={addLayoutRow}
                     >
                       + раскладка
@@ -1051,9 +1078,11 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                         ref={addRoleButton}
                         type="button"
                         className="ont-addroute"
-                        disabled={!editable}
+                        disabled={!editable || active === undefined}
                         aria-label="добавить роль во все раскладки файла"
-                        title="добавить роль: имя и маршрут, строка появится во всех раскладках файла; в файл уйдёт по «Сохранить»"
+                        title={active === undefined
+                          ? 'сначала добавьте раскладку'
+                          : 'добавить роль: имя и маршрут, строка появится во всех раскладках файла; в файл уйдёт по «Сохранить»'}
                         onClick={() => {
                           setRoleForm(true)
                           setRoleError(undefined)
@@ -1345,7 +1374,9 @@ export function LayoutsPage({ api }: LayoutsPageInjected) {
                             ? 'файл изменился снаружи — черновик не обновлён'
                             : dirty
                               ? 'есть несохранённые правки'
-                              : savedAt === undefined ? 'изменений нет' : `сохранено в ${savedAt}`}
+                              : notConfigured
+                                ? 'раскладка не настроена — первое сохранение создаст файл'
+                                : savedAt === undefined ? 'изменений нет' : `сохранено в ${savedAt}`}
                     </span>
                     {(stale || dirty) && (
                       <button

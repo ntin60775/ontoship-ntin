@@ -7,7 +7,7 @@
 import { join } from 'node:path'
 import { BatchStore } from './batch.ts'
 import { OntoshipError } from './errors.ts'
-import { LayoutsLoader, shippedExamplePath } from './loader.ts'
+import { LayoutsLoader, refuseNotConfigured } from './loader.ts'
 import { panelSnapshot } from './panel.ts'
 import { PANEL_CHANNEL, PANEL_READ, PANEL_WRITE } from './protocol.ts'
 import { catalogIsAlive, resolveRole } from './resolve.ts'
@@ -53,7 +53,7 @@ export const SPAWN_ROLE_PARAMETERS = {
   properties: {
     role: {
       type: 'string',
-      description: 'Role name from the active layout, e.g. `critic` or `curator`.',
+      description: 'Role name from the active layout, declared in its `roles` table.',
     },
     slot: {
       type: 'string',
@@ -198,7 +198,7 @@ function harnessHomeOf(ctx: HostContext, config: Config): string {
 export function apply(ctx: HostContext, config: Config = {}): void {
   const dataDir = harnessHomeOf(ctx, config)
   const profileName = profileNameOf(ctx)
-  const loader = new LayoutsLoader({ dataDir, examplePath: shippedExamplePath(import.meta.url) })
+  const loader = new LayoutsLoader({ dataDir })
   const batches = new BatchStore()
   const providerName = config.subagentProvider ?? 'spawn'
 
@@ -206,6 +206,10 @@ export function apply(ctx: HostContext, config: Config = {}): void {
     if (state.ok) {
       const layout = state.layouts.layouts.find(entry => entry.active)
       ctx.logger.info(`ontoship: layouts loaded from ${state.path} (layout ${layout?.name ?? 'none'}, sha256 ${state.hash.slice(0, 12)})`)
+      return
+    }
+    if (!state.configured) {
+      ctx.logger.info(`ontoship: раскладка не настроена: ${state.path}; создайте раскладку в панели «Раскладки Онтошип»`)
       return
     }
     ctx.logger.error(`ontoship: ${state.error.message}`)
@@ -408,6 +412,7 @@ export function apply(ctx: HostContext, config: Config = {}): void {
       if (parent === undefined) {
         throw new OntoshipError('NO_PARENT_AGENT', 'spawn_role requires a calling agent (exec.agent was undefined)')
       }
+      refuseNotConfigured(loader.requireState())
       const batch = batches.require(String(parent.session.id))
       const poolRoute = slot === 'pool' ? batch.peekPoolRoute() : undefined
       const now = new Date()

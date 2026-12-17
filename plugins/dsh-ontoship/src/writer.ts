@@ -13,6 +13,7 @@ import {
   closeSync,
   existsSync,
   fsyncSync,
+  mkdirSync,
   openSync,
   readFileSync,
   renameSync,
@@ -34,7 +35,7 @@ import {
   type YAMLSeq,
 } from 'yaml'
 import { OntoshipError } from './errors.ts'
-import type { LayoutsLoader } from './loader.ts'
+import { requireLayoutsDocument, type LayoutsLoader } from './loader.ts'
 import { validateLayouts } from './schema.ts'
 import type { LayoutsFile, LayoutsState } from './types.ts'
 import { wireDocument, type WireDocument } from './wire.ts'
@@ -505,10 +506,50 @@ export function renderLayouts(text: string, next: WireDocument): string {
 }
 
 /**
- * Validate and atomically replace the layouts file.
+ * Stage one complete temporary file next to the target, fsync it, run the
+ * test hook, check the live condition and rename it into place. A refusal or
+ * failure before the rename leaves the target untouched and removes the
+ * staging file.
+ */
+function stageAndRename(
+  target: string,
+  text: string,
+  mode: number,
+  hooks: WriteHooks,
+  checkLive: () => void,
+): void {
+  const temporary = join(dirname(target), `.${basename(target)}.${process.pid}.${randomBytes(8).toString('hex')}.tmp`)
+  let staged = false
+  try {
+    writeFileSync(temporary, text, { encoding: 'utf8', mode })
+    const fd = openSync(temporary, 'r')
+    try {
+      fsyncSync(fd)
+    } finally {
+      closeSync(fd)
+    }
+    hooks.beforeRename?.()
+    checkLive()
+    renameSync(temporary, target)
+    staged = true
+  } finally {
+    if (!staged) {
+      try {
+        unlinkSync(temporary)
+      } catch (error) {
+        if (errnoOf(error) !== 'ENOENT') throw error
+      }
+    }
+  }
+}
+
+/**
+ * Validate and atomically write the layouts file.
  * @param loader - the live loader whose state and path own the file.
  * @param raw - the panel's document in its YAML shape.
  * @param expectedHash - sha256 the caller read; a mismatch refuses the write.
+ *   Omitted means the panel's first save: the file must not exist yet, so a
+ *   file that appeared meanwhile is a conflict, never overwritten.
  * @param hooks - test-only failure injection at the rename boundary.
  * @returns the re-read state and its hash.
  * @throws OntoshipError on invalid input, a conflict, a held lock, or an I/O failure.
@@ -520,18 +561,69 @@ export function writeLayouts(
   hooks: WriteHooks = {},
 ): WriteOutcome {
   // The schema is the only authority on a writable document: invalid input is
-  // refused before a byte is staged.
+  // refused before a byte is staged or the data directory is created.
   const validated = validateLayouts(raw)
   const next = wireDocument(validated)
 
   const target = loader.layoutsPath
+  if (expectedHash !== undefined && !existsSync(target)) {
+    throw new OntoshipError(
+      'LAYOUTS_CONFLICT',
+      `${target} disappeared since it was read; reload the panel and repeat the edit`,
+      { expected: expectedHash },
+    )
+  }
+  if (expectedHash === undefined) {
+    // The first save creates the data directory when needed.
+    mkdirSync(dirname(target), { recursive: true })
+  }
   // The lock covers the hash check, the staging write and the rename: a second
   // writer is refused instead of racing this one.
   const lock = acquireLayoutsLock(target)
   try {
+    if (expectedHash === undefined) {
+      if (existsSync(target)) {
+        throw new OntoshipError(
+          'LAYOUTS_CONFLICT',
+          `${target} appeared since the panel was opened; reload the panel and repeat the edit`,
+          { actual: sha256(readFileSync(target, 'utf8')) },
+        )
+      }
+      const text = serializeLayouts(validated)
+      stageAndRename(target, text, 0o644, hooks, () => {
+        if (existsSync(target)) {
+          throw new OntoshipError(
+            'LAYOUTS_CONFLICT',
+            `${target} appeared while the first layouts were being written; reload the panel and repeat the edit`,
+            { actual: sha256(readFileSync(target, 'utf8')) },
+          )
+        }
+      })
+      const after = loader.refresh()
+      if (!after.ok) {
+        if (!after.configured) {
+          throw new OntoshipError(
+            'LAYOUTS_CONFLICT',
+            `${target} disappeared immediately after the write; reload the panel and repeat the edit`,
+          )
+        }
+        throw after.error
+      }
+      return { state: after, hash: after.hash, bytes: Buffer.byteLength(text, 'utf8') }
+    }
+
     const current = loader.refresh()
-    if (!current.ok) throw current.error
-    if (expectedHash !== undefined && expectedHash !== current.hash) {
+    if (!current.ok) {
+      if (!current.configured) {
+        throw new OntoshipError(
+          'LAYOUTS_CONFLICT',
+          `${target} disappeared since it was read; reload the panel and repeat the edit`,
+          { expected: expectedHash },
+        )
+      }
+      throw current.error
+    }
+    if (expectedHash !== current.hash) {
       throw new OntoshipError(
         'LAYOUTS_CONFLICT',
         `${current.path} changed since it was read; reload the panel and repeat the edit`,
@@ -555,18 +647,8 @@ export function writeLayouts(
     }
 
     const text = renderLayouts(before, next)
-    const mode = existsSync(target) ? statSync(target).mode : 0o644
-    const temporary = join(dirname(target), `.${basename(target)}.${process.pid}.${randomBytes(8).toString('hex')}.tmp`)
-    let staged = false
-    try {
-      writeFileSync(temporary, text, { encoding: 'utf8', mode })
-      const fd = openSync(temporary, 'r')
-      try {
-        fsyncSync(fd)
-      } finally {
-        closeSync(fd)
-      }
-      hooks.beforeRename?.()
+    const mode = statSync(target).mode
+    stageAndRename(target, text, mode, hooks, () => {
       // An external edit between the conflict check and the rename must not be
       // clobbered by this write.
       const live = sha256(readFileSync(target, 'utf8'))
@@ -577,20 +659,18 @@ export function writeLayouts(
           { expected: observed, actual: live },
         )
       }
-      renameSync(temporary, target)
-      staged = true
-    } finally {
-      if (!staged) {
-        try {
-          unlinkSync(temporary)
-        } catch (error) {
-          if (errnoOf(error) !== 'ENOENT') throw error
-        }
-      }
-    }
+    })
 
     const after = loader.refresh()
-    if (!after.ok) throw after.error
+    if (!after.ok) {
+      if (!after.configured) {
+        throw new OntoshipError(
+          'LAYOUTS_CONFLICT',
+          `${target} disappeared immediately after the write; reload the panel and repeat the edit`,
+        )
+      }
+      throw after.error
+    }
     return { state: after, hash: after.hash, bytes: Buffer.byteLength(text, 'utf8') }
   } finally {
     lock.release()
@@ -599,6 +679,5 @@ export function writeLayouts(
 
 /** A wire document of the current state, convenient for callers that edit it. */
 export function documentOf(state: LayoutsState): WireDocument {
-  if (!state.ok) throw state.error
-  return wireDocument(state.layouts)
+  return wireDocument(requireLayoutsDocument(state))
 }

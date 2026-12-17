@@ -40,7 +40,7 @@ function unwrap<T>(result: Awaited<ReturnType<ConnectionLike['rpc']['call']>>): 
 /** Read model and write call of the layouts panel. */
 export interface PanelApi {
   read(signal?: AbortSignal): Promise<PanelSnapshot>
-  write(document: unknown, expectedHash: string, signal?: AbortSignal): Promise<PanelSnapshot>
+  write(document: unknown, expectedHash?: string, signal?: AbortSignal): Promise<PanelSnapshot>
 }
 
 /** Bind the panel API to the live Connection service. */
@@ -56,9 +56,8 @@ export function createPanelApi(connection: ConnectionLike): PanelApi {
       if (connection.state.getSnapshot() !== 'connected') {
         throw new PanelError('PANEL_OFFLINE', 'нет соединения с хостом DSH')
       }
-      return unwrap<PanelSnapshot>(
-        await connection.rpc.call(PANEL_CHANNEL, PANEL_WRITE, { document, expectedHash }, signal),
-      )
+      const payload = expectedHash === undefined ? { document } : { document, expectedHash }
+      return unwrap<PanelSnapshot>(await connection.rpc.call(PANEL_CHANNEL, PANEL_WRITE, payload, signal))
     },
   }
 }

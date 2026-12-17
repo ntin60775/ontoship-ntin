@@ -1,4 +1,5 @@
 /**
+ * spec: docs/plans/layouts-panel-creation.md#Г2 — observation picks a created file up
  * К3.3 (Г6): an external edit to `layouts.yaml` reaches the panel read model
  * through the loader's file observation, and a broken external edit surfaces
  * as a refusal instead of the previous document. The peak row is data from the
@@ -13,13 +14,14 @@ import { panelSnapshot, peakWindowsText } from '../src/panel.ts'
 import type { LayoutsState } from '../src/types.ts'
 import type { PeakWindow } from '../src/types.ts'
 import { documentOf, writeLayouts } from '../src/writer.ts'
-import { EXAMPLE, tempDir, validLayouts, waitFor, writeLayouts as writeDocument } from './helpers.ts'
+import { seedFixture, tempDir, validLayouts, waitFor, writeLayouts as writeDocument } from './helpers.ts'
 
 const NOW = new Date('2026-12-10T10:00:00+02:00')
 
 function loaded(t: { after(callback: () => void): void }): { dir: string; loader: LayoutsLoader; state: LayoutsState } {
   const dir = tempDir(t)
-  const loader = new LayoutsLoader({ dataDir: dir, examplePath: EXAMPLE })
+  seedFixture(dir)
+  const loader = new LayoutsLoader({ dataDir: dir })
   const state = loader.load()
   assert.equal(state.ok, true)
   return { dir, loader, state }

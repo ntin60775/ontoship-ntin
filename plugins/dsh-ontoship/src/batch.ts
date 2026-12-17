@@ -6,6 +6,7 @@
  * batch, so the round-robin restarts with every run.
  */
 import { OntoshipError } from './errors.ts'
+import { requireLayoutsDocument } from './loader.ts'
 import { activeLayout } from './schema.ts'
 import type { LayoutsState } from './types.ts'
 
@@ -33,7 +34,7 @@ export class Batch {
 
   /** The route the next pool slot would use, without consuming the slot. */
   peekPoolRoute(): string {
-    const pool = activeLayout(this.state.layouts).pool
+    const pool = activeLayout(requireLayoutsDocument(this.state)).pool
     return pool[this.cursor % pool.length]!
   }
 
@@ -45,8 +46,9 @@ export class Batch {
 
 /** Pin the current state. A broken file has no batch: the loader error is thrown. */
 export function openBatch(state: LayoutsState, sequence: number, now: Date): Batch {
-  if (!state.ok) throw state.error
-  const layout = activeLayout(state.layouts)
+  const layouts = requireLayoutsDocument(state)
+  if (!state.ok) throw new OntoshipError('LAYOUTS_NOT_LOADED', `${state.path} has not been read`)
+  const layout = activeLayout(layouts)
   return new Batch(
     `${layout.name}@${state.hash.slice(0, 12)}#${sequence}`,
     layout.name,

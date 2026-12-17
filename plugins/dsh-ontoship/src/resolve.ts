@@ -4,8 +4,9 @@
  * immediate and carries its reason; `wait` never sleeps.
  */
 import { OntoshipError } from './errors.ts'
+import { requireLayoutsDocument } from './loader.ts'
 import { activePeakWindow, formatInZone, type PeakWindowMatch } from './peak.ts'
-import type { Layout, LayoutsState, Route } from './types.ts'
+import type { Layout, LayoutsFile, LayoutsState, Route } from './types.ts'
 
 /** A resolved spawn: the effective route and the reason it was chosen. */
 export interface ResolvedRole {
@@ -30,26 +31,26 @@ export interface ResolveRoleInput {
   readonly poolRoute?: string
 }
 
-function activeLayoutOf(state: LayoutsState): Layout {
-  const active = state.layouts.layouts.filter(layout => layout.active)
+function activeLayoutOf(layouts: LayoutsFile, path: string): Layout {
+  const active = layouts.layouts.filter(layout => layout.active)
   if (active.length !== 1) {
     throw new OntoshipError(
       'NO_ACTIVE_LAYOUT',
-      `no single active layout: found ${active.length} in ${state.path}`,
+      `no single active layout: found ${active.length} in ${path}`,
     )
   }
   return active[0]!
 }
 
-function routeNamed(state: LayoutsState, name: string): Route {
-  const route = state.layouts.routes.find(candidate => candidate.name === name)
+function routeNamed(layouts: LayoutsFile, path: string, name: string): Route {
+  const route = layouts.routes.find(candidate => candidate.name === name)
   if (route === undefined) {
-    throw new OntoshipError('ROUTE_UNKNOWN', `route "${name}" is not declared in ${state.path}`)
+    throw new OntoshipError('ROUTE_UNKNOWN', `route "${name}" is not declared in ${path}`)
   }
   return route
 }
 
-function baseRouteOf(layout: Layout, state: LayoutsState, input: ResolveRoleInput): Route {
+function baseRouteOf(layout: Layout, layouts: LayoutsFile, path: string, input: ResolveRoleInput): Route {
   if (!Object.hasOwn(layout.roles, input.role)) {
     throw new OntoshipError(
       'ROLE_UNDEFINED',
@@ -57,7 +58,7 @@ function baseRouteOf(layout: Layout, state: LayoutsState, input: ResolveRoleInpu
       { layout: layout.name, role: input.role },
     )
   }
-  if (input.poolRoute !== undefined) return routeNamed(state, input.poolRoute)
+  if (input.poolRoute !== undefined) return routeNamed(layouts, path, input.poolRoute)
   const routeName = layout.roles[input.role]
   if (routeName === null || routeName === undefined) {
     throw new OntoshipError(
@@ -66,7 +67,7 @@ function baseRouteOf(layout: Layout, state: LayoutsState, input: ResolveRoleInpu
       { layout: layout.name, role: input.role },
     )
   }
-  return routeNamed(state, routeName)
+  return routeNamed(layouts, path, routeName)
 }
 
 /**
@@ -74,11 +75,11 @@ function baseRouteOf(layout: Layout, state: LayoutsState, input: ResolveRoleInpu
  * @throws OntoshipError with a refusal code on every failure path.
  */
 export async function resolveRole(input: ResolveRoleInput): Promise<ResolvedRole> {
-  if (!input.state.ok) throw input.state.error
-  const state = input.state
-  const layout = activeLayoutOf(state)
-  const baseRoute = baseRouteOf(layout, state, input)
-  const peak = activePeakWindow(state.layouts.peakWindows, input.now, baseRoute.peakWindows)
+  const layouts = requireLayoutsDocument(input.state)
+  const path = input.state.path
+  const layout = activeLayoutOf(layouts, path)
+  const baseRoute = baseRouteOf(layout, layouts, path, input)
+  const peak = activePeakWindow(layouts.peakWindows, input.now, baseRoute.peakWindows)
   if (peak !== undefined && baseRoute.peak === 'wait') {
     throw new OntoshipError(
       'PEAK_WAIT',
@@ -96,7 +97,7 @@ export async function resolveRole(input: ResolveRoleInput): Promise<ResolvedRole
     )
   }
   const effective = peak !== undefined && baseRoute.peak === 'route'
-    ? routeNamed(state, baseRoute.peakTarget ?? '')
+    ? routeNamed(layouts, path, baseRoute.peakTarget ?? '')
     : baseRoute
   if (!await input.isAlive(effective)) {
     throw new OntoshipError(

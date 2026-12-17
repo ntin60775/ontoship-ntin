@@ -1,44 +1,61 @@
 /**
- * The layouts loader: one file, one observation point. On the first start it
- * seeds `layouts.yaml` from the shipped example and records that in the
- * journal; afterwards it only reads, validates and re-reads on file changes.
- * A broken file never falls back to the previous document: the state carries
- * the refusal, and every caller refuses loudly.
+ * The layouts loader: one file, one observation point. The live file
+ * `$DSH_HOME/ontoship/layouts.yaml` is the only source: a missing file is the
+ * calm "not configured" state, never an error and never a seed. The loader
+ * only creates the data directory it watches, reads, validates and re-reads on
+ * file changes. A broken file never falls back to the previous document: the
+ * state carries the refusal, and every caller refuses loudly.
  */
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { watch } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import { OntoshipError } from './errors.ts'
 import { Journal } from './journal.ts'
-import { systemClock, type Clock } from './peak.ts'
 import { validateLayouts } from './schema.ts'
-import type { LayoutsState } from './types.ts'
+import type { LayoutsFile, LayoutsState } from './types.ts'
 import { parse } from 'yaml'
 
 /** Options of {@link LayoutsLoader}. */
 export interface LayoutsLoaderOptions {
   readonly dataDir: string
-  readonly examplePath: string
-  readonly clock?: Clock
   readonly journal?: Journal
 }
 
-/** Read, seed, validate and observe `layouts.yaml`. */
+/** The stable refusal code of tools and skills while the layout is missing. */
+export const LAYOUTS_NOT_CONFIGURED = 'LAYOUTS_NOT_CONFIGURED'
+
+/** The named refusal before the operator creates the layout in the panel. */
+export function layoutsNotConfiguredError(path: string): OntoshipError {
+  return new OntoshipError(
+    LAYOUTS_NOT_CONFIGURED,
+    `раскладка не настроена: ${path}; создайте раскладку в панели «Раскладки Онтошип»`,
+    { path },
+  )
+}
+
+/** Refuse a missing layout; a broken one keeps its own loud error. */
+export function refuseNotConfigured(state: LayoutsState): void {
+  if (!state.ok && !state.configured) throw layoutsNotConfiguredError(state.path)
+}
+
+/** The configured document, or the state's own refusal. */
+export function requireLayoutsDocument(state: LayoutsState): LayoutsFile {
+  if (state.ok) return state.layouts
+  if (!state.configured) throw layoutsNotConfiguredError(state.path)
+  throw state.error
+}
+
+/** Read, validate and observe the live `layouts.yaml`. */
 export class LayoutsLoader {
   readonly dataDir: string
   readonly layoutsPath: string
   readonly journal: Journal
-  private readonly examplePath: string
-  private readonly clock: Clock
   private current: LayoutsState | undefined
 
   constructor(options: LayoutsLoaderOptions) {
     this.dataDir = options.dataDir
-    this.examplePath = options.examplePath
     this.layoutsPath = join(options.dataDir, 'layouts.yaml')
-    this.clock = options.clock ?? systemClock
     this.journal = options.journal ?? new Journal(join(options.dataDir, 'routes.log'))
   }
 
@@ -56,46 +73,25 @@ export class LayoutsLoader {
   }
 
   /**
-   * First start: seed from the shipped example when the file is missing, then
-   * read it. A seed is recorded in `routes.log` before the document is used.
+   * Read the live file. A missing file is "not configured": the loader creates
+   * no file, writes no journal line and does not seed anything.
    */
   load(): LayoutsState {
     try {
+      // The watcher observes this directory; creating it does not create the
+      // live file and keeps observation ready for the panel's first save.
       mkdirSync(this.dataDir, { recursive: true })
     } catch (error) {
       return this.fail('LAYOUTS_UNREADABLE', `cannot create ${this.dataDir}: ${message(error)}`)
-    }
-    if (!existsSync(this.layoutsPath)) {
-      if (!existsSync(this.examplePath)) {
-        return this.fail('LAYOUTS_EXAMPLE_MISSING', `shipped example is missing: ${this.examplePath}`)
-      }
-      try {
-        copyFileSync(this.examplePath, this.layoutsPath)
-      } catch (error) {
-        return this.fail('LAYOUTS_SEED_FAILED', `cannot seed ${this.layoutsPath} from ${this.examplePath}: ${message(error)}`)
-      }
-      try {
-        this.journal.append({
-          event: 'layouts_seeded',
-          time: this.clock.now().toISOString(),
-          path: this.layoutsPath,
-          source: this.examplePath,
-        })
-      } catch (error) {
-        return this.fail('JOURNAL_FAILED', `layouts.yaml was seeded but the journal append failed: ${message(error)}`)
-      }
     }
     return this.read()
   }
 
   /**
-   * Re-read an existing file. A missing file after the first start is a loud
-   * refusal: the plugin does not silently re-seed over an operator's deletion.
+   * Re-read the live file. A file deleted after a read is "not configured"
+   * again: the loader never re-creates it over the operator's deletion.
    */
   refresh(): LayoutsState {
-    if (!existsSync(this.layoutsPath)) {
-      return this.fail('LAYOUTS_MISSING', `${this.layoutsPath} disappeared; restore it or delete the plugin's data directory to re-seed`)
-    }
     return this.read()
   }
 
@@ -123,10 +119,12 @@ export class LayoutsLoader {
   }
 
   private read(): LayoutsState {
+    if (!existsSync(this.layoutsPath)) return this.notConfigured()
     let raw: string
     try {
       raw = readFileSync(this.layoutsPath, 'utf8')
     } catch (error) {
+      if (errnoOf(error) === 'ENOENT') return this.notConfigured()
       return this.fail('LAYOUTS_UNREADABLE', `cannot read ${this.layoutsPath}: ${message(error)}`)
     }
     const hash = createHash('sha256').update(raw, 'utf8').digest('hex')
@@ -146,14 +144,24 @@ export class LayoutsLoader {
     }
   }
 
+  private notConfigured(): LayoutsState {
+    return this.store({ ok: false, configured: false, path: this.layoutsPath })
+  }
+
   private fail(code: string, text: string, details: Record<string, unknown> = {}): LayoutsState {
-    return this.store({ ok: false, path: this.layoutsPath, error: new OntoshipError(code, text, details) })
+    return this.store({
+      ok: false,
+      configured: true,
+      path: this.layoutsPath,
+      error: new OntoshipError(code, text, details),
+    })
   }
 
   private failFrom(error: unknown, hash: string): LayoutsState {
     if (error instanceof OntoshipError) {
       return this.store({
         ok: false,
+        configured: true,
         path: this.layoutsPath,
         error: new OntoshipError(error.code, error.message.replace(/^\[[^\]]+\] /, ''), { ...error.details, hash }),
       })
@@ -167,11 +175,10 @@ export class LayoutsLoader {
   }
 }
 
-function message(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
+function errnoOf(error: unknown): string | undefined {
+  return (error as NodeJS.ErrnoException | undefined)?.code
 }
 
-/** The example shipped inside the package. */
-export function shippedExamplePath(moduleUrl: string = import.meta.url): string {
-  return join(dirname(fileURLToPath(moduleUrl)), '..', 'layouts.example.yaml')
+function message(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
 }

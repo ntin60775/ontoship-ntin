@@ -3,6 +3,7 @@
  * layout declares without a route is a named gap, never a silent omission.
  */
 import { OntoshipError } from './errors.ts'
+import { requireLayoutsDocument } from './loader.ts'
 import type { LayoutsState } from './types.ts'
 
 /** One role row of the report. */
@@ -29,13 +30,13 @@ export interface RolesCheckReport {
 
 /** Build the report; a broken layouts file refuses loudly. */
 export function checkRoles(state: LayoutsState, profile: string): RolesCheckReport {
-  if (!state.ok) throw state.error
-  const active = state.layouts.layouts.filter(layout => layout.active)
+  const layouts = requireLayoutsDocument(state)
+  const active = layouts.layouts.filter(layout => layout.active)
   if (active.length !== 1) {
     throw new OntoshipError('NO_ACTIVE_LAYOUT', `exactly one layout must be active, found ${active.length}`)
   }
   const layout = active[0]!
-  const routes = new Map(state.layouts.routes.map(route => [route.name, route]))
+  const routes = new Map(layouts.routes.map(route => [route.name, route]))
   const roles: RoleRow[] = Object.keys(layout.roles).sort().map(role => {
     const routeName = layout.roles[role] ?? null
     if (routeName === null) {

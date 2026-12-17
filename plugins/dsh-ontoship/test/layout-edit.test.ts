@@ -1,7 +1,8 @@
 /**
  * Layout list edits: a new layout is a copy of the active one and becomes
- * active, a rename only renames, and removing the active layout hands the
- * activity to the first remaining one. The last layout stays.
+ * active; the first layout of an empty, not-configured draft is empty instead
+ * of a copy. A rename only renames, removing the active layout hands the
+ * activity to the first remaining one, and the last layout stays.
  */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -91,4 +92,11 @@ test('the last layout and unknown names are refused', () => {
   assert.equal(draft.layouts.length, 1)
   assert.equal(removeLayout(draft, 'ghost'), false)
   assert.equal(renameLayout(draft, 'ghost', 'x'), false)
+})
+
+test('the first layout of an empty not-configured document is empty, not a copy', () => {
+  const draft: LayoutDocument = { layouts: [] }
+  const name = addLayout(draft)
+  assert.equal(name, 'layout-1')
+  assert.deepEqual(draft.layouts, [{ name: 'layout-1', active: true, pool: [], roles: {} }])
 })

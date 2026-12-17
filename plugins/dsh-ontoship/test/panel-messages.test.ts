@@ -1,4 +1,5 @@
 /**
+ * spec: docs/plans/layouts-panel-creation.md#Г2 — the panel names the not-configured refusal
  * The panel's wording: a refusal keeps one stable Host code, and the panel turns
  * it into a sentence the operator can act on without reading the English
  * journal detail. The schema's per-violation sentences travel in `details`.
@@ -26,10 +27,8 @@ test('every refusal the panel can meet has its own reason', () => {
     'LAYOUTS_YAML',
     'LAYOUTS_RENDER',
     'LAYOUTS_UNREADABLE',
-    'LAYOUTS_MISSING',
     'LAYOUTS_NOT_LOADED',
-    'LAYOUTS_EXAMPLE_MISSING',
-    'LAYOUTS_SEED_FAILED',
+    'LAYOUTS_NOT_CONFIGURED',
     'NO_ACTIVE_LAYOUT',
     'PANEL_OFFLINE',
     'PANEL_FORBIDDEN',

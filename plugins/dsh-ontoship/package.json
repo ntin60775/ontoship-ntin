@@ -19,7 +19,6 @@
     "scripts",
     "locale/*.json",
     "icon.svg",
-    "layouts.example.yaml",
     "cordis.patch.yml",
     "README.md"
   ],

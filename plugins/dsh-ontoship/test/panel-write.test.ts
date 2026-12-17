@@ -1,4 +1,6 @@
 /**
+spec: docs/plans/layouts-panel-creation.md#Г2 — missing file is not configured, no seed
+spec: docs/plans/layouts-panel-creation.md#Г3 — the panel creates the first layouts file atomically
 spec: docs/plans/delegation-roles.md#Г2 — the role set is identical in every layout of the file
 */
 
@@ -42,11 +44,12 @@ import {
   serializeLayouts,
   writeLayouts,
 } from '../src/writer.ts'
-import { EXAMPLE, tempDir, validLayouts, waitFor, writeLayouts as writeDocument } from './helpers.ts'
+import { FIXTURE, seedFixture, tempDir, validLayouts, waitFor, writeLayouts as writeDocument } from './helpers.ts'
 
 function loaderIn(t: { after(callback: () => void): void }): { dir: string; loader: LayoutsLoader; state: LayoutsState } {
   const dir = tempDir(t)
-  const loader = new LayoutsLoader({ dataDir: dir, examplePath: EXAMPLE })
+  seedFixture(dir)
+  const loader = new LayoutsLoader({ dataDir: dir })
   const state = loader.load()
   assert.equal(state.ok, true)
   return { dir, loader, state }
@@ -225,7 +228,7 @@ test('a panel write round-trips every field of the validated document', (t) => {
   const text = serializeLayouts(state.layouts)
   const roundTripped = validateLayouts(parse(text))
   assert.deepEqual(roundTripped, state.layouts)
-  assert.equal(readFileSync(loader.layoutsPath, 'utf8'), readFileSync(EXAMPLE, 'utf8'))
+  assert.equal(readFileSync(loader.layoutsPath, 'utf8'), readFileSync(FIXTURE, 'utf8'))
 })
 interface RpcOutcome {
   readonly ok: boolean
@@ -283,6 +286,7 @@ function fakeHost(dir: string): FakeHost {
 
 test('the host channel reads, validates, writes and refuses on its own terms', async (t) => {
   const dir = tempDir(t)
+  seedFixture(dir)
   const host = fakeHost(dir)
   t.after(() => host.close())
   const target = join(dir, 'layouts.yaml')
@@ -342,7 +346,7 @@ test('a broken file reaches the panel as plain sentences, not a runtime dump', a
 test('a file whose layouts differ in role sets is refused, then fixed by hand and read again', async (t) => {
   const dir = tempDir(t)
   const target = join(dir, 'layouts.yaml')
-  const broken = parse(readFileSync(EXAMPLE, 'utf8')) as {
+  const broken = parse(readFileSync(FIXTURE, 'utf8')) as {
     layouts: Array<{ name: string; roles: Record<string, string | null> }>
   }
   const crisis = broken.layouts.find(layout => layout.name === 'crisis')
@@ -364,7 +368,7 @@ test('a file whose layouts differ in role sets is refused, then fixed by hand an
   assert.match(read.error?.message ?? '', /layouts\.crisis\.roles: missing role "mechanic"/)
 
   // The snapshot refuses instead of presenting the broken document as open.
-  const loader = new LayoutsLoader({ dataDir: dir, examplePath: EXAMPLE })
+  const loader = new LayoutsLoader({ dataDir: dir })
   assert.equal(loader.load().ok, false)
   assert.throws(
     () => panelSnapshot(loader.requireState(), 'test'),
@@ -416,7 +420,7 @@ test('a file whose layouts differ in role sets is refused, then fixed by hand an
  * a layout's role table. The write path is expected to keep all of them.
  */
 function commentedLayouts(): string {
-  return `# Раскладки Онтошип: файл с комментариями оператора\n${readFileSync(EXAMPLE, 'utf8')
+  return `# Раскладки Онтошип: файл с комментариями оператора\n${readFileSync(FIXTURE, 'utf8')
     .replace('routes:\n  - name: q38', 'routes:\n  # первый маршрут — дешёвый flash\n  - name: q38')
     .replace('    provider: qwen-token-plan\n', '    provider: qwen-token-plan  # провайдер q38\n')
     .replace('      chairman: cash-latest\n', '      # председатель ниже\n      chairman: cash-latest  # председатель\n')}`
@@ -426,7 +430,7 @@ function commentedLoader(t: { after(callback: () => void): void }): { dir: strin
   const dir = tempDir(t)
   const text = commentedLayouts()
   writeFileSync(join(dir, 'layouts.yaml'), text, 'utf8')
-  const loader = new LayoutsLoader({ dataDir: dir, examplePath: EXAMPLE })
+  const loader = new LayoutsLoader({ dataDir: dir })
   const state = loader.load()
   assert.equal(state.ok, true)
   return { dir, loader, state, text }
@@ -697,7 +701,7 @@ test('pool and peak-target edits keep the inline and top comments', (t) => {
     '    pool: [q38, glm-high, qmax]  # пул консенсуса, не менять число без нужды\n',
   )
   writeFileSync(join(dir, 'layouts.yaml'), text, 'utf8')
-  const loader = new LayoutsLoader({ dataDir: dir, examplePath: EXAMPLE })
+  const loader = new LayoutsLoader({ dataDir: dir })
   const state = loader.load()
   assert.equal(state.ok, true)
 
@@ -952,4 +956,183 @@ test('every accepted save leaves a file the same schema accepts', (t) => {
     assert.equal(outcome.hash, sha256(after))
     expected = outcome.hash
   }
+})
+
+test('a missing file is a not-configured panel snapshot with profile and path', (t) => {
+  const dir = tempDir(t)
+  const loader = new LayoutsLoader({ dataDir: dir })
+  const state = loader.load()
+  assert.equal(state.ok, false)
+  assert.equal(state.ok === false && state.configured, false)
+  const snapshot = panelSnapshot(state, 'web', new Date('2026-12-10T10:00:00+02:00'))
+  assert.equal(snapshot.configured, false)
+  assert.equal(snapshot.profile, 'web')
+  assert.equal(snapshot.path, join(dir, 'layouts.yaml'))
+  assert.deepEqual(snapshot.document, { version: 1, peak_windows: [], routes: [], layouts: [] })
+  assert.equal(snapshot.layout, '')
+  assert.equal(existsSync(join(dir, 'layouts.yaml')), false)
+})
+
+test('the first valid document creates layouts.yaml atomically under the lock', (t) => {
+  const root = tempDir(t)
+  const dir = join(root, 'data', 'ontoship')
+  const loader = new LayoutsLoader({ dataDir: dir })
+  assert.equal(loader.load().ok, false)
+  const target = join(dir, 'layouts.yaml')
+  const document = validLayouts()
+  let hooked = false
+  const outcome = writeLayouts(loader, document, undefined, {
+    beforeRename() {
+      hooked = true
+      assert.equal(existsSync(target), false, 'the target must not exist before the rename')
+      assert.equal(stagingFiles(dir).length, 1, 'one complete temporary file is staged')
+    },
+  })
+  assert.equal(hooked, true)
+  assert.equal(outcome.state.ok, true)
+  assert.equal(existsSync(target), true)
+  assert.deepEqual(stagingFiles(dir), [])
+  assert.equal(existsSync(layoutsLockPath(target)), false)
+  const text = readFileSync(target, 'utf8')
+  assert.equal(outcome.hash, sha256(text))
+  assert.equal(outcome.bytes, Buffer.byteLength(text, 'utf8'))
+  assert.deepEqual(validateLayouts(parse(text)), validateLayouts(document))
+  assert.equal(existsSync(join(dir, 'routes.log')), false)
+})
+
+test('an invalid first document is refused with named problems and leaves no file', (t) => {
+  const root = tempDir(t)
+  const dir = join(root, 'not-created', 'ontoship')
+  const loader = new LayoutsLoader({ dataDir: dir })
+  const document = validLayouts()
+  document.layouts = []
+  assert.throws(
+    () => writeLayouts(loader, document),
+    (error: unknown) => {
+      const refusal = error as { code?: string; details?: { problems?: string[] } }
+      assert.equal(refusal.code, 'LAYOUTS_INVALID')
+      assert.ok(refusal.details?.problems?.includes('Раскладки: нужна хотя бы одна раскладка.'))
+      return true
+    },
+  )
+  assert.equal(existsSync(dir), false, 'a refused first write creates no byte and no directory')
+  assert.equal(existsSync(join(dir, 'layouts.yaml')), false)
+})
+
+test('an invalid first document without the chairman role is refused and writes no file', (t) => {
+  const dir = tempDir(t)
+  const loader = new LayoutsLoader({ dataDir: dir })
+  const document = validLayouts()
+  const roles = (document.layouts as Array<{ roles: Record<string, string | null> }>)[0]!.roles
+  delete roles.chairman
+  assert.throws(
+    () => writeLayouts(loader, document),
+    (error: unknown) => {
+      const refusal = error as { code?: string; details?: { problems?: string[] } }
+      assert.equal(refusal.code, 'LAYOUTS_INVALID')
+      assert.ok(
+        refusal.details?.problems?.some(problem => problem.includes('нет роли chairman')),
+        `problems: ${refusal.details?.problems?.join(' | ')}`,
+      )
+      return true
+    },
+  )
+  assert.equal(existsSync(join(dir, 'layouts.yaml')), false)
+})
+
+test('a file that appeared before the first write is a conflict and is not overwritten', (t) => {
+  const dir = tempDir(t)
+  const loader = new LayoutsLoader({ dataDir: dir })
+  loader.load()
+  const target = join(dir, 'layouts.yaml')
+  const external = validLayouts() as unknown as { layouts: Array<{ active: boolean; name: string }> }
+  for (const layout of external.layouts) layout.active = layout.name === 'other'
+  const externalText = serializeLayouts(validateLayouts(external))
+  assert.throws(
+    () => writeLayouts(loader, validLayouts(), undefined, {
+      beforeRename() {
+        writeFileSync(target, externalText, 'utf8')
+      },
+    }),
+    (error: unknown) => (error as { code?: string }).code === 'LAYOUTS_CONFLICT',
+  )
+  assert.equal(readFileSync(target, 'utf8'), externalText)
+  assert.deepEqual(stagingFiles(dir), [])
+})
+
+test('a first save refuses when the file already exists and no hash was supplied', (t) => {
+  const dir = tempDir(t)
+  const loader = new LayoutsLoader({ dataDir: dir })
+  loader.load()
+  const target = join(dir, 'layouts.yaml')
+  const externalText = serializeLayouts(validateLayouts(validLayouts()))
+  writeFileSync(target, externalText, 'utf8')
+  assert.throws(
+    () => writeLayouts(loader, validLayouts()),
+    (error: unknown) => (error as { code?: string }).code === 'LAYOUTS_CONFLICT',
+  )
+  assert.equal(readFileSync(target, 'utf8'), externalText)
+})
+
+test('the host channel creates the first layouts file and then writes with the hash', async (t) => {
+  const dir = tempDir(t)
+  const host = fakeHost(dir)
+  t.after(() => host.close())
+  const target = join(dir, 'layouts.yaml')
+
+  const read = await host.call(PANEL_READ, {})
+  assert.equal(read.ok, true)
+  const snapshot = read.value as {
+    configured: boolean
+    profile: string
+    path: string
+    document: { routes: Array<{ effort: string }> }
+  }
+  assert.equal(snapshot.configured, false)
+  assert.equal(snapshot.profile, 'test')
+  assert.equal(snapshot.path, target)
+  assert.equal(existsSync(target), false)
+
+  const document = validLayouts()
+  const written = await host.call(PANEL_WRITE, { document })
+  assert.equal(written.ok, true, written.error?.message)
+  const after = written.value as {
+    configured: boolean
+    hash: string
+    document: { routes: Array<{ effort: string }> }
+  }
+  assert.equal(after.configured, true)
+  assert.equal(existsSync(target), true)
+  assert.equal(after.hash, sha256(readFileSync(target, 'utf8')))
+  assert.equal(existsSync(join(dir, 'routes.log')), false)
+
+  const next = JSON.parse(JSON.stringify(after.document)) as { routes: Array<{ effort: string }> }
+  next.routes[0]!.effort = 'high'
+  const second = await host.call(PANEL_WRITE, { document: next, expectedHash: after.hash })
+  assert.equal(second.ok, true, second.error?.message)
+  assert.match(readFileSync(target, 'utf8'), /effort: high/)
+})
+
+test('the observation picks up a layouts file created outside the panel', async (t) => {
+  const dir = tempDir(t)
+  const host = fakeHost(dir)
+  t.after(() => host.close())
+
+  const first = await host.call(PANEL_READ, {})
+  assert.equal(first.ok, true)
+  assert.equal((first.value as { configured: boolean }).configured, false)
+
+  writeDocument(dir, validLayouts())
+  let current = first
+  const deadline = Date.now() + 3000
+  while (
+    current.ok
+    && (current.value as { configured: boolean }).configured === false
+    && Date.now() < deadline
+  ) {
+    await new Promise(resolve => setTimeout(resolve, 20))
+    current = await host.call(PANEL_READ, {})
+  }
+  assert.equal(current.ok, true)
+  assert.equal((current.value as { configured: boolean }).configured, true)
 })
