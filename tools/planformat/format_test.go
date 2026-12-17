@@ -270,3 +270,29 @@ status: active
 		t.Fatalf("refusal message = %q", errBuf.String())
 	}
 }
+
+// spec: docs/plans/plan-format.md#Г2 — существующий docs/plans без спек —
+// успешный пустой прогон, а не отказ.
+func TestRunEmptyPlansIsNoop(t *testing.T) {
+	root := t.TempDir()
+	writeSpec(t, root, "README.md", "# Plans\n")
+
+	var out, errBuf bytes.Buffer
+	if code := run([]string{"check", root}, &out, &errBuf); code != 0 {
+		t.Fatalf("check empty plans: code %d, out %q, err %q",
+			code, out.String(), errBuf.String())
+	}
+	if !strings.Contains(out.String(), "проверено 0, исключено 0") {
+		t.Fatalf("check summary = %q", out.String())
+	}
+
+	out.Reset()
+	errBuf.Reset()
+	if code := run([]string{"migrate", root}, &out, &errBuf); code != 0 {
+		t.Fatalf("migrate empty plans: code %d, out %q, err %q",
+			code, out.String(), errBuf.String())
+	}
+	if !strings.Contains(out.String(), "изменено 0, оставлено ручных 0") {
+		t.Fatalf("migrate summary = %q", out.String())
+	}
+}
