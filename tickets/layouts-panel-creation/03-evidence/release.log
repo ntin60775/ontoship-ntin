@@ -1,0 +1,22 @@
+### К3.1: выпуск v3.1.0 — запись, гейт, тег и push
+$ grep -n -A3 "version: v3.1.0" upgrade/ledger.yaml
+38:  - version: v3.1.0
+39-    tag: v3.1.0
+40-    packages: []
+41-    reason: "раскладка создаётся панелью с нуля: новая поверхность панели, шаблон раскладки снят как технический артефакт засева; обязательного перехода потребителей нет"
+$ go run ./upgrade/engine verify --release
+verify: ok
+exit=0
+### момент выпуска: main и тег совпадали; доказательства идут следующим docs-коммитом
+$ git rev-parse v3.1.0^{commit}
+a1a8d4acb3fb78d45611948e72dfdeb06efe00a0
+$ git rev-parse main
+a1a8d4acb3fb78d45611948e72dfdeb06efe00a0
+$ git cat-file -t v3.1.0
+tag
+$ git rev-parse v3.1.0
+0da5ed60a776c413e48dc383588beffb62b27724
+$ git ls-remote origin refs/tags/v3.1.0
+0da5ed60a776c413e48dc383588beffb62b27724	refs/tags/v3.1.0
+$ git rev-parse v3.1.0^{commit} = git rev-parse main (на момент выпуска): совпадают
+до тега на ветке тикета: `upgrade: verify: запись v3.1.0: тега v3.1.0 нет в git` (exit 2) — ожидаемый красный гейт.

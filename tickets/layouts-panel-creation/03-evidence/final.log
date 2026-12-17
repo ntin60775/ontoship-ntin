@@ -1,0 +1,35 @@
+### К3.3: финальные проверки на выпущенном дереве v3.1.0
+### дерево тега v3.1.0 (коммит a1a8d4acb3fb78d45611948e72dfdeb06efe00a0), detached worktree
+$ git rev-parse v3.1.0^{commit}
+a1a8d4acb3fb78d45611948e72dfdeb06efe00a0
+$ git rev-parse main
+a1a8d4acb3fb78d45611948e72dfdeb06efe00a0
+$ python3 -m pytest -q
+........................................................................ [ 97%]
+...........................                                              [100%]
+1179 passed in 22.13s
+exit=0
+$ npm --prefix plugins/dsh-ontoship test
+ℹ tests 135
+ℹ suites 0
+ℹ pass 135
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 947.839029
+exit=0
+$ (cd upgrade/engine && go test -count=1 ./...)
+ok  	ontoship/upgrade/engine	4.617s
+exit=0
+$ go run ./tools/planformat check .
+проверено 40, исключено 5
+exit=0
+$ python3 skills/kb-search/gitmark.py index
+✓ index: 90 файлов · 758 чанков · 226 ссылок · trigram=on → .gitmark/index.db
+$ python3 skills/kb-search/gitmark.py lint --strict
+scope: 734 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (90 файлов · —)
+exit=0
+### живой файл оператора не менялся (в тикете не было записи в ~/.dsh)
+bb96dd20bb1ebb07da93b8d16b72eaa2218b6dad4cc65bc6f8bfc4485d0befba  /home/prog7/.dsh/ontoship/layouts.yaml

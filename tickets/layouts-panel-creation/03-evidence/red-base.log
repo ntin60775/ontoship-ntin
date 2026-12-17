@@ -1,0 +1,39 @@
+### К3.4: базовый коммит 05d3c5b — записи v3.1.0, тега и закрытия ишью нет; финальные проверки зелёные
+### базовый коммит 05d3c5b (до тикета 03)
+$ git rev-parse HEAD
+05d3c5bb8ad0a32d801df36756249c99d40a6a31
+$ grep -n "v3.1.0" upgrade/ledger.yaml
+exit=1 (1 = записи нет)
+$ grep -n "Статус:" issues/33-layout-template-removal.md
+3:Статус: open
+$ grep -n "33 —" issues/README.md
+53:- [33 — layouts.example.yaml: снять шаблон раскладки, создание раскладки — панелью](33-layout-template-removal.md) — open; метки: enhancement, roles
+$ git merge-base --is-ancestor v3.1.0 HEAD
+exit=1 (1 = тег не на базовом коммите)
+$ go run ./upgrade/engine verify --release
+upgrade: verify: дыра: тег v3.1.0 не ниже base v1.0.0 без записи
+upgrade: verify: поставляемая поверхность изменена после тега v3.0.1, а записи версии выше него в реестре нет
+exit status 2
+exit=1
+$ python3 -m pytest -q
+...........................                                              [100%]
+1179 passed in 23.79s
+exit=0
+$ npm --prefix plugins/dsh-ontoship test
+ℹ pass 135
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1037.974951
+exit=0
+$ (cd upgrade/engine && go test -count=1 ./...)
+ok  	ontoship/upgrade/engine	5.191s
+exit=0
+$ go run ./tools/planformat check .
+проверено 40, исключено 5
+exit=0
+$ python3 skills/kb-search/gitmark.py index && lint --strict
+scope: 734 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (90 файлов · —)
+exit=0

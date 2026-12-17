@@ -1,0 +1,44 @@
+### К3.2: закрытие ишью 33
+$ grep -n "^Статус:" issues/33-layout-template-removal.md
+3:Статус: closed
+$ grep -n "spawn_batch_begin" issues/33-layout-template-removal.md
+42:- `spawn_batch_begin` до создания раскладки отказывает с той же причиной,
+$ grep -n "33 —" issues/README.md
+53:- [33 — layouts.example.yaml: снять шаблон раскладки, создание раскладки — панелью](33-layout-template-removal.md) — closed; метки: enhancement, roles
+$ grep -n "33-layout-template-removal.md" docs/plans/layouts-panel-creation.md
+18:    - ../../issues/33-layout-template-removal.md
+$ test -f docs/plans/layouts-panel-creation.md && test -f issues/33-layout-template-removal.md
+exit=0 (ссылки резолвятся)
+### «Что сделать» ишью называет фактический скоуп закрытия
+## Что сделать
+
+- удалить `layouts.example.yaml` из плагина, его упаковки, фикстур и
+  проверки поставки; убрать упоминания из README плагина и
+  `docs/ops/upgrade.md`, исправить KB-ссылки и пометить снятие шаблона в
+  закрытых спеках;
+- убрать seed и запись `layouts_seeded` из плагина; пакет `roles-layout`
+  больше не засевает живой файл, третий шаг `drop` снимает проектный
+  реестр ролей после проверки живого файла и при его отсутствии
+  останавливается с причиной;
+- панель: при отсутствии файла — создание с нуля; оператор заводит маршруты
+  (провайдер, модель, уровень, семейство, пик), раскладку, пул и роли;
+  первое сохранение проверяет документ схемой до записи и атомарно пишет
+  файл под замком, конфликт при появлении файла — отказ, после сохранения
+  снимок и наблюдение;
+- `spawn_role`, `roles_check` и `init` до создания раскладки отказывают с
+  названной причиной «раскладка не настроена»;
+- `spawn_batch_begin` до создания раскладки отказывает с той же причиной,
+  пачка не открывается ([спека](../docs/plans/layouts-panel-creation.md));
+- убрать проверку матрицы из `upgrade/engine/supply.go`; наличие плагина
+  проверяется по каталогу с `package.json`, покрытие ролей ядра сверяют
+  `init` и пакет `roles-layout` по живому файлу, `roles_check` остаётся
+  отчётом по объявленным ролям;
+- обновить README плагина, `docs/ops/upgrade.md` и тесты плагина,
+  движка и скилла `init`;
+- выпустить `v3.1.0`: запись в `upgrade/ledger.yaml` с `packages: []` и
+  причиной, тег и push;
+- проверить: чистая машина без `layouts.yaml` открывает панель в состоянии
+  «не настроено», создание из панели пишет валидный файл, после чего
+  `roles_check` и `spawn_role` работают; существующий живой файл не
+  меняется; `pytest`, тесты плагина, `go test ./...` в `upgrade/engine`,
+  `planformat check .` и `gitmark.py lint --strict` зелёные.
