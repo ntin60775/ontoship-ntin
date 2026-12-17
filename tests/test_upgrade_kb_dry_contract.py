@@ -273,3 +273,25 @@ def test_scan_accepts_an_address_with_trailing_punctuation(tmp_path: Path) -> No
                 DRY_TEST.replace("#Г1 —", "#Г1."))
     scan = _run("scan", consumer)
     assert scan.returncode == 0, scan.stderr
+
+
+def test_scan_skips_symlinked_skill_alias_and_node_modules(
+        tmp_path: Path) -> None:
+    """Чужие копии и каталоги зависимостей не живой корпус: симлинк
+    `.claude/skills -> .agents/skills` и `node_modules` с адресами на планы
+    не делают скан красным."""
+    consumer = _consumer(tmp_path)
+    (consumer / "docs" / "plans" / "unit.md").write_text(DRY_SPEC, "utf-8")
+    _write_test(consumer / "tests" / "test_unit.py", DRY_TEST)
+    target = consumer / ".agents" / "skills" / "alias"
+    target.mkdir(parents=True)
+    (target / "check.py").write_text("spec: docs/plans/gone.md#Г1\n", "utf-8")
+    (consumer / ".claude").mkdir()
+    (consumer / ".claude" / "skills").symlink_to(
+        "../.agents/skills", target_is_directory=True)
+    (consumer / "node_modules").mkdir()
+    (consumer / "node_modules" / "check.py").write_text(
+        "spec: docs/plans/gone.md#Г1\n", "utf-8")
+
+    scan = _run("scan", consumer)
+    assert scan.returncode == 0, scan.stderr
