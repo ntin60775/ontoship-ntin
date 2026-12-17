@@ -1,6 +1,6 @@
 # Ишью 16 — Миграция старых юнитов без спеки: cli-utf8, norm-fixes, team-profiles
 
-Статус: open
+Статус: closed
 Метки: documentation, migration
 Источник: разговор 2026-12-14; tickets/cli-utf8/01-cli-utf8.md; tickets/README.md; continue-removal, С10
 Проекция: —
@@ -48,3 +48,15 @@
   `tests/test_traceability.py` на новых спеках;
 - `git diff` не переписывает историю и не вводит решений, которых нет в
   доказательствах.
+
+## Решение
+
+- У `cli-utf8` и `norm-fixes` появились спеки
+  `docs/plans/cli-utf8.md` и `docs/plans/norm-fixes.md` с `unit: done`;
+  контракт собран из тикетов и их evidence, история тикетов не
+  переписывалась.
+- Тикетам `norm-fixes` проставлен `Статус: влит` по датам слияния из
+  git; у `cli-utf8` статус уже был.
+- `team-profiles` по решению оператора «уничтожить и забыть»: папка
+  `tickets/team-profiles/` снята, спека и архив не заводятся, история
+  остаётся в git.

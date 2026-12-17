@@ -2,6 +2,8 @@ GitHub: https://github.com/ntin60775/ontoship-ntin/issues/4.
 
 # Ишью 03 — copy-канал пака несёт `.git` источника
 
+Статус: влит 2026-11-22.
+
 Источник: репетиция юнита `org-regulations-delivery` (репо 1C-DSH), отчёт
 `tickets/org-regulations-delivery/evidence/T5-rehearsal-report.md`.
 `install_pack_copy` копировал каталог источника целиком (`cp -a`,

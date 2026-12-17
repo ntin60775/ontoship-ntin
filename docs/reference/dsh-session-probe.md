@@ -20,10 +20,9 @@ links:
 маршрутизации, самодостаточности, протоколов) и как отвечать на ask
 сессии из драйвера. Механика сверена на DSH 0.2.2-rc.2; рабочий код
 драйвера — в evidence тикета deliver/03 (ссылки `implemented_by`),
-прецеденты — tp11 (`tickets/team-profiles/11-session-flow.md`), ctb04
-(`tickets/core-team-boundaries/04-evidence/`), deliver/03
-(`tickets/deliver/03-evidence/README.md`). Знание durable: при утере
-кода драйвер восстанавливается по этому справочнику.
+прецеденты — ctb04 (`tickets/core-team-boundaries/04-evidence/`) и
+deliver/03 (`tickets/deliver/03-evidence/README.md`). Знание durable: при
+утере кода драйвер восстанавливается по этому справочнику.
 
 ## Изолированный хост
 

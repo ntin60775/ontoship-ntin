@@ -1,5 +1,0 @@
-# Тикет 10 — контракт chain отдельно (финальный)
-# команда: python3 -m pytest tests/test_skill_chain.py -q
-
-.....................                                                    [100%]
-21 passed in 0.40s
