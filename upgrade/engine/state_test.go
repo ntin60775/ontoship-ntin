@@ -191,6 +191,85 @@ func TestStatusCountsExtraInstalledSkillAsDrift(t *testing.T) {
 	}
 }
 
+// spec: docs/plans/upgrade-engine.md#Г4 — контроль ядра касается только
+// скиллов OntoShip; чужие скиллы проекта не дрейф.
+func TestStatusIgnoresProjectOwnedSkill(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
+	})
+	consumer := buildConsumer(t)
+	installed := filepath.Join(consumer, ".agents", "skills")
+	if err := os.MkdirAll(filepath.Join(installed, "demo"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(installed, "demo", "SKILL.md"), []byte("# demo\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(installed, "project-skill"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(installed, "project-skill", "SKILL.md"), []byte("# own\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeStamp(consumer, validStamp("v1.0.0")); err != nil {
+		t.Fatal(err)
+	}
+	report, err := buildStatus(producer, consumer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(report.DriftSkills) != 0 {
+		t.Fatalf("drift = %#v, want none for a project-owned skill", report.DriftSkills)
+	}
+}
+
+// spec: docs/plans/upgrade-engine.md#Г4 — канал ядра определяется только
+// по скиллам OntoShip; чужие записи любого типа не делают дерево смешанным.
+func TestChannelIgnoresProjectOwnedSkills(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
+	})
+
+	linkConsumer := buildConsumer(t)
+	linkSkills := filepath.Join(linkConsumer, ".agents", "skills")
+	if err := os.MkdirAll(linkSkills, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(producer, "skills", "demo"),
+		filepath.Join(linkSkills, "demo")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(linkSkills, "project-skill"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	channel, err := installChannel(producer, linkConsumer, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if channel != "link" {
+		t.Fatalf("channel = %q, want link with a project-owned directory", channel)
+	}
+
+	copyConsumer := buildConsumer(t)
+	copySkills := filepath.Join(copyConsumer, ".agents", "skills")
+	if err := os.MkdirAll(filepath.Join(copySkills, "demo"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(producer, "skills", "demo"),
+		filepath.Join(copySkills, "project-link")); err != nil {
+		t.Fatal(err)
+	}
+	channel, err = installChannel(producer, copyConsumer, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if channel != "copy" {
+		t.Fatalf("channel = %q, want copy with a project-owned link", channel)
+	}
+}
+
 // spec: docs/plans/upgrade-engine.md#решения — решение 12: дрейф — байтовое
 // расхождение установленного ядра с каноном целевой версии; лишний файл
 // внутри скилла тоже расхождение, не только лишний каталог.

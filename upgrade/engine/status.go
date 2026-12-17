@@ -138,11 +138,11 @@ func buildPlan(root, consumer string, ledger *Ledger) (planReport, error) {
 	if err != nil {
 		return report, err
 	}
-	channel, err := supplyChannel(consumer)
+	channel, err := supplyChannel(root, consumer)
 	if err != nil {
 		return report, err
 	}
-	supply, err := supplySteps(consumer, drift, channel)
+	supply, err := supplySteps(root, consumer, drift, channel)
 	if err != nil {
 		return report, err
 	}
