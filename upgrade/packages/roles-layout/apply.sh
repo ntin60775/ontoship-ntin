@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # Пакет roles-layout: проектный реестр ролей снимается; живой файл хоста —
-# единственный источник раскладок. Матрица — только шаблон первого старта.
+# единственный источник раскладок, пакет его не пишет и шаблон не читает.
 #
-# usage: apply.sh <check|copy|seed> <consumer>
+# usage: apply.sh <check|copy|drop> <consumer>
 #
-# check  — проверяет живой файл (или шаблон, когда файла нет) по инвариантам
-#          пакета и печатает отчёт roles_check по этому файлу.
+# check  — проверяет живой файл по инвариантам пакета и печатает отчёт
+#          roles_check по нему; без реестра ролей и файла — пропуск.
 # copy   — именованные копии живого файла и реестра до миграции.
-# seed   — ничего не меняет в существующем живом файле; при его отсутствии
-#          проверяет шаблон и засевает файл; затем снимает реестр ролей.
+# drop   — снимает реестр ролей после проверки живого файла; файл не пишет;
+#          при отсутствии живого файла и наличии реестра — стоп «раскладка
+#          не настроена».
 set -euo pipefail
 
-readonly template_rel=plugins/dsh-ontoship/layouts.example.yaml
 readonly roles_rel=skills/init/roles.py
 readonly registry_rel=.agents/config.toml
 
@@ -70,7 +70,6 @@ declare -A f_active=() f_pool=() f_role=() f_roles_of=() f_route_of=()
 declare -a f_layouts=() f_routes=()
 
 consumer=""
-template=""
 roles_file=""
 home=""
 live=""
@@ -197,13 +196,12 @@ action_check() {
     parse_file "$live"
     validate_parsed "$live"
     report_from "$live" "$live"
-  else
-    [[ -f $template ]] || die "шаблон не найден: $template"
-    parse_file "$template"
-    validate_parsed "$template"
-    report_from "$template" "$template"
-    printf 'live: файла нет — будет засеян шаблоном: %s\n' "$live"
+    return 0
   fi
+  if [[ -f $registry ]]; then
+    die "раскладка не настроена: нет живого файла раскладки: $live"
+  fi
+  printf 'check: ни реестра ролей, ни живого файла — пропуск\n'
 }
 
 # unique_name: занятое имя копии получает суффикс -2, -3.
@@ -239,44 +237,21 @@ action_copy() {
   fi
 }
 
-action_seed() {
+action_drop() {
   if [[ ! -f $registry && ! -f $live ]]; then
-    printf 'seed: ни реестра ролей, ни живого файла — засев не нужен\n'
+    printf 'drop: ни реестра ролей, ни живого файла — пропуск\n'
     return 0
   fi
-  if [[ -f $live ]]; then
-    parse_file "$live"
-    validate_parsed "$live"
-    printf 'seed: живой файл — источник, не меняется: %s\n' "$live"
-  else
-    [[ -f $template ]] || die "шаблон не найден: $template"
-    parse_file "$template"
-    validate_parsed "$template"
-    mkdir -p -- "$(dirname -- "$live")" ||
-      die "каталог раскладки не создан: $(dirname -- "$live")"
-    # Раскладка — один файл на машину и данные вне git: два прогона на разных
-    # проектах одной машины не должны перемежать запись.
-    exec 9>"$(dirname -- "$live")/.layouts.lock" ||
-      die "замок раскладки не открыт"
-    flock -w 10 9 || die "замок раскладки занят: $(dirname -- "$live")/.layouts.lock"
-    if [[ -f $live ]]; then
-      parse_file "$live"
-      validate_parsed "$live"
-      printf 'seed: живой файл появился, не меняется: %s\n' "$live"
-    else
-      cp -- "$template" "$live.tmp" && mv -- "$live.tmp" "$live" ||
-        die "раскладка не записана: $live"
-      printf 'seeded %s: шаблон первого старта\n' "$live"
-    fi
-  fi
+  [[ -f $live ]] ||
+    die "раскладка не настроена: нет живого файла раскладки: $live"
+  parse_file "$live"
+  validate_parsed "$live"
   if [[ -f $registry ]]; then
     rm -- "$registry" || die "реестр ролей не снят: $registry"
     printf 'removed %s: реестр ролей снят\n' "$registry_rel"
   else
     printf 'registry: реестра ролей нет — снимать нечего\n'
   fi
-  parse_file "$live"
-  validate_parsed "$live"
   report_from "$live" "$live"
 }
 
@@ -284,11 +259,10 @@ main() {
   local action=${1:-}
   consumer=${2:-}
   [[ -n $action && -n $consumer ]] ||
-    die "usage: apply.sh <check|copy|seed> <consumer>"
+    die "usage: apply.sh <check|copy|drop> <consumer>"
   [[ -d $consumer ]] || die "нет каталога потребителя: $consumer"
   consumer=$(cd -- "$consumer" && pwd -P)
-  template=${UPGRADE_PRODUCER:?не задан UPGRADE_PRODUCER}/$template_rel
-  roles_file=$UPGRADE_PRODUCER/$roles_rel
+  roles_file=${UPGRADE_PRODUCER:?не задан UPGRADE_PRODUCER}/$roles_rel
   home=${DSH_HOME:-${HOME:+$HOME/.dsh}}
   [[ -n $home ]] || die "не задан DSH_HOME и пуст HOME"
   live=$home/ontoship/layouts.yaml
@@ -297,8 +271,8 @@ main() {
   case $action in
     check) action_check ;;
     copy) action_copy ;;
-    seed) action_seed ;;
-    *) die "неизвестное действие $action (want check, copy или seed)" ;;
+    drop) action_drop ;;
+    *) die "неизвестное действие $action (want check, copy или drop)" ;;
   esac
 }
 

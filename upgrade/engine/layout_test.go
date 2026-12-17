@@ -9,8 +9,9 @@ import (
 )
 
 // layoutsProducer builds a probe producer carrying the roles-layout package,
-// the real template of the target version and the machine source of the core
-// roles the package checks against.
+// the layout plugin package and the machine source of the core roles the
+// package checks against. It ships no layouts.example.yaml: the package reads
+// only the live host file (layouts-panel-creation Г5).
 func layoutsProducer(t *testing.T, packages ...string) string {
 	t.Helper()
 	producer := probeProducer(t, packages...)
@@ -23,15 +24,6 @@ func layoutsProducer(t *testing.T, packages ...string) string {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(path, roles, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	matrix, err := os.ReadFile(filepath.Join(repoRoot(t),
-		"plugins", "dsh-ontoship", "layouts.example.yaml"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	matrixPath := filepath.Join(producer, "plugins", "dsh-ontoship", "layouts.example.yaml")
-	if err := os.WriteFile(matrixPath, matrix, 0o644); err != nil {
 		t.Fatal(err)
 	}
 	return producer
@@ -75,9 +67,9 @@ func overwriteHostLayout(t *testing.T, path, body string) {
 	}
 }
 
-// spec: docs/plans/roles-layout-live-source.md#Г1 — живой файл хоста не
-// переписывается, лишние раскладки и маршруты сохраняются.
-// spec: docs/plans/roles-layout-live-source.md#Г2 — реестр ролей снят.
+// spec: docs/plans/layouts-panel-creation.md#Г5 — живой файл хоста не
+// переписывается и до и после прогона байтово равен, лишние раскладки и
+// маршруты сохраняются; реестр ролей снят.
 func TestRolesLayoutKeepsLiveFileAndRemovesRegistry(t *testing.T) {
 	producer := layoutsProducer(t, "roles-layout")
 	consumer := buildProbe(t)
@@ -130,7 +122,7 @@ func TestRolesLayoutKeepsLiveFileAndRemovesRegistry(t *testing.T) {
 	}
 }
 
-// spec: docs/plans/roles-layout-live-source.md#Г2 — без реестра ролей пакет
+// spec: docs/plans/layouts-panel-creation.md#Г5 — без реестра ролей пакет
 // не применяется и живой файл не трогается.
 func TestRolesLayoutSkipsWithoutRegistry(t *testing.T) {
 	producer := layoutsProducer(t, "roles-layout")
@@ -168,7 +160,7 @@ func TestRolesLayoutSkipsWithoutRegistry(t *testing.T) {
 	}
 }
 
-// spec: docs/plans/roles-layout-live-source.md#Г3 — разный набор ролей в
+// spec: docs/plans/layouts-panel-creation.md#Г5 — разный набор ролей в
 // раскладках — стоп с названной причиной, реестр не снимается.
 func TestRolesLayoutStopsOnMixedRoleSet(t *testing.T) {
 	producer := layoutsProducer(t, "roles-layout")
@@ -199,7 +191,7 @@ func TestRolesLayoutStopsOnMixedRoleSet(t *testing.T) {
 	}
 }
 
-// spec: docs/plans/roles-layout-live-source.md#Г3 — роль на необъявленном
+// spec: docs/plans/layouts-panel-creation.md#Г5 — роль на необъявленном
 // маршруте — стоп с названной причиной, реестр не снимается.
 func TestRolesLayoutStopsOnUndeclaredRoute(t *testing.T) {
 	producer := layoutsProducer(t, "roles-layout")
@@ -231,7 +223,7 @@ func TestRolesLayoutStopsOnUndeclaredRoute(t *testing.T) {
 	}
 }
 
-// spec: docs/plans/roles-layout-live-source.md#Г3 — старый снимок без трёх
+// spec: docs/plans/layouts-panel-creation.md#Г5 — старый снимок без трёх
 // ролей ядра — стоп по покрытию, а не тихий пропуск.
 func TestRolesLayoutStopsOnMissingCoreRole(t *testing.T) {
 	producer := layoutsProducer(t, "roles-layout")
@@ -252,38 +244,36 @@ func TestRolesLayoutStopsOnMissingCoreRole(t *testing.T) {
 	}
 }
 
-// spec: docs/plans/roles-layout-live-source.md#Г2 — файла хоста нет:
-// проверенный шаблон засевает файл, затем реестр ролей снимается.
-func TestRolesLayoutSeedsTemplateWhenLiveFileIsMissing(t *testing.T) {
+// spec: docs/plans/layouts-panel-creation.md#Г5 — живого файла нет при
+// наличии реестра ролей: check и drop останавливаются с причиной «раскладка
+// не настроена» и путём к файлу, файл не создаётся, реестр на месте.
+func TestRolesLayoutStopsWithoutLiveFileAndKeepsRegistry(t *testing.T) {
 	producer := layoutsProducer(t, "roles-layout")
 	consumer := buildProbe(t)
 	dshHome := t.TempDir()
 	t.Setenv("DSH_HOME", dshHome)
+	live := filepath.Join(dshHome, "ontoship", "layouts.yaml")
 
 	code, stdout, stderr := applyWithBriefs(t, producer, consumer)
-	if code != exitOK {
-		t.Fatalf("exit = %d, stderr = %s, stdout = %s", code, stderr, stdout)
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d, stdout = %s, stderr = %s",
+			code, exitStop, stdout, stderr)
 	}
-	template, err := os.ReadFile(filepath.Join(repoRoot(t),
-		"plugins", "dsh-ontoship", "layouts.example.yaml"))
-	if err != nil {
-		t.Fatal(err)
+	if !strings.Contains(stderr, "раскладка не настроена") ||
+		!strings.Contains(stderr, live) {
+		t.Fatalf("stderr = %q, want the named refusal with the live path", stderr)
 	}
-	live, err := os.ReadFile(filepath.Join(dshHome, "ontoship", "layouts.yaml"))
-	if err != nil {
-		t.Fatal(err)
+	if _, err := os.Stat(live); !os.IsNotExist(err) {
+		t.Fatalf("живой файл создан без раскладки: %v", err)
 	}
-	if !bytes.Equal(template, live) {
-		t.Fatal("засеянный файл не равен шаблону")
-	}
-	if _, ok := readFile(t, consumer, ".agents/config.toml"); ok {
-		t.Fatal("реестр ролей остался в проекте")
+	if _, ok := readFile(t, consumer, ".agents/config.toml"); !ok {
+		t.Fatal("реестр ролей снят, хотя пакет остановлен")
 	}
 }
 
-// spec: docs/plans/roles-layout-live-source.md#Г4 — манифест объявляет
-// применимость по реестру ролей, skip и три шага с ожиданиями и evidence;
-// verify --package зелёный.
+// spec: docs/plans/layouts-panel-creation.md#Г5 — манифест объявляет
+// применимость по реестру ролей, skip и три шага check, copy, drop с типом
+// run в прежнем порядке, ожидания и evidence; verify --package зелёный.
 func TestRolesLayoutPackageVerifies(t *testing.T) {
 	code, stdout, stderr := runEngine(t, repoRoot(t), "verify", "--package", "roles-layout")
 	if code != exitOK {
@@ -306,7 +296,7 @@ func TestRolesLayoutPackageVerifies(t *testing.T) {
 	if len(manifest.Steps) != 3 {
 		t.Fatalf("steps = %#v, want ровно три", manifest.Steps)
 	}
-	for index, want := range []string{" check ", " copy ", " seed "} {
+	for index, want := range []string{" check ", " copy ", " drop "} {
 		step := manifest.Steps[index]
 		if step.Type != "run" || step.Expect == "" || step.Evidence == "" {
 			t.Fatalf("step %d = %#v, want run с ожиданием и evidence", index+1, step)
@@ -314,5 +304,70 @@ func TestRolesLayoutPackageVerifies(t *testing.T) {
 		if !strings.Contains(step.Payload, want) {
 			t.Fatalf("шаг %d = %q, want %q", index+1, step.Payload, want)
 		}
+		if strings.Contains(step.Expect, "засев") || strings.Contains(step.Expect, "шаблон") {
+			t.Fatalf("ожидание шага %d говорит о засеве: %q", index+1, step.Expect)
+		}
+	}
+}
+
+// spec: docs/plans/layouts-panel-creation.md#Г5 — открытый журнал с тремя
+// шагами пакета и незакрытым третьим шагом исполняет drop: без живого файла
+// встаёт с причиной «раскладка не настроена», реестр остаётся; после
+// создания файла --resume продолжает и снимает реестр.
+func TestRolesLayoutResumesOpenJournalIntoDrop(t *testing.T) {
+	producer := layoutsProducer(t, "roles-layout")
+	consumer := buildProbe(t)
+	dshHome := t.TempDir()
+	t.Setenv("DSH_HOME", dshHome)
+	base, err := head(consumer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	journal := &Journal{
+		Schema: journalSchema,
+		Base0:  base,
+		Head:   base,
+		Target: "v1.0.0",
+		Packages: []JournalPackage{
+			{ID: "roles-layout", Verdict: "applicable"},
+		},
+		Steps: []JournalStep{
+			{Package: supplyPackage, Index: 1, Type: "run", Status: "done"},
+			{Package: supplyPackage, Index: 2, Type: "agent", Status: "done"},
+			{Package: "roles-layout", Index: 1, Type: "run", Status: "done"},
+			{Package: "roles-layout", Index: 2, Type: "run", Status: "done"},
+			{Package: "roles-layout", Index: 3, Type: "run", Status: "pending"},
+		},
+	}
+	if err := writeJournal(consumer, journal); err != nil {
+		t.Fatal(err)
+	}
+	live := filepath.Join(dshHome, "ontoship", "layouts.yaml")
+
+	code, _, stderr := applyConsumer(t, producer, consumer, "--resume")
+	if code != exitStop {
+		t.Fatalf("exit = %d, want %d, stderr = %s", code, exitStop, stderr)
+	}
+	if !strings.Contains(stderr, "раскладка не настроена") ||
+		!strings.Contains(stderr, live) {
+		t.Fatalf("stderr = %q, want the named refusal with the live path", stderr)
+	}
+	if _, err := os.Stat(live); !os.IsNotExist(err) {
+		t.Fatalf("живой файл создан до раскладки: %v", err)
+	}
+	if _, ok := readFile(t, consumer, ".agents/config.toml"); !ok {
+		t.Fatal("реестр ролей снят, хотя drop остановлен")
+	}
+
+	seedHostLayout(t, dshHome)
+	code, stdout, stderr := applyConsumer(t, producer, consumer, "--resume")
+	if code != exitOK {
+		t.Fatalf("resume exit = %d, stderr = %s, stdout = %s", code, stderr, stdout)
+	}
+	if _, ok := readFile(t, consumer, ".agents/config.toml"); ok {
+		t.Fatal("реестр ролей не снят после возобновления")
+	}
+	if !strings.Contains(stdout, "roles_check") {
+		t.Fatalf("stdout = %q, want roles_check after drop", stdout)
 	}
 }

@@ -1,12 +1,10 @@
 """The roles-layout package on the probe snapshot.
 
-spec: docs/plans/roles-layout-live-source.md#Г1 — живой файл хоста —
-      единственный источник; существующий файл не переписывается.
-spec: docs/plans/roles-layout-live-source.md#Г2 — реестр ролей проекта
-      снимается; матрица засевает только отсутствующий файл.
-spec: docs/plans/roles-layout-live-source.md#Г3 — раскладка и маршрут вне
-      матрицы — не ошибка.
-spec: docs/plans/roles-layout-live-source.md#Г4 — манифест с тремя шагами.
+spec: docs/plans/layouts-panel-creation.md#Г5 — пакет не засевает живой
+      файл: существующий проверяется по инвариантам и остаётся байтово тем
+      же, реестр ролей снимается; без живого файла при реестре — стоп
+      «раскладка не настроена»; без реестра и файла — skip; манифест несёт
+      три шага check, copy, drop.
 """
 from __future__ import annotations
 
@@ -24,7 +22,7 @@ ENGINE = REPO / "upgrade" / "engine"
 PROBE = REPO / "upgrade" / "probe" / "build.sh"
 OLD_LAYOUT = REPO / "upgrade" / "probe" / "layouts.old.yaml"
 LIVE_LAYOUT = REPO / "upgrade" / "probe" / "layouts.live.yaml"
-MATRIX = REPO / "plugins" / "dsh-ontoship" / "layouts.example.yaml"
+PLUGIN_PACKAGE = REPO / "plugins" / "dsh-ontoship" / "package.json"
 APPLY = REPO / "upgrade" / "packages" / "roles-layout" / "apply.sh"
 
 LEDGER = """\
@@ -101,7 +99,7 @@ def producer(tmp_path: Path) -> Path:
     (root / "scripts" / "install.sh").write_text(INSTALL, "utf-8")
     (root / "scripts" / "install.sh").chmod(0o755)
     (root / "plugins" / "dsh-ontoship").mkdir(parents=True)
-    shutil.copy(MATRIX, root / "plugins" / "dsh-ontoship" / "layouts.example.yaml")
+    shutil.copy(PLUGIN_PACKAGE, root / "plugins" / "dsh-ontoship" / "package.json")
     (root / "upgrade" / "packages" / "roles-layout").symlink_to(
         REPO / "upgrade" / "packages" / "roles-layout")
     _git(root, "init", "-q")
@@ -148,9 +146,8 @@ def _journal(consumer: Path) -> dict:
 
 def test_roles_layout_keeps_live_file_and_removes_registry(
         binary: Path, producer: Path, tmp_path: Path) -> None:
-    """spec: docs/plans/roles-layout-live-source.md#Г1 — живой файл
-    байтово тот же; spec: docs/plans/roles-layout-live-source.md#Г2 —
-    реестр снят."""
+    """spec: docs/plans/layouts-panel-creation.md#Г5 — живой файл
+    байтово тот же, лишние раскладка и маршруты сохранены; реестр снят."""
     consumer = _probe(tmp_path)
     home = _home(tmp_path)
     env = dict(os.environ, DSH_HOME=str(home))
@@ -163,6 +160,8 @@ def test_roles_layout_keeps_live_file_and_removes_registry(
     assert set(_report_roles(done.stdout)) == set(_core_roles())
     assert layout_path.read_bytes() == before
     assert b"fresh-night" in layout_path.read_bytes()
+    assert b"crisis-dry" in layout_path.read_bytes()
+    assert b"qmax-xhigh" in layout_path.read_bytes()
     assert not (consumer / ".agents" / "config.toml").exists()
 
     journal = _journal(consumer)
@@ -189,7 +188,7 @@ def test_roles_layout_keeps_live_file_and_removes_registry(
 
 def test_roles_layout_skips_without_registry(
         binary: Path, producer: Path, tmp_path: Path) -> None:
-    """spec: docs/plans/roles-layout-live-source.md#Г2 — без реестра ролей
+    """spec: docs/plans/layouts-panel-creation.md#Г5 — без реестра ролей
     пакет skip и живой файл не меняется."""
     consumer = _probe(tmp_path)
     home = _home(tmp_path)
@@ -209,7 +208,7 @@ def test_roles_layout_skips_without_registry(
 
 def test_roles_layout_refuses_zero_active_layouts(
         binary: Path, producer: Path, tmp_path: Path) -> None:
-    """spec: docs/plans/roles-layout-live-source.md#Г3 — ноль активных
+    """spec: docs/plans/layouts-panel-creation.md#Г5 — ноль активных
     раскладок — стоп, реестр не снят."""
     consumer = _probe(tmp_path)
     home = _home(tmp_path)
@@ -228,7 +227,7 @@ def test_roles_layout_refuses_zero_active_layouts(
 
 def test_roles_layout_refuses_two_active_layouts(
         binary: Path, producer: Path, tmp_path: Path) -> None:
-    """spec: docs/plans/roles-layout-live-source.md#Г3 — две активные
+    """spec: docs/plans/layouts-panel-creation.md#Г5 — две активные
     раскладки — стоп, реестр не снят."""
     consumer = _probe(tmp_path)
     home = _home(tmp_path)
@@ -247,7 +246,7 @@ def test_roles_layout_refuses_two_active_layouts(
 
 def test_roles_layout_refuses_mixed_role_set(
         binary: Path, producer: Path, tmp_path: Path) -> None:
-    """spec: docs/plans/roles-layout-live-source.md#Г3 — разный набор ролей
+    """spec: docs/plans/layouts-panel-creation.md#Г5 — разный набор ролей
     в раскладках — стоп, реестр не снят."""
     consumer = _probe(tmp_path)
     home = _home(tmp_path)
@@ -266,7 +265,7 @@ def test_roles_layout_refuses_mixed_role_set(
 
 def test_roles_layout_refuses_undeclared_route(
         binary: Path, producer: Path, tmp_path: Path) -> None:
-    """spec: docs/plans/roles-layout-live-source.md#Г3 — роль на необъявленном
+    """spec: docs/plans/layouts-panel-creation.md#Г5 — роль на необъявленном
     маршруте — стоп, реестр не снят."""
     consumer = _probe(tmp_path)
     home = _home(tmp_path)
@@ -286,7 +285,7 @@ def test_roles_layout_refuses_undeclared_route(
 
 def test_roles_layout_refuses_old_snapshot_without_core_roles(
         binary: Path, producer: Path, tmp_path: Path) -> None:
-    """spec: docs/plans/roles-layout-live-source.md#Г3 — старый снимок без
+    """spec: docs/plans/layouts-panel-creation.md#Г5 — старый снимок без
     трёх ролей ядра — стоп, реестр не снят."""
     consumer = _probe(tmp_path)
     home = _home(tmp_path, OLD_LAYOUT)
@@ -298,32 +297,33 @@ def test_roles_layout_refuses_old_snapshot_without_core_roles(
     assert (consumer / ".agents" / "config.toml").exists()
 
 
-def test_roles_layout_seeds_template_when_live_file_is_missing(
+def test_roles_layout_stops_without_live_file_and_keeps_registry(
         binary: Path, producer: Path, tmp_path: Path) -> None:
-    """spec: docs/plans/roles-layout-live-source.md#Г2 — файла хоста нет:
-    проверенный шаблон засевает файл, реестр снят."""
+    """spec: docs/plans/layouts-panel-creation.md#Г5 — файла хоста нет при
+    наличии реестра ролей: стоп с причиной и путём, файл не создан, реестр
+    на месте."""
     consumer = _probe(tmp_path)
     home = tmp_path / "dsh-home"
     env = dict(os.environ, DSH_HOME=str(home))
+    live = home / "ontoship" / "layouts.yaml"
 
     done = _finish(binary, producer, env, consumer)
-    assert done.returncode == 0, (done.stdout, done.stderr)
-    assert (home / "ontoship" / "layouts.yaml").read_bytes() == MATRIX.read_bytes()
-    assert not (consumer / ".agents" / "config.toml").exists()
+    assert done.returncode == 2, (done.stdout, done.stderr)
+    assert "раскладка не настроена" in done.stderr
+    assert str(live) in done.stderr
+    assert not live.exists()
+    assert (consumer / ".agents" / "config.toml").exists()
 
 
-def test_roles_layout_does_not_read_matrix_when_live_exists(tmp_path: Path) -> None:
-    """spec: docs/plans/roles-layout-live-source.md#Г1 — при живом файле
-    матрица не читается: её нечитаемость не мешает check и seed."""
+def test_roles_layout_ignores_template_when_live_exists(
+        producer: Path, tmp_path: Path) -> None:
+    """spec: docs/plans/layouts-panel-creation.md#Г5 — шаблон не читается:
+    даже каталог на его месте не мешает check и drop."""
     consumer = _probe(tmp_path)
     home = _home(tmp_path)
-    producer = tmp_path / "producer"
-    (producer / "skills" / "init").mkdir(parents=True)
-    shutil.copy(REPO / "skills" / "init" / "roles.py",
-                producer / "skills" / "init" / "roles.py")
     # Не файл, а каталог на месте шаблона: если пакет попробует его прочесть,
     # проверка упадёт.
-    (producer / "plugins" / "dsh-ontoship" / "layouts.example.yaml").mkdir(parents=True)
+    (producer / "plugins" / "dsh-ontoship" / "layouts.example.yaml").mkdir()
     env = dict(os.environ, DSH_HOME=str(home), UPGRADE_PRODUCER=str(producer))
     before = (home / "ontoship" / "layouts.yaml").read_bytes()
     check = subprocess.run(
@@ -331,68 +331,39 @@ def test_roles_layout_does_not_read_matrix_when_live_exists(tmp_path: Path) -> N
         env=env, capture_output=True, text=True, encoding="utf-8")
     assert check.returncode == 0, (check.stdout, check.stderr)
     assert "roles_check" in check.stdout
-    seed = subprocess.run(
-        ["bash", str(APPLY), "seed", str(consumer)],
+    drop = subprocess.run(
+        ["bash", str(APPLY), "drop", str(consumer)],
         env=env, capture_output=True, text=True, encoding="utf-8")
-    assert seed.returncode == 0, (seed.stdout, seed.stderr)
+    assert drop.returncode == 0, (drop.stdout, drop.stderr)
     assert (home / "ontoship" / "layouts.yaml").read_bytes() == before
     assert not (consumer / ".agents" / "config.toml").exists()
 
 
-def _direct_producer(tmp_path: Path, matrix: str | None) -> Path:
-    producer = tmp_path / "producer"
-    (producer / "skills" / "init").mkdir(parents=True)
-    shutil.copy(REPO / "skills" / "init" / "roles.py",
-                producer / "skills" / "init" / "roles.py")
-    if matrix is not None:
-        (producer / "plugins" / "dsh-ontoship").mkdir(parents=True)
-        (producer / "plugins" / "dsh-ontoship" / "layouts.example.yaml").write_text(
-            matrix, "utf-8")
-    return producer
-
-
-def test_roles_layout_refuses_invalid_template_before_seeding(tmp_path: Path) -> None:
-    """spec: docs/plans/roles-layout-live-source.md#Г2 — негодный шаблон
-    проверяется до записи: файла нет, реестр на месте."""
+def test_roles_layout_check_and_drop_stop_without_live_file(
+        producer: Path, tmp_path: Path) -> None:
+    """spec: docs/plans/layouts-panel-creation.md#Г5 — прямая проверка и
+    снятие реестра без живого файла встают с причиной и путём, файл не
+    создаётся, реестр остаётся."""
     consumer = _probe(tmp_path)
     home = tmp_path / "dsh-home"
     home.mkdir()
-    matrix = MATRIX.read_text("utf-8")
-    matrix = re.sub(r"^      worker: .*\n", "", matrix, flags=re.M)
-    producer = _direct_producer(tmp_path, matrix)
     env = dict(os.environ, DSH_HOME=str(home), UPGRADE_PRODUCER=str(producer))
+    live = home / "ontoship" / "layouts.yaml"
 
-    result = subprocess.run(
-        ["bash", str(APPLY), "seed", str(consumer)],
-        env=env, capture_output=True, text=True, encoding="utf-8")
-    assert result.returncode != 0, (result.stdout, result.stderr)
-    assert "роль ядра" in result.stderr
-    assert not (home / "ontoship" / "layouts.yaml").exists()
-    assert (consumer / ".agents" / "config.toml").exists()
-
-
-def test_roles_layout_refuses_to_write_live_at_a_file_path(tmp_path: Path) -> None:
-    """spec: docs/plans/roles-layout-live-source.md#Г2 — отказ записи
-    засева: файла нет, реестр на месте."""
-    consumer = _probe(tmp_path)
-    home = tmp_path / "dsh-home"
-    home.mkdir()
-    (home / "ontoship").write_text("not a directory\n", "utf-8")
-    producer = _direct_producer(tmp_path, MATRIX.read_text("utf-8"))
-    env = dict(os.environ, DSH_HOME=str(home), UPGRADE_PRODUCER=str(producer))
-
-    result = subprocess.run(
-        ["bash", str(APPLY), "seed", str(consumer)],
-        env=env, capture_output=True, text=True, encoding="utf-8")
-    assert result.returncode != 0, (result.stdout, result.stderr)
-    assert "каталог раскладки не создан" in result.stderr
-    assert (home / "ontoship").is_file()
-    assert (consumer / ".agents" / "config.toml").exists()
+    for action in ("check", "drop"):
+        result = subprocess.run(
+            ["bash", str(APPLY), action, str(consumer)],
+            env=env, capture_output=True, text=True, encoding="utf-8")
+        assert result.returncode != 0, (action, result.stdout, result.stderr)
+        assert "раскладка не настроена" in result.stderr
+        assert str(live) in result.stderr
+        assert not live.exists()
+        assert (consumer / ".agents" / "config.toml").exists()
 
 
 def test_roles_layout_skips_without_registry_and_live_file(
         binary: Path, producer: Path, tmp_path: Path) -> None:
-    """spec: docs/plans/roles-layout-live-source.md#Г2 — нет ни реестра,
+    """spec: docs/plans/layouts-panel-creation.md#Г5 — нет ни реестра,
     ни живого файла: пакет skip, файл не создаётся."""
     consumer = _probe(tmp_path)
     home = tmp_path / "dsh-home"
@@ -409,7 +380,7 @@ def test_roles_layout_skips_without_registry_and_live_file(
 
 
 def test_roles_layout_package_verifies(binary: Path) -> None:
-    """spec: docs/plans/roles-layout-live-source.md#Г4 — verify --package
+    """spec: docs/plans/layouts-panel-creation.md#Г5 — verify --package
     зелёный: применимость, skip и три шага с ожиданиями и evidence."""
     result = _run(binary, REPO, dict(os.environ), "verify", "--package",
                   "roles-layout")

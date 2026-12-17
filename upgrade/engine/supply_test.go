@@ -7,10 +7,13 @@ import (
 	"testing"
 )
 
+// spec: docs/plans/layouts-panel-creation.md#Г6 — проверка поставки читает
+// scripts/install.sh и каталог плагина с package.json, шаблон раскладки не
+// читает и покрытие ролей по матрице не проверяет; бриф init называет
+// отказ «раскладка не настроена» и создание раскладки в панели.
 // spec: docs/plans/upgrade-engine.md#Г6 — apply исполняет scripts/install.sh
-// как шаг run и отдаёт init брифом agent; бриф называет проверки плагина и
-// покрытие ролей; отказ плагина или пробел покрытия — стоп с названной
-// причиной, повтор на целевом состоянии — no-op, --dry-run называет шаги.
+// как шаг run и отдаёт init брифом agent; повтор на целевом состоянии —
+// no-op, --dry-run называет шаги.
 
 // TestSupplyRunsInstallThenHandsTheInitBrief closes К5.1 and К5.2: the run
 // step installs the core, then the agent step returns the init brief and the
@@ -38,7 +41,8 @@ func TestSupplyRunsInstallThenHandsTheInitBrief(t *testing.T) {
 	}
 	// К5.2: the agent step carries the plugin and the role coverage checks.
 	for _, want := range []string{"spawn_role", "spawn_batch_begin",
-		"spawn_batch_end", "roles_check", "Покрытие ролей"} {
+		"spawn_batch_end", "roles_check", "Покрытие ролей",
+		"раскладка не настроена", "создать раскладку в панели"} {
 		if !strings.Contains(stdout, want) {
 			t.Fatalf("brief misses %q: %s", want, stdout)
 		}
@@ -241,7 +245,8 @@ func TestSupplyStopsWithoutTheLayoutPlugin(t *testing.T) {
 	if code != exitStop {
 		t.Fatalf("exit = %d, want %d, stdout = %q", code, exitStop, stdout)
 	}
-	if !strings.Contains(stderr, "плагин dsh-ontoship не поставляется") {
+	if !strings.Contains(stderr, "плагин dsh-ontoship не поставляется") ||
+		!strings.Contains(stderr, "plugins/dsh-ontoship/package.json") {
 		t.Fatalf("stderr = %q, want the named plugin refusal", stderr)
 	}
 	if _, ok := readFile(t, producer, "install-args.log"); ok {
@@ -252,51 +257,44 @@ func TestSupplyStopsWithoutTheLayoutPlugin(t *testing.T) {
 	}
 }
 
-// TestSupplyStopsOnRoleCoverageGap closes the coverage half of К5.3: a role on
-// an undeclared route and a layout that drops a role are both named.
-func TestSupplyStopsOnRoleCoverageGap(t *testing.T) {
+// spec: docs/plans/layouts-panel-creation.md#Г6 — продюсер с плагином и без
+// шаблона раскладки проходит проверку поставки: движок проверяет
+// scripts/install.sh и plugins/dsh-ontoship/package.json.
+func TestSupplyPassesWithPluginAndWithoutTheTemplate(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{
 		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
 	})
-	matrix := `routes:
-  - name: q38
-layouts:
-  - name: fresh
-    active: true
-    roles:
-      critic: q38
-      reviewer-code: cash
-  - name: crisis
-    active: false
-    roles:
-      reviewer-code: q38
-  - name: extra
-    active: false
-    roles:
-      critic: q38
-      reviewer-code: q38
-      scout: q38
-`
-	path := filepath.Join(producer, "plugins", "dsh-ontoship", "layouts.example.yaml")
-	if err := os.WriteFile(path, []byte(matrix), 0o644); err != nil {
+	if _, ok := readFile(t, producer, "plugins/dsh-ontoship/layouts.example.yaml"); ok {
+		t.Fatal("фикстура неожиданно несёт шаблон раскладки")
+	}
+	consumer := buildConsumer(t)
+
+	code, _, stderr := applyConsumer(t, producer, consumer)
+	if code != exitBrief {
+		t.Fatalf("exit = %d, want %d (brief), stderr = %s", code, exitBrief, stderr)
+	}
+	if _, ok := readFile(t, producer, "install-args.log"); !ok {
+		t.Fatal("поставка не дошла до шага install")
+	}
+}
+
+// spec: docs/plans/layouts-panel-creation.md#Г6 — шаблон раскладки движок не
+// читает: даже каталог на его месте не мешает проверке поставки.
+func TestSupplyDoesNotReadTheLayoutTemplate(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "stop", nil, step("run", "true")),
+	})
+	template := filepath.Join(producer, "plugins", "dsh-ontoship", "layouts.example.yaml")
+	if err := os.MkdirAll(template, 0o755); err != nil {
 		t.Fatal(err)
 	}
 	consumer := buildConsumer(t)
 
 	code, _, stderr := applyConsumer(t, producer, consumer)
-	if code != exitStop {
-		t.Fatalf("exit = %d, want %d", code, exitStop)
-	}
-	for _, want := range []string{
-		"пробел покрытия ролей",
-		"роль reviewer-code ведёт на незаявленный маршрут cash",
-		"раскладка crisis не несёт роли: critic",
-		"раскладка extra несёт роли вне набора: scout",
-	} {
-		if !strings.Contains(stderr, want) {
-			t.Fatalf("stderr = %q, want %q", stderr, want)
-		}
+	if code != exitBrief {
+		t.Fatalf("exit = %d, want %d (brief), stderr = %s", code, exitBrief, stderr)
 	}
 }
 

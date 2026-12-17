@@ -69,8 +69,8 @@ def producer(tmp_path: Path) -> Path:
     (root / "scripts" / "install.sh").write_text(INSTALL, "utf-8")
     (root / "scripts" / "install.sh").chmod(0o755)
     (root / "plugins" / "dsh-ontoship").mkdir(parents=True)
-    shutil.copy(REPO / "plugins" / "dsh-ontoship" / "layouts.example.yaml",
-                root / "plugins" / "dsh-ontoship" / "layouts.example.yaml")
+    shutil.copy(REPO / "plugins" / "dsh-ontoship" / "package.json",
+                root / "plugins" / "dsh-ontoship" / "package.json")
     (root / "upgrade" / "packages" / "continue-state").symlink_to(
         REPO / "upgrade" / "packages" / "continue-state")
     _git(root, "init", "-q")
