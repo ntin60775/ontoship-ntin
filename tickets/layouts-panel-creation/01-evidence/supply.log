@@ -1,5 +1,5 @@
 
-### К1.3: сборка движка с ветки bcb82db (main ea0deaf)
+### К1.3: сборка движка с ветки a023e6d (main ea0deaf)
 $ go build -o /tmp/t01-evidence/supply-upgrade ./upgrade/engine
 exit=0
 
@@ -58,6 +58,6 @@ $ bash -c grep\ -n\ \'layouts.example.yaml\'\ upgrade/engine/supply.go\ \|\|\ ec
 exit=0
 
 ### К1.3: Go-тесты движка
-$ bash -c cd\ upgrade/engine\ \&\&\ go\ test\ ./...
-ok  	ontoship/upgrade/engine	(cached)
+$ bash -c cd\ upgrade/engine\ \&\&\ go\ test\ -count=1\ ./...
+ok  	ontoship/upgrade/engine	4.604s
 exit=0

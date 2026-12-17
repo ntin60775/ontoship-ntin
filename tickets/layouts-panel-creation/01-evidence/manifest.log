@@ -1,5 +1,5 @@
 
-### К1.2: манифест роли-раскладки: ровно три шага check, copy, drop с типом run в прежнем порядке; ветка bcb82db
+### К1.2: манифест роли-раскладки: ровно три шага check, copy, drop с типом run в прежнем порядке; ветка a023e6d
 $ cat upgrade/packages/roles-layout/manifest.yaml
 id: roles-layout
 kind: reconcile
@@ -50,16 +50,16 @@ verify: ok
 exit=0
 
 ### К1.2: Go-тесты манифеста и возобновления открытого журнала
-$ go test -run TestRolesLayoutPackageVerifies\|TestRolesLayoutResumesOpenJournalIntoDrop -v ./upgrade/engine
+$ go test -count=1 -run TestRolesLayoutPackageVerifies\|TestRolesLayoutResumesOpenJournalIntoDrop -v ./upgrade/engine
 === RUN   TestRolesLayoutPackageVerifies
 --- PASS: TestRolesLayoutPackageVerifies (0.00s)
 === RUN   TestRolesLayoutResumesOpenJournalIntoDrop
 --- PASS: TestRolesLayoutResumesOpenJournalIntoDrop (0.05s)
 PASS
-ok  	ontoship/upgrade/engine	(cached)
+ok  	ontoship/upgrade/engine	0.058s
 exit=0
 
 ### К1.2: все Go-тесты движка
-$ go test ./upgrade/engine
-ok  	ontoship/upgrade/engine	(cached)
+$ go test -count=1 ./upgrade/engine
+ok  	ontoship/upgrade/engine	4.645s
 exit=0

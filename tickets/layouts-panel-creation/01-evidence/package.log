@@ -1,5 +1,5 @@
 
-### К1.1: годный живой файл с лишними раскладками fresh-night, crisis-dry и маршрутом qmax-xhigh: check/copy/drop; база ветки: bcb82db7c8a2ef9a45c6e21aa1c73e1d16749c65 (от main ea0deaf)
+### К1.1: годный живой файл с лишними раскладками fresh-night, crisis-dry и маршрутом qmax-xhigh: check/copy/drop; база ветки: a023e6dce073a45d081a7c04ac55daf203561e04 (от main ea0deaf)
 $ sha256sum /tmp/t01-evidence/pkg1/home/ontoship/layouts.yaml
 6131115749c799859bde0aa4749139160fe6f68e8269a5db40d5f6bc549bafbc  /tmp/t01-evidence/pkg1/home/ontoship/layouts.yaml
 exit=0
@@ -26,10 +26,10 @@ roles:
 gaps: none
 exit=0
 $ bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/layouts-panel-creation-01/upgrade/packages/roles-layout/apply.sh copy /tmp/t01-evidence/pkg1/consumer
-copied раскладка: /tmp/t01-evidence/pkg1/home/state/ontoship/layouts.20261217T100322Z.yaml
-artifact: /tmp/t01-evidence/pkg1/home/state/ontoship/layouts.20261217T100322Z.yaml
-copied реестр ролей: /tmp/t01-evidence/pkg1/home/state/ontoship/consumer.config.toml.20261217T100322Z.toml
-artifact: /tmp/t01-evidence/pkg1/home/state/ontoship/consumer.config.toml.20261217T100322Z.toml
+copied раскладка: /tmp/t01-evidence/pkg1/home/state/ontoship/layouts.20261217T100743Z.yaml
+artifact: /tmp/t01-evidence/pkg1/home/state/ontoship/layouts.20261217T100743Z.yaml
+copied реестр ролей: /tmp/t01-evidence/pkg1/home/state/ontoship/consumer.config.toml.20261217T100743Z.toml
+artifact: /tmp/t01-evidence/pkg1/home/state/ontoship/consumer.config.toml.20261217T100743Z.toml
 exit=0
 $ bash /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/layouts-panel-creation-01/upgrade/packages/roles-layout/apply.sh drop /tmp/t01-evidence/pkg1/consumer
 removed .agents/config.toml: реестр ролей снят
@@ -102,5 +102,5 @@ exit=1
 ### К1.1: тесты пакета
 $ python3 -m pytest -q tests/test_upgrade_roles_layout.py
 ............                                                             [100%]
-12 passed in 0.80s
+12 passed in 0.88s
 exit=0
