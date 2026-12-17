@@ -3,7 +3,7 @@ node_type: runbook
 title: Перенос реестра ролей в раскладку DSH
 service: _platform
 status: deprecated
-updated: 2026-12-15
+updated: 2026-12-17
 tags: [runbook, migration, layouts, roles, plugin, registry]
 links:
   part_of: [README.md]

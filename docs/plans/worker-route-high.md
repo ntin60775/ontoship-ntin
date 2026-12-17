@@ -4,7 +4,7 @@ title: worker-route-high — маршрут worker на high по замеру
 service: _platform
 status: active
 unit: done
-updated: 2026-12-15
+updated: 2026-12-17
 tags: [plan, roles, route, worker, versioning]
 links:
   part_of: [README.md]

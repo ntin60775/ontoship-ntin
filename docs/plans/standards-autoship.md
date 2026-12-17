@@ -4,7 +4,7 @@ title: standards-autoship — паки стандартов, проекцион�
 service: _platform
 status: active
 unit: done
-updated: 2026-12-16
+updated: 2026-12-17
 tags: [plan, packs, standards, projections, autoship, roles, canon]
 links:
   part_of: [README.md]

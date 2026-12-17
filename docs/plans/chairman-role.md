@@ -4,7 +4,7 @@ title: chairman-role — явная роль председателя конси
 service: _platform
 status: active
 unit: done
-updated: 2026-12-14
+updated: 2026-12-17
 tags: [plan, roles, layouts, critic, chairman]
 links:
   part_of: [README.md]
@@ -18,9 +18,9 @@ links:
 
 # chairman-role — явная роль председателя консилиума
 
-> **Заменено.** Шаблон `layouts.example.yaml` из Г1 и Г3 снят: раскладка
-> живёт только в живом файле `$DSH_HOME/ontoship/layouts.yaml` и
-> создаётся в панели; матрица продюсера больше не носитель. Действующий
+> **Заменено.** Шаблон `layouts.example.yaml` из Г1 и «Контекста» снят:
+> раскладка живёт только в живом файле `$DSH_HOME/ontoship/layouts.yaml`
+> и создаётся в панели; матрица продюсера больше не носитель. Действующий
 > контракт — [layouts-panel-creation.md](layouts-panel-creation.md).
 
 ## Цель
