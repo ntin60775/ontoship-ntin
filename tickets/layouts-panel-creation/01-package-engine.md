@@ -50,3 +50,11 @@
 - Закрытые спеки, снятие шаблона, README плагина, живая проба и выпуск —
   тикеты 02 и 03; здесь только пакет, движок, их тесты, `docs/ops/upgrade.md`
   и пометки об исключении для пакета.
+
+## Панель
+
+Панель: reviewer-spec → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-tests → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-code → cash-latest-high (deepseek-account/deepseek-flash), high; reviewer-kb → q38 (qwen-token-plan/qwen3.8-flash), medium.
+
+P1/P2 нет. P3: лишний параметр метки у `report_from` в `apply.sh` — закрыт
+правкой прохода (коммит `a023e6d`), поведение не изменилось; тесты и логи
+доказательств пересобраны после неё.
