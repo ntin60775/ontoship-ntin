@@ -3,7 +3,7 @@ node_type: plan
 title: layouts-panel-creation — раскладка создаётся панелью, шаблон снят
 service: _platform
 status: active
-unit: open
+unit: done
 updated: 2026-12-17
 tags: [plan, layouts, roles, plugin, upgrade, panel]
 links:
