@@ -32,7 +32,7 @@
     }
   },
   "engines": {
-    "dsh": "^0.2.2-rc.5 || ^0.3.0-0"
+    "dsh": "^0.3.0-0"
   },
   "scripts": {
     "build": "node scripts/build-client.mjs",
