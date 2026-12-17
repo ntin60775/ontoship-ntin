@@ -167,9 +167,9 @@ validate_parsed() {
   done
 }
 
-# report_from <file> <label> печатает отчёт покрытия файла в форме roles_check.
+# report_from <file> печатает отчёт покрытия файла в форме roles_check.
 report_from() {
-  local file=$1 label=$2 name role route active="" pool=""
+  local file=$1 name role route active="" pool=""
   for name in "${f_layouts[@]}"; do
     [[ ${f_active[$name]:-false} == true ]] && active=$name
   done
@@ -178,7 +178,7 @@ report_from() {
   pool=${pool#[}; pool=${pool%]}
   [[ -n $pool ]] || pool="?"
   printf 'roles_check: раскладка %s — отчёт пакета roles-layout по файлу %s\n' \
-    "$active" "$label"
+    "$active" "$file"
   printf 'layout: %s\n' "$active"
   printf 'pool: %s\n' "$pool"
   printf 'roles:\n'
@@ -195,7 +195,7 @@ action_check() {
   if [[ -f $live ]]; then
     parse_file "$live"
     validate_parsed "$live"
-    report_from "$live" "$live"
+    report_from "$live"
     return 0
   fi
   if [[ -f $registry ]]; then
@@ -252,7 +252,7 @@ action_drop() {
   else
     printf 'registry: реестра ролей нет — снимать нечего\n'
   fi
-  report_from "$live" "$live"
+  report_from "$live"
 }
 
 main() {
