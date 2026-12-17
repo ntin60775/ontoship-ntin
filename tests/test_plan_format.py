@@ -262,6 +262,19 @@ def test_zero_corpus_refuses(planformat_binary: Path, tmp_path: Path):
     assert "чисто" not in proc.stdout
 
 
+def test_empty_corpus_is_clean_noop(planformat_binary: Path, tmp_path: Path):
+    """spec: docs/plans/plan-format.md#Г2 — существующий docs/plans без
+    спек (только README) — успешный пустой check и migrate."""
+    root = tmp_path / "empty"
+    _write_project(root, {"README.md": "# Plans\n"})
+    proc = _run(planformat_binary, root, "check")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "проверено 0, исключено 0" in proc.stdout
+    proc = _run(planformat_binary, root, "migrate")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "изменено 0, оставлено ручных 0" in proc.stdout
+
+
 def test_read_refusal_returns_code_2(planformat_binary: Path, tmp_path: Path):
     """spec: docs/plans/plan-format.md#Г2 — отказ входа/чтения: нет
     `docs/plans` или это не каталог — код 2 и названный отказ."""

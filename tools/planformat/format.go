@@ -276,7 +276,7 @@ func runCheck(project string, stdout, stderr io.Writer) int {
 			fmt.Fprintf(stdout, "%s:%d: %s\n", spec.rel, v.line, v.message)
 		}
 	}
-	if checked == 0 {
+	if checked == 0 && len(specs) > 0 {
 		return refuse(stderr, fmt.Sprintf(
 			"нет проверяемых спек (проверено 0, исключено %d)", skipped))
 	}
@@ -362,7 +362,7 @@ func runMigrate(project string, stdout, stderr io.Writer) int {
 		}
 		changed++
 	}
-	if checked == 0 {
+	if checked == 0 && len(specs) > 0 {
 		return refuse(stderr, "нет проверяемых спек")
 	}
 	manual := 0
