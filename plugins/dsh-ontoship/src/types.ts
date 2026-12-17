@@ -49,7 +49,10 @@ export interface LayoutsFile {
   readonly layouts: readonly Layout[]
 }
 
-/** Result of reading the layouts file: parsed data, or the loud failure. */
+/**
+ * Result of reading the layouts file: parsed data, the calm "not configured"
+ * state of a missing file, or the loud failure of a broken one.
+ */
 export type LayoutsState =
   | {
     readonly ok: true
@@ -59,6 +62,12 @@ export type LayoutsState =
   }
   | {
     readonly ok: false
+    readonly configured: false
+    readonly path: string
+  }
+  | {
+    readonly ok: false
+    readonly configured: true
     readonly path: string
     readonly error: import('./errors.ts').OntoshipError
   }

@@ -1,0 +1,69 @@
+# Живая проба Г8 / К2.5 — 2026-12-17
+
+Ветка: `layouts-panel-creation-02` (база `3ee69b5`).
+Окружение: DSH из чекаута `/home/prog7/home/dev/contrib/forks/deepseek-harness`,
+плагин `dsh-ontoship` установлен в профили линком из
+`/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/layouts-panel-creation-02/plugins/dsh-ontoship`
+(веб- и headless-профили — свежие минимальные из поставляемых шаблонов).
+Рабочий GUI оператора на :3080, его сессия и `$DSH_HOME` оператора не
+перезапускались и не менялись; все каталоги пробы — новые
+(`/home/prog7/.dsh-probe-t02`, `/home/prog7/.dsh-probe-t02-existing`),
+порт пробы — 3081. В оба каталога скопирован только store креденшелов
+(без печати значений) и изолированно поставлен плагин.
+
+## Проба А — чистый каталог (один проход)
+
+1. До открытия панели: `$DSH_HOME/ontoship/layouts.yaml` отсутствует,
+   `routes.log` отсутствует.
+2. Панель открыта в headless-браузере под owner-доступом: состояние
+   «Раскладка не настроена» без баннера ошибки — снимок
+   `not-configured.png`; файл после открытия панели не появился
+   (`layouts.yaml` отсутствует, `routes.log` отсутствует).
+3. Через панель оператор завёл:
+   - маршруты `main` и `backup` (оба `deepseek-official`/`deepseek-flash`,
+     уровень `high`, семейства `deepseek` и `deepseek-alt`, пик «как обычно»);
+   - раскладку `probe` (активна), пул `[main, backup]`;
+   - десять ролей ядра, все на маршрут `main` (`chairman`, `critic`,
+     `curator`, `mechanic`, `scout`, `worker`, `reviewer-spec`,
+     `reviewer-tests`, `reviewer-code`, `reviewer-kb`).
+4. «Сохранить» создал годный живой файл — его содержимое и sha256
+   `ba47deaf20041ef9913d450d37a255221bf688ca0f1364ae73fee608eac02a80`
+   в `live-layout-created.yaml`; снимок панели — `panel-created.png`.
+5. Профиль без панели на том же `$DSH_HOME` (headless) прочитал тот же
+   файл: `roles_check` показал `layout: probe`, `pool: main, backup`,
+   десять ролей и `gaps: none` — вывод в `live-roles-check.log`.
+6. `spawn_role` в headless-профиле: открыта пачка, роль `worker` стартовала
+   на маршруте `main`, ребёнок ответил «готово», пачка закрыта — вывод в
+   `live-spawn.log`; в `routes.log` одна строка спавна
+   `{"role":"worker","route":"main",...,"session":"c572dca3-c699-40c1-ba54-bda1d828969c"}`
+   (`live-routes.log`), строки `layouts_seeded` нет.
+7. `init` исполнен в отдельном временном проекте на том же `$DSH_HOME`,
+   на том же headless-профиле: проверка покрытия прошла (все десять ролей
+   ядра, `gaps: none`), блок `AGENTS.md`, `.gitignore` и индекс ишью
+   созданы — вывод в `live-init.log`.
+8. Сервер пробы (лог старта, токен скрыт): `live-web-startup.log`.
+   В консоли браузера одна ошибка — `deepseek-account account read failed`
+   от отсутствующего аккаунта в изолированном профиле; панель плагина
+   ошибки не показывает.
+
+## Проба Б — существующий живой файл (один проход)
+
+Отдельный изолированный каталог `/home/prog7/.dsh-probe-t02-existing`
+с тем же живым файлом (sha256
+`ba47deaf20041ef9913d450d37a255221bf688ca0f1364ae73fee608eac02a80`),
+портом 3081 и плагином из чекаута. Панель открыта в браузере
+(снимок `existing-file.png`, файл до и после равен), затем на том же
+`$DSH_HOME` прогнан пакет `roles-layout` (`check`, `copy`, `drop` — все
+exit 0): файл после открытия панели и прогона пакета равен прежнему,
+реестр ролей снят, `routes.log` так и не появился — вывод в
+`live-existing-hash.log`, лог старта — `live-web-startup-existing.log`
+(токен скрыт).
+
+## Цена и бюджет
+
+Один проход на каждую из двух проб, повторов не было. Платные вызовы:
+один живой `spawn_role` (`worker`, маршрут `main`,
+`deepseek-official/deepseek-flash`, high) и вызовы `roles_check` и `init`
+на том же маршруте в headless-профиле. Токен-счётчик агенту недоступен —
+названный пробел; денежный порог юнитом не задан. Рабочий парк и
+домашний каталог оператора в пробу не входили.

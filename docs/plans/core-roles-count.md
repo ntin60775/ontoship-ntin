@@ -4,7 +4,7 @@ title: core-roles-count — состав ролей ядра в закрытых
 service: _platform
 status: active
 unit: done
-updated: 2026-12-14
+updated: 2026-12-17
 tags: [plan, roles, docs, stale-claims]
 links:
   part_of: [README.md]
@@ -15,6 +15,11 @@ links:
 ---
 
 # core-roles-count — состав ролей ядра в закрытых планах без устаревшего счёта
+
+> **Заменено.** Шаблон `layouts.example.yaml` из «Контекста» снят: раскладка
+> живёт только в живом файле `$DSH_HOME/ontoship/layouts.yaml` и
+> создаётся в панели; матрица продюсера больше не носитель. Действующий
+> контракт — [layouts-panel-creation.md](layouts-panel-creation.md).
 
 ## Цель
 

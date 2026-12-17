@@ -1,0 +1,53 @@
+### К2.2: отсутствие живого файла — состояние «не настроено», не ошибка и не засев; ветка 9ec843d
+### тесты загрузчика и канала панели
+$ npm --prefix plugins/dsh-ontoship test -- loader
+✔ two active layouts is a loud refusal (5.242945ms)
+✔ a deleted file returns to not configured and is not re-created (64.324661ms)
+✔ an external edit is picked up by the watcher (66.42317ms)
+✔ an edit that breaks the file leaves the loader in a loud failure state (63.555652ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 377.088269
+exit=0
+$ npm --prefix plugins/dsh-ontoship test -- panel-write
+✔ a file that appeared before the first write is a conflict and is not overwritten (3.814029ms)
+✔ a first save refuses when the file already exists and no hash was supplied (2.221637ms)
+✔ the host channel creates the first layouts file and then writes with the hash (22.100537ms)
+✔ the observation picks up a layouts file created outside the panel (66.625254ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 693.792335
+exit=0
+### нет строки layouts_seeded и события засева в коде
+$ grep -rn "layouts_seeded" plugins/dsh-ontoship/src plugins/dsh-ontoship/client-src
+exit=1 (1 = нет)
+### имена ролей ядра из skills/init/roles.py в src/ и client-src/
+chairman: 10 (литерал; chairman — обязательная роль схемы по Г3, только src/schema.ts)
+$ npm --prefix plugins/dsh-ontoship test -- source-contract
+
+✔ only the schema names a core role, and only the mandatory chairman (3.351734ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 130.025704
+exit=0
+### тесты состояния и снимка
+plugins/dsh-ontoship/test/loader.test.ts:18:test('a missing live file is the calm not-configured state: no file and no journal line', (t) => {
+plugins/dsh-ontoship/test/loader.test.ts:73:test('a deleted file returns to not configured and is not re-created', async (t) => {
+plugins/dsh-ontoship/test/panel-write.test.ts:961:test('a missing file is a not-configured panel snapshot with profile and path', (t) => {
+### живая проба: панель без файла показала «Раскладка не настроена», файл не создан (not-configured.png; live-probe.log)
+подтверждено: файл отсутствовал, routes.log отсутствовал; снимок not-configured.png

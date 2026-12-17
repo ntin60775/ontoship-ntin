@@ -1,0 +1,104 @@
+### К2.7: на базовом коммите те же проверки красные; базовый коммит 3ee69b5d1d4e44715f29685127f05482b88e16e4
+### шаблон в дереве и пакете
+$ git ls-tree -r --name-only 3ee69b5 | grep layouts.example.yaml
+plugins/dsh-ontoship/layouts.example.yaml
+$ git show 3ee69b5:plugins/dsh-ontoship/package.json | grep -n layouts.example.yaml
+22:    "layouts.example.yaml",
+### плагин засевает файл вместо состояния «не настроено»
+$ git show 3ee69b5:plugins/dsh-ontoship/src/loader.ts | grep -n "layouts_seeded|layouts.example.yaml|copyFile"
+8:import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+73:        copyFileSync(this.examplePath, this.layoutsPath)
+79:          event: 'layouts_seeded',
+176:  return join(dirname(fileURLToPath(moduleUrl)), '..', 'layouts.example.yaml')
+### панель не умеет создать раскладку без существующего файла: писатель требует прочитанный файл
+$ git show 3ee69b5:plugins/dsh-ontoship/src/writer.ts | grep -n "current.ok|readFileSync(target"
+533:    if (!current.ok) throw current.error
+542:    const before = readFileSync(target, 'utf8')
+572:      const live = sha256(readFileSync(target, 'utf8'))
+### инструменты не отказывают с названной причиной
+$ git show 3ee69b5:plugins/dsh-ontoship/src/roles-check.ts | grep -n "LAYOUTS_NOT_CONFIGURED|раскладка не настроена"
+exit=1 (1 = нет)
+### новых пометок о снятии шаблона в закрытых спеках нет
+$ git grep -n "Шаблон .*снят" 3ee69b5 -- <семь закрытых спек>
+exit=1 (1 = нет)
+### прежние пометки называют матрицу в силе шаблоном первого старта
+$ git show 3ee69b5:docs/plans/delegation-presets.md | sed -n "18,25p"
+> раскладки и матрица продюсера в силе.
+>
+> **Заменено.** Решение 13 о приоритете матрицы продюсера для
+> существующего живого файла заменено:
+> [roles-layout-live-source.md](roles-layout-live-source.md) — живой файл
+> хоста — единственный источник раскладок. Уточнение к прежней пометке:
+> матрица в силе только как шаблон первого старта.
+
+### KB-ссылки на шаблон ещё битые
+$ git show 3ee69b5:docs/plans/standards-autoship.md | grep -n layouts.example.yaml
+213:  [layouts.example.yaml](../../plugins/dsh-ontoship/layouts.example.yaml),
+$ git show 3ee69b5:docs/ops/registry-migration.md | sed -n "1,20p" | grep -n layouts.example.yaml
+15:    - ../../plugins/dsh-ontoship/layouts.example.yaml
+
+### прогон новых тестов плагина против базового среза (test/ из ветки, src/ базы 3ee69b5)
+### npm test -- loader
+✖ a missing live file is the calm not-configured state: no file and no journal line (3.851302ms)
+✖ broken YAML is a loud refusal (1.654748ms)
+✖ zero active layouts is a loud refusal (10.062149ms)
+✖ two active layouts is a loud refusal (5.249158ms)
+✖ an edit that breaks the file leaves the loader in a loud failure state (71.455296ms)
+ℹ tests 8
+ℹ pass 3
+ℹ fail 5
+✖ failing tests:
+✖ a missing live file is the calm not-configured state: no file and no journal line (3.851302ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+✖ broken YAML is a loud refusal (1.654748ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+✖ zero active layouts is a loud refusal (10.062149ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+✖ two active layouts is a loud refusal (5.249158ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+✖ an edit that breaks the file leaves the loader in a loud failure state (71.455296ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+exit=1
+### npm test -- panel-write
+✖ a missing file is a not-configured panel snapshot with profile and path (1.325412ms)
+✖ the first valid document creates layouts.yaml atomically under the lock (0.821985ms)
+✖ a file that appeared before the first write is a conflict and is not overwritten (2.092408ms)
+✖ a first save refuses when the file already exists and no hash was supplied (3.614763ms)
+✖ the host channel creates the first layouts file and then writes with the hash (15.337082ms)
+✖ the observation picks up a layouts file created outside the panel (15.2666ms)
+ℹ tests 31
+ℹ pass 25
+ℹ fail 6
+✖ failing tests:
+✖ a missing file is a not-configured panel snapshot with profile and path (1.325412ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+✖ the first valid document creates layouts.yaml atomically under the lock (0.821985ms)
+✖ a file that appeared before the first write is a conflict and is not overwritten (2.092408ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+✖ a first save refuses when the file already exists and no hash was supplied (3.614763ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+✖ the host channel creates the first layouts file and then writes with the hash (15.337082ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+✖ the observation picks up a layouts file created outside the panel (15.2666ms)
+exit=1
+### npm test -- host-tools
+✖ tools refuse with the named not-configured reason and spawn nothing (35.786215ms)
+✖ a refused begin does not leave a batch open (8.944171ms)
+ℹ tests 2
+ℹ pass 0
+ℹ fail 2
+✖ failing tests:
+✖ tools refuse with the named not-configured reason and spawn nothing (35.786215ms)
+  AssertionError [ERR_ASSERTION]: expected OntoshipError, got undefined
+✖ a refused begin does not leave a batch open (8.944171ms)
+  AssertionError [ERR_ASSERTION]: expected OntoshipError, got undefined
+exit=1
+### npm test -- source-contract
+✖ only the schema names a core role, and only the mandatory chairman (2.361445ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+✖ only the schema names a core role, and only the mandatory chairman (2.361445ms)
+  AssertionError [ERR_ASSERTION]: /tmp/t02-base-src/plugins/dsh-ontoship/src/host.ts names the core role "critic"
+exit=1

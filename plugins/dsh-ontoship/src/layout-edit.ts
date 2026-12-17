@@ -1,11 +1,12 @@
 /**
  * Layout add/rename/remove: the list is the document's top-level identity, and
  * a layout name is only a label inside the file — nothing references it, so a
- * rename changes the name alone. Adding clones the active layout (pool and role
- * table) and makes the copy active, so the operator starts from a valid layout
- * instead of an empty one the schema would refuse. Removing the active layout
- * hands the activity to the first remaining one; the last layout cannot be
- * removed because the schema requires one.
+ * rename changes the name alone. In a configured file, adding clones the
+ * active layout (pool and role table) and makes the copy active. The empty
+ * not-configured draft has no active layout, so its first layout is created
+ * empty and the operator fills it. Removing the active layout hands the
+ * activity to the first remaining one; the last layout cannot be removed
+ * because the schema requires one.
  */
 
 /** One layout of the editable document, with the fields the panel changes. */
@@ -35,7 +36,9 @@ export function nextLayoutName(taken: readonly string[]): string {
 }
 
 /**
- * Append a copy of the active layout (pool and roles) and make it active.
+ * Append a layout and make it active. In a configured file it is a copy of the
+ * active layout (pool and roles); an empty not-configured draft has no active
+ * layout, so its first layout is empty and the operator fills it.
  * @param document - the drafted document, mutated in place.
  * @returns the new layout's name.
  */

@@ -1,0 +1,32 @@
+version: 1
+peak_windows: []
+routes:
+  - name: main
+    provider: deepseek-official
+    model: deepseek-flash
+    effort: high
+    family: deepseek
+    peak: normal
+  - name: backup
+    provider: deepseek-official
+    model: deepseek-flash
+    effort: high
+    family: deepseek-alt
+    peak: normal
+layouts:
+  - name: probe
+    active: true
+    pool:
+      - main
+      - backup
+    roles:
+      chairman: main
+      critic: main
+      curator: main
+      mechanic: main
+      reviewer-code: main
+      reviewer-kb: main
+      reviewer-spec: main
+      reviewer-tests: main
+      scout: main
+      worker: main

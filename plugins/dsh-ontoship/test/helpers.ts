@@ -1,5 +1,5 @@
 /** Shared fixtures for the plugin tests: one valid document and temp trees. */
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,7 +8,7 @@ import { validateLayouts } from '../src/schema.ts'
 import type { LayoutsFile, LayoutsState } from '../src/types.ts'
 
 export const PLUGIN_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-export const EXAMPLE = join(PLUGIN_ROOT, 'layouts.example.yaml')
+export const FIXTURE = join(PLUGIN_ROOT, 'test', 'fixtures', 'layouts.yaml')
 
 /** A fresh, valid document; every test mutates its own copy. */
 export function validLayouts(): Record<string, unknown> {
@@ -98,6 +98,13 @@ export function tempDir(t: { after(callback: () => void): void }): string {
 export function writeLayouts(dir: string, document: Record<string, unknown>): string {
   const path = join(dir, 'layouts.yaml')
   writeFileSync(path, stringify(document), 'utf8')
+  return path
+}
+
+/** Put the test document at the live layouts path of a temp data directory. */
+export function seedFixture(dir: string): string {
+  const path = join(dir, 'layouts.yaml')
+  copyFileSync(FIXTURE, path)
   return path
 }
 

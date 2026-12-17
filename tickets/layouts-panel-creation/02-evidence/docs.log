@@ -1,0 +1,52 @@
+### К2.6: README плагина, KB-ссылки, зелёный контур; ветка 50c592b
+### README плагина: отсутствие засева, состояние «не настроено», отказ до отчёта, создание раскладки панелью
+16:Живого файла нет — состояние «не настроено»: плагин не создаёт файл и не
+18:оператор в панели; первое сохранение проверяет документ схемой и атомарно
+26:  причиной «раскладка не настроена» (`LAYOUTS_NOT_CONFIGURED`) и указанием
+36:  (`LAYOUTS_NOT_CONFIGURED`, создать её в панели) — отказы.
+42:  (`LAYOUTS_NOT_CONFIGURED`, создать её в панели), роль не описана, маршрут
+60:становится активной. В состоянии «не настроено» первая раскладка
+74:В состоянии «не настроено» панель показывает пустой черновик без баннера
+78:Состояние «не настроено» приходит снимком `layouts/read` с профилем и
+81:Правки копятся в черновике и уходят на хост одной кнопкой «Сохранить» в
+86:«Сохранить» есть «Отменить правки»: она отбрасывает черновик и берёт
+98:  при отсутствии файла — снимок «не настроено» с профилем, путём и пустым
+101:  сохранение в состоянии «не настроено» идёт без `expectedHash`.
+### имя шаблона в README плагина не встречается
+exit=1 (1 = нет)
+### KB-ссылки на шаблон исправлены, даты обновлены
+$ grep -n "layouts.example.yaml" docs/plans/standards-autoship.md
+exit=1 (1 = нет)
+$ sed -n "1,30p" docs/ops/registry-migration.md | grep -n "layouts.example.yaml"
+exit=1 (1 = во frontmatter нет)
+docs/plans/chairman-role.md:7:updated: 2026-12-17
+docs/plans/core-roles-count.md:7:updated: 2026-12-17
+docs/plans/delegation-roles.md:7:updated: 2026-12-17
+docs/plans/worker-route-high.md:7:updated: 2026-12-17
+docs/plans/standards-autoship.md:7:updated: 2026-12-17
+docs/ops/registry-migration.md:6:updated: 2026-12-17
+docs/ops/upgrade.md:6:updated: 2026-12-17
+### проверки
+$ go run ./tools/planformat check .
+проверено 40, исключено 5
+exit=0
+$ python3 skills/kb-search/gitmark.py index
+✓ index: 90 файлов · 758 чанков · 226 ссылок · trigram=on → .gitmark/index.db
+$ python3 skills/kb-search/gitmark.py lint --strict
+scope: 734 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (90 файлов · —)
+exit=0
+$ python3 -m pytest -q
+...........................                                              [100%]
+1179 passed in 21.72s
+exit=0
+$ npm --prefix plugins/dsh-ontoship test
+ℹ tests 135
+ℹ suites 0
+ℹ pass 135
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1071.284677
+exit=0

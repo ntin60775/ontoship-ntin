@@ -1,0 +1,15 @@
+### Проба существующего живого файла (изолированный DSH_HOME=/home/prog7/.dsh-probe-t02-existing, порт 3081, плагин из чекаута)
+### 1. sha256 до открытия панели
+ba47deaf20041ef9913d450d37a255221bf688ca0f1364ae73fee608eac02a80  /home/prog7/.dsh-probe-t02-existing/ontoship/layouts.yaml
+### 2. панель открыта в браузере (снимок existing-file.png), файл не изменился
+ba47deaf20041ef9913d450d37a255221bf688ca0f1364ae73fee608eac02a80  /home/prog7/.dsh-probe-t02-existing/ontoship/layouts.yaml
+### 3. прогон пакета roles-layout: check, copy, drop
+check exit=0
+copy exit=0
+drop exit=0
+### 4. sha256 после открытия панели и прогона пакета
+ba47deaf20041ef9913d450d37a255221bf688ca0f1364ae73fee608eac02a80  /home/prog7/.dsh-probe-t02-existing/ontoship/layouts.yaml
+$ test -f consumer/.agents/config.toml
+exit=1 (1 = реестр ролей снят)
+$ test -e routes.log
+exit=1 (1 = routes.log нет, засева не было)

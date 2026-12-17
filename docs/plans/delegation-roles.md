@@ -4,7 +4,7 @@ title: delegation-roles — рабочие роли делегирования
 service: _platform
 status: active
 unit: done
-updated: 2026-12-16
+updated: 2026-12-17
 tags: [plan, roles, delegation, layout, plugin, worker, scout]
 links:
   part_of: [README.md]
@@ -17,6 +17,11 @@ links:
 ---
 
 # delegation-roles — рабочие роли делегирования
+
+> **Заменено.** Шаблон `layouts.example.yaml` из Г4 снят: раскладка
+> живёт только в живом файле `$DSH_HOME/ontoship/layouts.yaml` и
+> создаётся в панели; матрица продюсера больше не носитель. Действующий
+> контракт — [layouts-panel-creation.md](layouts-panel-creation.md).
 
 ## Цель
 

@@ -1,4 +1,5 @@
 /**
+ * spec: docs/plans/delegation-presets.md#Г5 — a spawn batch pins the active layout and file hash
  * К2.6 (Г5): a batch is an explicit run — `spawn_batch_begin` pins the active
  * layout and the file hash, `spawn_batch_end` closes it. An edit between them
  * changes neither a role route nor a pool slot; the next batch applies it.
@@ -14,12 +15,13 @@ import { OntoshipError } from '../src/errors.ts'
 import { LayoutsLoader } from '../src/loader.ts'
 import { resolveRole } from '../src/resolve.ts'
 import type { LayoutsState } from '../src/types.ts'
-import { EXAMPLE, tempDir, validLayouts, writeLayouts } from './helpers.ts'
+import { seedFixture, tempDir, validLayouts, writeLayouts } from './helpers.ts'
 
 const ALIVE = (): boolean => true
 
 function loader(dir: string): LayoutsLoader {
-  return new LayoutsLoader({ dataDir: dir, examplePath: EXAMPLE })
+  seedFixture(dir)
+  return new LayoutsLoader({ dataDir: dir })
 }
 
 function refusal(action: () => unknown): OntoshipError {
@@ -120,7 +122,7 @@ test('the next batch restarts the pool counter', (t) => {
 test('a broken file cannot open a batch', () => {
   assert.throws(
     () => openBatch(
-      { ok: false, path: 'memory://broken', error: new OntoshipError('LAYOUTS_INVALID', 'broken') },
+      { ok: false, configured: true, path: 'memory://broken', error: new OntoshipError('LAYOUTS_INVALID', 'broken') },
       1,
       new Date(),
     ),

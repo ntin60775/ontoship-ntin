@@ -30,8 +30,29 @@ import pytest
 REPO = Path(__file__).resolve().parent.parent
 SKILL = REPO / "skills" / "critic" / "SKILL.md"
 # The active layout is the pool source now: routes carry the declared
-# `family` field, and the pool lists route names.
-LAYOUTS = REPO / "plugins" / "dsh-ontoship" / "layouts.example.yaml"
+# `family` field, and the pool lists route names. The critic contract is
+# checked against this test-owned document, not against a shipped template.
+LAYOUTS_DOCUMENT = """\
+version: 1
+peak_windows: []
+routes:
+  - name: q38
+    family: qwen3.8-flash
+  - name: glm-high
+    family: glm-5.4
+  - name: qmax
+    family: qwen4-max
+  - name: cash
+    family: deepseek-flash
+  - name: cash-plan
+    family: deepseek-flash
+layouts:
+  - name: critic-probe
+    active: true
+    pool: [q38, glm-high, qmax]
+    roles:
+      chairman: q38
+"""
 ONTOLOGY = REPO / "docs" / "ontology.md"
 NAME_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 DESCRIPTION_MAX = 500
@@ -359,8 +380,8 @@ OLD_LENS_NAMES = ("порядок", "власть", "время", "риск")
 
 
 def _active_pool() -> tuple[str, ...]:
-    """The pool route names of the active example layout."""
-    text = LAYOUTS.read_text("utf-8")
+    """The pool route names of the active test layout."""
+    text = LAYOUTS_DOCUMENT
     block = "\n" + text.split("\nlayouts:\n", 1)[1]
     for chunk in re.split(r"\n  - name: ", block)[1:]:
         if "active: true" not in chunk:
@@ -369,12 +390,12 @@ def _active_pool() -> tuple[str, ...]:
         assert match, "the active layout carries no pool"
         return tuple(part.strip() for part in match.group(1).split(",")
                      if part.strip())
-    raise AssertionError("the example layout has no active layout")
+    raise AssertionError("the test layout has no active layout")
 
 
 def _route_families() -> dict[str, str]:
-    """route name -> declared `family` of the example layout."""
-    text = LAYOUTS.read_text("utf-8")
+    """route name -> declared `family` of the test layout."""
+    text = LAYOUTS_DOCUMENT
     block = text.split("\nroutes:\n", 1)[1].split("\nlayouts:\n", 1)[0]
     families: dict[str, str] = {}
     current: str | None = None
@@ -386,7 +407,7 @@ def _route_families() -> dict[str, str]:
         family = re.match(r"\s+family:\s*(\S+)", line)
         if family and current:
             families[current] = family.group(1)
-    assert families, "the example layout carries no route families"
+    assert families, "the test layout carries no route families"
     return families
 
 

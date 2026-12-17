@@ -71,6 +71,6 @@ test('a clean report succeeds and a report with gaps fails while printing it', (
 })
 
 test('a broken layouts state refuses instead of printing a partial report', () => {
-  const state = { ok: false as const, path: 'memory://broken', error: new OntoshipError('LAYOUTS_YAML', 'not valid YAML') }
+  const state = { ok: false as const, configured: true as const, path: 'memory://broken', error: new OntoshipError('LAYOUTS_YAML', 'not valid YAML') }
   assert.throws(() => checkRoles(state, 'web'), /not valid YAML/)
 })

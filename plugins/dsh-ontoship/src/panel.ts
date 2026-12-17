@@ -20,6 +20,8 @@ export interface PanelPeak {
 export interface PanelSnapshot {
   readonly profile: string
   readonly path: string
+  /** False while the live file is absent; the draft starts from an empty document. */
+  readonly configured: boolean
   readonly hash: string
   readonly now: string
   readonly layout: string
@@ -115,9 +117,34 @@ export function displayTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 }
 
-/** Build the panel read model from a loaded document, or throw its refusal. */
+/** The panel's empty draft while the live file does not exist yet. */
+function emptyDocument(): WireDocument {
+  return { version: 1, peak_windows: [], routes: [], layouts: [] }
+}
+
+/**
+ * Build the panel read model from a loaded document, or throw its refusal.
+ * A missing file is the calm “not configured” snapshot: the profile and the
+ * path are shown, the document is empty and the operator creates a layout.
+ */
 export function panelSnapshot(state: LayoutsState, profile: string, now: Date = new Date()): PanelSnapshot {
-  if (!state.ok) throw state.error
+  if (!state.ok) {
+    if (state.configured) throw state.error
+    const zone = displayTimeZone()
+    return {
+      profile,
+      path: state.path,
+      configured: false,
+      hash: '',
+      now: now.toISOString(),
+      layout: '',
+      document: emptyDocument(),
+      peakText: peakWindowsText([], now, zone),
+      displayZone: zone,
+      activePeak: null,
+      nextPeak: null,
+    }
+  }
   const active = state.layouts.layouts.find(layout => layout.active)
   if (active === undefined) throw new OntoshipError('NO_ACTIVE_LAYOUT', `no active layout in ${state.path}`)
   const zone = displayTimeZone()
@@ -126,6 +153,7 @@ export function panelSnapshot(state: LayoutsState, profile: string, now: Date = 
   return {
     profile,
     path: state.path,
+    configured: true,
     hash: state.hash,
     now: now.toISOString(),
     layout: active.name,

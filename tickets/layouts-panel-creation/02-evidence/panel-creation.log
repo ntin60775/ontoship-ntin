@@ -1,0 +1,98 @@
+### К2.3: раскладка создаётся в панели с нуля, первая запись атомарна; ветка 9ec843d
+### тесты записи
+✔ an invalid first document is refused with named problems and leaves no file (0.659826ms)
+✔ an invalid first document without the chairman role is refused and writes no file (0.648117ms)
+✔ a file that appeared before the first write is a conflict and is not overwritten (4.299066ms)
+✔ a first save refuses when the file already exists and no hash was supplied (2.456095ms)
+✔ the host channel creates the first layouts file and then writes with the hash (22.098122ms)
+✔ the observation picks up a layouts file created outside the panel (66.782307ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 705.796887
+exit=0
+### атомарная запись под замком: временный файл, fsync, rename
+6: * fsynced and renamed over the target under a sibling lock file. A validation
+15:  fsyncSync,
+19:  renameSync,
+47:  /** Runs instead of `fsyncSync` on the staged file, so a test can observe the sync. */
+48:  fsync?(fd: number): void
+142:        'LAYOUTS_LOCKED',
+150:    'LAYOUTS_LOCKED',
+490:        throw new OntoshipError('LAYOUTS_RENDER', 'overlapping comment-preserving edits; nothing was written')
+503:      'LAYOUTS_RENDER',
+511: * Stage one complete temporary file next to the target, fsync it, run the
+529:      const sync = hooks.fsync ?? fsyncSync
+536:    renameSync(temporary, target)
+553: * @param expectedHash - sha256 the caller read; a mismatch refuses the write.
+563:  expectedHash?: string,
+572:  if (expectedHash === undefined) {
+580:    if (expectedHash === undefined) {
+583:          'LAYOUTS_CONFLICT',
+592:          'LAYOUTS_RENDER',
+599:            'LAYOUTS_CONFLICT',
+609:            'LAYOUTS_CONFLICT',
+622:          'LAYOUTS_CONFLICT',
+624:          { expected: expectedHash },
+629:    if (expectedHash !== current.hash) {
+631:        'LAYOUTS_CONFLICT',
+633:        { expected: expectedHash, actual: current.hash },
+640:        'LAYOUTS_CONFLICT',
+660:          'LAYOUTS_CONFLICT',
+671:          'LAYOUTS_CONFLICT',
+### имена тестов на замок, устаревание, конфликт, атомарное создание
+plugins/dsh-ontoship/test/panel-write.test.ts:620:test('the write holds the sibling lock from the hash check to the rename', (t) => {
+plugins/dsh-ontoship/test/panel-write.test.ts:678:test('a stale lock is removed by age and the write proceeds', (t) => {
+plugins/dsh-ontoship/test/panel-write.test.ts:976:test('the first valid document creates layouts.yaml atomically under the lock', (t) => {
+plugins/dsh-ontoship/test/panel-write.test.ts:1053:test('a file that appeared before the first write is a conflict and is not overwritten', (t) => {
+plugins/dsh-ontoship/test/layout-edit.test.ts:101:test('the first layout of an empty not-configured document is empty, not a copy', () => {
+### наблюдение fsync и замка в тесте первого создания
+test('the first valid document creates layouts.yaml atomically under the lock', (t) => {
+  const root = tempDir(t)
+  const dir = join(root, 'data', 'ontoship')
+  const loader = new LayoutsLoader({ dataDir: dir })
+  assert.equal(loader.load().ok, false)
+  const target = join(dir, 'layouts.yaml')
+  const document = validLayouts()
+  let hooked = false
+  let synced = 0
+  const outcome = writeLayouts(loader, document, undefined, {
+    fsync(fd) {
+      synced += 1
+      assert.ok(fd > 0, 'fsync receives the staged file descriptor')
+      assert.equal(existsSync(target), false, 'the sync runs before the rename')
+      assert.equal(stagingFiles(dir).length, 1, 'the sync runs on the complete temporary file')
+      fsyncSync(fd)
+    },
+    beforeRename() {
+      hooked = true
+      assert.equal(existsSync(target), false, 'the target must not exist before the rename')
+      assert.equal(existsSync(layoutsLockPath(target)), true, 'the write holds the lock before the rename')
+      assert.equal(stagingFiles(dir).length, 1, 'one complete temporary file is staged')
+    },
+  })
+  assert.equal(hooked, true)
+  assert.equal(synced, 1, 'the staged file is fsynced once')
+  assert.equal(outcome.state.ok, true)
+  assert.equal(existsSync(target), true)
+  assert.deepEqual(stagingFiles(dir), [])
+  assert.equal(existsSync(layoutsLockPath(target)), false)
+### сборка клиента
+$ npm --prefix plugins/dsh-ontoship run build
+
+> dsh-ontoship@0.1.0 build
+> node scripts/build-client.mjs
+
+built /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/layouts-panel-creation-02/plugins/dsh-ontoship/dist/client.js (102300 bytes, esbuild 0.28.2)
+externals: react, react/jsx-runtime
+exit=0
+### панель в черновике без файла: первая раскладка не копия активной; chairman обязателен
+plugins/dsh-ontoship/test/layout-edit.test.ts:101:test('the first layout of an empty not-configured document is empty, not a copy', () => {
+plugins/dsh-ontoship/test/panel-write.test.ts:1032:test('an invalid first document without the chairman role is refused and writes no file', (t) => {
+### живая проба: маршруты, пул, роли и chairman заведены в панели, сохранение создало файл (live-probe.log, live-layout-created.yaml)
+### Цена и бюджет пробы
+Живая проба — два изолированных каталога: чистый (веб-профиль на :3081 и профиль без панели на одном $DSH_HOME) и с существующим файлом; один платный spawn_role (worker, маршрут main — deepseek-official/deepseek-flash, high) плюс вызовы roles_check и init на том же маршруте; один проход на пробу чистого каталога и один — на существующий файл, повторов не было. Токен-счётчик агенту недоступен — названный пробел; денежный порог не задан. Рабочий GUI на :3080 и его $DSH_HOME не перезапускались и не менялись.

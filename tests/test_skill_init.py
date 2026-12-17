@@ -24,6 +24,8 @@ spec: docs/plans/deliver.md#Г2 — строка «Команды» блока �
       поставки/обновления со ссылкой на скилл deliver
 spec: docs/plans/delegation-roles.md#Г5 — «Готово» Г5: блок «Вход в работу»
       несёт правило делегирования, мутация «маршрут выбираешь сам» краснит
+spec: docs/plans/layouts-panel-creation.md#Г4 — отказ «раскладка не настроена»
+      останавливает init на шаге покрытия и не создаёт индекс ишью
 invariant: docs/plans/workflow-skills.md#ограничения — no registry, provenance,
       Reel or acceptance chord
 invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness root named
@@ -108,6 +110,10 @@ COVERAGE_NEEDLES = (
     "Непокрытая роль пака —",
     "остановка шага и вопрос оператору",
     "роль, активный профиль и раскладку",
+    "`LAYOUTS_NOT_CONFIGURED`",
+    "раскладка не настроена",
+    "панель «Раскладки Онтошип»",
+    "`issues/README.md` не создавай",
 )
 
 # Г8: the shipped table is the delivery table, not a layout; routes come from
@@ -1120,3 +1126,22 @@ def test_operator_text_rule_in_init_template():
             OPERATOR_TEXT_HEADING + f"\n\n{name}\n", 1)
         assert mutated != text
         assert _operator_rule_errors(mutated), name
+
+def test_init_stops_on_not_configured_layout_before_issue_index():
+    """spec: docs/plans/layouts-panel-creation.md#Г4 — при отсутствии живого
+    файла init останавливается на шаге покрытия, называет причину и панель;
+    AGENTS.md и .gitignore могли обновиться, индекс ишью не создаётся."""
+    text = SKILL.read_text("utf-8")
+    assert _contract_errors(text) == []
+    layout = _branch(text, "## 4. Проверь покрытие ролей",
+                     "## 5. Заведи индекс трекера ишью")
+    assert layout, "the coverage section is missing"
+    flat = re.sub(r"\s+", " ", layout)
+    for needle in ("`LAYOUTS_NOT_CONFIGURED`", "раскладка не настроена",
+                   "панель «Раскладки Онтошип»",
+                   "`issues/README.md` не создавай"):
+        assert needle in flat, f"not-configured refusal lost {needle!r}"
+        mutated = _drop(text, needle)
+        assert mutated != text, f"the mutation must remove {needle!r}"
+        assert any("coverage: missing" in error
+                   for error in _contract_errors(mutated)), needle

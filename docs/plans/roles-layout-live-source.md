@@ -22,6 +22,12 @@ upgrade: record
 
 # roles-layout-live-source — живой файл раскладок — единственный источник
 
+> **Заменено.** Шаблон `layouts.example.yaml` из «Цели» и решения 1
+> снят: раскладка живёт только в живом файле
+> `$DSH_HOME/ontoship/layouts.yaml` и создаётся в панели; матрица
+> продюсера больше не носитель. Действующий контракт —
+> [layouts-panel-creation.md](layouts-panel-creation.md).
+
 ## Цель
 
 Пакет обновления `roles-layout` перестаёт сверять живой файл хоста с

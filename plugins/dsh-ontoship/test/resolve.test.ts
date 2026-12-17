@@ -232,6 +232,7 @@ test('a document without an active layout is refused', async () => {
 test('a broken file refuses with its loader error', async () => {
   const error = await rejection(resolve('curator', at('2026-12-10T08:00:00+08:00'), {
     ok: false,
+    configured: true,
     path: 'memory://broken',
     error: new OntoshipError('LAYOUTS_YAML', 'layouts.yaml is not valid YAML'),
   }))
