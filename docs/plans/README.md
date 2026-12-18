@@ -3,7 +3,7 @@ node_type: index
 title: Планы
 service: _platform
 status: active
-updated: 2026-12-16
+updated: 2026-12-18
 links:
   part_of: [../README.md]
 ---
@@ -37,6 +37,7 @@ links:
 - [onto-doc.md](onto-doc.md)
 - [operator-text.md](operator-text.md)
 - [orchestrator-role.md](orchestrator-role.md)
+- [orchestrator-supervision.md](orchestrator-supervision.md)
 - [plan-format.md](plan-format.md)
 - [plan-gate-ask.md](plan-gate-ask.md)
 - [pytest-corpus.md](pytest-corpus.md)
