@@ -267,6 +267,29 @@ LOOP_PHRASES = (
     "счётчик токенов агенту недоступен",
     "Красный прогон, красный гейт и P1/P2 панели",
 )
+SUPERVISION_PHRASES = (
+    "не ждёт молча его завершения",
+    "`wait_agent`",
+    "`timeout_ms: 300000`",
+    "пять минут",
+    "новый коммит в ветке worktree",
+    "изменённый файл",
+    "Два осмотра подряд без движения",
+    "сообщение воркера о затыке",
+    "Здоровый воркер поправок не получает",
+    "`send_message` в ту же сессию воркера",
+    "`interrupt_agent` воркера",
+    "сброс ветки worktree",
+    "последнему чистому коммиту",
+    "новая сессия воркера через `spawn_role`",
+    "Второго воркера рядом с живым не запускать",
+    "не больше одного на тикет",
+    "второй — стоп и вопрос оператору",
+    "не заменяет повторную попытку после падения",
+    "не снимает предел доработок",
+    "Отчёт воркера не доказательство",
+    "Поправки и перезапуски называются в отчёте",
+)
 
 
 def _diagram_labels(diagram: str) -> dict[str, str]:
@@ -357,3 +380,24 @@ def test_two_diagrams_and_no_acceptance_edge() -> None:
     for node in ("enter_worktree", "merge commit", "exit_worktree"):
         assert node in spec_isolation, node
     assert not _acceptance_edge_to_worker(spec_isolation)
+
+
+def test_worker_supervision_contract() -> None:
+    """spec: docs/plans/orchestrator-role.md#Г8 — наблюдение за воркером:
+    пятиминутный wait_agent, осмотр worktree, поправка и перезапуск с
+    пределом один на тикет, стопы без инструментов."""
+    text = SKILL.read_text("utf-8")
+    section = _section(text, "Наблюдение за воркером")
+    assert section, "the supervision section is missing"
+    assert _missing(section, SUPERVISION_PHRASES) == []
+    stops = re.sub(r"\s+", " ", _section(text, "Стопы"))
+    for phrase in ("Нет `wait_agent`", "`interrupt_agent` нет",
+                   "названный пробел и стоп", "без имитации"):
+        assert phrase in stops, phrase
+    dropped = text.replace("`timeout_ms: 300000`", "", 1)
+    assert _missing(_section(dropped, "Наблюдение за воркером"),
+                    SUPERVISION_PHRASES) != []
+    spec = (REPO / "docs/plans/orchestrator-role.md").read_text("utf-8")
+    for carrier in (text, spec):
+        diagram = MERMAID_RE.search(carrier).group(1)
+        assert "Я: наблюдаю за воркером" in diagram
