@@ -52,3 +52,4 @@
 - [32 — cross-project: kb-plan-format останавливает обновление — планы МОПЭД не на формате](32-cross-project-kb-plan-format.md) — closed; метки: bug, documentation, migration
 - [33 — layouts.example.yaml: снять шаблон раскладки, создание раскладки — панелью](33-layout-template-removal.md) — closed; метки: enhancement, roles
 - [34 — Evals гейтов: находки, стоимость, что поймали бы без них](34-gate-evals.md) — open; метки: enhancement, evals
+- [35 — ask-вопрос: механический гейт формата в плагине OntoShip](35-ask-format-gate.md) — closed; метки: enhancement, ask-tool
