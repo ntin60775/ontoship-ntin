@@ -5,6 +5,7 @@
  * tested lives in the pure modules; this file only wires them to the host.
  */
 import { join } from 'node:path'
+import { askFormatViolations, isOntoshipProject } from './ask-format.ts'
 import { BatchStore } from './batch.ts'
 import { OntoshipError } from './errors.ts'
 import { LayoutsLoader, refuseNotConfigured } from './loader.ts'
@@ -88,6 +89,26 @@ interface HostAgent {
   readonly session: HostSession
 }
 
+/** A `tools/pre-execute` call before dispatch and approval. */
+interface HostPreToolExecution {
+  readonly name: string
+  readonly arguments: unknown
+  readonly agent?: HostAgent
+  readonly signal: AbortSignal
+}
+
+/** The pre-execute decision subset this plugin returns. */
+type HostPreToolDecision =
+  | { readonly kind: 'allow' }
+  | { readonly kind: 'deny'; readonly reason: string }
+  | { readonly kind: 'cancel' }
+  | { readonly kind: 'ask'; readonly reason?: string }
+
+/** The session working directory the host exposes for project detection. */
+interface HostWorkingDirectory {
+  get(session: HostSession): string
+}
+
 interface ToolExec {
   readonly agent?: HostAgent
   readonly signal: AbortSignal
@@ -137,6 +158,10 @@ interface HostContext {
     }): Promise<{ readonly childId: unknown; readonly name: string }>
   }
   get(service: string): unknown
+  on(
+    event: 'tools/pre-execute',
+    listener: (exec: HostPreToolExecution, next: () => Promise<HostPreToolDecision>) => Promise<HostPreToolDecision>,
+  ): () => void
   inject(services: readonly string[], callback: (scope: HostContext) => void): void
   effect(callback: () => (() => void) | void): () => void
   readonly logger: {
@@ -216,6 +241,15 @@ export function apply(ctx: HostContext, config: Config = {}): void {
   }
 
   install(loader.load())
+  ctx.on('tools/pre-execute', async (exec, next) => {
+    if (exec.name !== 'ask_user_question' || exec.agent === undefined) return next()
+    const workingDirectory = ctx.get('workingDirectory') as HostWorkingDirectory | undefined
+    if (workingDirectory === undefined) return next()
+    if (!isOntoshipProject(workingDirectory.get(exec.agent.session))) return next()
+    const violations = askFormatViolations(exec.arguments)
+    if (violations.length === 0) return next()
+    return { kind: 'deny', reason: violations.join(' ') }
+  })
   ctx.effect(() => loader.watch(
     (state) => {
       install(state)

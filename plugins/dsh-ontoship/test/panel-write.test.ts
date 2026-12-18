@@ -265,6 +265,9 @@ function fakeHost(dir: string): FakeHost {
     inject(_services: readonly string[], callback: (scope: unknown) => void) {
       callback(ctx)
     },
+    on(_event: string, _listener: unknown) {
+      return () => undefined
+    },
     effect(callback: () => (() => void) | void) {
       const dispose = callback()
       if (typeof dispose === 'function') disposers.push(dispose)
