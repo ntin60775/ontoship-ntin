@@ -23,10 +23,10 @@ links:
   исходников.
 - [dsh-session-probe.md](dsh-session-probe.md) — ведение сессий DSH через
   API без GUI: изолированный хост (копия DSH_HOME), авторизация
-  launch-токен/cookie, unary-методы, ответ на ask (legacy — WS-мост
-  `$events/result`, timed — unary answer), чтение хода, дизайн пробы
-  (distribution-only чекаут, поколения, уборка); код драйвера — evidence
-  deliver/03.
+  launch-токен/cookie, unary-методы и ответ на ask. Legacy-режим ask идёт
+  через WS-мост `$events/result`, timed — через unary answer. Документ
+  описывает чтение хода и дизайн пробы (distribution-only чекаут, поколения,
+  уборка). Код драйвера — evidence deliver/03.
 - [review-roles.md](review-roles.md) — контракты ревью-ролей базового набора,
   вход и выход роли, регламент паков контуров.
 - [pack-contract.md](pack-contract.md) — контракт паков стандартов API v1:

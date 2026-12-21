@@ -12,14 +12,14 @@ links:
 # Скиллы
 
 Состав скиллов ведёт один машинный носитель — массив `SKILLS`
-установщика `scripts/install.sh`; канал один —
-`<project>/.agents/skills`. Ядро KB — `kb-search`, `kb-curate`, `init`;
-фазы метода — `grilling`, `to-tickets`, `ship`; ведение юнита —
-`orchestrator`; правило качества — `testing`; проекционная валидация
-спеки — `critic`; док-часть — `onto-doc`; контракт паков стандартов —
-`pack`; поставка и обновление ядра в проекте — `deliver`; переходы
-потребителя (файл состояния, реестр ролей, жанр dry-contract) исполняет
-движок `upgrade` пакетами, не бандл: бандл `migrate` выведен.
+установщика `scripts/install.sh`. Канал один — `<project>/.agents/skills`.
+Ядро KB — `kb-search`, `kb-curate`, `init`. Фазы метода — `grilling`,
+`to-tickets`, `ship`. Ведение юнита — `orchestrator`. Правило качества —
+`testing`. Проекционная валидация спеки — `critic`. Док-часть —
+`onto-doc`. Контракт паков стандартов — `pack`. Поставка и обновление
+ядра в проекте — `deliver`. Переходы потребителя (файл состояния, реестр
+ролей, жанр dry-contract) исполняет движок `upgrade` пакетами, не бандл.
+Бандл `migrate` выведен.
 
 - [kb-search/](kb-search/SKILL.md) — движок GitMark и поиск по KB.
 - [kb-curate/](kb-curate/SKILL.md) — CREATE, UPDATE, DEPRECATE, LINK,
@@ -50,10 +50,10 @@ links:
   [описание](simplified-technical-russian/README.md),
   [источник](simplified-technical-russian/VENDOR.md).
 
-Новый скилл появляется бандлом в `scripts/install.sh`, строкой здесь,
-кортежем в `tests/test_install.py` и пином состава в
-`tests/test_pack_channel.py` — одним коммитом; паритет держит тот же
-тест. Вывод бандла — имя в `RETIRED_SKILLS` установщика, снятые строка
-здесь и кортеж в `tests/test_install.py`, пин состава — тем же
-изменением; вывод сторожит `tests/test_retired_skills.py`.
+Новый скилл добавляют одним коммитом. Он получает бандл в
+`scripts/install.sh`, строку здесь, кортеж в `tests/test_install.py` и пин
+состава в `tests/test_pack_channel.py`. Паритет держит тот же тест. Вывод
+бандла делают тем же изменением. Имя уходит в `RETIRED_SKILLS`
+установщика, строка здесь и кортеж в `tests/test_install.py` снимаются,
+пин состава меняется. Вывод сторожит `tests/test_retired_skills.py`.
 Строка «Раскладки» в `AGENTS.md` ведёт сюда.

@@ -29,22 +29,22 @@ deliver/03 (`tickets/deliver/03-evidence/README.md`). Знание durable: пр
 Живой GUI оператора не перезапускается без решения оператора; проба
 идёт на своем хосте с копией профиля.
 
-1. Скопируй `DSH_HOME` выборочно: `profiles/`, `.credentials.yaml`,
-   корневой `cordis.patch.yml`, `.anonymous-user-id`. Не копируй
+1. Скопируйте `DSH_HOME` выборочно: `profiles/`, `.credentials.yaml`,
+   корневой `cordis.patch.yml`, `.anonymous-user-id`. Не копируйте
    `sessions/`, `attachments/`, `storages/`, `state/` — хост одноразовый,
    чужие сессии и планировщик не нужны.
-2. В копии `profiles/<профиль>/package.json` сними строки контуров,
-   которых проба не должна нести: deps и `dsh.profile.bundles`;
-   удали их симлинки из `node_modules` и каталоги профиля контуров.
-   `pnpm-lock.yaml` копии не правь (при переустановке снятые пакеты
-   вернулись бы — хост одноразовый, назови факт).
+2. В копии `profiles/<профиль>/package.json` снимите строки контуров,
+   которых проба не должна нести: deps и `dsh.profile.bundles`. Удалите
+   их симлинки из `node_modules` и каталоги профиля контуров.
+   `pnpm-lock.yaml` копии не правьте: при переустановке снятые пакеты
+   вернулись бы. Хост одноразовый, назовите факт.
 3. Относительные симлинки `node_modules`, указывающие вне профиля,
-   при переносе копии ломаются: перевяжи на абсолюты, вычисленные от
-  оригинального расположения. Dangling-симлинки живого профиля сохрани как
-   есть (паритет).
+   при переносе копии ломаются: перевяжите их на абсолюты, вычисленные
+   от оригинального расположения. Dangling-симлинки живого профиля
+   сохраните как есть (паритет).
 4. Старт из чекаута DSH:
    `node --import tsx/esm apps/cli/src/bin.ts web --no-open --port <порт>`
-   с `DSH_HOME=<копия>`; node вне PATH — добавь каталог бинарников
+   с `DSH_HOME=<копия>`; node вне PATH — добавьте каталог бинарников
    (факт окружения — [harnesses.md](harnesses.md), «Окружение этого
    репозитория»). Launch-токен
    печатается в stdout/лог строкой `dsh web: http://host:port/?token=…`.
@@ -58,9 +58,9 @@ deliver/03 (`tickets/deliver/03-evidence/README.md`). Знание durable: пр
   в `$DSH_HOME/.credentials.yaml`.
 - `interactions=answer` нужен для приёма forwarded events (WS-мост);
   unary-вызовы работают и с `none`.
-- Credential драйвера (лог хоста с токеном, cookie-файлы) держи вне
+- Credential драйвера (лог хоста с токеном, cookie-файлы) держите вне
   дерева, видимого сессиям пробы: сессии исследуют файловую систему и
-  читают найденное (инцидент deliver/03). Cookie-файл создавай сразу
+  читают найденное (инцидент deliver/03). Cookie-файл создавайте сразу
   с правами 600.
 
 ## Unary API сессий
@@ -83,7 +83,7 @@ deliver/03 (`tickets/deliver/03-evidence/README.md`). Знание durable: пр
 | `session/delete` | `{request:{sessionId, stopActivity?}}` | `{deleted:true}`; идущая работа блокирует без `stopActivity` |
 
 Без `selectModel` сессия берёт профильный `agent-default-model`. Модель
-сессии и preset называй в evidence пробы. `wait` не отменяет ход;
+сессии и preset называйте в evidence пробы. `wait` не отменяет ход;
 `records` — newest-first. Дети удаляются отдельно от родителя.
 
 ## Ask сессии: два режима и ответ драйвера
@@ -98,22 +98,22 @@ deliver/03 (`tickets/deliver/03-evidence/README.md`). Знание durable: пр
   `POST /api/userQuestions/answer`
   `{agentId:<sessionId>, callId, answer:{answers:[{id, selected:[label], custom?}]}}`.
 
-Для legacy-ask отвечай как GUI — через forwarded waterfall:
+Для legacy-ask отвечайте как GUI — через forwarded waterfall:
 
 1. WS `ws://host:port/api/remote.mux` с cookie `interactions=answer`.
-2. Открой поток: `{"type":"open","streamId":"ev1","endpoint":"$events","payload":{"args":{}}}`.
-3. Прими `{"type":"item","value":{"type":"ready","clientId":…}}`;
+2. Откройте поток: `{"type":"open","streamId":"ev1","endpoint":"$events","payload":{"args":{}}}`.
+3. Примите `{"type":"item","value":{"type":"ready","clientId":…}}`;
    pending-события доставляются новому клиенту при подключении.
 4. На `{"type":"waterfall","event":"user-questions/request","eventId":…,"agentId":<sessionId>,"request":{questions,…}}`
-   ответь `POST /api/$events/result` с
+   ответьте `POST /api/$events/result` с
    `payload.args = {clientId, eventId, outcome:{kind:'result', value:{answers:[{id, selected:[label]}]}}}`.
-   Label бери дословный из опций вопроса; `selected:[]` + `custom` —
-   свободный ответ. Не отвечай на ask, который нога оператора должна
-   оставить открытой (остановка протокола на ask — доказательство).
+   Label берите дословно из опций вопроса; `selected:[]` + `custom` —
+   свободный ответ. Не отвечайте на ask, который оператор должен
+   оставить открытым (остановка протокола на ask — доказательство).
 
-Мост — один на все сессии пробы; политики ответов — файл
-`{sessionId: {policy, name}}`, перечитывай на каждое событие; отсутствие
-политики логируй громко, не подставляй молчаливый дефолт.
+Мост — один на все сессии пробы. Политики ответов — файл
+`{sessionId: {policy, name}}`; перечитывайте его на каждое событие.
+Отсутствие политики логируйте громко. Не подставляйте молчаливый дефолт.
 
 ## Чтение хода и транскрипт
 
@@ -132,19 +132,20 @@ deliver/03 (`tickets/deliver/03-evidence/README.md`). Знание durable: пр
 - **Поколение фиксировано:** sha и путь link-дерева — в install-логе до
   сессий; правка дерева во время пробы делает пробу недействительной.
 - **Distribution-only чекаут:** link-источник пробы — sparse-чекаут
-  `skills/` + `scripts/` (+ корневые файлы репо), без `tickets/` и
-  `docs/`: иначе сессии находят и читают планировочный контекст (тикет с
-  матрицей ожиданий, спеку, драйвер-файлы) и свидетельства перестают быть
-  независимыми. Первый вызов skill до чтений — сверяй seq.
+  `skills/` + `scripts/` (+ корневые файлы репо), без `tickets/` и `docs/`.
+  Иначе сессии находят и читают планировочный контекст (тикет с матрицей
+  ожиданий, спеку, драйвер-файлы). Тогда свидетельства перестают быть
+  независимыми. Первый вызов skill до чтений — сверяйте seq.
 - **Свежая сессия на каждый парафраз:** после первого парафраза текст
   скилла в истории — второй маршрутизируется «по памяти», не описанием.
 - **Блок vs description:** если литерал команды есть и в блоке init, и в
-  description скилла, парафраз-литерал не дискриминирует канал;
-  блок-маршрут доказывается reasoning-трассой (cue AGENTS.md),
-  description — контуром без блока.
+  description скилла, парафраз-литерал не различает каналы. Блок-маршрут
+  доказывает reasoning-трасса (cue AGENTS.md). Description доказывает
+  контур без блока.
 - **Бюджет:** `tokenUsage` = uncachedInputTokens / outputTokens /
-  cacheReadTokens; cacheRead — перечитывание кэша контекста каждый шаг,
-  не новая работа; метрику стража называй явно.
-- **Уборка обязательна:** остановка хоста и моста, снос копии DSH_HOME
-  (включая копию credential), temp-проектов и чекаутов, cookie/токен-файлов;
-  скан остатков и запись в evidence; живой профиль/GUI не тронуты.
+  cacheReadTokens. cacheRead — перечитывание кэша контекста на каждом
+  шаге, не новая работа. Метрику стража называйте явно.
+- **Уборка обязательна:** остановите хост и мост. Снесите копию DSH_HOME
+  (включая копию credential), temp-проекты, чекауты и cookie/токен-файлы.
+  Просканируйте остатки. Запишите результат в evidence. Живой профиль и
+  GUI не трогайте.

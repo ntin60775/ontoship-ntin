@@ -14,7 +14,7 @@ links:
 и решения, которые из них следуют. История — в git; здесь — ядро и его
 текущие контракты.
 
-- [decisions/](decisions/README.md) — решения записи. Начни с
+- [decisions/](decisions/README.md) — решения записи. Начните с
   [ontoship-core.md](decisions/ontoship-core.md), канона.
 - [plans/](plans/README.md) — durable-контракты планов: строка на план, без
   статусов. Состояние юнита — поле `unit:` в самой спеке; где стоим,
@@ -22,15 +22,15 @@ links:
 - [ops/](ops/README.md) — операционные runbook'и: процедуры непрерывности,
   которые выполняет оператор. Состояния сессии среди них нет: где стоим,
   выводится из спек и тикетов.
-- [reference/](reference/README.md) — сквозные справочники.
-  [sources.md](reference/sources.md) — три источника и что из каждого взято;
-  [testing.md](reference/testing.md) — spec-, инвариантные и target-тесты;
-  [harnesses.md](reference/harnesses.md) — DSH, единственный харнесс:
-  project-local `.agents/skills`, хост-плагин, панель, онто-док, проекции;
-  [review-roles.md](reference/review-roles.md) — контракты ревью-ролей и регламент паков;
-  [pack-contract.md](reference/pack-contract.md) — контракт паков стандартов,
-  проектный носитель;
-  [text-style.md](reference/text-style.md) — канон текстов: скиллы, правила,
-  справочники, сообщения гейтов.
+- [reference/](reference/README.md) — сквозные справочники:
+  - [sources.md](reference/sources.md) — три источника и что из каждого взято.
+  - [testing.md](reference/testing.md) — spec-, инвариантные и target-тесты.
+  - [harnesses.md](reference/harnesses.md) — DSH, единственный харнесс:
+    project-local `.agents/skills`, хост-плагин, панель, онто-док, проекции.
+  - [review-roles.md](reference/review-roles.md) — контракты ревью-ролей и регламент паков.
+  - [pack-contract.md](reference/pack-contract.md) — контракт паков стандартов,
+    проектный носитель.
+  - [text-style.md](reference/text-style.md) — канон текстов: скиллы, правила,
+    справочники, сообщения гейтов.
 - [ontology.md](ontology.md) — словарь типов, frontmatter, типизированные ссылки и
   инварианты, которые проверяет lint; I2 читает его таблицу `node_type`.

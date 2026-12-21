@@ -34,4 +34,4 @@ $ python3 skills/simplified-technical-russian/scripts/utr_lint.py --fail-on erro
 Правила: python3 utr_lint.py --list-rules
 
 ## Остальные носители Г5
-Остальные 27 носителей проверены поиском и линтером: см. `carriers.log` и `lint.log`.
+Остальные 42 носителя проверены поиском и линтером: см. `carriers.log` и `lint.log`.

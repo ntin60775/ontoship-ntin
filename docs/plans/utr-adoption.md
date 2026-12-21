@@ -126,8 +126,18 @@ Ask-вопрос остаётся наглядным: рекомендованн
   `docs/reference/review-roles.md`,
   `skills/ship/references/review-panel.md`,
   `docs/reference/model-comparison.md`, корневой `AGENTS.md`,
-  `.agents/redpolitika.md`, `skills/init/SKILL.md` и скиллы `grilling`,
-  `to-tickets`, `critic`, `deliver`, `ship`, `pack`, `orchestrator`.
+  `.agents/redpolitika.md`, `skills/init/SKILL.md`, скиллы `grilling`,
+  `to-tickets`, `critic`, `deliver`, `ship`, `pack`, `orchestrator`,
+  `kb-search`, `kb-curate`; корневой `README.md`, `skills/README.md`,
+  `plugins/dsh-ontoship/README.md`; живые документы KB: `docs/README.md`,
+  `docs/decisions/README.md`, `docs/reference/README.md`,
+  `docs/reference/baseline-standards.md`, `docs/reference/dsh-session-probe.md`,
+  `docs/reference/sources.md`, `docs/reference/spec-kit-comparison.md`,
+  `docs/reference/versioning.md`, `docs/ops/README.md`,
+  `docs/ops/migration-dry-contract.md`, `docs/ops/registry-migration.md`,
+  `docs/ops/upgrade.md`. Закрытые спеки `docs/plans/` (кроме этой),
+  тикеты и ишью — история, не живые носители: массовой переписки
+  исторических записей нет.
   Якоря обновляются в `tests/test_canon_sync.py`,
   `tests/test_skill_init.py`, `tests/test_operator_text_rule.py`,
   `tests/test_skill_grilling.py`, `tests/test_skill_to_tickets.py`,
@@ -196,7 +206,10 @@ Ask-вопрос остаётся наглядным: рекомендованн
 `skills/ship/references/review-panel.md`, `docs/reference/model-comparison.md`,
 `docs/reference/review-roles.md`; корневой `AGENTS.md`;
 `.agents/redpolitika.md`; `skills/init/SKILL.md`; скиллы `grilling`,
-`to-tickets`, `critic`, `deliver`, `ship`, `pack`, `orchestrator`;
+`to-tickets`, `critic`, `deliver`, `ship`, `pack`, `orchestrator`,
+`kb-search`, `kb-curate`; корневой `README.md`, `skills/README.md`,
+`plugins/dsh-ontoship/README.md`; живые документы KB в `docs/` вне
+`docs/plans/`;
 `docs/plans/operator-text.md`, `docs/plans/ask-question-readability.md`,
 `docs/plans/orchestrator-role.md`, `docs/plans/deliver.md`,
 `docs/plans/plan-gate-ask.md`, `docs/plans/orchestrator-supervision.md`,
