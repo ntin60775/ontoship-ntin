@@ -3,7 +3,7 @@ node_type: plan
 title: utr-adoption — УТР в тексте оператору и наглядный ask-вопрос
 service: _platform
 status: active
-unit: open
+unit: done
 updated: 2026-12-21
 upgrade: record
 tags: [plan, utr, text, ask-tool, skills, unit]
