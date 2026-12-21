@@ -1,0 +1,86 @@
+# Проба с чистого клона тега v3.3.0 (git-метаданные нужны тестам)
+$ git clone --branch v3.3.0 --single-branch <repo> <tmp>/clone
+Примечание: переключение на «d87357f452a2e50d4ced1943b82e77f10cab9305».
+
+Вы сейчас в состоянии «отсоединённого указателя HEAD». Можете осмотреться,
+внести экспериментальные изменения и зафиксировать их, также можете
+отменить любые коммиты, созданные в этом состоянии, не затрагивая другие
+ветки, переключившись обратно на любую ветку.
+
+Если хотите создать новую ветку для сохранения созданных коммитов, можете
+сделать это (сейчас или позже), используя команду switch с параметром -c.
+Например:
+
+  git switch -c <новая-ветка>
+
+Или отмените эту операцию с помощью:
+
+  git switch -
+
+Отключите этот совет, установив переменную конфигурации
+advice.detachedHead в значение false
+
+clone_exit=0
+
+$ git -C <tmp>/clone rev-parse HEAD
+d87357f452a2e50d4ced1943b82e77f10cab9305
+
+$ <tmp>/clone/scripts/install.sh --copy <tmp>/project-clone
+copied kb-search -> /tmp/orch-sup-tag2.7ZpgO7/project-clone/.agents/skills/kb-search
+copied kb-curate -> /tmp/orch-sup-tag2.7ZpgO7/project-clone/.agents/skills/kb-curate
+copied init -> /tmp/orch-sup-tag2.7ZpgO7/project-clone/.agents/skills/init
+copied grilling -> /tmp/orch-sup-tag2.7ZpgO7/project-clone/.agents/skills/grilling
+copied to-tickets -> /tmp/orch-sup-tag2.7ZpgO7/project-clone/.agents/skills/to-tickets
+copied ship -> /tmp/orch-sup-tag2.7ZpgO7/project-clone/.agents/skills/ship
+copied orchestrator -> /tmp/orch-sup-tag2.7ZpgO7/project-clone/.agents/skills/orchestrator
+copied testing -> /tmp/orch-sup-tag2.7ZpgO7/project-clone/.agents/skills/testing
+copied critic -> /tmp/orch-sup-tag2.7ZpgO7/project-clone/.agents/skills/critic
+copied onto-doc -> /tmp/orch-sup-tag2.7ZpgO7/project-clone/.agents/skills/onto-doc
+copied pack -> /tmp/orch-sup-tag2.7ZpgO7/project-clone/.agents/skills/pack
+copied deliver -> /tmp/orch-sup-tag2.7ZpgO7/project-clone/.agents/skills/deliver
+stamped /tmp/orch-sup-tag2.7ZpgO7/project-clone/.agents/ontoship.json (v3.3.0)
+install_exit=0
+
+$ <tmp>/clone/scripts/install.sh --check <tmp>/project-clone
+ok kb-search (copy)
+ok kb-curate (copy)
+ok init (copy)
+ok grilling (copy)
+ok to-tickets (copy)
+ok ship (copy)
+ok orchestrator (copy)
+ok testing (copy)
+ok critic (copy)
+ok onto-doc (copy)
+ok pack (copy)
+ok deliver (copy)
+check: ok
+check_exit=0
+
+$ (cd <tmp>/clone && python3 -m pytest -q)
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 24%]
+........................................................................ [ 30%]
+........................................................................ [ 36%]
+........................................................................ [ 42%]
+........................................................................ [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 60%]
+........................................................................ [ 66%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 84%]
+........................................................................ [ 90%]
+........................................................................ [ 97%]
+...................................                                      [100%]
+1187 passed in 23.98s
+pytest_exit=0
+
+$ (cd <tmp>/clone && python3 skills/kb-search/gitmark.py index && python3 skills/kb-search/gitmark.py lint --strict)
+✓ index: 91 файлов · 771 чанков · 229 ссылок · trigram=on → .gitmark/index.db
+
+scope: 753 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (91 файлов · —)
+kb_exit=0

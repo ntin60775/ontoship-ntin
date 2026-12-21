@@ -1,0 +1,315 @@
+# Проба с дерева тега v3.3.0
+$ git archive v3.3.0 | tar -x -C <tmp>/tree
+$ <tmp>/tree/scripts/install.sh --copy <tmp>/project-archive
+copied kb-search -> /tmp/orch-sup-tag.ZsNGct/project-archive/.agents/skills/kb-search
+copied kb-curate -> /tmp/orch-sup-tag.ZsNGct/project-archive/.agents/skills/kb-curate
+copied init -> /tmp/orch-sup-tag.ZsNGct/project-archive/.agents/skills/init
+copied grilling -> /tmp/orch-sup-tag.ZsNGct/project-archive/.agents/skills/grilling
+copied to-tickets -> /tmp/orch-sup-tag.ZsNGct/project-archive/.agents/skills/to-tickets
+copied ship -> /tmp/orch-sup-tag.ZsNGct/project-archive/.agents/skills/ship
+copied orchestrator -> /tmp/orch-sup-tag.ZsNGct/project-archive/.agents/skills/orchestrator
+copied testing -> /tmp/orch-sup-tag.ZsNGct/project-archive/.agents/skills/testing
+copied critic -> /tmp/orch-sup-tag.ZsNGct/project-archive/.agents/skills/critic
+copied onto-doc -> /tmp/orch-sup-tag.ZsNGct/project-archive/.agents/skills/onto-doc
+copied pack -> /tmp/orch-sup-tag.ZsNGct/project-archive/.agents/skills/pack
+copied deliver -> /tmp/orch-sup-tag.ZsNGct/project-archive/.agents/skills/deliver
+stamped /tmp/orch-sup-tag.ZsNGct/project-archive/.agents/ontoship.json (unknown)
+install_exit=0
+
+$ <tmp>/tree/scripts/install.sh --check <tmp>/project-archive
+ok kb-search (copy)
+ok kb-curate (copy)
+ok init (copy)
+ok grilling (copy)
+ok to-tickets (copy)
+ok ship (copy)
+ok orchestrator (copy)
+ok testing (copy)
+ok critic (copy)
+ok onto-doc (copy)
+ok pack (copy)
+ok deliver (copy)
+check: ok
+check_exit=0
+
+$ (cd <tmp>/tree && python3 -m pytest -q)
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 24%]
+....................................F....F.............................. [ 30%]
+........................................................................ [ 36%]
+........................................................................ [ 42%]
+........................................................................ [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 60%]
+........................................................................ [ 66%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 84%]
+........................................................................ [ 90%]
+................................................................F....... [ 97%]
+.F......F....................F.....                                      [100%]
+=================================== FAILURES ===================================
+____________________________ test_artifact_is_gone _____________________________
+
+    def test_artifact_is_gone() -> None:
+        """spec: docs/plans/continue-removal.md#Г1 — Г1, критерий К2.1:
+        пути `docs/ops/continue.md` нет и в индексе git его нет; каталог
+        `docs/ops/` остаётся домом типа runbook со своим README."""
+        assert not (REPO / STATE).exists(), "the state file is back on disk"
+>       tracked = subprocess.run(["git", "ls-files", STATE], cwd=REPO,
+                                 capture_output=True, text=True, check=True)
+
+tests/test_no_session_state.py:236: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['git', 'ls-files', 'docs/ops/continue.md'],)
+kwargs = {'cwd': PosixPath('/tmp/orch-sup-tag.ZsNGct/tree'), 'text': True, 'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', 'ls-files', 'docs/ops/continue.md']' returned non-zero exit status 128.
+
+/usr/lib/python3.13/subprocess.py:577: CalledProcessError
+_____________________________ test_plugin_removed ______________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-144/test_plugin_removed0')
+
+    def test_plugin_removed(tmp_path: Path) -> None:
+        """spec: docs/plans/continue-removal.md#Г12 — Г12, критерий К2.8:
+        каталога плагина нет, в индексе git его нет, идентификатора нет в живых
+        файлах (evidence закрытых юнитов остаётся историей)."""
+        assert _plugin_errors(REPO) == []
+>       tracked = subprocess.run(["git", "ls-files", PLUGIN], cwd=REPO,
+                                 capture_output=True, text=True, check=True)
+
+tests/test_no_session_state.py:301: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['git', 'ls-files', '.dsh-created-plugins/bd6e3948-7d7f-4290-b12d-a11e815237cc'],)
+kwargs = {'cwd': PosixPath('/tmp/orch-sup-tag.ZsNGct/tree'), 'text': True, 'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', 'ls-files', '.dsh-created-plugins/bd6e3948-7d7f-4290-b12d-a11e815237cc']' returned non-zero exit status 128.
+
+/usr/lib/python3.13/subprocess.py:577: CalledProcessError
+_____________________ test_continue_state_package_verifies _____________________
+
+binary = PosixPath('/tmp/pytest-of-prog7/pytest-144/upgrade-bin1/upgrade')
+
+    def test_continue_state_package_verifies(binary: Path) -> None:
+        """spec: docs/plans/upgrade-engine.md#Г7 — verify --package зелёный: манифест с ожиданиями и evidence."""
+        result = _run(binary, REPO, dict(os.environ), "verify", "--package",
+                      "continue-state")
+>       assert result.returncode == 0, result.stderr
+E       AssertionError: upgrade: git tag -l: exit status 128: fatal: не найден git репозиторий (или один из его каталогов вплоть до точки монтирования /)
+E         Останавливаю поиск на границе файловой системы (так как GIT_DISCOVERY_ACROSS_FILESYSTEM не установлен).
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/tmp/pytest-of-prog7/pytest-144/upgrade-bin1/upgrade', 'verify', '--package', 'continue-state'...рования /)\nОстанавливаю поиск на границе файловой системы (так как GIT_DISCOVERY_ACROSS_FILESYSTEM не установлен).\n').returncode
+
+tests/test_upgrade_continue_state.py:160: AssertionError
+_________ test_verify_package_is_green_and_manifest_declares_the_work __________
+
+binary = PosixPath('/tmp/pytest-of-prog7/pytest-144/upgrade-bin2/upgrade')
+
+    def test_verify_package_is_green_and_manifest_declares_the_work(
+            binary: Path) -> None:
+        """К8.1: `verify --package` зелёный; манифест объявляет жанр спеки,
+        адреса, вычистку и skip, шаги несут ожидание и доказательство."""
+        result = subprocess.run([str(binary), "verify", "--package",
+                                 "kb-dry-contract"], cwd=REPO,
+                                capture_output=True, text=True, encoding="utf-8")
+>       assert result.returncode == 0, result.stderr
+E       AssertionError: upgrade: git tag -l: exit status 128: fatal: не найден git репозиторий (или один из его каталогов вплоть до точки монтирования /)
+E         Останавливаю поиск на границе файловой системы (так как GIT_DISCOVERY_ACROSS_FILESYSTEM не установлен).
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/tmp/pytest-of-prog7/pytest-144/upgrade-bin2/upgrade', 'verify', '--package', 'kb-dry-contract...рования /)\nОстанавливаю поиск на границе файловой системы (так как GIT_DISCOVERY_ACROSS_FILESYSTEM не установлен).\n').returncode
+
+tests/test_upgrade_kb_dry_contract.py:162: AssertionError
+_____________ test_manifest_declares_transition_without_agent_step _____________
+
+binary = PosixPath('/tmp/pytest-of-prog7/pytest-144/upgrade-bin3/upgrade')
+
+    def test_manifest_declares_transition_without_agent_step(binary: Path) -> None:
+        """spec: docs/plans/plan-format.md#Г6 — пакет без `to` и без агентского
+        шага: build, migrate, check; verify --package зелёный."""
+        result = subprocess.run([str(binary), "verify", "--package",
+                                 "kb-plan-format"], cwd=REPO,
+                                capture_output=True, text=True, encoding="utf-8")
+>       assert result.returncode == 0, result.stderr
+E       AssertionError: upgrade: git tag -l: exit status 128: fatal: не найден git репозиторий (или один из его каталогов вплоть до точки монтирования /)
+E         Останавливаю поиск на границе файловой системы (так как GIT_DISCOVERY_ACROSS_FILESYSTEM не установлен).
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/tmp/pytest-of-prog7/pytest-144/upgrade-bin3/upgrade', 'verify', '--package', 'kb-plan-format'...рования /)\nОстанавливаю поиск на границе файловой системы (так как GIT_DISCOVERY_ACROSS_FILESYSTEM не установлен).\n').returncode
+
+tests/test_upgrade_kb_plan_format.py:189: AssertionError
+______________________ test_roles_layout_package_verifies ______________________
+
+binary = PosixPath('/tmp/pytest-of-prog7/pytest-144/upgrade-bin4/upgrade')
+
+    def test_roles_layout_package_verifies(binary: Path) -> None:
+        """spec: docs/plans/layouts-panel-creation.md#Г5 — verify --package
+        зелёный: применимость, skip и три шага с ожиданиями и evidence."""
+        result = _run(binary, REPO, dict(os.environ), "verify", "--package",
+                      "roles-layout")
+>       assert result.returncode == 0, result.stderr
+E       AssertionError: upgrade: git tag -l: exit status 128: fatal: не найден git репозиторий (или один из его каталогов вплоть до точки монтирования /)
+E         Останавливаю поиск на границе файловой системы (так как GIT_DISCOVERY_ACROSS_FILESYSTEM не установлен).
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/tmp/pytest-of-prog7/pytest-144/upgrade-bin4/upgrade', 'verify', '--package', 'roles-layout'],...рования /)\nОстанавливаю поиск на границе файловой системы (так как GIT_DISCOVERY_ACROSS_FILESYSTEM не установлен).\n').returncode
+
+tests/test_upgrade_roles_layout.py:363: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_no_session_state.py::test_artifact_is_gone - subprocess.Cal...
+FAILED tests/test_no_session_state.py::test_plugin_removed - subprocess.Calle...
+FAILED tests/test_upgrade_continue_state.py::test_continue_state_package_verifies
+FAILED tests/test_upgrade_kb_dry_contract.py::test_verify_package_is_green_and_manifest_declares_the_work
+FAILED tests/test_upgrade_kb_plan_format.py::test_manifest_declares_transition_without_agent_step
+FAILED tests/test_upgrade_roles_layout.py::test_roles_layout_package_verifies
+6 failed, 1181 passed in 23.35s
+pytest_exit=1
+
+$ (cd <tmp>/tree && python3 skills/kb-search/gitmark.py index && python3 skills/kb-search/gitmark.py lint --strict)
+✓ index: 91 файлов · 771 чанков · 229 ссылок · trigram=on → .gitmark/index.db
+
+scope: 753 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (91 файлов · —)
+kb_exit=0

@@ -1,0 +1,14 @@
+# К2.3 — тег v3.3.0 на tip main и в origin
+$ git cat-file -t v3.3.0
+tag
+$ git rev-parse v3.3.0^{commit}
+d87357f452a2e50d4ced1943b82e77f10cab9305
+$ git rev-parse main
+d87357f452a2e50d4ced1943b82e77f10cab9305
+$ git tag -l v3.3.0
+v3.3.0
+$ git ls-remote origin refs/tags/v3.3.0
+781702fa555ee81a28f88e1d28264584d1042546	refs/tags/v3.3.0
+
+локальный тег и main совпадают: да
+тег поставлен по команде оператора release (ask: «Запустить release v3.3.0»).

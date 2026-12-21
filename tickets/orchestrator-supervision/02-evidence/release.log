@@ -6,4 +6,9 @@ exit=2
 $ git tag -l v3.3.0
 (пусто — тега v3.3.0 нет)
 
-# после тега v3.3.0 на tip main зелёный прогон добавляется следующим docs-коммитом
+# после тега v3.3.0 на tip main
+$ git rev-parse main
+d87357f452a2e50d4ced1943b82e77f10cab9305
+$ /tmp/orch-sup-upgrade verify --release --consumer .
+verify: ok
+exit=0
