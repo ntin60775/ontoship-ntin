@@ -233,7 +233,7 @@ def test_kb_flow_checks_can_fail():
     assert any("`spawn_role`" in error for error in _flow_errors(no_pool_name))
 
     slices_back = harnesses.replace(
-        "затем консилиум:", "смысловые срезы. затем консилиум:", 1)
+        "Затем консилиум:", "смысловые срезы. Затем консилиум:", 1)
     assert slices_back != harnesses
     assert any("retired projection wording" in error
                for error in _flow_errors(slices_back))

@@ -212,4 +212,4 @@ def test_global_rule_and_init_core() -> None:
     assert "glossary.json" in init_log
 
     init_skill = (REPO / "skills" / "init" / "SKILL.md").read_text("utf-8")
-    assert "ничего не меняй; файл уже актуален" in init_skill
+    assert "ничего не меняйте; файл уже актуален" in init_skill

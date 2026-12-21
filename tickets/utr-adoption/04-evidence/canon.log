@@ -1,0 +1,18 @@
+# К4.2 — канон и зеркало держат оговорку приоритета УТР
+
+## Оговорка в каноне и зеркале
+$ grep -n -A1 "Язык и форма" docs/decisions/ontoship-core.md skills/ship/references/method-phases.md
+docs/decisions/ontoship-core.md:157:базовый документ; неразрешимый конфликт — вопрос оператору. Язык и форма —
+docs/decisions/ontoship-core.md-158-по УТР; остальная цепочка приоритетов норм сохраняется. Механические
+--
+skills/ship/references/method-phases.md:103:документ; неразрешимый конфликт — вопрос оператору. Язык и форма — по УТР;
+skills/ship/references/method-phases.md-104-остальная цепочка приоритетов норм сохраняется. Механические гейты пака —
+
+## Якорь обновлён одним изменением в test_canon_sync.py
+$ grep -n "Язык и форма — по УТР" tests/test_canon_sync.py
+221:    "Язык и форма — по УТР; остальная цепочка приоритетов норм сохраняется.",
+
+## Тест К4.2
+$ pytest -q tests/test_utr_carriers.py::test_canon_priority_clause
+.                                                                        [100%]
+1 passed in 0.02s

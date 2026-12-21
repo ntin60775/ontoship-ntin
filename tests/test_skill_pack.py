@@ -36,7 +36,7 @@ REQUIRED_PHRASES = (
     "references/pack-contract.md",
     "файл бандла — первоисточник",
     "проект переопределяет его документом `docs/reference/pack-contract.md`",
-    "написал свой, бери его",
+    "написал свой, берите его",
     "validate_pack.py",
     "exit 2",
     "stdout пустой",
@@ -233,7 +233,7 @@ def test_skill_contract_can_fail() -> None:
     по мутированному носителю, не по собственному срезу строки)."""
     text = SKILL.read_text(encoding="utf-8")
     assert _missing_phrases(text) == []
-    for phrase in ("написал свой, бери его",
+    for phrase in ("написал свой, берите его",
                    "канон > стандарты проекта > пак команды > пак стека > базовый документ"):
         pattern = re.escape(phrase).replace("\\ ", r"\s+")
         stripped = re.sub(pattern, "", text, flags=re.IGNORECASE)

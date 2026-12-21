@@ -33,9 +33,9 @@ SKILL = REPO / "skills" / "testing" / "SKILL.md"
 NAME_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 DESCRIPTION_MAX = 500
 ANCHOR_RE = re.compile(r"\b[\w-]+(?:\.[\w-]+)+:\d+")
-CYCLE_STEPS = ("**воспроизведи", "**исследуй", "**рассуди",
-               "**набросай и запусти", "**планка качества", "**исправь",
-               "**диагностируй при неудаче")
+CYCLE_STEPS = ("**воспроизведите", "**исследуйте", "**рассудите",
+               "**набросайте и запустите", "**планка качества", "**исправьте",
+               "**диагностируйте при неудаче")
 TARGET_BAR = ("реальный путь сбоя", "red→green", "стабильность и детерминизм",
               "читаемость", "вторая пара глаз", "пока класс сбоя жив")
 CHANNELS = ("unit/contract", "e2e/smoke", "ожидаемый вывод",
@@ -65,14 +65,14 @@ REQUIRED_PHRASES = (
     "утёкшие дефекты",
     "строки и количество тестов — не метрики",
     "тем же изменением",
-    "назначь бюджет",
+    "назначьте бюджет",
     "доступен модели",
     "лог прогона",
     "одно правило качества",
     "references/quality-rule.md",
     "файл бандла — первоисточник",
     "проект переопределяет его документом `docs/reference/quality-rule.md`",
-    "написал свой, бери его",
+    "написал свой, берите его",
 ) + TRACE_MARKERS + CHANNELS + TARGET_BAR + CYCLE_STEPS
 FORBIDDEN_PHRASES = (
     "покрытие строк",
@@ -233,7 +233,7 @@ def test_agent_cycle_has_seven_steps_in_order():
         f"a cycle step is missing: {list(zip(CYCLE_STEPS, positions))}"
     assert positions == sorted(positions), \
         "the cycle steps must appear in reproduce → … → diagnose order"
-    assert "назначь бюджет" in lowered
+    assert "назначьте бюджет" in lowered
 
 
 def test_channels_are_tools_not_goals():
@@ -310,9 +310,9 @@ def test_contract_check_can_fail():
     assert line_metric != text
     assert any("покрытие строк" in error for error in _contract_errors(line_metric))
 
-    dropped_step = text.replace("**Исправь.", "**Правь.", 1)
+    dropped_step = text.replace("**Исправьте.", "**Правьте.", 1)
     assert dropped_step != text
-    assert any("a cycle step is missing" in error or "**исправь" in error
+    assert any("a cycle step is missing" in error or "**исправьте" in error
                for error in _contract_errors(dropped_step))
 
     banned = text.replace("name: testing\n",
@@ -376,8 +376,8 @@ def test_reference_guard_can_fail():
     assert any("references/quality-rule.md" in error
                for error in _contract_errors(no_reference))
 
-    no_guard = _body_mutated(text, "написал свой, бери его", "проект решает сам")
-    assert any("написал свой, бери его" in error
+    no_guard = _body_mutated(text, "написал свой, берите его", "проект решает сам")
+    assert any("написал свой, берите его" in error
                for error in _contract_errors(no_guard))
 
     inverted = _body_mutated(text, "Файл бандла — первоисточник",
