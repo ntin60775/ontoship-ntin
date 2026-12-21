@@ -54,5 +54,6 @@ links:
 - [understanding-check.md](understanding-check.md)
 - [upgrade-engine.md](upgrade-engine.md)
 - [upgrade-package-kinds.md](upgrade-package-kinds.md)
+- [utr-adoption.md](utr-adoption.md)
 - [worker-route-high.md](worker-route-high.md)
 - [workflow-skills.md](workflow-skills.md)
