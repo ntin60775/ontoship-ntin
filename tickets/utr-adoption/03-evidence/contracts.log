@@ -82,7 +82,7 @@ $ grep -n "Заменено\." docs/plans/ask-question-readability.md
 39:- **Г4 — Тесты и контур.** Заменено. Новый дом —
 
 ## diff пяти спек (база fa61e54)
-$ git diff fa61e54..HEAD -- docs/plans/operator-text.md docs/plans/orchestrator-role.md docs/plans/deliver.md docs/plans/orchestrator-supervision.md docs/plans/upgrade-engine.md
+$ git diff fa61e54..8b84d24 -- docs/plans/operator-text.md docs/plans/orchestrator-role.md docs/plans/deliver.md docs/plans/orchestrator-supervision.md docs/plans/upgrade-engine.md
 diff --git a/docs/plans/deliver.md b/docs/plans/deliver.md
 index b0bdf5d..420e04d 100644
 --- a/docs/plans/deliver.md

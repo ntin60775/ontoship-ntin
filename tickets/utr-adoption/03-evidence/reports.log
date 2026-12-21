@@ -123,7 +123,7 @@ $ python3 -m pytest -q tests/test_utr_contracts.py::test_reports_hide_internal_m
 3 passed in 0.05s
 
 ## Изменённые файлы трекера
-$ git diff --name-only fa61e54..HEAD -- tickets
+$ git diff --name-only fa61e54..8b84d24 -- tickets
 tickets/README.md
 tickets/utr-adoption/03-closed-specs.md
 tickets/utr-adoption/03-evidence/bench.md
@@ -131,7 +131,7 @@ tickets/utr-adoption/03-evidence/contracts.log
 tickets/utr-adoption/03-evidence/reports.log
 
 ## diff скиллов и правил трекера (база fa61e54)
-$ git diff fa61e54..HEAD -- skills/orchestrator/SKILL.md skills/deliver/SKILL.md tickets/README.md
+$ git diff fa61e54..8b84d24 -- skills/orchestrator/SKILL.md skills/deliver/SKILL.md tickets/README.md
 diff --git a/skills/deliver/SKILL.md b/skills/deliver/SKILL.md
 index 4c8d61e..020289f 100644
 --- a/skills/deliver/SKILL.md

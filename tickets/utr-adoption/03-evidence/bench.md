@@ -1,17 +1,17 @@
 # К3.3 — model-bench, проектные правила и 1C-DSH
 
 ## Промпты tests/model-bench не изменены
-$ git diff --name-only fa61e54..HEAD -- tests/model-bench
+$ git diff --name-only fa61e54..8b84d24 -- tests/model-bench
 вывод пуст
-$ git diff --stat fa61e54..HEAD -- tests/model-bench
+$ git diff --stat fa61e54..8b84d24 -- tests/model-bench
 вывод пуст
 $ git status --porcelain tests/model-bench
 вывод пуст
 
 ## Проектные правила не тронуты
-$ git diff --name-only fa61e54..HEAD -- AGENTS.md .agents docs/reference/text-style.md
+$ git diff --name-only fa61e54..8b84d24 -- AGENTS.md .agents docs/reference/text-style.md
 вывод пуст
-$ git diff --name-only fa61e54..HEAD | grep -i -E '1c-dsh|redpolitika|TEXT-STYLE' || echo 'пути проектных правил и 1C-DSH в diff не входят'
+$ git diff --name-only fa61e54..8b84d24 | grep -i -E '1c-dsh|redpolitika|TEXT-STYLE' || echo 'пути проектных правил и 1C-DSH в diff не входят'
 пути проектных правил и 1C-DSH в diff не входят
 
 ## 1C-DSH: состояние чекаута
@@ -37,8 +37,8 @@ tickets/utr-adoption/03-closed-specs.md:25:| К3.3 | Г6 | `tickets/utr-adoption
 - [Ишью 37 — Переход на УТР: проверка проектов-потребителей и миграция языковых правил](../../../issues/37-utr-consumer-rule-migration.md)
 - 1C-DSH — отдельный продюсер; канал OntoShip его файлы не обновляет.
 
-## git diff --name-only fa61e54..HEAD
-$ git diff --name-only fa61e54..HEAD
+## git diff --name-only fa61e54..8b84d24
+$ git diff --name-only fa61e54..8b84d24
 docs/plans/deliver.md
 docs/plans/operator-text.md
 docs/plans/orchestrator-role.md
