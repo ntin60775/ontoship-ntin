@@ -1,0 +1,53 @@
+# К5.3 — полный контур: Python, Go, TS, gitmark, utr_lint
+
+## Python-тесты
+$ python3 -m pytest -q
+..................................................                       [100%]
+1202 passed in 23.83s
+exit=0
+
+## Go-тесты движка upgrade
+$ (cd upgrade/engine && go test ./...)
+ok  	ontoship/upgrade/engine	4.942s
+exit=0
+
+## Go-тесты валидатора planformat
+$ (cd tools/planformat && go test ./...)
+ok  	ontoship/planformat	(cached)
+exit=0
+
+## TS-тесты плагина
+$ (cd plugins/dsh-ontoship && node test/run.ts)
+ℹ tests 148
+ℹ suites 0
+ℹ pass 148
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1024.270526
+exit=0
+
+## gitmark index
+$ python3 skills/kb-search/gitmark.py index
+✓ index: 102 файлов · 961 чанков · 239 ссылок · trigram=on → .gitmark/index.db
+exit=0
+
+## gitmark lint --strict
+$ python3 skills/kb-search/gitmark.py lint --strict
+
+scope: 785 файлов исключено по 4 префиксам
+✓ чисто  (102 файлов · —)
+exit=0
+
+## gitmark map
+$ python3 skills/kb-search/gitmark.py map -o docs-map.html
+✓ map: docs-map.html · 102 файлов · 239 ссылок · 0 вне индекса
+exit=0
+
+## utr_lint по живым носителям (45)
+$ python3 skills/simplified-technical-russian/scripts/utr_lint.py --fail-on error $(LIVE_CARRIERS)
+
+Итого: ошибок 0, предупреждений 1619, подсказок 1190.
+Правила: python3 utr_lint.py --list-rules
+exit=0
