@@ -39,6 +39,43 @@
   блоком, нужна ручная правка, правок не требуется.
 - Массово переписывать существующие документы ради стиля не нужно.
 
+## Состояние на выпуск v3.4.0
+
+Выпуск v3.4.0 добавил УТР в управляемый блок `AGENTS.md`. Юнит
+`utr-adoption` массово потребителей не мигрировал. Список взят
+из `.agents/registry.local.json`: 44 записи.
+
+Активные, ядро установлено (14):
+- `1C-DSH` — v3.3.0; отдельный продюсер, решение оператора.
+- `cross-project` — v3.1.0.
+- `dealer-network-orders` — v0.8.0-131-g46d4b7c.
+- `erp-mini` — v3.3.0.
+- `erp-demo` — v1.0.0.
+- `erp-main` — v0.8.0-131-g46d4b7c.
+- `ut-10` — v0.8.0-131-g46d4b7c.
+- `retail` — v0.8.0-131-g46d4b7c.
+- `contrib/forks/deepseek-harness` — v3.3.0.
+- `zupupr` — v0.8.0-131-g46d4b7c.
+- `project-bp` — v0.8.0-131-g46d4b7c.
+- `rusbread-rt255` — v3.3.0.
+- `rh_torg` — v3.1.0.
+- `financial-bridge` — v3.1.0-9-g502dc4b.
+
+Запланированные, ядро не поставлено (28):
+`1c-bsl-code-style`, `1c-bsl-papi-framework`, `1c-onec-db`, `1c-ssl-skills`, `ai-agents-rules`, `ai-kontora`, `contour-deploy`, `corp-wiki-arch`, `personal/deepseek-harness`, `golos`, `neuraldeep-mcp`, `neuraldeep-searxng-bridge`, `org-dev-regulations`, `personal-finance-os`, `redaktura-skills`, `ru-text`, `show-me`, `sot-omp-core`, `sot-omp-marketplace`, `sot-zcode-core`, `sot-zcode-skills`, `subvost-xray-tun`, `zskin`, `dsh-ui-shots`, `grill-me-skills`, `ontoship-team`, `ontoship-team-1c`, `unica-marketplace`.
+
+Снятые (2), не трогать:
+`consumer-registry`, `sot-zcode-marketplace`.
+
+### Followups
+
+- Активный потребитель: следующая поставка `deliver` или `upgrade`
+  запускает `init` и обновляет управляемый блок. Массовую
+  миграцию в юните не проводить.
+- `1C-DSH`: проверить отдельно; его файлы канал OntoShip не обновляет.
+- Запланированные: первая поставка сразу даёт текущий блок.
+- Записи followups по активным проектам лежат в реестре потребителей.
+
 ## Доказательство
 
 - Файлы-носители с найденными правилами и строками.
