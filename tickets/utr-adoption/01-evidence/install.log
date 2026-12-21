@@ -1,0 +1,45 @@
+# К1.1 — вендоренный бандл и состав установки
+
+Проект: /tmp/utr-t01-install.KaZhzu
+
+## Установка
+$ bash scripts/install.sh /tmp/utr-t01-install.KaZhzu
+linked kb-search -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/kb-search
+linked kb-curate -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/kb-curate
+linked init -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/init
+linked grilling -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/grilling
+linked to-tickets -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/to-tickets
+linked ship -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/ship
+linked orchestrator -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/orchestrator
+linked testing -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/testing
+linked critic -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/critic
+linked onto-doc -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/onto-doc
+linked pack -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/pack
+linked deliver -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/deliver
+linked simplified-technical-russian -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/simplified-technical-russian
+stamped /tmp/utr-t01-install.KaZhzu/.agents/ontoship.json (v3.3.0-11-gd69b597)
+
+## ls -l установленного бандла
+$ ls -l /tmp/utr-t01-install.KaZhzu/.agents/skills/simplified-technical-russian
+lrwxrwxrwx 1 prog7 prog7 110 дек 21 15:55 /tmp/utr-t01-install.KaZhzu/.agents/skills/simplified-technical-russian -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/simplified-technical-russian
+
+## Проверка установки
+$ bash scripts/install.sh --check /tmp/utr-t01-install.KaZhzu
+ok kb-search (link)
+ok kb-curate (link)
+ok init (link)
+ok grilling (link)
+ok to-tickets (link)
+ok ship (link)
+ok orchestrator (link)
+ok testing (link)
+ok critic (link)
+ok onto-doc (link)
+ok pack (link)
+ok deliver (link)
+ok simplified-technical-russian (link)
+check: ok
+
+## pytest tests/test_utr_core.py::test_vendored_skill_and_install_composition
+.                                                                        [100%]
+1 passed in 0.07s

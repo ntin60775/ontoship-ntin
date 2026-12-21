@@ -1,0 +1,57 @@
+# К1.5 — init в temp-проекте и идемпотентность блока
+
+Проект: /tmp/utr-t01-init.G5HNV3
+
+## Подготовка: установка ядра и извлечение шаблона блока
+$ bash scripts/install.sh /tmp/utr-t01-init.G5HNV3
+linked kb-search -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/kb-search
+linked kb-curate -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/kb-curate
+linked init -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/init
+linked grilling -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/grilling
+linked to-tickets -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/to-tickets
+linked ship -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/ship
+linked orchestrator -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/orchestrator
+linked testing -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/testing
+linked critic -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/critic
+linked onto-doc -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/onto-doc
+linked pack -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/pack
+linked deliver -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/deliver
+linked simplified-technical-russian -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/simplified-technical-russian
+stamped /tmp/utr-t01-init.G5HNV3/.agents/ontoship.json (v3.3.0-11-gd69b597)
+
+$ awk '/^<!-- BEGIN ontoship -->$/{f=1} f{print} /^<!-- END ontoship -->$/{f=0}' skills/init/SKILL.md > /tmp/utr-t01-block.md
+
+## Первый прогон init: AGENTS.md с текстом проекта
+$ printf '# Проект\n' > /tmp/utr-t01-init.G5HNV3/AGENTS.md
+$ printf '\n' >> /tmp/utr-t01-init.G5HNV3/AGENTS.md
+$ cat /tmp/utr-t01-block.md >> /tmp/utr-t01-init.G5HNV3/AGENTS.md
+
+## .gitignore и индекс ишью по шаблону init
+$ awk '/^````markdown$/{n++; if(n==2){f=1; next}} f && /^````$/{exit} f{print}' skills/init/SKILL.md > /tmp/utr-t01-init.G5HNV3/issues/README.md
+
+## Второй прогон init: блок уже равен шаблону
+$ awk '/^<!-- BEGIN ontoship -->$/{f=1} f{print} /^<!-- END ontoship -->$/{f=0}' /tmp/utr-t01-init.G5HNV3/AGENTS.md > /tmp/utr-t01-current.md
+$ cmp -s /tmp/utr-t01-current.md /tmp/utr-t01-block.md && echo 'управляемый блок уже равен шаблону: файл не изменён'
+управляемый блок уже равен шаблону: файл не изменён
+
+## diff между первым и вторым прогоном
+$ diff -u /tmp/utr-t01-agents-first.md /tmp/utr-t01-init.G5HNV3/AGENTS.md
+различий нет
+
+## Хеши AGENTS.md до и после второго прогона
+948ee76036f17717dd13b3d00fc151230d7eda4a3ba75472769775734532509c  /tmp/utr-t01-agents-first.md
+948ee76036f17717dd13b3d00fc151230d7eda4a3ba75472769775734532509c  /tmp/utr-t01-init.G5HNV3/AGENTS.md
+
+## Ядро УТР и указатель в блоке
+27:## Упрощённый технический русский (УТР)
+36:- Полные правила, примеры и линтер — в установленном скилле `simplified-technical-russian` (`SKILL.md`, `scripts/utr_lint.py`). Термины метода — в `glossary.json` этого скилла.
+
+## Маркеры блока
+$ grep -c '^<!-- BEGIN ontoship -->$' /tmp/utr-t01-init.G5HNV3/AGENTS.md
+1
+$ grep -c '^<!-- END ontoship -->$' /tmp/utr-t01-init.G5HNV3/AGENTS.md
+1
+
+## pytest tests/test_utr_core.py::test_global_rule_and_init_core
+.                                                                        [100%]
+1 passed in 0.02s
