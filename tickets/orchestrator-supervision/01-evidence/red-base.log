@@ -16,7 +16,7 @@ E
 E         Left contains 23 more items, first extra item: 'no «Наблюдение за воркером» section'
 E         Use -v to get more diff
 
-tests/test_skill_orchestrator.py:561: AssertionError
+tests/test_skill_orchestrator.py:566: AssertionError
 ____________________ test_deviation_and_correction_contract ____________________
 
     def test_deviation_and_correction_contract() -> None:
@@ -31,7 +31,7 @@ E
 E         Left contains 20 more items, first extra item: 'Отклонение — только закрытый перечень'
 E         Use -v to get more diff
 
-tests/test_skill_orchestrator.py:583: AssertionError
+tests/test_skill_orchestrator.py:588: AssertionError
 _________________________ test_worker_restart_contract _________________________
 
     def test_worker_restart_contract() -> None:
@@ -42,12 +42,12 @@ _________________________ test_worker_restart_contract _________________________
         text = SKILL.read_text("utf-8")
         section = _section(text, "Наблюдение за воркером")
 >       assert _missing(section, RESTART_PHRASES) == []
-E       AssertionError: assert ['`interrupt_...ю ветку', ...] == []
+E       AssertionError: assert ['`interrupt_...коммиту', ...] == []
 E         
-E         Left contains 25 more items, first extra item: '`interrupt_agent` воркера'
+E         Left contains 26 more items, first extra item: '`interrupt_agent` воркера'
 E         Use -v to get more diff
 
-tests/test_skill_orchestrator.py:606: AssertionError
+tests/test_skill_orchestrator.py:611: AssertionError
 __________________ test_supervision_stops_and_tools_contract ___________________
 
     def test_supervision_stops_and_tools_contract() -> None:
@@ -61,7 +61,7 @@ E
 E         Left contains 19 more items, first extra item: 'INIT does not check wait_agent before spawning'
 E         Use -v to get more diff
 
-tests/test_skill_orchestrator.py:626: AssertionError
+tests/test_skill_orchestrator.py:636: AssertionError
 ____________________ test_supervision_revises_old_contract _____________________
 
     def test_supervision_revises_old_contract() -> None:
@@ -76,7 +76,7 @@ E
 E         Left contains 6 more items, first extra item: 'old spec misses the one-session exception'
 E         Use -v to get more diff
 
-tests/test_skill_orchestrator.py:645: AssertionError
+tests/test_skill_orchestrator.py:655: AssertionError
 ____________________ test_supervision_evals_fields_contract ____________________
 
     def test_supervision_evals_fields_contract() -> None:
@@ -87,11 +87,14 @@ ____________________ test_supervision_evals_fields_contract ____________________
         сводка не раньше трёх прогонов."""
         text = SKILL.read_text("utf-8")
         section = _section(text, EVAL_SECTION)
->       assert section, "no evals report section"
-E       AssertionError: no evals report section
-E       assert ''
+        assert section, "no evals report section"
+>       assert _missing(section, EVAL_PHRASES) == []
+E       AssertionError: assert ['число осмот...о юнита', ...] == []
+E         
+E         Left contains 18 more items, first extra item: 'число осмотров, поправок и перезапусков воркера'
+E         Use -v to get more diff
 
-tests/test_skill_orchestrator.py:664: AssertionError
+tests/test_skill_orchestrator.py:675: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_skill_orchestrator.py::test_worker_watch_contract - Asserti...
 FAILED tests/test_skill_orchestrator.py::test_deviation_and_correction_contract
@@ -99,5 +102,5 @@ FAILED tests/test_skill_orchestrator.py::test_worker_restart_contract - Asser...
 FAILED tests/test_skill_orchestrator.py::test_supervision_stops_and_tools_contract
 FAILED tests/test_skill_orchestrator.py::test_supervision_revises_old_contract
 FAILED tests/test_skill_orchestrator.py::test_supervision_evals_fields_contract
-6 failed, 8 deselected in 0.28s
+6 failed, 8 deselected in 0.32s
 exit=1

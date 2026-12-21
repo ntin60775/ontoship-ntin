@@ -35,4 +35,22 @@
 
 ## Разбор расхождений
 
-не было
+- Краснота новых тестов на базовом коммите — `01-evidence/red-base.log`,
+  шесть новых тестов на базе падают.
+- К1.6: `01-evidence/scope-diff.log` не был снят в первом проходе; снят
+  после правок, путей `skills/ship` и `skills/critic` в диффе нет.
+- Полный набор тестов в `01-evidence/suite.log` был помечен критерием
+  К1.6, хотя К1.6 — срез scope-diff; заголовок лога исправлен на демо-путь
+  тикета.
+
+## Панель
+
+Панель: reviewer-spec → minimax-high (minimax-deepseek/DeepSeek-Flash), high; reviewer-tests → minimax-high (minimax-deepseek/DeepSeek-Flash), high; reviewer-code → minimax-high (minimax-deepseek/DeepSeek-Flash), high; reviewer-kb → minimax-high (minimax-deepseek/DeepSeek-Flash), high.
+
+Критичная и обязательные находки панели закрыты правками прохода: снят
+`01-evidence/scope-diff.log` (К1.6); в `test_worker_restart_contract`
+добавлены якорь и мутационная проверка стопа при неподтверждённой
+остановке; заголовок `suite.log` исправлен. Необязательные: поднят
+`updated` в `docs/plans/orchestrator-role.md`, шапка тестов называет новый
+юнит, заголовок раздела отчёта возвращён к `## Отчёт`. После правок
+критичных и обязательных находок не осталось.
