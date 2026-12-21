@@ -55,3 +55,4 @@
 - [35 — ask-вопрос: механический гейт формата в плагине OntoShip](35-ask-format-gate.md) — closed; метки: enhancement, ask-tool
 - [36 — Post-merge проверка и точка обзора кода: хук, base/tip refs, режимы оркестратора](36-post-merge-check-review-point.md) — open; метки: enhancement
 - [37 — Переход на УТР: проверка проектов-потребителей и миграция языковых правил](37-utr-consumer-rule-migration.md) — open; метки: documentation, migration
+- [38 — 1С: post-merge обновление основной тестовой ИБ в контракте ship и проверка в приёмке](38-post-merge-main-ib-update.md) — open; метки: enhancement
