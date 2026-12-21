@@ -63,6 +63,7 @@ test('recommended option must be first', () => {
   assert.deepEqual(first, [])
 })
 
+// spec: docs/plans/utr-adoption.md#Г3 — распознанный маркер — отдельный литерал
 test('recognized recommendation markers do not count as label words', () => {
   for (const marker of ['(Recommended)', '(推荐)']) {
     const label = `Принять срез целиком сейчас ${marker}`
@@ -76,7 +77,10 @@ test('recognized recommendation markers do not count as label words', () => {
     tooLong.join('; '))
 })
 
+// spec: docs/plans/utr-adoption.md#Г3 — русские пометки и иные хвосты отвергаются
 test('unknown recommendation tails are refused', () => {
+  // Отрицательный пример собран из частей намеренно: в живых правилах и
+  // примерах русская пометка не остаётся.
   const russian = 'Принять (' + ['рекоменд', 'ую'].join('') + ')'
   const russianViolations = askFormatViolations(askArgs('Принять срез?', [{
     label: russian,
@@ -85,11 +89,21 @@ test('unknown recommendation tails are refused', () => {
     violation.includes('не распознана') && violation.includes('(Recommended)')),
   russianViolations.join('; '))
 
-  for (const label of ['Принять (Recommend)', 'Принять (советую)']) {
+  for (const label of ['Принять (Recommend)', 'Принять (a (b))']) {
     const violations = askFormatViolations(askArgs('Принять срез?', [{ label }]))
     assert.ok(violations.some(violation => violation.includes('не распознана')),
       `${label}: ${violations.join('; ')}`)
   }
+  const period = askFormatViolations(askArgs('Принять срез?', [{
+    label: 'Принять (Recommended).',
+  }]))
+  assert.ok(period.some(violation => violation.includes('не в конце')),
+    period.join('; '))
+  const duplicate = askFormatViolations(askArgs('Принять срез?', [{
+    label: 'Принять (Recommended) (Recommended)',
+  }]))
+  assert.ok(duplicate.some(violation => violation.includes('повторяется')),
+    duplicate.join('; '))
 })
 
 test('option description must be one line', () => {

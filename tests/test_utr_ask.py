@@ -13,15 +13,26 @@ REPO = Path(__file__).resolve().parent.parent
 EVIDENCE = REPO / "tickets" / "utr-adoption" / "02-evidence"
 ASK_SKILLS = ("grilling", "to-tickets", "critic", "deliver", "ship", "pack")
 POINTER = "Текст оператору — по правилу из AGENTS.md."
-OLD_RECOMMENDATION = re.compile(r"\(\s*рекоменд[а-яё]*\s*\)", re.IGNORECASE)
+OLD_RECOMMENDATION = re.compile(
+    r"\(\s*(?:рекоменд|совет|одобр|поддерж|предлаг|лучше)[а-яё]*\s*\)",
+    re.IGNORECASE)
 RULE_CARRIERS = (
     REPO / "AGENTS.md",
     REPO / "skills" / "init" / "SKILL.md",
     REPO / "docs" / "reference" / "text-style.md",
     REPO / "docs" / "decisions" / "ontoship-core.md",
 )
-RULE_SCAN = RULE_CARRIERS + tuple(
-    path for path in (REPO / "tests").glob("*.py")
+RULE_SCAN = (
+    RULE_CARRIERS
+    + tuple(sorted((REPO / "skills").rglob("*.md")))
+    + tuple(sorted((REPO / "docs" / "reference").rglob("*.md")))
+    + tuple(sorted((REPO / "docs" / "decisions").rglob("*.md")))
+    + (
+        REPO / "docs" / "plans" / "ask-question-readability.md",
+        REPO / "docs" / "plans" / "plan-gate-ask.md",
+    )
+    + tuple(sorted((REPO / "tests").glob("*.py")))
+    + tuple(sorted((REPO / "plugins" / "dsh-ontoship" / "test").glob("*.ts")))
 )
 
 

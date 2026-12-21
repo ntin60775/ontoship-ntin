@@ -11,8 +11,6 @@ import { dirname, join, resolve } from 'node:path'
 
 /** Recommendation suffix the host ask tool and its UI recognize. */
 const RECOMMENDED_SUFFIX = /\s*(?:\((?:recommended|推荐)\)|（(?:recommended|推荐)）)\s*$/i
-/** Any other parenthesized tail is an unknown recommendation label. */
-const TRAILING_PAREN = /\s*[（(][^()（）]*[)）]\s*$/
 
 /** A markdown table separator row after a pipe-bearing row. */
 const TABLE_SEPARATOR = /^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/u
@@ -37,7 +35,10 @@ function labelWords(label: string): number {
 function unknownTail(label: string): string | undefined {
   const marker = label.match(RECOMMENDED_SUFFIX)
   const base = marker ? label.slice(0, label.length - marker[0].length) : label
-  return base.match(TRAILING_PAREN)?.[0].trim()
+  const trimmed = base.replace(/[\s.,;:!?…]+$/u, '')
+  if (!/[)）]$/u.test(trimmed)) return undefined
+  const open = Math.max(trimmed.lastIndexOf('('), trimmed.lastIndexOf('（'))
+  return open < 0 ? undefined : trimmed.slice(open)
 }
 
 /**
@@ -74,7 +75,11 @@ export function askFormatViolations(args: unknown): string[] {
       }
       const tail = unknownTail(label)
       if (tail !== undefined) {
-        violations.add(`Пометка «${tail}» не распознана: допустим только машинный литерал (Recommended).`)
+        if (/(?:recommended|推荐)/iu.test(tail)) {
+          violations.add(`Пометка «${tail}» стоит не в конце названия или повторяется: допустим один литерал (Recommended) в конце.`)
+        } else {
+          violations.add(`Пометка «${tail}» не распознана: допустим только машинный литерал (Recommended).`)
+        }
       }
     }
     if (labels.findIndex(label => RECOMMENDED_SUFFIX.test(label)) > 0) {
