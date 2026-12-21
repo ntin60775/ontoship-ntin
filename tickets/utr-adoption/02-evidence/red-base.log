@@ -1,0 +1,489 @@
+# Красная проба на базовом коммите 6a0143e
+
+Временное дерево базы: /tmp/utr-t02-base.diUIdZ
+Новые и изменённые тесты скопированы поверх базы; код и тексты правила — базовые.
+
+## pytest tests/test_utr_ask.py (новые проверки)
+$ python3 -m pytest -q tests/test_utr_ask.py
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_____________________ test_marker_rule_in_rule_and_skills ______________________
+
+    def test_marker_rule_in_rule_and_skills() -> None:
+        """spec: docs/plans/utr-adoption.md#Г3 — маркер `(Recommended)` есть в
+        управляемом блоке, глобальном правиле и ask-скиллах; русские пометки
+        убраны; скиллы не дублируют полную форму правила."""
+        block = _init_block()
+        root_block = _managed_block((REPO / "AGENTS.md").read_text("utf-8"))
+        anchors = (
+            "Рекомендованный вариант — первым; к его названию дописан ровно "
+            "машинный литерал `(Recommended)`",
+            "UI скрывает литерал и показывает значок «Рекомендуется» с предвыбором",
+            "Один ask-вызов несёт один вопрос; несколько вопросов — отдельные вызовы.",
+            "Агент сам исследует варианты, отбрасывает негодные и приносит одну "
+            "рекомендацию с обоснованием.",
+            "Перекладывать анализ на оператора — дефект.",
+            "Вопрос и варианты самодостаточны без истории чата; в описании "
+            "варианта — следствие выбора; рекомендация обоснована.",
+        )
+        for carrier, text in (("блок init", block), ("блок AGENTS.md", root_block)):
+            flat = _flat(text)
+            for anchor in anchors:
+>               assert _flat(anchor) in flat, f"{carrier}: нет {anchor!r}"
+E               AssertionError: блок init: нет 'Рекомендованный вариант — первым; к его названию дописан ровно машинный литерал `(Recommended)`'
+E               assert 'Рекомендованный вариант — первым; к его названию дописан ровно машинный литерал `(Recommended)`' in '<!-- BEGIN ontoship --> ## База знаний (OntoShip) - Точка входа: [`docs/README.md`](docs/README.md) — главный индекс ...тно в поле вопроса — дефект; стена отчёта в поле вопроса — тот же дефект, что полотно вопросов. <!-- END ontoship --> '
+E                +  where 'Рекомендованный вариант — первым; к его названию дописан ровно машинный литерал `(Recommended)`' = _flat('Рекомендованный вариант — первым; к его названию дописан ровно машинный литерал `(Recommended)`')
+
+tests/test_utr_ask.py:80: AssertionError
+_____________________ test_one_question_and_analysis_rule ______________________
+
+    def test_one_question_and_analysis_rule() -> None:
+        """spec: docs/plans/utr-adoption.md#Г4 — один ask-вызов несёт один
+        вопрос; анализ вариантов делает агент; сверка понимания — один вопрос
+        о согласии с нарезкой целиком; исключение to-tickets снято."""
+        block = _init_block()
+        flat_rule = _flat(block)
+        for phrase in (
+                "Один ask-вызов несёт один вопрос; несколько вопросов — отдельные вызовы.",
+                "Агент сам исследует варианты, отбрасывает негодные и приносит "
+                "одну рекомендацию с обоснованием.",
+                "Вопрос оператору — только для содержательного решения оператора: "
+                "цена, риск, необратимость, явное требование.",
+                "Перекладывать анализ на оператора — дефект.",
+                "Тривиальные технические развилки агент решает сам до вопроса.",
+                "Вопрос и варианты самодостаточны без истории чата"):
+>           assert _flat(phrase) in flat_rule, phrase
+E           AssertionError: Один ask-вызов несёт один вопрос; несколько вопросов — отдельные вызовы.
+E           assert 'Один ask-вызов несёт один вопрос; несколько вопросов — отдельные вызовы.' in '<!-- BEGIN ontoship --> ## База знаний (OntoShip) - Точка входа: [`docs/README.md`](docs/README.md) — главный индекс ...тно в поле вопроса — дефект; стена отчёта в поле вопроса — тот же дефект, что полотно вопросов. <!-- END ontoship --> '
+E            +  where 'Один ask-вызов несёт один вопрос; несколько вопросов — отдельные вызовы.' = _flat('Один ask-вызов несёт один вопрос; несколько вопросов — отдельные вызовы.')
+
+tests/test_utr_ask.py:123: AssertionError
+_______________________ test_closed_specs_ask_contracts ________________________
+
+    def test_closed_specs_ask_contracts() -> None:
+        """spec: docs/plans/utr-adoption.md#Г6 — закрытые ask-планы переписаны:
+        решения 1, 4, 6, 7 отражают новую правду, пометки «Заменено.» у Г1–Г4
+        сохранены, примеры без русской пометки; план-гейт переписан по УТР."""
+        ask_plan = (REPO / "docs" / "plans" / "ask-question-readability.md") \
+            .read_text("utf-8")
+        for number in range(1, 5):
+            block = _criterion(ask_plan, number)
+            assert "Заменено." in block, number
+            assert "operator-text.md" in block, number
+            assert "AGENTS.md" in block, number
+        g5 = _criterion(ask_plan, 5)
+        assert "Живая проба" in g5
+        assert "Заменено." not in g5
+>       assert OLD_RECOMMENDATION.search(ask_plan) is None
+E       AssertionError: assert <re.Match object; span=(2244, 2256), match='(рекомендую)'> is None
+E        +  where <re.Match object; span=(2244, 2256), match='(рекомендую)'> = <built-in method search of re.Pattern object at 0x26100370>('---\nnode_type: plan\ntitle: ask-question-readability — ask-вопрос читается с первого взгляда\nservice: _platform\nst... не более двух проходов; после второго провала — остановка и вопрос оператору | оператор | один проход без повтора |\n')
+E        +    where <built-in method search of re.Pattern object at 0x26100370> = re.compile('\\(\\s*(?:рекоменд|совет|одобр|поддерж|предлаг|лучше)[а-яё]*\\s*\\)', re.IGNORECASE).search
+
+tests/test_utr_ask.py:170: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_utr_ask.py::test_marker_rule_in_rule_and_skills - Assertion...
+FAILED tests/test_utr_ask.py::test_one_question_and_analysis_rule - Assertion...
+FAILED tests/test_utr_ask.py::test_closed_specs_ask_contracts - AssertionErro...
+3 failed in 0.05s
+код возврата: 1
+
+## pytest tests/test_skill_grilling.py (обновлённые якоря)
+$ python3 -m pytest -q tests/test_skill_grilling.py
+....................F.......                                             [100%]
+=================================== FAILURES ===================================
+_______________________ test_plan_gate_contract_can_fail _______________________
+
+    def test_plan_gate_contract_can_fail():
+        """invariant: docs/decisions/ontoship-core.md#одно правило качества —
+        the plan-gate form check can fail: remove-мутация каждой якорной фразы
+        (case-insensitive, все вхождения) красит."""
+        text = SKILL.read_text("utf-8")
+        assert _gate_form_errors(text) == []
+        for phrase in GATE_FORM_ANCHORS:
+            mutated = _remove_phrase(text, phrase)
+>           assert mutated != text, f"the needle {phrase!r} matched nothing"
+E           AssertionError: the needle 'утверждает оператор через ask-инструмент хоста' matched nothing
+E           assert '---\nname: grilling\ndescription: "Фаза 1 метода OntoShip: интервью, которое разрешает план до появления кода. Агент ...сии скилла его нет: содержательные и необратимые решения фронтира идут\nоператору, тривиальные — по фильтру раундов.\n' != '---\nname: grilling\ndescription: "Фаза 1 метода OntoShip: интервью, которое разрешает план до появления кода. Агент ...сии скилла его нет: содержательные и необратимые решения фронтира идут\nоператору, тривиальные — по фильтру раундов.\n'
+
+tests/test_skill_grilling.py:678: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_grilling.py::test_plan_gate_contract_can_fail - Asser...
+1 failed, 27 passed in 0.20s
+код возврата: 1
+
+## pytest tests/test_skill_init.py (обновлённые якоря)
+$ python3 -m pytest -q tests/test_skill_init.py
+FF..FF..FFFFFF.FF.F.FFFFF..FFF                                           [100%]
+=================================== FAILURES ===================================
+________________ test_skill_is_a_discoverable_directory_bundle _________________
+
+    def test_skill_is_a_discoverable_directory_bundle():
+        """spec: docs/plans/core-kb.md#Г5 — skills/init/SKILL.md."""
+        assert SKILL.is_file(), "the init skill is missing"
+        assert SKILL.parent.name == "init", "bundle directory must match the skill name"
+        text = SKILL.read_text("utf-8")
+        fields, _ = _parse_skill(text)
+        assert fields["name"] == "init"
+        assert 3 <= len(_unquote(fields["description"])) <= 500
+>       assert _contract_errors(text) == []
+E       AssertionError: assert ['block: the ...DSH template'] == []
+E         
+E         Left contains one more item: 'block: the fenced ontoship block is not its verbatim DSH template'
+E         Use -v to get more diff
+
+tests/test_skill_init.py:573: AssertionError
+________________ test_block_is_verbatim_and_has_one_marker_pair ________________
+
+    def test_block_is_verbatim_and_has_one_marker_pair():
+        """spec: docs/plans/harness-agnostic.md#Г5 — один управляемый блок (DSH
+        с `/ship`), дословный, с одной парой маркеров."""
+        text = SKILL.read_text("utf-8")
+>       assert _blocks(text) == [BLOCK]
+E       AssertionError: assert ['<!-- BEGIN ...toship -->\n'] == ['<!-- BEGIN ...toship -->\n']
+E         
+E         At index 0 diff: '<!-- BEGIN ontoship -->\n## База знаний (OntoShip)\n\n- Точка входа: [`docs/README.md`](docs/README.md) — главный индекс KB; у каждой папки есть индекс `README.md`.\n- Ищи до ответа или записи: загрузи скилл `kb-search`. Движок лежит в `.agents/skills/kb-search/gitmark.py`; корень — `.agents/skills`.\n- Новые или обновлённые документы: загрузи скилл `kb-curate` — сначала поиск, никогда не дублируй.\n- Сопровождение после правки документов:\n\n  ```sh\n  python3 .agents/skills/kb-search/gitmark.py index\n  python3 .agents/skills/kb-search/gitmark.py lin...
+E         
+E         ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests/test_skill_init.py:580: AssertionError
+___________ test_entry_section_rules_are_pinned_and_mutation_reddens ___________
+
+    def test_entry_section_rules_are_pinned_and_mutation_reddens():
+        """spec: docs/plans/entry-and-continuity.md#Г1 — секция «Вход в работу».
+        spec: docs/plans/delegation-roles.md#Г5 — правило делегирования в блоке,
+        подмена «маршрут выбираешь сам» краснит контракт."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       AssertionError: assert ['block: the ...DSH template'] == []
+E         
+E         Left contains one more item: 'block: the fenced ontoship block is not its verbatim DSH template'
+E         Use -v to get more diff
+
+tests/test_skill_init.py:615: AssertionError
+____________________ test_block_carries_no_chain_vocabulary ____________________
+
+    def test_block_carries_no_chain_vocabulary():
+        """spec: docs/plans/core-team-boundaries.md#Г3 — словарь ведения снят."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       AssertionError: assert ['block: the ...DSH template'] == []
+E         
+E         Left contains one more item: 'block: the fenced ontoship block is not its verbatim DSH template'
+E         Use -v to get more diff
+
+tests/test_skill_init.py:641: AssertionError
+_____________________ test_init_refuses_without_the_plugin _____________________
+
+    def test_init_refuses_without_the_plugin():
+        """spec: docs/plans/delegation-presets.md#Г7 — K4.2: init без
+        установленного плагина отказывает громко, до любых записей; реестр не
+        пишется, подмены нет. Мутация: снятие отказа краснит контракт."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       AssertionError: assert ['block: the ...DSH template'] == []
+E         
+E         Left contains one more item: 'block: the fenced ontoship block is not its verbatim DSH template'
+E         Use -v to get more diff
+
+tests/test_skill_init.py:688: AssertionError
+_________________ test_init_checks_the_active_layout_coverage __________________
+
+    def test_init_checks_the_active_layout_coverage():
+        """spec: docs/plans/delegation-presets.md#Г7 — K4.2: init вызывает
+        `roles_check` и отказывает на непокрытой роли ядра или пака; молчания и
+        дописывания нет.
+        spec: docs/reference/review-roles.md#матрица-поставки — каждая роль
+        покрыта маршрутом активной раскладки, непокрытая — отказ.
+        invariant: docs/reference/review-roles.md#матрица-поставки — непокрытая
+        роль — отказ, не молчание."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       AssertionError: assert ['block: the ...DSH template'] == []
+E         
+E         Left contains one more item: 'block: the fenced ontoship block is not its verbatim DSH template'
+E         Use -v to get more diff
+
+tests/test_skill_init.py:711: AssertionError
+_________________________ test_init_writes_no_registry _________________________
+
+    def test_init_writes_no_registry():
+        """spec: docs/plans/delegation-presets.md#Г7 — K4.1, K4.4: `.agents/config.toml`,
+        `sync_config.py`, `ROLE_ROUTES` и `POOL_ROUTES` сняты; init реестр не
+        пишет, а покрытие называет «реестр ролей init не пишет»."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       AssertionError: assert ['block: the ...DSH template'] == []
+E         
+E         Left contains one more item: 'block: the fenced ontoship block is not its verbatim DSH template'
+E         Use -v to get more diff
+
+tests/test_skill_init.py:731: AssertionError
+_________ test_delivery_table_is_named_and_routes_come_from_spawn_role _________
+
+    def test_delivery_table_is_named_and_routes_come_from_spawn_role():
+        """spec: docs/plans/delegation-presets.md#Г8 — K4.4: таблица init —
+        таблица поставки, а не раскладка; маршрут отдаёт `spawn_role`, таблица —
+        рекомендация первого выбора, не реестр проекта."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       AssertionError: assert ['block: the ...DSH template'] == []
+E         
+E         Left contains one more item: 'block: the fenced ontoship block is not its verbatim DSH template'
+E         Use -v to get more diff
+
+tests/test_skill_init.py:751: AssertionError
+____________________ test_delivery_table_contract_can_fail _____________________
+
+    def test_delivery_table_contract_can_fail():
+        """invariant: docs/decisions/ontoship-core.md#одно правило качества —
+        the delivery table rejects a lost table, a drifted route, a drifted level
+        and a lost recommendation clause."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       AssertionError: assert ['block: the ...DSH template'] == []
+E         
+E         Left contains one more item: 'block: the fenced ontoship block is not its verbatim DSH template'
+E         Use -v to get more diff
+
+tests/test_skill_init.py:775: AssertionError
+______________________ test_init_owns_exactly_three_files ______________________
+
+    def test_init_owns_exactly_three_files():
+        """spec: docs/plans/continue-removal.md#Г5 — владение сжато до трёх
+        файлов; реестр ролей — не файл init."""
+        assert len(OWNED_FILES) == 3
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       AssertionError: assert ['block: the ...DSH template'] == []
+E         
+E         Left contains one more item: 'block: the fenced ontoship block is not its verbatim DSH template'
+E         Use -v to get more diff
+
+tests/test_skill_init.py:800: AssertionError
+__________________________ test_init_has_no_skeleton ___________________________
+
+    def test_init_has_no_skeleton():
+        """spec: docs/plans/continue-removal.md#Г5 — шаг скелета снят."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       AssertionError: assert ['block: the ...DSH template'] == []
+E         
+E         Left contains one more item: 'block: the fenced ontoship block is not its verbatim DSH template'
+E         Use -v to get more diff
+
+tests/test_skill_init.py:844: AssertionError
+______________ test_insertion_separator_is_named_not_contradicted ______________
+
+    def test_insertion_separator_is_named_not_contradicted():
+        """spec: docs/plans/entry-and-continuity.md#Г1 — case 2 of the marker
+        table inserts one separator blank line before the block."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       AssertionError: assert ['block: the ...DSH template'] == []
+E         
+E         Left contains one more item: 'block: the fenced ontoship block is not its verbatim DSH template'
+E         Use -v to get more diff
+
+tests/test_skill_init.py:858: AssertionError
+___________________ test_model_distinctness_is_not_required ____________________
+
+    def test_model_distinctness_is_not_required():
+        """spec: docs/plans/review-config.md#Г3 — обязательного отличия от
+        сессионной модели нет, старое требование не возвращается."""
+        text = SKILL.read_text("utf-8")
+        flat = re.sub(r"\s+", " ", text.lower())
+>       assert _contract_errors(text) == []
+E       AssertionError: assert ['block: the ...DSH template'] == []
+E         
+E         Left contains one more item: 'block: the fenced ontoship block is not its verbatim DSH template'
+E         Use -v to get more diff
+
+tests/test_skill_init.py:888: AssertionError
+_______________________ test_bootstrap_contract_can_fail _______________________
+
+    def test_bootstrap_contract_can_fail():
+        """invariant: docs/decisions/ontoship-core.md#одно правило качества — the
+        bootstrap contract rejects a lost core role, a lost plugin tool and a lost
+        gap rule."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       AssertionError: assert ['block: the ...DSH template'] == []
+E         
+E         Left contains one more item: 'block: the fenced ontoship block is not its verbatim DSH template'
+E         Use -v to get more diff
+
+tests/test_skill_init.py:909: AssertionError
+______________________ test_zcode_purge_contract_can_fail ______________________
+
+    def test_zcode_purge_contract_can_fail():
+        """invariant: docs/reference/harnesses.md#dsh — the contract rejects a
+        returned ZCode root, host tool, generator or plan-mode parenthetical."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       AssertionError: assert ['block: the ...DSH template'] == []
+E         
+E         Left contains one more item: 'block: the fenced ontoship block is not its verbatim DSH template'
+E         Use -v to get more diff
+
+tests/test_skill_init.py:929: AssertionError
+___________________ test_registry_wording_contract_can_fail ____________________
+
+    def test_registry_wording_contract_can_fail():
+        """invariant: docs/plans/review-loose-ends.md#критерии-готовности — the old review
+        registry phrase does not return, even across a line break."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       AssertionError: assert ['block: the ...DSH template'] == []
+E         
+E         Left contains one more item: 'block: the fenced ontoship block is not its verbatim DSH template'
+E         Use -v to get more diff
+
+tests/test_skill_init.py:942: AssertionError
+______________________ test_role_count_contract_can_fail _______________________
+
+    def test_role_count_contract_can_fail():
+        """invariant: docs/plans/review-loose-ends.md#цель — формулировки ролей
+        нейтральны к росту их числа."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       AssertionError: assert ['block: the ...DSH template'] == []
+E         
+E         Left contains one more item: 'block: the fenced ontoship block is not its verbatim DSH template'
+E         Use -v to get more diff
+
+tests/test_skill_init.py:959: AssertionError
+________________ test_repo_managed_block_matches_the_init_block ________________
+
+    def test_repo_managed_block_matches_the_init_block():
+        """invariant: docs/plans/harness-agnostic.md#критерии-готовности (п. 6) — собственный
+        блок репозитория равен DSH-шаблону init."""
+        agents = (REPO / "AGENTS.md").read_text("utf-8")
+        match = re.search(
+            rf"{re.escape(BEGIN)}\n(.*?){re.escape(END)}", agents, re.DOTALL)
+        assert match, "the managed block is missing from AGENTS.md"
+        inner = match.group(1)
+        expected = BLOCK.replace(f"{BEGIN}\n", "").replace(f"\n{END}", "")
+>       assert inner.strip("\n") == expected.strip("\n")
+E       AssertionError: assert '## База знан...тно вопросов.' == '## База знан...тно вопросов.'
+E         
+E         Skipping 4839 identical leading characters in diff, use -v to show
+E           ервым.
+E         - - Один ask-вызов несёт один вопрос; несколько вопросов — отдельные вызовы.
+E         - - Рекомендованный вариант — первым; к его названию дописан ровно машинный литерал `(Recommended)`; UI скрывает литерал и показывает значок «Рекомендуется» с предвыбором.
+E         - - Агент сам исследует варианты, отбрасывает негодные и приносит одну рекомендацию с обоснованием. Вопрос оператору — только для содержательного решения оператора: цена, риск, необратимость, явное требование.
+E         - - Перекладывать анализ на оператора — дефект...
+E         
+E         ...Full output truncated (3 lines hidden), use '-vv' to show
+
+tests/test_skill_init.py:1004: AssertionError
+__________ test_new_file_newline_rule_is_pinned_and_mutation_reddens ___________
+
+    def test_new_file_newline_rule_is_pinned_and_mutation_reddens():
+        """spec: docs/plans/entry-and-continuity.md#Г2 — новый файл байт-в-байт
+        по шаблону, включая завершающий перевод строки."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       AssertionError: assert ['block: the ...DSH template'] == []
+E         
+E         Left contains one more item: 'block: the fenced ontoship block is not its verbatim DSH template'
+E         Use -v to get more diff
+
+tests/test_skill_init.py:1060: AssertionError
+___________________ test_operator_text_rule_in_init_template ___________________
+
+    def test_operator_text_rule_in_init_template():
+        """spec: docs/plans/operator-text.md#Г1 — полное правило текста
+        оператору в управляемом блоке init: требования обеих форм и канона,
+        новый заголовок, старых имён блоков нет; remove-мутация краснит."""
+        text = SKILL.read_text("utf-8")
+>       assert _blocks(text) == [BLOCK]
+E       AssertionError: assert ['<!-- BEGIN ...toship -->\n'] == ['<!-- BEGIN ...toship -->\n']
+E         
+E         At index 0 diff: '<!-- BEGIN ontoship -->\n## База знаний (OntoShip)\n\n- Точка входа: [`docs/README.md`](docs/README.md) — главный индекс KB; у каждой папки есть индекс `README.md`.\n- Ищи до ответа или записи: загрузи скилл `kb-search`. Движок лежит в `.agents/skills/kb-search/gitmark.py`; корень — `.agents/skills`.\n- Новые или обновлённые документы: загрузи скилл `kb-curate` — сначала поиск, никогда не дублируй.\n- Сопровождение после правки документов:\n\n  ```sh\n  python3 .agents/skills/kb-search/gitmark.py index\n  python3 .agents/skills/kb-search/gitmark.py lin...
+E         
+E         ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests/test_skill_init.py:1136: AssertionError
+_________ test_init_stops_on_not_configured_layout_before_issue_index __________
+
+    def test_init_stops_on_not_configured_layout_before_issue_index():
+        """spec: docs/plans/layouts-panel-creation.md#Г4 — при отсутствии живого
+        файла init останавливается на шаге покрытия, называет причину и панель;
+        AGENTS.md и .gitignore могли обновиться, индекс ишью не создаётся."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       AssertionError: assert ['block: the ...DSH template'] == []
+E         
+E         Left contains one more item: 'block: the fenced ontoship block is not its verbatim DSH template'
+E         Use -v to get more diff
+
+tests/test_skill_init.py:1157: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_init.py::test_skill_is_a_discoverable_directory_bundle
+FAILED tests/test_skill_init.py::test_block_is_verbatim_and_has_one_marker_pair
+FAILED tests/test_skill_init.py::test_entry_section_rules_are_pinned_and_mutation_reddens
+FAILED tests/test_skill_init.py::test_block_carries_no_chain_vocabulary - Ass...
+FAILED tests/test_skill_init.py::test_init_refuses_without_the_plugin - Asser...
+FAILED tests/test_skill_init.py::test_init_checks_the_active_layout_coverage
+FAILED tests/test_skill_init.py::test_init_writes_no_registry - AssertionErro...
+FAILED tests/test_skill_init.py::test_delivery_table_is_named_and_routes_come_from_spawn_role
+FAILED tests/test_skill_init.py::test_delivery_table_contract_can_fail - Asse...
+FAILED tests/test_skill_init.py::test_init_owns_exactly_three_files - Asserti...
+FAILED tests/test_skill_init.py::test_init_has_no_skeleton - AssertionError: ...
+FAILED tests/test_skill_init.py::test_insertion_separator_is_named_not_contradicted
+FAILED tests/test_skill_init.py::test_model_distinctness_is_not_required - As...
+FAILED tests/test_skill_init.py::test_bootstrap_contract_can_fail - Assertion...
+FAILED tests/test_skill_init.py::test_zcode_purge_contract_can_fail - Asserti...
+FAILED tests/test_skill_init.py::test_registry_wording_contract_can_fail - As...
+FAILED tests/test_skill_init.py::test_role_count_contract_can_fail - Assertio...
+FAILED tests/test_skill_init.py::test_repo_managed_block_matches_the_init_block
+FAILED tests/test_skill_init.py::test_new_file_newline_rule_is_pinned_and_mutation_reddens
+FAILED tests/test_skill_init.py::test_operator_text_rule_in_init_template - A...
+FAILED tests/test_skill_init.py::test_init_stops_on_not_configured_layout_before_issue_index
+21 failed, 9 passed in 0.78s
+код возврата: 1
+
+## node test/run.ts ask-format (обновлённые пробы гейта)
+$ cd plugins/dsh-ontoship && node test/run.ts ask-format
+✔ real one-line semicolon question is refused (1.464683ms)
+✔ a long question without a semicolon passes: length is not gated (0.653267ms)
+✔ a multiline list passes even when items end with a semicolon (0.141812ms)
+✔ a markdown table in the question is refused (0.295481ms)
+✔ option label longer than four words is refused (0.170351ms)
+✔ recommended option must be first (0.171845ms)
+✔ recognized recommendation markers do not count as label words (0.207841ms)
+✖ unknown recommendation tails are refused (0.572992ms)
+✔ option description must be one line (0.198732ms)
+✔ project detection uses the nearest .git root and the managed marker (1.197078ms)
+✔ the host gate refuses the real question in an OntoShip project before the card (1.630161ms)
+✔ the host gate lets a long valid question through (0.644691ms)
+✔ the host gate stays out of projects without the OntoShip block and non-ask tools (0.573762ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 12
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 146.117387
+
+✖ failing tests:
+
+test at test/ask-format.test.ts:81:1
+✖ unknown recommendation tails are refused (0.572992ms)
+  AssertionError [ERR_ASSERTION]
+      at TestContext.<anonymous> (file:///tmp/utr-t02-base.diUIdZ/plugins/dsh-ontoship/test/ask-format.test.ts:88:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+код возврата: 1

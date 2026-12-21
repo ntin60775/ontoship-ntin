@@ -1,9 +1,10 @@
 /**
  * Mechanical format checks for the OntoShip operator-text rule on
  * `ask_user_question`. Only shape is judged here: a one-line `;` enumeration,
- * option label length, recommended order, a single-line description, and a
- * markdown table. Length, meaning, plain wording, internal codes, and
- * comma-separated enumerations stay with the written rule in `AGENTS.md`.
+ * option label length, recognized recommendation markers, recommended order,
+ * a single-line description, and a markdown table. Length, meaning, plain
+ * wording, internal codes, and comma-separated enumerations stay with the
+ * written rule in `AGENTS.md`.
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -29,6 +30,15 @@ function hasMarkdownTable(text: string): boolean {
 
 function labelWords(label: string): number {
   return label.replace(RECOMMENDED_SUFFIX, '').trim().split(/\s+/u).filter(Boolean).length
+}
+
+function unknownTail(label: string): string | undefined {
+  const marker = label.match(RECOMMENDED_SUFFIX)
+  const base = marker ? label.slice(0, label.length - marker[0].length) : label
+  const trimmed = base.replace(/[\s.,;:!?…]+$/u, '')
+  if (!/[)）]$/u.test(trimmed)) return undefined
+  const open = Math.max(trimmed.lastIndexOf('('), trimmed.lastIndexOf('（'))
+  return open < 0 ? undefined : trimmed.slice(open)
 }
 
 /**
@@ -62,6 +72,14 @@ export function askFormatViolations(args: unknown): string[] {
       const words = labelWords(label)
       if (words > 4) {
         violations.add(`Название варианта «${label}» длиннее 4 слов.`)
+      }
+      const tail = unknownTail(label)
+      if (tail !== undefined) {
+        if (/(?:recommended|推荐)/iu.test(tail)) {
+          violations.add(`Пометка «${tail}» стоит не в конце названия или повторяется: допустим один литерал (Recommended) в конце.`)
+        } else {
+          violations.add(`Пометка «${tail}» не распознана: допустим только машинный литерал (Recommended).`)
+        }
       }
     }
     if (labels.findIndex(label => RECOMMENDED_SUFFIX.test(label)) > 0) {
