@@ -63,6 +63,35 @@ test('recommended option must be first', () => {
   assert.deepEqual(first, [])
 })
 
+test('recognized recommendation markers do not count as label words', () => {
+  for (const marker of ['(Recommended)', '(推荐)']) {
+    const label = `Принять срез целиком сейчас ${marker}`
+    const violations = askFormatViolations(askArgs('Принять срез?', [{ label }]))
+    assert.deepEqual(violations, [], `${marker}: ${violations.join('; ')}`)
+  }
+  const tooLong = askFormatViolations(askArgs('Принять срез?', [{
+    label: 'Принять срез целиком как есть (Recommended)',
+  }]))
+  assert.ok(tooLong.some(violation => violation.includes('длиннее 4 слов')),
+    tooLong.join('; '))
+})
+
+test('unknown recommendation tails are refused', () => {
+  const russian = 'Принять (' + ['рекоменд', 'ую'].join('') + ')'
+  const russianViolations = askFormatViolations(askArgs('Принять срез?', [{
+    label: russian,
+  }]))
+  assert.ok(russianViolations.some(violation =>
+    violation.includes('не распознана') && violation.includes('(Recommended)')),
+  russianViolations.join('; '))
+
+  for (const label of ['Принять (Recommend)', 'Принять (советую)']) {
+    const violations = askFormatViolations(askArgs('Принять срез?', [{ label }]))
+    assert.ok(violations.some(violation => violation.includes('не распознана')),
+      `${label}: ${violations.join('; ')}`)
+  }
+})
+
 test('option description must be one line', () => {
   const violations = askFormatViolations(askArgs('Принять срез?', [
     { label: 'Принять', description: 'первая строка\nвторая строка' },
