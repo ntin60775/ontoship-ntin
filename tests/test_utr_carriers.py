@@ -37,6 +37,9 @@ LIVE_CARRIERS = (
     REPO / "README.md",
     REPO / "skills" / "README.md",
     REPO / "plugins" / "dsh-ontoship" / "README.md",
+    REPO / "skills" / "pack" / "reference-pack" / "roles" / "reference-code.md",
+    REPO / "skills" / "pack" / "reference-pack" / "standards"
+    / "reference-standards.md",
     REPO / "skills" / "kb-search" / "SKILL.md",
     REPO / "skills" / "kb-curate" / "SKILL.md",
     REPO / "skills" / "testing" / "SKILL.md",

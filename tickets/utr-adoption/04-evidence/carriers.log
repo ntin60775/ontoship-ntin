@@ -1,6 +1,6 @@
 # К4.1 — живые носители переведены на УТР и правило маркера
 
-## Список носителей Г5 (43)
+## Список носителей Г5 (45)
 $ python3 -c "import sys; sys.path.insert(0, 'tests'); import test_utr_carriers as t; print('\n'.join(str(p.relative_to(t.REPO)) for p in t.LIVE_CARRIERS))"
 docs/decisions/ontoship-core.md
 skills/ship/references/method-phases.md
@@ -21,6 +21,8 @@ docs/ops/upgrade.md
 README.md
 skills/README.md
 plugins/dsh-ontoship/README.md
+skills/pack/reference-pack/roles/reference-code.md
+skills/pack/reference-pack/standards/reference-standards.md
 skills/kb-search/SKILL.md
 skills/kb-curate/SKILL.md
 skills/testing/SKILL.md
@@ -58,7 +60,7 @@ $ python3 -c "import re, sys; sys.path.insert(0, 'tests'); import test_utr_carri
 ## utr_lint.py по списку носителей
 $ python3 skills/simplified-technical-russian/scripts/utr_lint.py --fail-on error $(python3 -c "import sys; sys.path.insert(0, 'tests'); import test_utr_carriers as t; print(' '.join(str(p) for p in t.LIVE_CARRIERS))")
 
-Итого: ошибок 0, предупреждений 1607, подсказок 1185.
+Итого: ошибок 0, предупреждений 1619, подсказок 1190.
 Правила: python3 utr_lint.py --list-rules
 exit=0
 строк STR001 и STR030 нет
@@ -79,9 +81,9 @@ $ cd plugins/dsh-ontoship && node test/run.ts ask-format
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 162.181523
+ℹ duration_ms 163.520691
 
 ## Тест К4.1
 $ pytest -q tests/test_utr_carriers.py::test_all_live_carriers_use_utr
 .                                                                        [100%]
-1 passed in 1.92s
+1 passed in 2.06s

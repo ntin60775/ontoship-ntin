@@ -129,7 +129,8 @@ Ask-вопрос остаётся наглядным: рекомендованн
   `.agents/redpolitika.md`, `skills/init/SKILL.md`, скиллы `grilling`,
   `to-tickets`, `critic`, `deliver`, `ship`, `pack`, `orchestrator`,
   `kb-search`, `kb-curate`; корневой `README.md`, `skills/README.md`,
-  `plugins/dsh-ontoship/README.md`; живые документы KB: `docs/README.md`,
+  `plugins/dsh-ontoship/README.md`; эталонный пак
+  `skills/pack/reference-pack/**`; живые документы KB: `docs/README.md`,
   `docs/decisions/README.md`, `docs/reference/README.md`,
   `docs/reference/baseline-standards.md`, `docs/reference/dsh-session-probe.md`,
   `docs/reference/sources.md`, `docs/reference/spec-kit-comparison.md`,
@@ -208,7 +209,8 @@ Ask-вопрос остаётся наглядным: рекомендованн
 `.agents/redpolitika.md`; `skills/init/SKILL.md`; скиллы `grilling`,
 `to-tickets`, `critic`, `deliver`, `ship`, `pack`, `orchestrator`,
 `kb-search`, `kb-curate`; корневой `README.md`, `skills/README.md`,
-`plugins/dsh-ontoship/README.md`; живые документы KB в `docs/` вне
+`plugins/dsh-ontoship/README.md`; эталонный пак
+`skills/pack/reference-pack/**`; живые документы KB в `docs/` вне
 `docs/plans/`;
 `docs/plans/operator-text.md`, `docs/plans/ask-question-readability.md`,
 `docs/plans/orchestrator-role.md`, `docs/plans/deliver.md`,
