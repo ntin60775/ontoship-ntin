@@ -1,0 +1,5 @@
+# К1.4 — Г4: стопы, инструменты и границы
+$ python3 -m pytest tests/test_skill_orchestrator.py::test_supervision_stops_and_tools_contract -q
+.                                                                        [100%]
+1 passed in 0.03s
+exit=0

@@ -1,0 +1,7 @@
+# Проверка KB: index и lint --strict
+$ python3 skills/kb-search/gitmark.py index && python3 skills/kb-search/gitmark.py lint --strict
+✓ index: 91 файлов · 771 чанков · 229 ссылок · trigram=on → .gitmark/index.db
+
+scope: 753 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (91 файлов · —)
+exit=0

@@ -1,0 +1,5 @@
+# К1.3 — Г3: перезапуск воркера
+$ python3 -m pytest tests/test_skill_orchestrator.py::test_worker_restart_contract -q
+.                                                                        [100%]
+1 passed in 0.02s
+exit=0

@@ -1,0 +1,5 @@
+# К1.7 — Г6: поля evals
+$ python3 -m pytest tests/test_skill_orchestrator.py::test_supervision_evals_fields_contract -q
+.                                                                        [100%]
+1 passed in 0.02s
+exit=0
