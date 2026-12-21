@@ -1,0 +1,5 @@
+# К1.2 — Г2: отклонение и поправка
+$ python3 -m pytest tests/test_skill_orchestrator.py::test_deviation_and_correction_contract -q
+.                                                                        [100%]
+1 passed in 0.03s
+exit=0

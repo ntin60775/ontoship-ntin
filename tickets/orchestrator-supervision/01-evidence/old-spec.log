@@ -1,0 +1,5 @@
+# К1.5 — Г5: ревизия закрытой спеки
+$ python3 -m pytest tests/test_skill_orchestrator.py::test_supervision_revises_old_contract -q
+.                                                                        [100%]
+1 passed in 0.03s
+exit=0

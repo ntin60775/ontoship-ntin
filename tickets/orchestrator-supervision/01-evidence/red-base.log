@@ -1,0 +1,106 @@
+# Краснота новых тестов на базовом коммите 909076e
+$ git archive 909076e | tar -x -C <tmp>; cp tests/test_skill_orchestrator.py <tmp>/tests/
+$ (в <tmp> с базовым коммитом) python3 -m pytest -q tests/test_skill_orchestrator.py -k "worker_watch or deviation_and_correction or worker_restart or supervision_stops or supervision_revises or supervision_evals"
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+__________________________ test_worker_watch_contract __________________________
+
+    def test_worker_watch_contract() -> None:
+        """spec: docs/plans/orchestrator-supervision.md#Г1 — К1.1: раздел
+        наблюдения, шаг wait_agent на пять минут, ранний возврат, осмотр
+        артефактов, движение, только воркер и узел схемы с ветвями."""
+        text = SKILL.read_text("utf-8")
+>       assert _watch_errors(text) == []
+E       AssertionError: assert ['no «Наблюде...и минут', ...] == []
+E         
+E         Left contains 23 more items, first extra item: 'no «Наблюдение за воркером» section'
+E         Use -v to get more diff
+
+tests/test_skill_orchestrator.py:566: AssertionError
+____________________ test_deviation_and_correction_contract ____________________
+
+    def test_deviation_and_correction_contract() -> None:
+        """spec: docs/plans/orchestrator-supervision.md#Г2 — К1.2: закрытый
+        перечень отклонений, статус running, поправка в ту же сессию, её
+        счётчик и срок проверки, стоп по целевой ветке."""
+        text = SKILL.read_text("utf-8")
+        section = _section(text, "Наблюдение за воркером")
+>       assert _missing(section, DEVIATION_PHRASES) == []
+E       AssertionError: assert ['Отклонение ...ом шаге', ...] == []
+E         
+E         Left contains 20 more items, first extra item: 'Отклонение — только закрытый перечень'
+E         Use -v to get more diff
+
+tests/test_skill_orchestrator.py:588: AssertionError
+_________________________ test_worker_restart_contract _________________________
+
+    def test_worker_restart_contract() -> None:
+        """spec: docs/plans/orchestrator-supervision.md#Г3 — К1.3: остановка и
+        ожидание статуса, снимок в evidence, сброс к чистому коммиту,
+        сохранение скиллов, новое имя и пачка, перечень проваленного, предел
+        перезапуска и отчёт как не доказательство."""
+        text = SKILL.read_text("utf-8")
+        section = _section(text, "Наблюдение за воркером")
+>       assert _missing(section, RESTART_PHRASES) == []
+E       AssertionError: assert ['`interrupt_...коммиту', ...] == []
+E         
+E         Left contains 26 more items, first extra item: '`interrupt_agent` воркера'
+E         Use -v to get more diff
+
+tests/test_skill_orchestrator.py:611: AssertionError
+__________________ test_supervision_stops_and_tools_contract ___________________
+
+    def test_supervision_stops_and_tools_contract() -> None:
+        """spec: docs/plans/orchestrator-supervision.md#Г4 — К1.4: проверка
+        wait_agent в INIT, стопы по инструментам и целевой ветке, плагин и
+        ключ interrupt, отсутствие второго цикла ревью и новых ролей."""
+        text = SKILL.read_text("utf-8")
+>       assert _stops_tools_errors(text) == []
+E       AssertionError: assert ['INIT does n...и исход', ...] == []
+E         
+E         Left contains 19 more items, first extra item: 'INIT does not check wait_agent before spawning'
+E         Use -v to get more diff
+
+tests/test_skill_orchestrator.py:636: AssertionError
+____________________ test_supervision_revises_old_contract _____________________
+
+    def test_supervision_revises_old_contract() -> None:
+        """spec: docs/plans/orchestrator-supervision.md#Г5 — К1.5: закрытая
+        спека получает исключение нормы одной сессии и фразу «не сквозь новые
+        запуски», тест-якорь и скилл обновлены."""
+        old = OLD_SPEC.read_text("utf-8")
+        skill = SKILL.read_text("utf-8")
+>       assert _old_spec_revision_errors(old, skill, LOOP_PHRASES) == []
+E       AssertionError: assert ['old spec mi...перезапуски»'] == []
+E         
+E         Left contains 6 more items, first extra item: 'old spec misses the one-session exception'
+E         Use -v to get more diff
+
+tests/test_skill_orchestrator.py:655: AssertionError
+____________________ test_supervision_evals_fields_contract ____________________
+
+    def test_supervision_evals_fields_contract() -> None:
+        """spec: docs/plans/orchestrator-supervision.md#Г6 — К1.7: поля
+        осмотров, поправок, перезапусков, доработок, запусков ролей,
+        отклонений и исхода; определения baseline и evals; запрет отдельных
+        прогонов; «недоступно» для перезапусков; длительности из логов и
+        сводка не раньше трёх прогонов."""
+        text = SKILL.read_text("utf-8")
+        section = _section(text, EVAL_SECTION)
+        assert section, "no evals report section"
+>       assert _missing(section, EVAL_PHRASES) == []
+E       AssertionError: assert ['число осмот...о юнита', ...] == []
+E         
+E         Left contains 18 more items, first extra item: 'число осмотров, поправок и перезапусков воркера'
+E         Use -v to get more diff
+
+tests/test_skill_orchestrator.py:675: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_orchestrator.py::test_worker_watch_contract - Asserti...
+FAILED tests/test_skill_orchestrator.py::test_deviation_and_correction_contract
+FAILED tests/test_skill_orchestrator.py::test_worker_restart_contract - Asser...
+FAILED tests/test_skill_orchestrator.py::test_supervision_stops_and_tools_contract
+FAILED tests/test_skill_orchestrator.py::test_supervision_revises_old_contract
+FAILED tests/test_skill_orchestrator.py::test_supervision_evals_fields_contract
+6 failed, 8 deselected in 0.32s
+exit=1

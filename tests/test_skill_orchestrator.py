@@ -1,16 +1,26 @@
-"""Contract for the orchestrator skill (orchestrator-role tickets 01–02).
+"""Contract for the orchestrator skill (orchestrator-role tickets 01–02,
+orchestrator-supervision Г1–Г6).
 
 The bundle must be discoverable as ``<root>/orchestrator/SKILL.md`` and carry
 the entry slice: the application phrase, INIT reading of the unit state, the
 summary, the stops of a non-executable step and the expected role set with
 its gaps. It also carries the ticket loop: roles and delegation, worktree
-isolation, one panel run, auto-acceptance, the report and both diagrams.
+isolation, one panel run, auto-acceptance, the report and both diagrams. It
+also carries the supervision contract: worker watching, deviations and
+corrections, worker restart, stops and tools, the revised closed spec and
+the evals fields.
 
 spec: docs/plans/orchestrator-role.md#Г1 — скилл-бандл и команда в ядре
 spec: docs/plans/orchestrator-role.md#Г2 — INIT, сводка и готовность
 spec: docs/plans/orchestrator-role.md#Г3 — роли, делегирование и изоляция
 spec: docs/plans/orchestrator-role.md#Г4 — петля, предел и отчёт
 spec: docs/plans/orchestrator-role.md#Г5 — схемы как носитель скилла
+spec: docs/plans/orchestrator-supervision.md#Г1 — наблюдение за воркером
+spec: docs/plans/orchestrator-supervision.md#Г2 — отклонение и поправка
+spec: docs/plans/orchestrator-supervision.md#Г3 — перезапуск воркера
+spec: docs/plans/orchestrator-supervision.md#Г4 — стопы и инструменты
+spec: docs/plans/orchestrator-supervision.md#Г5 — ревизия старой спеки
+spec: docs/plans/orchestrator-supervision.md#Г6 — поля evals
 """
 from __future__ import annotations
 
@@ -234,7 +244,7 @@ LOOP_PHRASES = (
     "отчитывается оператору",
     "новый запуск начинает счёт заново",
     "новый файл состояния не заводится",
-    "Предел действует на запуск, не сквозь перезапуски",
+    "Предел действует на запуск, не сквозь новые запуски",
     "Панель — один прогон на тикет",
     "контракту `ship`",
     "после правок по P1/P2 панель не перезапускается",
@@ -357,3 +367,324 @@ def test_two_diagrams_and_no_acceptance_edge() -> None:
     for node in ("enter_worktree", "merge commit", "exit_worktree"):
         assert node in spec_isolation, node
     assert not _acceptance_edge_to_worker(spec_isolation)
+
+
+WATCH_PHRASES = (
+    "Наблюдение ведётся только за воркером",
+    "`wait_agent`",
+    "`timeout_ms: 300000`",
+    "пять минут",
+    "не меньше пяти минут",
+    "Ранний возврат",
+    "плановым осмотром не считается",
+    "пятиминутный ритм не сбивает",
+    "`git log --oneline`",
+    "`git status --porcelain`",
+    "`git diff --stat`",
+    "голову целевой ветки",
+    "Полный дифф читается только по пойманному признаку",
+    "новый коммит в ветке worktree",
+    "изменённый файл в рамках тикета",
+    "Механик и панель вне цикла наблюдения",
+    "панель — один прогон",
+    "Тикет короче двух шагов наблюдения",
+    "названный пробел для evals",
+)
+DEVIATION_PHRASES = (
+    "Отклонение — только закрытый перечень",
+    "(а) два плановых осмотра подряд",
+    "без движения, когда статус воркера по `list_agents` не `running`",
+    "(б) изменён файл вне «Рамок» или «Ограничений»",
+    "(в) изменилась целевая ветка",
+    "(г) воркер через `send_message` сообщил о неисполнимом шаге",
+    "Здоровый воркер — тот, у кого нет открытого отклонения из перечня",
+    "вне перечня оркестратор молчит",
+    "Пока статус воркера `running`, два пустых осмотра отклонением не считаются",
+    "Поправка — `send_message` в ту же сессию воркера",
+    "что видно в артефактах (файл, строка, коммит) и что сделать",
+    "вопроса «как дела» нет",
+    "Поправка вне счётчика доработок",
+    "поправок — не больше двух на запуск",
+    "третья — тот же путь, что повторное отклонение",
+    "После поправки застой не считается, пока воркер не закроет ход, в который она доставлена",
+    "статус не станет не `running`",
+    "свежий коммит или сообщение",
+    "Целевая ветка изменилась до автоприёмки — стоп и вопрос оператору",
+    "без автоматического восстановления",
+)
+RESTART_PHRASES = (
+    "`interrupt_agent` воркера",
+    "дождаться статуса не `running` по `list_agents`",
+    "не слать старой сессии сообщений",
+    "Если остановку подтвердить нельзя — стоп и вопрос оператору",
+    "Перед сбросом снять в evidence голову ветки, дифф, список неотслеживаемых файлов и историю отклонений",
+    "сбросить ветку и рабочее дерево к последнему чистому коммиту",
+    "Чистый коммит — базовый коммит тикета или коммит, чьи изменения лежат в «Рамках» и «Ограничениях» и не меняют целевую ветку",
+    "сигналы наблюдения (пустые осмотры, сообщение о неисполнимом шаге) чистоту не меняют",
+    "если чистого выше базового нет — базовый",
+    "Удалить только принадлежащие тикету неотслеживаемые артефакты, сохранив `.agents/skills`",
+    "чужие неотслеживаемые файлы — стоп и вопрос оператору",
+    "Новый воркер заводится в новой пачке `spawn_batch_begin … spawn_batch_end` с новым именем",
+    "прежнее не переиспользуется",
+    "передаются тикет, критерии, «Рамки», «Ограничения» и перечень уже проваленного",
+    "пойманные отклонения и их исход",
+    "проваленные тесты из отчёта механика",
+    "незакрытые критерии спеки",
+    "закрытые P1/P2 панели",
+    "После сброса восстановить запись evidence",
+    "Перезапусков воркера — не больше одного на запуск оркестратора",
+    "второй — стоп и вопрос оператору",
+    "не заменяет повторную попытку после падения роли",
+    "не снимает лимиты доработок и поправок",
+    "нового файла состояния нет",
+    "Отчёт воркера не доказательство",
+    "оркестратор читает коммиты и дифф сам",
+)
+INIT_WATCH_ANCHOR = "Перед спавном воркера проверь `wait_agent`"
+STOPS_SUPERVISION_PHRASES = (
+    "Нет `wait_agent` до спавна воркера",
+    "Нужен перезапуск воркера, а `interrupt_agent` нет",
+    "старый воркер остаётся живым",
+    "новых поправок ему не слать",
+    "зафиксировать артефакты и исход",
+    "оператор решает",
+    "Изменилась целевая ветка до автоприёмки — стоп и вопрос оператору",
+    "Чужие неотслеживаемые файлы — стоп и вопрос оператору",
+    "Второй перезапуск воркера на запуск — стоп и вопрос оператору",
+)
+TOOL_PHRASES = (
+    "`@deepseek-ai/dsh-tool-subagent-control`",
+    "ключ `interrupt`",
+    "по умолчанию `true`",
+    "в штатных пресетах `false`",
+    "правка активного пресета или профиля и перезагрузка хоста",
+    "без имитации и без деградации до «только поправки»",
+    "Второй цикл ревью и ревью-контракт не вводятся",
+    "панель остаётся одним прогоном по контракту `ship`",
+    "Новых ролей и файлов состояния нет",
+)
+OLD_SPEC = REPO / "docs/plans/orchestrator-role.md"
+OLD_SPEC_EXCEPTION = (
+    "перезапуск воркера — исключение по спеке "
+    "`docs/plans/orchestrator-supervision.md`"
+)
+OLD_SPEC_NEW_LIMIT = "не сквозь новые запуски"
+OLD_SPEC_RETIRED_LIMIT = "не сквозь перезапуски"
+EVAL_SECTION = "Отчёт"
+EVAL_PHRASES = (
+    "число осмотров, поправок и перезапусков воркера",
+    "число доработок",
+    "число запусков ролей",
+    "пойманные отклонения (признак, действие, результат)",
+    "исход тикета: влит, стоп без вопроса оператору, вопрос оператору",
+    "фиксируются в evidence до сброса ветки и до стопа и восстанавливаются после сброса",
+    "если evidence не переживает снос worktree, это названный пробел",
+    "`baseline` — записи прогонов оркестратора по скиллу до этого юнита",
+    "evidence и строки `Панель:` закрытых тикетов",
+    "`evals` — сравнение накопленных после юнита записей с `baseline` по общим полям (исход, доработки, запуски ролей)",
+    "отдельных модельных прогонов, синтетических сценариев, пилотов и новых агентов нет",
+    "вывод «меньше доработок и стопов» на ней не проверяется",
+    "он набирается на новых прогонах",
+    "Длительность тикета и ожидания берутся из логов сессии постфактум, без новых вызовов модели",
+    "Цена измеряется числом осмотров (каждый — шаг модели) и запусков ролей",
+    "прямой счётчик токенов агенту недоступен",
+    "поле перезапусков пишется «недоступно», а не ноль",
+    "ветвь перезапуска вне текущих evals",
+    "не раньше трёх прогонов оркестратора на реальных тикетах",
+    "отдельного файла-шаблона нет, единственный источник — поля записи",
+)
+
+
+def _flat(text: str) -> str:
+    return re.sub(r"\s+", " ", text)
+
+
+def _watch_errors(text: str) -> list[str]:
+    section = _section(text, "Наблюдение за воркером")
+    errors = [] if section else ["no «Наблюдение за воркером» section"]
+    errors.extend(_missing(section, WATCH_PHRASES))
+    diagrams = MERMAID_RE.findall(text)
+    if not diagrams:
+        return errors + ["no mermaid diagram"]
+    main = diagrams[0]
+    labels = _diagram_labels(main)
+    watch = {node for node, label in labels.items()
+             if "наблюдение за воркером" in label.lower()}
+    if not watch:
+        errors.append("no observation node in the main scheme")
+    edges = [match.groups() for match in EDGE_RE.finditer(main)]
+    if not any(source in watch and "поправка" in labels.get(target, "").lower()
+               for source, _edge, target in edges):
+        errors.append("no correction branch from the observation node")
+    if not any(source in watch and "перезапуск" in labels.get(target, "").lower()
+               for source, _edge, target in edges):
+        errors.append("no restart branch from the observation node")
+    return errors
+
+
+def _stops_tools_errors(text: str) -> list[str]:
+    errors: list[str] = []
+    init = _flat(_section(text, "INIT"))
+    if INIT_WATCH_ANCHOR not in init or "роли не зовутся" not in init:
+        errors.append("INIT does not check wait_agent before spawning")
+    errors.extend(_missing(_section(text, "Стопы"),
+                           STOPS_SUPERVISION_PHRASES))
+    errors.extend(_missing(text, TOOL_PHRASES))
+    return errors
+
+
+def _old_spec_revision_errors(old_text: str, skill_text: str,
+                              anchors: tuple[str, ...]) -> list[str]:
+    old_flat = _flat(old_text)
+    skill_flat = _flat(skill_text)
+    errors: list[str] = []
+    if OLD_SPEC_EXCEPTION not in old_flat:
+        errors.append("old spec misses the one-session exception")
+    if "новая сессия с новым именем" not in old_flat:
+        errors.append("old spec misses the new worker session")
+    if OLD_SPEC_NEW_LIMIT not in old_flat:
+        errors.append("old spec misses «не сквозь новые запуски»")
+    if OLD_SPEC_RETIRED_LIMIT in old_flat:
+        errors.append("old spec keeps «не сквозь перезапуски»")
+    limit = f"Предел действует на запуск, {OLD_SPEC_NEW_LIMIT}"
+    if limit not in skill_flat:
+        errors.append("skill misses the revised limit")
+    if OLD_SPEC_RETIRED_LIMIT in skill_flat:
+        errors.append("skill keeps «не сквозь перезапуски»")
+    if limit not in anchors:
+        errors.append("test anchor misses the revised limit")
+    if any(OLD_SPEC_RETIRED_LIMIT in anchor for anchor in anchors):
+        errors.append("test anchor keeps «не сквозь перезапуски»")
+    return errors
+
+
+def test_worker_watch_contract() -> None:
+    """spec: docs/plans/orchestrator-supervision.md#Г1 — К1.1: раздел
+    наблюдения, шаг wait_agent на пять минут, ранний возврат, осмотр
+    артефактов, движение, только воркер и узел схемы с ветвями."""
+    text = SKILL.read_text("utf-8")
+    assert _watch_errors(text) == []
+    dropped = text.replace("`timeout_ms: 300000`", "", 1)
+    assert _watch_errors(dropped) != []
+    no_node = text.replace('L["Я: наблюдение за воркером"]',
+                           'L["Я: жду"]', 1)
+    assert _watch_errors(no_node) != []
+    no_correction = text.replace(
+        '    L -- отклонение --> F["Поправка: send_message в ту же сессию"]\n',
+        "", 1)
+    assert _watch_errors(no_correction) != []
+    no_restart = text.replace(
+        '    L -- поправка не помогла --> RS["Перезапуск воркера"]\n',
+        "", 1)
+    assert _watch_errors(no_restart) != []
+
+
+def test_deviation_and_correction_contract() -> None:
+    """spec: docs/plans/orchestrator-supervision.md#Г2 — К1.2: закрытый
+    перечень отклонений, статус running, поправка в ту же сессию, её
+    счётчик и срок проверки, стоп по целевой ветке."""
+    text = SKILL.read_text("utf-8")
+    section = _section(text, "Наблюдение за воркером")
+    assert _missing(section, DEVIATION_PHRASES) == []
+    no_counter = text.replace("Поправка вне счётчика доработок", "", 1)
+    assert _missing(_section(no_counter, "Наблюдение за воркером"),
+                    DEVIATION_PHRASES) != []
+    no_status = text.replace(
+        "Пока статус воркера `running`, два пустых осмотра",
+        "Два пустых осмотра", 1)
+    assert _missing(_section(no_status, "Наблюдение за воркером"),
+                    DEVIATION_PHRASES) != []
+    no_target = text.replace(
+        "Целевая ветка изменилась до автоприёмки — стоп и вопрос оператору",
+        "Целевая ветка", 1)
+    assert _missing(_section(no_target, "Наблюдение за воркером"),
+                    DEVIATION_PHRASES) != []
+
+
+def test_worker_restart_contract() -> None:
+    """spec: docs/plans/orchestrator-supervision.md#Г3 — К1.3: остановка и
+    ожидание статуса, снимок в evidence, сброс к чистому коммиту,
+    сохранение скиллов, новое имя и пачка, перечень проваленного, предел
+    перезапуска и отчёт как не доказательство."""
+    text = SKILL.read_text("utf-8")
+    section = _section(text, "Наблюдение за воркером")
+    assert _missing(section, RESTART_PHRASES) == []
+    no_skills = text.replace("сохранив\n  `.agents/skills`;", "сохранив;", 1)
+    assert _missing(_section(no_skills, "Наблюдение за воркером"),
+                    RESTART_PHRASES) != []
+    no_stop_confirmed = text.replace(
+        "Если остановку подтвердить\n  нельзя — стоп и вопрос оператору.", "",
+        1)
+    assert _missing(_section(no_stop_confirmed, "Наблюдение за воркером"),
+                    RESTART_PHRASES) != []
+    no_evidence = text.replace(
+        "После сброса восстановить запись evidence.", "", 1)
+    assert _missing(_section(no_evidence, "Наблюдение за воркером"),
+                    RESTART_PHRASES) != []
+    no_limit = text.replace(
+        "Перезапусков воркера — не больше одного на запуск оркестратора",
+        "Перезапусков воркера", 1)
+    assert _missing(_section(no_limit, "Наблюдение за воркером"),
+                    RESTART_PHRASES) != []
+
+
+def test_supervision_stops_and_tools_contract() -> None:
+    """spec: docs/plans/orchestrator-supervision.md#Г4 — К1.4: проверка
+    wait_agent в INIT, стопы по инструментам и целевой ветке, плагин и
+    ключ interrupt, отсутствие второго цикла ревью и новых ролей."""
+    text = SKILL.read_text("utf-8")
+    assert _stops_tools_errors(text) == []
+    no_init = text.replace(
+        "8. Перед спавном воркера проверь `wait_agent`: нет — названный "
+        "пробел и\n   стоп, роли не зовутся.\n", "", 1)
+    assert _stops_tools_errors(no_init) != []
+    no_plugin = text.replace(
+        "`@deepseek-ai/dsh-tool-subagent-control`", "плагин", 1)
+    assert _stops_tools_errors(no_plugin) != []
+    no_stop = text.replace(
+        "Нужен перезапуск воркера, а `interrupt_agent` нет", "Нет", 1)
+    assert _stops_tools_errors(no_stop) != []
+
+
+def test_supervision_revises_old_contract() -> None:
+    """spec: docs/plans/orchestrator-supervision.md#Г5 — К1.5: закрытая
+    спека получает исключение нормы одной сессии и фразу «не сквозь новые
+    запуски», тест-якорь и скилл обновлены."""
+    old = OLD_SPEC.read_text("utf-8")
+    skill = SKILL.read_text("utf-8")
+    assert _old_spec_revision_errors(old, skill, LOOP_PHRASES) == []
+    retired = old.replace(OLD_SPEC_NEW_LIMIT, OLD_SPEC_RETIRED_LIMIT)
+    assert _old_spec_revision_errors(retired, skill, LOOP_PHRASES) != []
+    no_exception = old.replace("исключение по спеке", "оговорка")
+    assert _old_spec_revision_errors(no_exception, skill, LOOP_PHRASES) != []
+    stale_anchors = tuple(
+        anchor.replace(OLD_SPEC_NEW_LIMIT, OLD_SPEC_RETIRED_LIMIT)
+        for anchor in LOOP_PHRASES)
+    assert _old_spec_revision_errors(old, skill, stale_anchors) != []
+
+
+def test_supervision_evals_fields_contract() -> None:
+    """spec: docs/plans/orchestrator-supervision.md#Г6 — К1.7: поля
+    осмотров, поправок, перезапусков, доработок, запусков ролей,
+    отклонений и исхода; определения baseline и evals; запрет отдельных
+    прогонов; «недоступно» для перезапусков; длительности из логов и
+    сводка не раньше трёх прогонов."""
+    text = SKILL.read_text("utf-8")
+    section = _section(text, EVAL_SECTION)
+    assert section, "no evals report section"
+    assert _missing(section, EVAL_PHRASES) == []
+    no_unavailable = text.replace(
+        "пишется «недоступно», а не ноль",
+        "пишется нулём", 1)
+    assert _missing(_section(no_unavailable, EVAL_SECTION),
+                    EVAL_PHRASES) != []
+    no_baseline = text.replace(
+        "`baseline` — записи прогонов оркестратора по скиллу до этого юнита",
+        "`baseline` — прежний скилл", 1)
+    assert _missing(_section(no_baseline, EVAL_SECTION),
+                    EVAL_PHRASES) != []
+    no_three = text.replace(
+        "раньше трёх прогонов оркестратора на реальных тикетах",
+        "раньше прогонов", 1)
+    assert _missing(_section(no_three, EVAL_SECTION),
+                    EVAL_PHRASES) != []
