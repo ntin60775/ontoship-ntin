@@ -3,6 +3,8 @@
 Личный клон upstream создан по SSH из `loadkpi/simplified-technical-russian-skill`
 и закреплён на коммите `6994651c03178d02431fe7f692fdb3c94a5ba825`.
 Вендоренная копия лежит в `skills/simplified-technical-russian/`.
+Глобальные ссылки указывают на корневой чекаут продюсера; после merge
+worktree целевой каталог `skills/simplified-technical-russian` существует там.
 
 ## Команды
 
@@ -13,12 +15,12 @@ $ git -C ~/home/dev/personal/simplified-technical-russian log -1 --oneline
 6994651 Добавить тест ошибки обхода каталога при os.walk (#2)
 $ git -C ~/home/dev/personal/simplified-technical-russian status --short
 $ ls -l ~/.agents/skills/simplified-technical-russian ~/.agents/glossary.json
-lrwxrwxrwx 1 prog7 prog7 124 дек 21 15:42 /home/prog7/.agents/glossary.json -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/simplified-technical-russian/glossary.json
-lrwxrwxrwx 1 prog7 prog7 110 дек 21 15:42 /home/prog7/.agents/skills/simplified-technical-russian -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/simplified-technical-russian
-$ readlink -f ~/.agents/skills/simplified-technical-russian
-/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/simplified-technical-russian
-$ readlink -f ~/.agents/glossary.json
-/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/simplified-technical-russian/glossary.json
+lrwxrwxrwx 1 prog7 prog7 98 дек 21 15:53 /home/prog7/.agents/glossary.json -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/skills/simplified-technical-russian/glossary.json
+lrwxrwxrwx 1 prog7 prog7 84 дек 21 15:53 /home/prog7/.agents/skills/simplified-technical-russian -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/skills/simplified-technical-russian
+$ readlink ~/.agents/skills/simplified-technical-russian
+/home/prog7/home/dev/contrib/forks/ontoship-ntin/skills/simplified-technical-russian
+$ readlink ~/.agents/glossary.json
+/home/prog7/home/dev/contrib/forks/ontoship-ntin/skills/simplified-technical-russian/glossary.json
 ```
 
 ## Копия глобального AGENTS.md до правки

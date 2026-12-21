@@ -1,24 +1,26 @@
 # К1.2 — глоссарий и линтер в бандле
 
-## python3 skills/simplified-technical-russian/scripts/utr_lint.py --lexicon skills/simplified-technical-russian/glossary.json --version
+## Версия линтера
+$ python3 skills/simplified-technical-russian/scripts/utr_lint.py --version
 utr_lint 1.1.0
 
 ## Проба --lexicon на тексте с синонимом «релиз»
-$ python3 skills/simplified-technical-russian/scripts/utr_lint.py --lexicon skills/simplified-technical-russian/glossary.json /tmp/utr-t01-lint-sample.md
+$ python3 skills/simplified-technical-russian/scripts/utr_lint.py --lexicon skills/simplified-technical-russian/glossary.json --fail-on warning /tmp/utr-t01-lint-sample.md
 /tmp/utr-t01-lint-sample.md:1: STR060 [предупреждение] «Релиз» → канонический термин «выпуск» (ГОСТ Р 58049-2017, пункт 8.2.3.7)
 
 Итого: ошибок 0, предупреждений 1, подсказок 0.
 Правила: python3 utr_lint.py --list-rules
-код возврата: 0 (ожидаемо 1: найдено нарушение STR060)
+код возврата: 1 (1: найдено нарушение STR060, severity warning, --fail-on warning)
 
 ## Сверка вендоренной копии с upstream-клоном
 $ diff -rq --exclude=.git --exclude=glossary.json --exclude=VENDOR.md ~/home/dev/personal/simplified-technical-russian skills/simplified-technical-russian
 различий нет
 
 ## Глобальные ссылки
-lrwxrwxrwx 1 prog7 prog7 124 дек 21 15:42 /home/prog7/.agents/glossary.json -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/simplified-technical-russian/glossary.json
-lrwxrwxrwx 1 prog7 prog7 110 дек 21 15:42 /home/prog7/.agents/skills/simplified-technical-russian -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t01/skills/simplified-technical-russian
+$ ls -l ~/.agents/glossary.json ~/.agents/skills/simplified-technical-russian
+lrwxrwxrwx 1 prog7 prog7 98 дек 21 15:53 /home/prog7/.agents/glossary.json -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/skills/simplified-technical-russian/glossary.json
+lrwxrwxrwx 1 prog7 prog7 84 дек 21 15:53 /home/prog7/.agents/skills/simplified-technical-russian -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/skills/simplified-technical-russian
 
 ## pytest tests/test_utr_core.py::test_glossary_and_lint_in_bundle
 .                                                                        [100%]
-1 passed in 0.16s
+1 passed in 0.18s

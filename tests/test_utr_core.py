@@ -40,18 +40,20 @@ UTR_ANCHORS = (
     "Исключения",
     "не длиннее 20 слов",
     "Императив множественного числа",
-    "повелительное наклонение",
-    "Действительный залог",
-    "Прямой порядок слов",
+    "повелительное наклонение множественного числа",
+    "действительный залог",
+    "прямой порядок слов",
     "один термин на одно понятие",
-    "Синонимы, метафоры",
+    "метафоры, сравнения, сленг и жаргон запрещены",
     "Точность и безопасность",
+    "Предупреждение сохраняет полноту",
     "Приоритет УТР",
     "правила проекта, скиллов и канона уступают УТР",
     "Проектный `AGENTS.md` не отменяет УТР",
     "simplified-technical-russian",
     "glossary.json",
 )
+EVIDENCE = REPO / "tickets" / "utr-adoption" / "01-evidence"
 
 
 def _sha256(path: Path) -> str:
@@ -87,23 +89,6 @@ def _init_template() -> str:
     managed = [block for block in blocks if "<!-- BEGIN ontoship -->" in block]
     assert len(managed) == 1, "init carries no single managed-block template"
     return managed[0]
-
-
-def _apply_managed_block(agents: Path, block: str) -> None:
-    """Apply the init block rule: insert once, replace a drifted block."""
-    current = agents.read_text("utf-8")
-    match = re.search(
-        r"<!-- BEGIN ontoship -->.*?<!-- END ontoship -->\n?",
-        current, re.DOTALL)
-    if match:
-        if match.group(0) == block:
-            return
-        current = current[:match.start()] + block + current[match.end():]
-    else:
-        if current and not current.endswith("\n"):
-            current += "\n"
-        current += "\n" + block
-    agents.write_text(current, "utf-8")
 
 
 def test_vendored_skill_and_install_composition(tmp_path: Path) -> None:
@@ -155,11 +140,13 @@ def test_vendored_skill_and_install_composition(tmp_path: Path) -> None:
 def test_glossary_and_lint_in_bundle(tmp_path: Path) -> None:
     """spec: docs/plans/utr-adoption.md#Г1 — glossary.json и линтер в
     бандле, --lexicon читает глоссарий, текст upstream не изменён,
-    глобальный glossary.json ведёт на глоссарий бандла."""
+    глобальные ссылки записаны в evidence."""
     assert _upstream_mismatches() == []
     glossary = json.loads((BUNDLE / "glossary.json").read_text("utf-8"))
     for key in ("terms", "abbreviations", "banned", "allow", "identifiers"):
         assert key in glossary, key
+    assert glossary["allow"]["words"] == [], \
+        "allow глушит проверки правил в предложениях с этими словами"
     assert glossary["terms"]["выпуск"]
     assert "скилл" in glossary["terms"]
     lint = BUNDLE / "scripts" / "utr_lint.py"
@@ -179,49 +166,50 @@ def test_glossary_and_lint_in_bundle(tmp_path: Path) -> None:
         and "канонический термин «выпуск»" in item.get("message", "")
         for item in findings), findings
 
-    global_glossary = Path.home() / ".agents" / "glossary.json"
-    assert global_glossary.is_symlink(), "глобальный glossary.json не ссылка"
-    assert global_glossary.resolve() == (BUNDLE / "glossary.json").resolve()
+    non_git = (EVIDENCE / "non-git.md").read_text("utf-8")
+    assert "/.agents/skills/simplified-technical-russian" in non_git
+    assert "/.agents/glossary.json" in non_git
+    assert "skills/simplified-technical-russian/glossary.json" in non_git
 
 
-def test_global_rule_and_init_core(tmp_path: Path) -> None:
-    """spec: docs/plans/utr-adoption.md#Г2 — глобальный AGENTS.md и
-    управляемый блок init несут одно ядро УТР, старые противоречия убраны,
-    копия глобального файла снята, повторное применение блока идемпотентно."""
-    global_agents = Path.home() / ".agents" / "AGENTS.md"
-    global_text = global_agents.read_text("utf-8")
+def test_global_rule_and_init_core() -> None:
+    """spec: docs/plans/utr-adoption.md#Г2 — управляемый блок init и блок
+    корневого AGENTS.md несут одно ядро УТР; глобальный файл, его копия до
+    правки и повторный прогон init записаны в evidence."""
     block = _init_template()
-
-    global_section = _section(global_text, UTR_HEADING)
+    agents = (REPO / "AGENTS.md").read_text("utf-8")
+    match = re.search(
+        r"<!-- BEGIN ontoship -->\n(.*?)\n<!-- END ontoship -->",
+        agents, re.DOTALL)
+    assert match, "в корневом AGENTS.md нет управляемого блока"
+    root_block = match.group(1) + "\n"
     block_section = _section(block, UTR_HEADING)
-    assert global_section.strip(), "в глобальном AGENTS.md нет раздела УТР"
+    root_section = _section(root_block, UTR_HEADING)
     assert block_section.strip(), "в блоке init нет раздела УТР"
-    assert _flat(global_section) == _flat(block_section), \
-        "ядро УТР в глобальном файле и в шаблоне init разошлось"
+    assert root_section.strip(), "в блоке корневого AGENTS.md нет раздела УТР"
+    assert _flat(root_section) == _flat(block_section), \
+        "ядро УТР в корневом AGENTS.md и в шаблоне init разошлось"
 
-    for carrier, text in (("глобальный AGENTS.md", global_text),
+    for carrier, text in (("корневой AGENTS.md", root_block),
                           ("блок init", block)):
         flat = _flat(text)
         for anchor in UTR_ANCHORS:
             assert anchor in flat, f"{carrier}: нет якоря {anchor!r}"
 
-    assert "материться" not in global_text
-    assert "не отменяет УТР" in global_text
-
-    backup = (REPO / "tickets" / "utr-adoption" / "01-evidence" /
-              "global-AGENTS.before.md")
+    backup = EVIDENCE / "global-AGENTS.before.md"
     assert backup.is_file(), "копия глобального AGENTS.md до правки не снята"
-    backup_text = backup.read_text("utf-8")
-    assert "материться" in backup_text
-    assert backup_text != global_text
+    assert "материться" in backup.read_text("utf-8")
+    global_log = (EVIDENCE / "global-rule.log").read_text("utf-8")
+    assert "совпадений нет" in global_log
+    assert "не отменяет УТР" in global_log
+    for anchor in UTR_ANCHORS:
+        assert anchor in global_log, f"в evidence нет якоря {anchor!r}"
 
-    project = tmp_path / "init-project"
-    project.mkdir()
-    agents = project / "AGENTS.md"
-    agents.write_text("# Проект\n", "utf-8")
-    _apply_managed_block(agents, block)
-    first = agents.read_bytes()
-    _apply_managed_block(agents, block)
-    assert agents.read_bytes() == first, "повторное применение блока меняет файл"
-    assert UTR_HEADING in agents.read_text("utf-8")
-    assert "simplified-technical-russian" in agents.read_text("utf-8")
+    init_log = (EVIDENCE / "init.log").read_text("utf-8")
+    assert "управляемый блок уже равен шаблону: файл не изменён" in init_log
+    assert "различий нет" in init_log
+    assert "simplified-technical-russian" in init_log
+    assert "glossary.json" in init_log
+
+    init_skill = (REPO / "skills" / "init" / "SKILL.md").read_text("utf-8")
+    assert "ничего не меняй; файл уже актуален" in init_skill

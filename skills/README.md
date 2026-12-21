@@ -3,7 +3,7 @@ node_type: index
 title: Скиллы — бандлы метода
 service: _platform
 status: active
-updated: 2026-12-16
+updated: 2026-12-21
 tags: [index, skills, bundles]
 links:
   part_of: [../README.md]
@@ -46,7 +46,9 @@ links:
 - [deliver/](deliver/SKILL.md) — поставка и обновление ядра в проекте:
   протокол, коннектор к реестру потребителей, контракт акта rollout.
 - [simplified-technical-russian/](simplified-technical-russian/SKILL.md) —
-  вендоренная копия скилла УТР с глоссарием метода и линтером.
+  вендоренная копия скилла УТР с глоссарием метода и линтером;
+  [описание](simplified-technical-russian/README.md),
+  [источник](simplified-technical-russian/VENDOR.md).
 
 Новый скилл появляется бандлом в `scripts/install.sh`, строкой здесь,
 кортежем в `tests/test_install.py` и пином состава в
