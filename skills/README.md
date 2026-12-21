@@ -45,6 +45,8 @@ links:
   пак.
 - [deliver/](deliver/SKILL.md) — поставка и обновление ядра в проекте:
   протокол, коннектор к реестру потребителей, контракт акта rollout.
+- [simplified-technical-russian/](simplified-technical-russian/SKILL.md) —
+  вендоренная копия скилла УТР с глоссарием метода и линтером.
 
 Новый скилл появляется бандлом в `scripts/install.sh`, строкой здесь,
 кортежем в `tests/test_install.py` и пином состава в

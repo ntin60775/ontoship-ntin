@@ -29,7 +29,7 @@
 
 set -euo pipefail
 
-readonly SKILLS=(kb-search kb-curate init grilling to-tickets ship orchestrator testing critic onto-doc pack deliver)
+readonly SKILLS=(kb-search kb-curate init grilling to-tickets ship orchestrator testing critic onto-doc pack deliver simplified-technical-russian)
 readonly LEGACY_ROOTS=(.dsh)
 # Bundles the core no longer ships. An old install may still carry one;
 # a retired entry is reported by --check and never touched.
@@ -51,7 +51,8 @@ skill root.
 
   (default)  symlink the skill bundles to this repository:
              kb-search, kb-curate, init, grilling, to-tickets, ship,
-             orchestrator, testing, critic, onto-doc, pack, deliver
+             orchestrator, testing, critic, onto-doc, pack, deliver,
+             simplified-technical-russian
   --dry-run  print the planned links (or copies with --copy), the planned legacy
              removals, and run the same preflight checks without writing;
              warn about a consumer pytest config whose norecursedirs drops
