@@ -265,8 +265,7 @@ LOOP_PHRASES = (
     "отчёт называет тикет",
     "что сделано",
     "чем доказано (тесты, проверки, гейты, панель)",
-    "число доработок",
-    "число запусков ролей",
+    "Внутренние счётчики и названия в отчёт не входят",
     "что дальше",
     "весь юнит",
     "мерж и push каждого принятого тикета",
@@ -472,6 +471,7 @@ OLD_SPEC_NEW_LIMIT = "не сквозь новые запуски"
 OLD_SPEC_RETIRED_LIMIT = "не сквозь перезапуски"
 EVAL_SECTION = "Отчёт"
 EVAL_PHRASES = (
+    "Метрики фиксируются в evidence и файле тикета",
     "число осмотров, поправок и перезапусков воркера",
     "число доработок",
     "число запусков ролей",
@@ -493,10 +493,32 @@ EVAL_PHRASES = (
     "не раньше трёх прогонов оркестратора на реальных тикетах",
     "отдельного файла-шаблона нет, единственный источник — поля записи",
 )
+REPORT_INTERNAL = (
+    "число доработок",
+    "число запусков ролей",
+    "число осмотров",
+    "`check`",
+    "check: ok",
+    "`warning`",
+    "Warning",
+    "warning",
+    "`roles_check`",
+    "профиль",
+    "раскладка",
+    "маршрут",
+)
 
 
 def _flat(text: str) -> str:
     return re.sub(r"\s+", " ", text)
+
+
+def _report_rule_errors(text: str) -> list[str]:
+    """The report rule paragraph must not ask for internal counters or names."""
+    rule = _section(text, EVAL_SECTION).split("\n\n", 1)[0]
+    if not rule.strip():
+        return ["no report rule"]
+    return [token for token in REPORT_INTERNAL if token in rule]
 
 
 def _watch_errors(text: str) -> list[str]:
@@ -688,3 +710,19 @@ def test_supervision_evals_fields_contract() -> None:
         "раньше прогонов", 1)
     assert _missing(_section(no_three, EVAL_SECTION),
                     EVAL_PHRASES) != []
+
+
+def test_report_rule_hides_internal_metrics() -> None:
+    """spec: docs/plans/utr-adoption.md#Г6 — сжатый отчёт оркестратора не
+    несёт внутренних счётчиков и названий; метрики остаются в evidence и
+    файле тикета; возврат ярлыка краснит."""
+    text = SKILL.read_text("utf-8")
+    assert _report_rule_errors(text) == []
+    metrics = _section(text, EVAL_SECTION)
+    assert "Метрики фиксируются в evidence и файле тикета" in _flat(metrics)
+    injected = re.sub(
+        r"Внутренние счётчики и названия в отчёт не\s+входят\.",
+        "Отчёт называет `check`, `warning`, `roles_check`, профиль, "
+        "раскладку, маршрут и число доработок.", text, count=1)
+    assert injected != text
+    assert _report_rule_errors(injected) != []
