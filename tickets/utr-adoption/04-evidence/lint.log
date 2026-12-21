@@ -1,9 +1,9 @@
 # К4.4 — линтер, поиск старых формулировок и механические гейты
 
-## utr_lint.py по изменённым носителям (26)
+## utr_lint.py по изменённым носителям (28)
 $ python3 skills/simplified-technical-russian/scripts/utr_lint.py --fail-on error $(python3 -c "import sys; sys.path.insert(0, 'tests'); import test_utr_carriers as t; print(' '.join(str(p) for p in t.LIVE_CARRIERS))")
 
-Итого: ошибок 0, предупреждений 1121, подсказок 850.
+Итого: ошибок 0, предупреждений 1215, подсказок 887.
 Правила: python3 utr_lint.py --list-rules
 exit=0
 строк STR001 и STR030 нет
@@ -17,7 +17,7 @@ $ python3 -c "import sys; sys.path.insert(0, 'tests'); import test_utr_carriers 
 ## pytest (полный контур)
 $ python3 -m pytest -q
 .................................................                        [100%]
-1201 passed in 23.18s
+1201 passed in 26.29s
 
 ## gitmark index
 $ python3 skills/kb-search/gitmark.py index

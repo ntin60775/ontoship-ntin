@@ -22,6 +22,8 @@ LIVE_CARRIERS = (
     REPO / "skills" / "ship" / "references" / "method-phases.md",
     REPO / "docs" / "ontology.md",
     REPO / "skills" / "kb-curate" / "ontology.md",
+    REPO / "skills" / "kb-search" / "SKILL.md",
+    REPO / "skills" / "kb-curate" / "SKILL.md",
     REPO / "skills" / "testing" / "SKILL.md",
     REPO / "skills" / "testing" / "references" / "quality-rule.md",
     REPO / "docs" / "reference" / "testing.md",

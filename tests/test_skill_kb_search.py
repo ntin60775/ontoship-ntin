@@ -85,7 +85,7 @@ def _contract_errors(text: str) -> list[str]:
     if ".gitmark/" not in body:
         errors.append("body: missing derived-artifact rule for .gitmark/")
     lowered = re.sub(r"\s+", " ", body.lower())
-    for phrase in ("нет индекса", "ничего не найдено", "не выдумывай"):
+    for phrase in ("нет индекса", "ничего не найдено", "не выдумывайте"):
         if phrase not in lowered:
             errors.append(f"body: missing honest-degradation phrase {phrase!r}")
     if "kb-корпус поиска" not in lowered:
@@ -155,7 +155,7 @@ def test_skill_degrades_honestly():
     assert "нет индекса" in lowered
     assert "gitmark.py index" in body
     assert "ничего не найдено" in lowered
-    assert "не выдумывай" in lowered
+    assert "не выдумывайте" in lowered
 
 
 def test_contract_check_can_fail():

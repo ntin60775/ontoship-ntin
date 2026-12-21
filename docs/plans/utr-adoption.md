@@ -117,7 +117,8 @@ Ask-вопрос остаётся наглядным: рекомендованн
 - **Г5 — Живые носители OntoShip.** На УТР и правило маркера переведены
   живые носители: `docs/decisions/ontoship-core.md`,
   `skills/ship/references/method-phases.md`, `docs/ontology.md`,
-  `skills/kb-curate/ontology.md`, `skills/testing/SKILL.md`,
+  `skills/kb-curate/ontology.md`, `skills/kb-search/SKILL.md`,
+  `skills/kb-curate/SKILL.md`, `skills/testing/SKILL.md`,
   `skills/testing/references/quality-rule.md`, `docs/reference/testing.md`,
   `skills/onto-doc/SKILL.md`, `skills/onto-doc/references/ontodoc-run.md`,
   `docs/reference/harnesses.md`, `docs/reference/pack-contract.md`,
@@ -187,7 +188,8 @@ Ask-вопрос остаётся наглядным: рекомендованн
 и `scripts/utr_lint.py`; личный клон и симлинк; `scripts/install.sh`,
 `skills/README.md`, `tests/test_install.py` и `tests/test_pack_channel.py`;
 `docs/decisions/ontoship-core.md`; `docs/ontology.md` и
-`skills/kb-curate/ontology.md`; `skills/ship/references/method-phases.md`;
+`skills/kb-curate/ontology.md`; `skills/kb-search/SKILL.md` и
+`skills/kb-curate/SKILL.md`; `skills/ship/references/method-phases.md`;
 `skills/testing/**`, `skills/onto-doc/**`, `docs/reference/testing.md`,
 `docs/reference/harnesses.md`, `docs/reference/pack-contract.md`,
 `skills/pack/references/pack-contract.md`, `docs/reference/text-style.md`,
