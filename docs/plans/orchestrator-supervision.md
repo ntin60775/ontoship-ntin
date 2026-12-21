@@ -3,7 +3,7 @@ node_type: plan
 title: orchestrator-supervision — наблюдение за воркером оркестратора
 service: _platform
 status: active
-unit: open
+unit: done
 updated: 2026-12-18
 upgrade: record
 tags: [plan, orchestrator, skill, subagents, supervision]
