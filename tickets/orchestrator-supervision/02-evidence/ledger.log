@@ -1,0 +1,20 @@
+# К2.1 — запись MINOR v3.3.0 в реестре версий
+$ git diff df4f427b9d80363510d565cd6539191c25244936..HEAD -- upgrade/ledger.yaml
+diff --git a/upgrade/ledger.yaml b/upgrade/ledger.yaml
+index adcfc24..6e6e356 100644
+--- a/upgrade/ledger.yaml
++++ b/upgrade/ledger.yaml
+@@ -43,3 +43,7 @@ versions:
+     tag: v3.2.0
+     packages: []
+     reason: "механический гейт формата ask-вопроса в плагине: отказ до показа карточки в проекте с OntoShip; длину не проверяет; обязательного перехода потребителей нет"
++  - version: v3.3.0
++    tag: v3.3.0
++    packages: []
++    reason: "наблюдение за воркером оркестратора: плановые осмотры, поправки, перезапуск воркера и поля пассивной оценки в evidence; обязательного перехода потребителей нет"
+
+$ grep -A4 "version: v3.3.0" upgrade/ledger.yaml
+  - version: v3.3.0
+    tag: v3.3.0
+    packages: []
+    reason: "наблюдение за воркером оркестратора: плановые осмотры, поправки, перезапуск воркера и поля пассивной оценки в evidence; обязательного перехода потребителей нет"
