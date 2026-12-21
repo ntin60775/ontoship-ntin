@@ -9,11 +9,11 @@
 $ git branch --show-current
 utr-t05
 $ git rev-parse HEAD
-d74ac2ef77ce898cacdfe9dbbf140f133f3a010a
+f22e09fea4e1b115171ae70958a1e91fefbb949a
 $ git log -1 --oneline
-d74ac2e feat(utr-adoption): тикет 05 — запись MINOR, якоря формы и список потребителей
-$ git status --short
-?? tickets/utr-adoption/05-evidence/
+f22e09f fix(utr-adoption): тикет 05 — находки панели: якоря формы и запись выпуска
+$ git diff --quiet -- tests/test_skill_init.py tests/test_operator_text_rule.py upgrade/ledger.yaml; echo $?
+0
 $ test -e .agents/packs; echo $?
 1
 $ git show HEAD:upgrade/ledger.yaml | tail -6
@@ -25,8 +25,9 @@ $ git show HEAD:upgrade/ledger.yaml | tail -6
     reason: "УТР в тексте оператору и наглядный ask-вопрос: вендоренный скилл упрощённого технического русского в ядре, единое правило текста в управляемом блоке AGENTS.md, маркер (Recommended) и самостоятельный анализ вариантов; обязательного перехода потребителей нет"
 ```
 
-Якоря в `tests/test_skill_init.py` и запись `v3.4.0` в `upgrade/ledger.yaml`
-входят в этот коммит. Незакоммичены только файлы evidence.
+Якоря в `tests/test_skill_init.py`, новый тест в
+`tests/test_operator_text_rule.py` и запись `v3.4.0` в `upgrade/ledger.yaml`
+входят в этот коммит. Проверяемые файлы в рабочем дереве совпадают с HEAD.
 
 Установленных паков нет: `.agents/packs` отсутствует.
 Это пробел отчёта: реальные гейты паков проверить не на чем.
@@ -630,8 +631,9 @@ rc=2
 - `AGENTS.md`: управляемый блок, «Правило текста оператору».
 - `skills/init/SKILL.md`: шаблон управляемого блока.
 - `tests/test_skill_init.py`: `OPERATOR_TEXT_ANCHORS` и `_operator_rule_errors`.
+- `tests/test_operator_text_rule.py`: `test_semicolon_enumeration_detail_is_anchored`.
 
-Якоря закоммичены в HEAD `d74ac2e`:
+Якоря закоммичены в HEAD `f22e09f`:
 
 ```
 $ git show HEAD:tests/test_skill_init.py | sed -n '1080,1095p'
@@ -639,6 +641,7 @@ OPERATOR_TEXT_ANCHORS = (
     "Первая строка — ответ или статус словами",
     "Детали — списком, каждый пункт с новой строки",
     "плотное перечисление в скобках через запятую — дефект",
+    "Строка через запятую — дефект",
     "Внутренние коды (короткие обозначения из документов проекта)",
     "Смысл называйте словами: «проверка тестов», «проверка документации», "
     "«обязательная правка», «необязательное замечание»",
@@ -650,10 +653,24 @@ OPERATOR_TEXT_ANCHORS = (
     "Поле вопроса несёт само решение",
     "списком из 2–3 пунктов",
     "Название варианта — 1–4 слова",
-    "рекомендованный — первым",
 ```
 
 Маркер `(Recommended)` был в якорях ранее.
+
+Новый тест якоря детали «перечисление через `;`»:
+
+```
+$ sed -n '223,231p' tests/test_operator_text_rule.py
+def test_semicolon_enumeration_detail_is_anchored():
+    """spec: docs/plans/utr-adoption.md#Г7 — потерянная деталь формы
+    «перечисление через `;`» держится механическим гейтом ask-формата."""
+    gate = ASK_GATE.read_text("utf-8")
+    assert "question.question.includes(';')" in gate
+    assert "перечисление идёт строкой через «;»" in gate
+    test = ASK_GATE_TEST.read_text("utf-8")
+    assert "real one-line semicolon question is refused" in test
+    assert "перечисление.*«;»" in test
+```
 
 Remove-мутации каждой добавленной детали и маркера:
 
@@ -667,6 +684,7 @@ text = t.SKILL.read_text('utf-8')
 anchors = (
     "к его названию дописан ровно машинный литерал `(Recommended)`",
     "плотное перечисление в скобках через запятую — дефект",
+    "Строка через запятую — дефект",
     "Смысл называйте словами: «проверка тестов», «проверка документации», «обязательная правка», «необязательное замечание»",
     "Номер тикета и путь к файлу допустимы",
 )
@@ -690,6 +708,9 @@ anchor: к его названию дописан ровно машинный л
 anchor: плотное перечисление в скобках через запятую — дефект
   ошибок: 1
    rule lost anchor 'плотное перечисление в скобках через запятую — дефект'
+anchor: Строка через запятую — дефект
+  ошибок: 1
+   rule lost anchor 'Строка через запятую — дефект'
 anchor: Смысл называйте словами: «проверка тестов», «проверка документации», «обязательная правка», «необязательное замечание»
   ошибок: 1
    rule lost anchor 'Смысл называйте словами: «проверка тестов», «проверка документации», «обязательная правка», «необязательное замечание»'
@@ -705,6 +726,53 @@ $ python3 -m pytest -q -p no:cacheprovider tests/test_skill_init.py::test_operat
 .                                                                        [100%]
 1 passed in 0.03s
 ```
+
+Зелёный тест нового якоря:
+
+```
+$ python3 -m pytest -q -p no:cacheprovider tests/test_operator_text_rule.py::test_semicolon_enumeration_detail_is_anchored
+.                                                                        [100%]
+1 passed in 0.01s
+$ python3 -m pytest -q -p no:cacheprovider tests/test_operator_text_rule.py
+....                                                                     [100%]
+4 passed in 0.09s
+```
+
+Красная проба: удалить фразу «перечисление идёт строкой через «;»» из
+временной копии `plugins/dsh-ontoship/src/ask-format.ts`.
+
+```
+$ python3 - <<'PY' 2>&1
+import sys
+import traceback
+from pathlib import Path
+sys.path.insert(0, 'tests')
+import test_operator_text_rule as t
+gate = t.ASK_GATE.read_text('utf-8')
+mutated = gate.replace("перечисление идёт строкой через «;»", "", 1)
+assert mutated != gate
+path = Path('/tmp/utr-t05-gates/ask-format-mutated.ts')
+path.write_text(mutated, 'utf-8')
+t.ASK_GATE = path
+try:
+    t.test_semicolon_enumeration_detail_is_anchored()
+except AssertionError:
+    traceback.print_exc()
+    print("красная проба: AssertionError")
+    sys.exit(1)
+print("НЕ КРАСНЫЙ")
+PY
+Traceback (most recent call last):
+  File "<stdin>", line 13, in <module>
+  File "/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t05/tests/test_operator_text_rule.py", line 228, in test_semicolon_enumeration_detail_is_anchored
+    assert "перечисление идёт строкой через «;»" in gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+красная проба: AssertionError
+rc=1
+```
+
+Тест краснеет на потере якоря детали «перечисление через `;`».
 
 ## 11. Устаревший список корпуса
 
@@ -796,7 +864,8 @@ PY
 - install.sh --check: `check: ok`, код 0; 52 теста.
 - upgrade verify: `verify: ok`, код 0; `go test` зелёный; 12 тестов.
 - гейты паков: тесты 18 из 18; на проекте без паков `паков нет: гейтов 0`, код 0.
-- слабые якоря: тест зелёный; 0 ошибок до мутаций.
+- слабые якоря: тест `test_operator_text_rule_in_init_template` и новый тест
+  `test_semicolon_enumeration_detail_is_anchored` зелёные; 0 ошибок до мутаций.
 - utr_lint.py: ошибок 0; поиск старых формулировок и императивов пуст.
 
 Красные пробы сработали:
@@ -809,6 +878,8 @@ PY
 - install.sh --check: `drift: kb-curate`, код 1.
 - upgrade verify: запись без тега, код 2; тег без записи, код 2.
 - гейты паков: красный гейт `toy-pack/marker-gate`, код 1.
+- слабые якоря: remove-мутация якоря «Строка через запятую — дефект» и
+  удаление фразы про `;` из `ask-format.ts` краснят тесты.
 
 Отказы без входа названы:
 

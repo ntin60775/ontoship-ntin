@@ -1,14 +1,16 @@
 # К5.3 — полный контур: Python, Go, TS, gitmark, utr_lint
 
+HEAD на момент прогона: f22e09fea4e1b115171ae70958a1e91fefbb949a
+
 ## Python-тесты
 $ python3 -m pytest -q
-..................................................                       [100%]
-1202 passed in 23.83s
+...................................................                      [100%]
+1203 passed in 24.07s
 exit=0
 
 ## Go-тесты движка upgrade
 $ (cd upgrade/engine && go test ./...)
-ok  	ontoship/upgrade/engine	4.942s
+ok  	ontoship/upgrade/engine	(cached)
 exit=0
 
 ## Go-тесты валидатора planformat
@@ -25,7 +27,7 @@ $ (cd plugins/dsh-ontoship && node test/run.ts)
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1024.270526
+ℹ duration_ms 1005.877821
 exit=0
 
 ## gitmark index

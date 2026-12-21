@@ -1,5 +1,7 @@
 # К5.2 — запись MINOR v3.4.0, тест и гейт выпуска
 
+HEAD на момент прогона: f22e09fea4e1b115171ae70958a1e91fefbb949a
+
 ## Тест на базовом коммите 71d24ac (ожидаемо красный)
 $ git archive 71d24ac | tar -x -C /tmp/utr-t05-base-release
 $ cp tests/test_utr_release.py /tmp/utr-t05-base-release/tests/
@@ -13,12 +15,12 @@ ____________________ test_release_record_minor_no_packages _____________________
         MINOR v3.4.0 с пустым packages и причиной УТР; мутация packages краснит."""
         text = LEDGER.read_text("utf-8")
 >       assert _release_record_errors(text) == []
-E       AssertionError: assert ['запись v3.4.0: отсутствует'] == []
+E       AssertionError: assert ['запись посл... отсутствует'] == []
 E         
-E         Left contains one more item: 'запись v3.4.0: отсутствует'
+E         Left contains one more item: 'запись после v3.3.0: отсутствует'
 E         Use -v to get more diff
 
-tests/test_utr_release.py:56: AssertionError
+tests/test_utr_release.py:62: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_utr_release.py::test_release_record_minor_no_packages - Ass...
 1 failed in 0.03s
@@ -37,7 +39,7 @@ d74ac2e feat(utr-adoption): тикет 05 — запись MINOR, якоря ф�
 ## Тест на записи
 $ python3 -m pytest -q tests/test_utr_release.py::test_release_record_minor_no_packages
 .                                                                        [100%]
-1 passed in 0.01s
+1 passed in 0.02s
 exit=0
 
 ## Гейт выпуска до тега
