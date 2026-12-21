@@ -4,7 +4,7 @@ title: orchestrator-role — поставляемый оркестратор ю�
 service: _platform
 status: active
 unit: done
-updated: 2026-12-16
+updated: 2026-12-21
 upgrade: record
 tags: [plan, orchestrator, skill, unit, delegation, roles, acceptance]
 links:

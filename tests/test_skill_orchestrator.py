@@ -1,10 +1,14 @@
-"""Contract for the orchestrator skill (orchestrator-role tickets 01–02).
+"""Contract for the orchestrator skill (orchestrator-role tickets 01–02,
+orchestrator-supervision Г1–Г6).
 
 The bundle must be discoverable as ``<root>/orchestrator/SKILL.md`` and carry
 the entry slice: the application phrase, INIT reading of the unit state, the
 summary, the stops of a non-executable step and the expected role set with
 its gaps. It also carries the ticket loop: roles and delegation, worktree
-isolation, one panel run, auto-acceptance, the report and both diagrams.
+isolation, one panel run, auto-acceptance, the report and both diagrams. It
+also carries the supervision contract: worker watching, deviations and
+corrections, worker restart, stops and tools, the revised closed spec and
+the evals fields.
 
 spec: docs/plans/orchestrator-role.md#Г1 — скилл-бандл и команда в ядре
 spec: docs/plans/orchestrator-role.md#Г2 — INIT, сводка и готовность
@@ -412,6 +416,7 @@ RESTART_PHRASES = (
     "`interrupt_agent` воркера",
     "дождаться статуса не `running` по `list_agents`",
     "не слать старой сессии сообщений",
+    "Если остановку подтвердить нельзя — стоп и вопрос оператору",
     "Перед сбросом снять в evidence голову ветки, дифф, список неотслеживаемых файлов и историю отклонений",
     "сбросить ветку и рабочее дерево к последнему чистому коммиту",
     "Чистый коммит — базовый коммит тикета или коммит, чьи изменения лежат в «Рамках» и «Ограничениях» и не меняют целевую ветку",
@@ -465,7 +470,7 @@ OLD_SPEC_EXCEPTION = (
 )
 OLD_SPEC_NEW_LIMIT = "не сквозь новые запуски"
 OLD_SPEC_RETIRED_LIMIT = "не сквозь перезапуски"
-EVAL_SECTION = "Отчёт и поля evals"
+EVAL_SECTION = "Отчёт"
 EVAL_PHRASES = (
     "число осмотров, поправок и перезапусков воркера",
     "число доработок",
@@ -606,6 +611,11 @@ def test_worker_restart_contract() -> None:
     assert _missing(section, RESTART_PHRASES) == []
     no_skills = text.replace("сохранив\n  `.agents/skills`;", "сохранив;", 1)
     assert _missing(_section(no_skills, "Наблюдение за воркером"),
+                    RESTART_PHRASES) != []
+    no_stop_confirmed = text.replace(
+        "Если остановку подтвердить\n  нельзя — стоп и вопрос оператору.", "",
+        1)
+    assert _missing(_section(no_stop_confirmed, "Наблюдение за воркером"),
                     RESTART_PHRASES) != []
     no_evidence = text.replace(
         "После сброса восстановить запись evidence.", "", 1)
