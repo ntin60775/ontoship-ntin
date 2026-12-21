@@ -48,3 +48,12 @@ exit=0
 $ /tmp/utr-t05-upgrade verify --release --consumer .
 upgrade: verify: запись v3.4.0: тега v3.4.0 нет в git
 exit=2
+
+## Гейт выпуска после тега v3.4.0 (tip main)
+$ git rev-parse main
+902366afebadc905e162d0b753e2cdf26399e600
+$ git rev-parse v3.4.0^{commit}
+902366afebadc905e162d0b753e2cdf26399e600
+$ /tmp/utr-t05-upgrade verify --release --consumer .
+verify: ok
+exit=0

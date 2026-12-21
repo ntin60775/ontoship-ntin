@@ -1,0 +1,74 @@
+# Проба с чистого клона тега v3.4.0
+$ git clone --branch v3.4.0 --single-branch <repo> <tmp>/clone
+Клонирование в «/tmp/utr-t05-tag.V7GVu3/clone»...
+готово.
+Примечание: переключение на «902366afebadc905e162d0b753e2cdf26399e600».
+
+Вы сейчас в состоянии «отсоединённого указателя HEAD». Можете осмотреться,
+внести экспериментальные изменения и зафиксировать их, также можете
+отменить любые коммиты, созданные в этом состоянии, не затрагивая другие
+ветки, переключившись обратно на любую ветку.
+
+Если хотите создать новую ветку для сохранения созданных коммитов, можете
+сделать это (сейчас или позже), используя команду switch с параметром -c.
+Например:
+
+  git switch -c <новая-ветка>
+
+Или отмените эту операцию с помощью:
+
+  git switch -
+
+Отключите этот совет, установив переменную конфигурации
+advice.detachedHead в значение false
+
+clone_exit=0
+
+$ git -C <tmp>/clone rev-parse HEAD
+902366afebadc905e162d0b753e2cdf26399e600
+
+$ <tmp>/clone/scripts/install.sh --copy <tmp>/project-clone
+copied kb-search -> /tmp/utr-t05-tag.V7GVu3/project-clone/.agents/skills/kb-search
+copied kb-curate -> /tmp/utr-t05-tag.V7GVu3/project-clone/.agents/skills/kb-curate
+copied init -> /tmp/utr-t05-tag.V7GVu3/project-clone/.agents/skills/init
+copied grilling -> /tmp/utr-t05-tag.V7GVu3/project-clone/.agents/skills/grilling
+copied to-tickets -> /tmp/utr-t05-tag.V7GVu3/project-clone/.agents/skills/to-tickets
+copied ship -> /tmp/utr-t05-tag.V7GVu3/project-clone/.agents/skills/ship
+copied orchestrator -> /tmp/utr-t05-tag.V7GVu3/project-clone/.agents/skills/orchestrator
+copied testing -> /tmp/utr-t05-tag.V7GVu3/project-clone/.agents/skills/testing
+copied critic -> /tmp/utr-t05-tag.V7GVu3/project-clone/.agents/skills/critic
+copied onto-doc -> /tmp/utr-t05-tag.V7GVu3/project-clone/.agents/skills/onto-doc
+copied pack -> /tmp/utr-t05-tag.V7GVu3/project-clone/.agents/skills/pack
+copied deliver -> /tmp/utr-t05-tag.V7GVu3/project-clone/.agents/skills/deliver
+copied simplified-technical-russian -> /tmp/utr-t05-tag.V7GVu3/project-clone/.agents/skills/simplified-technical-russian
+stamped /tmp/utr-t05-tag.V7GVu3/project-clone/.agents/ontoship.json (v3.4.0)
+install_exit=0
+
+$ <tmp>/clone/scripts/install.sh --check <tmp>/project-clone
+ok kb-search (copy)
+ok kb-curate (copy)
+ok init (copy)
+ok grilling (copy)
+ok to-tickets (copy)
+ok ship (copy)
+ok orchestrator (copy)
+ok testing (copy)
+ok critic (copy)
+ok onto-doc (copy)
+ok pack (copy)
+ok deliver (copy)
+ok simplified-technical-russian (copy)
+check: ok
+check_exit=0
+
+$ (cd <tmp>/clone && python3 -m pytest -q)
+........................................................................ [ 95%]
+...................................................                      [100%]
+1203 passed in 25.29s
+pytest_exit=0
+
+$ (cd <tmp>/clone && python3 skills/kb-search/gitmark.py index && python3 skills/kb-search/gitmark.py lint --strict)
+✓ index: 102 файлов · 961 чанков · 239 ссылок · trigram=on → .gitmark/index.db
+scope: 785 файлов исключено по 4 префиксам
+✓ чисто  (102 файлов · —)
+kb_exit=0
