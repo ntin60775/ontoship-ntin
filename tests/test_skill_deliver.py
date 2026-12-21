@@ -39,6 +39,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import utr_report_rules
+
 REPO = Path(__file__).resolve().parent.parent
 SKILL = REPO / "skills" / "deliver" / "SKILL.md"
 
@@ -74,7 +76,8 @@ PROTOCOL_NEEDLES = (
     "`install.sh --check <X>` до обновления",
     "(legacy-записи, выведенные бандлы)",
     "до утверждения «поставлено»",
-    "успешная проверка не отменяет предупреждение",
+    "назовите оператору",
+    "Успешная проверка не отменяет предупреждение",
     "ask канала link/copy",
     "обновление — тем же каналом",
     "смена канала — ask оператора",
@@ -158,10 +161,6 @@ CONTRACT_NEEDLES = (
     "`action` в реестре — свободная строка",
     "схема реестра не меняется",
 )
-REPORT_INTERNAL = ("`check`", "check: ok", "`warning`", "Warning", "warning",
-                   "`roles_check`", "профиль", "раскладка",
-                   "роль → маршрут")
-
 # T09: the retired act action and the package steps of the engine must not
 # come back into the deliver protocol (Г8).
 UPDATE_ACTION_FORBIDDEN = (
@@ -272,15 +271,13 @@ def _report_step(text: str, number: int) -> str:
 
 
 def _report_rule_errors(text: str) -> list[str]:
-    """The carrier's report rules must not require internal counters or names."""
-    errors = []
+    """Every report clause must avoid internal counters and names."""
+    errors = utr_report_rules.report_rule_errors(text)
     for number in (3, 11):
         step = _report_step(text, number)
-        if not step:
-            errors.append(f"step {number} is missing")
-            continue
-        errors.extend(f"step {number}: {token}"
-                      for token in REPORT_INTERNAL if token in step)
+        if step:
+            errors.extend(utr_report_rules.report_rule_errors(
+                step, require_mention=False))
     return errors
 
 
@@ -443,17 +440,18 @@ def test_report_rule_hides_internal_labels():
     """spec: docs/plans/utr-adoption.md#Г6 — финальное сообщение deliver не
     несёт внутренних названий (`check`, `warning`, `roles_check`, профиль,
     раскладка, роль → маршрут); смысл предупреждения до «поставлено»
-    сохранён; возврат ярлыка краснит."""
+    сохранён; возврат ярлыка в любом падеже и в новом шаге краснит."""
     text = SKILL.read_text("utf-8")
     assert _report_rule_errors(text) == []
     state_rule = re.sub(r"\s+", " ", _report_step(text, 3))
     report_rule = re.sub(r"\s+", " ", _report_step(text, 11))
     assert "до утверждения «поставлено»" in state_rule
-    assert "успешная проверка не отменяет предупреждение" in state_rule
+    assert "назовите оператору" in state_rule
+    assert "Успешная проверка не отменяет предупреждение" in state_rule
     assert "Версия до и после, канал, предупреждения установщика" in report_rule
 
     injected_state = re.sub(
-        r"успешная\s+проверка не отменяет предупреждение\.",
+        r"Успешная\s+проверка не отменяет предупреждение\.",
         "`check: ok` не отменяет warning.", text, count=1)
     assert injected_state != text
     assert _report_rule_errors(injected_state) != []
@@ -464,3 +462,19 @@ def test_report_rule_hides_internal_labels():
         text, count=1)
     assert injected_report != text
     assert _report_rule_errors(injected_report) != []
+
+    for label in ("`check`", "warning", "`roles_check`", "профиль",
+                  "раскладку", "маршруты", "число доработок"):
+        injected_label = re.sub(
+            r"финальным\s+сообщением сессии\.",
+            f"финальным сообщением сессии. Отчёт называет {label}.",
+            text, count=1)
+        assert injected_label != text, label
+        assert _report_rule_errors(injected_label) != [], label
+
+    new_step = text.replace(
+        "## Контракт акта",
+        "12. **Отчёт.** Отчёт называет профиль и раскладку.\n\n"
+        "## Контракт акта", 1)
+    assert new_step != text
+    assert _report_rule_errors(new_step) != []

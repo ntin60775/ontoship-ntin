@@ -8,6 +8,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import utr_report_rules
+
 REPO = Path(__file__).resolve().parent.parent
 PLANS = REPO / "docs" / "plans"
 ORCHESTRATOR = REPO / "skills" / "orchestrator" / "SKILL.md"
@@ -33,6 +35,10 @@ OLD_FRAGMENTS = {
         "Не входит: личный файл оператора",
         "правило поставляется через `init`",
         "менять глобальный файл",
+        "Закрытый план `ask-question-readability` не переписывается",
+        "требует шесть блоков «Форма ask-вопроса»",
+        "Г1–Г4 пометить «Заменено.», Г5 не трогать",
+        "переписать план",
     ),
     "orchestrator-role": (
         "Сжатый отчёт называет тикет, что сделано, чем доказано (тесты, "
@@ -41,12 +47,12 @@ OLD_FRAGMENTS = {
         "отчёт называет число запусков ролей",
     ),
     "deliver": (
-        "Вывод check, warning",
         "вывод check, warning",
-        "Warning установщика",
         "warning установщика",
         "`check: ok` не отменяет warning",
         "норма отчёта о warning",
+        "выведенные бандлы — warning",
+        "не трогает (warning)",
     ),
     "orchestrator-supervision": (
         "В сжатом отчёте оркестратора и evidence тикета фиксируются",
@@ -65,12 +71,6 @@ OLD_FRAGMENTS = {
 }
 
 ASK_PLAN = PLANS / "ask-question-readability.md"
-OLD_ASK_MARKERS = (
-    "Форма ask-вопроса",
-    "Форма сообщения оператору",
-    "Жанр ask-вопроса",
-    "Жанр сообщения оператору",
-)
 
 
 def _flat(text: str) -> str:
@@ -80,6 +80,11 @@ def _flat(text: str) -> str:
 def _criterion(text: str, number: int) -> str:
     match = re.search(
         rf"(?ms)^- \*\*Г{number}\b.*?(?=^- \*\*Г{number + 1}\b|\Z)", text)
+    return match.group(0) if match else ""
+
+
+def _decision(text: str, number: int) -> str:
+    match = re.search(rf"(?m)^\| {number} \|.*$", text)
     return match.group(0) if match else ""
 
 
@@ -95,11 +100,8 @@ def _report_step(text: str, number: int) -> str:
     return match.group(0) if match else ""
 
 
-def _report_rule_errors(rule: str) -> list[str]:
-    tokens = ("число доработок", "число запусков ролей", "число осмотров",
-              "`check`", "check: ok", "`warning`", "Warning", "warning",
-              "`roles_check`", "профиль", "раскладка", "маршрут")
-    return [token for token in tokens if token in rule]
+def _report_rule_errors(text: str) -> list[str]:
+    return utr_report_rules.report_rule_errors(text)
 
 
 def test_closed_specs_revised() -> None:
@@ -116,22 +118,29 @@ def test_closed_specs_revised() -> None:
             "Правка личного файла оператора разрешена оператором",
             "раздел УТР — личный экземпляр ядра",
             "skills/simplified-technical-russian/SKILL.md",
-            "интерфейсные лимиты ask сохраняются"):
+            "Интерфейсные лимиты ask сохраняются",
+            "решения 1, 4, 6, 7 заменены",
+            "пометки «Заменено.» у Г1–Г4 и Г5 сохранены"):
         assert anchor in operator, anchor
 
     role = _flat(SPECS["orchestrator-role"].read_text("utf-8"))
-    assert "Метрики — число доработок и число запусков ролей — остаются в evidence и файле тикета." in role
+    assert "Метрики — число доработок и число запусков ролей — остаются в evidence и строке `Метрики:` файла тикета." in role
     assert "Текст оператору — по правилу из AGENTS.md." in role
+    decision7 = _decision(SPECS["orchestrator-role"].read_text("utf-8"), 7)
+    assert "Счётчик доработок для предела живёт в сеансе" in decision7
+    assert "итог прогона — в evidence и строке `Метрики:` файла тикета" in decision7
+    assert "вести живой счёт доработок в тикете или evidence" in decision7
 
     supervision = _flat(
         SPECS["orchestrator-supervision"].read_text("utf-8"))
-    assert "В evidence и файле тикета фиксируются" in supervision
+    assert "В evidence и строке `Метрики:` файла тикета фиксируются" in supervision
     assert "Сжатый отчёт оркестратора метрик и внутренних названий не несёт." in supervision
 
     deliver = _flat(SPECS["deliver"].read_text("utf-8"))
     assert "до утверждения «поставлено»" in deliver
-    assert "успешная проверка не отменяет предупреждение" in deliver
+    assert "Успешная проверка не отменяет предупреждение" in deliver
     assert "предупреждения установщика" in deliver
+    assert "предупреждение установщика" in deliver
 
     engine = _flat(SPECS["upgrade-engine"].read_text("utf-8"))
     assert "тег ставит `release`" in engine
@@ -154,13 +163,16 @@ def test_closed_specs_revised() -> None:
 
     deliver_tests = _flat(
         (REPO / "tests" / "test_skill_deliver.py").read_text("utf-8"))
-    assert "успешная проверка не отменяет предупреждение" in deliver_tests
+    assert "Успешная проверка не отменяет предупреждение" in deliver_tests
     assert "Версия до и после, канал, предупреждения установщика" in deliver_tests
 
     orchestrator_tests = _flat(
         (REPO / "tests" / "test_skill_orchestrator.py").read_text("utf-8"))
     assert "Внутренние счётчики и названия в отчёт не входят" in orchestrator_tests
     assert "гейты, панель), число доработок, число запусков ролей" not in orchestrator_tests
+
+    tracker = _flat((REPO / "tickets" / "README.md").read_text("utf-8"))
+    assert "Строка `Метрики:` несёт итог прогона" in tracker
 
 
 def test_reports_hide_internal_metrics() -> None:
@@ -169,24 +181,31 @@ def test_reports_hide_internal_metrics() -> None:
     файле тикета; негативные якоря лежат в тестах скиллов."""
     orchestrator = ORCHESTRATOR.read_text("utf-8")
     rule = _flat(_report_rule(orchestrator))
-    assert _report_rule_errors(rule) == []
-    assert "Внутренние счётчики и названия в отчёт не входят." in rule
     section = re.search(
         r"(?ms)^## Отчёт\n(.*?)(?=^## |\Z)", orchestrator).group(1)
-    assert "Метрики фиксируются в evidence и файле тикета" in _flat(section)
+    assert _report_rule_errors(section) == []
+    assert "Внутренние счётчики и названия в отчёт не входят." in rule
+    assert "Метрики фиксируются в evidence и строке `Метрики:` файла тикета" in _flat(section)
 
     deliver = DELIVER.read_text("utf-8")
+    assert _report_rule_errors(deliver) == []
     for number in (3, 11):
         step = _flat(_report_step(deliver, number))
         assert step, number
-        assert _report_rule_errors(step) == [], (number, step)
+        assert utr_report_rules.report_rule_errors(
+            step, require_mention=False) == [], (number, step)
     assert "до утверждения «поставлено»" in _flat(_report_step(deliver, 3))
+    assert "назовите оператору" in _flat(_report_step(deliver, 3))
     assert "Профиль и раскладку зафиксируй для акта" in _flat(deliver)
     assert "Акт `upgrade` движка несёт `action` = `upgrade`, профиль, раскладку и результат `roles_check`" in _flat(deliver)
 
     orch_tests = (REPO / "tests" / "test_skill_orchestrator.py").read_text("utf-8")
     assert "def test_report_rule_hides_internal_metrics" in orch_tests
-    assert "`check`, `warning`, `roles_check`, профиль" in orch_tests
+    assert "`check`\", \"warning\", \"`roles_check`\", \"профиль" in orch_tests
     deliver_tests = (REPO / "tests" / "test_skill_deliver.py").read_text("utf-8")
     assert "def test_report_rule_hides_internal_labels" in deliver_tests
     assert "`check: ok` не отменяет warning" in deliver_tests
+
+    tracker = _flat((REPO / "tickets" / "README.md").read_text("utf-8"))
+    assert "Строка `Метрики:` несёт итог прогона" in tracker
+    assert "В строку и evidence переносится итог." in tracker
