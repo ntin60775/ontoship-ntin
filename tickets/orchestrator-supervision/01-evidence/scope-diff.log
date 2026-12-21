@@ -1,0 +1,36 @@
+# К1.6 — срез тикета меняет скилл оркестратора, его старую спеку и тест-якоря; путей skills/ship и skills/critic нет
+$ git diff --name-only 909076e1a9709d64ee018fd0692a0c1360e61e2f..HEAD
+docs/plans/orchestrator-role.md
+skills/orchestrator/SKILL.md
+tests/test_skill_orchestrator.py
+tickets/orchestrator-supervision/01-evidence/correction.log
+tickets/orchestrator-supervision/01-evidence/evals.log
+tickets/orchestrator-supervision/01-evidence/lint.log
+tickets/orchestrator-supervision/01-evidence/old-spec.log
+tickets/orchestrator-supervision/01-evidence/red-base.log
+tickets/orchestrator-supervision/01-evidence/restart.log
+tickets/orchestrator-supervision/01-evidence/scope-diff.log
+tickets/orchestrator-supervision/01-evidence/stops.log
+tickets/orchestrator-supervision/01-evidence/suite.log
+tickets/orchestrator-supervision/01-evidence/watch.log
+tickets/orchestrator-supervision/01-worker-supervision.md
+
+$ git diff --stat 909076e1a9709d64ee018fd0692a0c1360e61e2f..HEAD
+ docs/plans/orchestrator-role.md                    |  14 +-
+ skills/orchestrator/SKILL.md                       | 144 ++++++++-
+ tests/test_skill_orchestrator.py                   | 337 ++++++++++++++++++++-
+ .../01-evidence/correction.log                     |   5 +
+ .../orchestrator-supervision/01-evidence/evals.log |   5 +
+ .../orchestrator-supervision/01-evidence/lint.log  |   7 +
+ .../01-evidence/old-spec.log                       |   5 +
+ .../01-evidence/red-base.log                       | 106 +++++++
+ .../01-evidence/restart.log                        |   5 +
+ .../01-evidence/scope-diff.log                     |  34 +++
+ .../orchestrator-supervision/01-evidence/stops.log |   5 +
+ .../orchestrator-supervision/01-evidence/suite.log |  21 ++
+ .../orchestrator-supervision/01-evidence/watch.log |   5 +
+ .../01-worker-supervision.md                       |  20 +-
+ 14 files changed, 695 insertions(+), 18 deletions(-)
+
+$ git diff --name-only 909076e1a9709d64ee018fd0692a0c1360e61e2f..HEAD | grep -E "^skills/ship/|^skills/critic/"
+запрещённых путей нет
