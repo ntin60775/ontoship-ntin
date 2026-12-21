@@ -1,0 +1,50 @@
+# К5.2 — запись MINOR v3.4.0, тест и гейт выпуска
+
+HEAD на момент прогона: f22e09fea4e1b115171ae70958a1e91fefbb949a
+
+## Тест на базовом коммите 71d24ac (ожидаемо красный)
+$ git archive 71d24ac | tar -x -C /tmp/utr-t05-base-release
+$ cp tests/test_utr_release.py /tmp/utr-t05-base-release/tests/
+$ (cd /tmp/utr-t05-base-release && python3 -m pytest -q tests/test_utr_release.py::test_release_record_minor_no_packages)
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_release_record_minor_no_packages _____________________
+
+    def test_release_record_minor_no_packages() -> None:
+        """spec: docs/plans/utr-adoption.md#Г8 — в реестре версий есть запись
+        MINOR v3.4.0 с пустым packages и причиной УТР; мутация packages краснит."""
+        text = LEDGER.read_text("utf-8")
+>       assert _release_record_errors(text) == []
+E       AssertionError: assert ['запись посл... отсутствует'] == []
+E         
+E         Left contains one more item: 'запись после v3.3.0: отсутствует'
+E         Use -v to get more diff
+
+tests/test_utr_release.py:62: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_utr_release.py::test_release_record_minor_no_packages - Ass...
+1 failed in 0.03s
+
+## Запись в реестре
+$ tail -5 upgrade/ledger.yaml
+    reason: "наблюдение за воркером оркестратора: плановые осмотры, поправки, перезапуск воркера и поля пассивной оценки в evidence; обязательного перехода потребителей нет"
+  - version: v3.4.0
+    tag: v3.4.0
+    packages: []
+    reason: "УТР в тексте оператору и наглядный ask-вопрос: вендоренный скилл упрощённого технического русского в ядре, единое правило текста в управляемом блоке AGENTS.md, маркер (Recommended) и самостоятельный анализ вариантов; обязательного перехода потребителей нет"
+
+$ git log -1 --format="%h %s" -- upgrade/ledger.yaml
+d74ac2e feat(utr-adoption): тикет 05 — запись MINOR, якоря формы и список потребителей
+
+## Тест на записи
+$ python3 -m pytest -q tests/test_utr_release.py::test_release_record_minor_no_packages
+.                                                                        [100%]
+1 passed in 0.02s
+exit=0
+
+## Гейт выпуска до тега
+$ go build -o /tmp/utr-t05-upgrade ./upgrade/engine
+exit=0
+$ /tmp/utr-t05-upgrade verify --release --consumer .
+upgrade: verify: запись v3.4.0: тега v3.4.0 нет в git
+exit=2

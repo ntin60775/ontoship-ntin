@@ -1,0 +1,905 @@
+# К5.1 — аудит механических гейтов (Г7)
+
+Пункт спеки: `docs/plans/utr-adoption.md`, Г7.
+Тикет: `tickets/utr-adoption/05-release-consumers.md`, критерий К5.1.
+
+## Условия прогона
+
+```
+$ git branch --show-current
+utr-t05
+$ git rev-parse HEAD
+f22e09fea4e1b115171ae70958a1e91fefbb949a
+$ git log -1 --oneline
+f22e09f fix(utr-adoption): тикет 05 — находки панели: якоря формы и запись выпуска
+$ git diff --quiet -- tests/test_skill_init.py tests/test_operator_text_rule.py upgrade/ledger.yaml; echo $?
+0
+$ test -e .agents/packs; echo $?
+1
+$ git show HEAD:upgrade/ledger.yaml | tail -6
+    packages: []
+    reason: "наблюдение за воркером оркестратора: плановые осмотры, поправки, перезапуск воркера и поля пассивной оценки в evidence; обязательного перехода потребителей нет"
+  - version: v3.4.0
+    tag: v3.4.0
+    packages: []
+    reason: "УТР в тексте оператору и наглядный ask-вопрос: вендоренный скилл упрощённого технического русского в ядре, единое правило текста в управляемом блоке AGENTS.md, маркер (Recommended) и самостоятельный анализ вариантов; обязательного перехода потребителей нет"
+```
+
+Якоря в `tests/test_skill_init.py`, новый тест в
+`tests/test_operator_text_rule.py` и запись `v3.4.0` в `upgrade/ledger.yaml`
+входят в этот коммит. Проверяемые файлы в рабочем дереве совпадают с HEAD.
+
+Установленных паков нет: `.agents/packs` отсутствует.
+Это пробел отчёта: реальные гейты паков проверить не на чем.
+Контракт исполнителя проверен тестами и пробами в `/tmp/utr-t05-gates`.
+
+Все временные деревья лежат в `/tmp/utr-t05-gates`.
+Команды выполнены из корня worktree, если не указано иное.
+
+## 1. ask-формат
+
+Контракт и норма:
+
+- `AGENTS.md`: управляемый блок, раздел «Правило текста оператору».
+- `skills/init/SKILL.md`: шаблон управляемого блока.
+- `plugins/dsh-ontoship/README.md`: раздел «Гейт ask-вопроса».
+- `issues/35-ask-format-gate.md`: перечень машинных проверок формы.
+
+Код: `plugins/dsh-ontoship/src/ask-format.ts`.
+Подключение: `plugins/dsh-ontoship/src/host.ts`, событие `tools/pre-execute`.
+
+Тест: `plugins/dsh-ontoship/test/ask-format.test.ts`.
+
+Совпадение контракта с кодом:
+issue 35 называет пять проверок формы. README добавляет распознавание маркера.
+Код реализует эти проверки. Тест держит каждую проверку, отказ хоста до
+показа карточки и пропуск вызова вне проекта OntoShip.
+Чем проверено: зелёный прогон тестов и красная проба ниже.
+
+Зелёный прогон:
+
+```
+$ (cd plugins/dsh-ontoship && node test/run.ts ask-format)
+✔ real one-line semicolon question is refused
+✔ a long question without a semicolon passes: length is not gated
+✔ a multiline list passes even when items end with a semicolon
+✔ a markdown table in the question is refused
+✔ option label longer than four words is refused
+✔ recommended option must be first
+✔ recognized recommendation markers do not count as label words
+✔ unknown recommendation tails are refused
+✔ option description must be one line
+✔ project detection uses the nearest .git root and the managed marker
+✔ the host gate refuses the real question in an OntoShip project before the card
+✔ the host gate lets a long valid question through
+✔ the host gate stays out of projects without the OntoShip block and non-ask tools
+ℹ tests 13
+ℹ pass 13
+ℹ fail 0
+rc=0
+```
+
+Служебные строки `suites`, `cancelled`, `skipped`, `todo` и `duration_ms`
+не приведены.
+
+Красная проба:
+
+```
+$ node --input-type=module -e 'import { askFormatViolations } from "./plugins/dsh-ontoship/src/ask-format.ts"; const v = askFormatViolations({ questions: [ { header: "Проба", question: "Сначала одно; потом другое", options: [ { label: "Изменить" }, { label: "Принять (Recommended)" }, { label: "Очень длинное название варианта пробы" }, { label: "Принять (рекомендую)", description: "первая\nвторая" } ] }, { header: "Таблица", question: "Выбрать?\n| вариант | маршрут |\n|---|---|\n| fresh | q38 |", options: [ { label: "Да" } ] } ] }); console.log(JSON.stringify(v, null, 2)); process.exit(v.length ? 1 : 0);'
+[
+  "Поле вопроса: перечисление идёт строкой через «;»; пункты должны быть с новой строки.",
+  "Название варианта «Очень длинное название варианта пробы» длиннее 4 слов.",
+  "Пометка «(рекомендую)» не распознана: допустим только машинный литерал (Recommended).",
+  "Рекомендованный вариант должен быть первым.",
+  "Описание варианта должно быть одной строкой.",
+  "Поле вопроса: таблица не читается; подробности перенеси в чат до вызова."
+]
+rc=1
+```
+
+Код 1 выставила проба по числу нарушений. Функция вернула шесть нарушений.
+
+Отказ без входа и с неполным входом:
+
+```
+$ node --input-type=module -e 'import { askFormatViolations } from "./plugins/dsh-ontoship/src/ask-format.ts"; console.log("undefined:", JSON.stringify(askFormatViolations(undefined))); console.log("empty object:", JSON.stringify(askFormatViolations({}))); console.log("questions not array:", JSON.stringify(askFormatViolations({questions: "x"})));'
+undefined: []
+empty object: []
+questions not array: []
+rc=0
+```
+
+Гейт не является CLI и не имеет usage-отказа.
+Код `ask-format.ts` пропускает неполные аргументы: форму аргументов
+проверяет схема инструмента хоста. Это граница контракта.
+
+## 2. planformat
+
+Контракт и норма: `docs/plans/plan-format.md`, Г2.
+Код: `tools/planformat/main.go`, `tools/planformat/format.go`.
+Тест: `tests/test_plan_format.py`.
+
+Совпадение контракта с кодом:
+Г2 задаёт коды 0/1/2, обязательные разделы, их порядок и запрет ISO-дат.
+Код реализует эти проверки. Тест упражняет бинарь, мутации разделов,
+порядка, имени, даты, исключения и отказы входа.
+Чем проверено: `go test ./tools/planformat`, `pytest tests/test_plan_format.py`
+и пробы ниже.
+
+Сборка и зелёный прогон:
+
+```
+$ go build -o /tmp/utr-t05-gates/planformat ./tools/planformat
+$ /tmp/utr-t05-gates/planformat check .
+проверено 42, исключено 5
+rc=0
+$ go test -count=1 ./tools/planformat
+ok  	ontoship/planformat	0.002s
+rc=0
+$ python3 -m pytest -q -p no:cacheprovider tests/test_plan_format.py
+........                                                                 [100%]
+8 passed in 0.56s
+```
+
+Красная проба:
+
+```
+$ d=/tmp/utr-t05-gates/plan-bad; rm -rf "$d"; mkdir -p "$d/docs/plans"; printf '%s\n' '---' 'node_type: plan' 'title: probe' 'status: active' '---' '' '# probe' '' '## Цель' '' 'Цель пробы 2026-12-01.' > "$d/docs/plans/bad.md"
+$ /tmp/utr-t05-gates/planformat check "$d"
+docs/plans/bad.md:1: нет обязательного раздела «Критерии готовности»
+docs/plans/bad.md:1: нет обязательного раздела «Рамки»
+docs/plans/bad.md:1: нет обязательного раздела «Ограничения»
+docs/plans/bad.md:1: нет обязательного раздела «Контекст»
+docs/plans/bad.md:1: нет обязательного раздела «Решения»
+docs/plans/bad.md:11: ISO-дата в теле: 2026-12-01
+проверено 1, исключено 0
+rc=1
+```
+
+Отказ без входа:
+
+```
+$ /tmp/utr-t05-gates/planformat
+planformat: отказ: usage: planformat <check|migrate> <project>
+
+  check    validate plan specs under docs/plans/
+  migrate  rename Готово, move Решения to the end, add an empty Решения
+rc=2
+```
+
+## 3. KB-линт
+
+Контракт и норма:
+
+- `docs/ontology.md`: инварианты I1–I6, I8–I10.
+- `skills/kb-curate/ontology.md`: поставляемая копия модели.
+- `docs/plans/core-kb.md`, Г2 и Г3: коды `lint --strict`.
+
+Код: `skills/kb-search/gitmark.py`.
+Тесты: `tests/test_engine.py`, `tests/test_lint_paths.py`.
+
+Совпадение контракта с кодом:
+таблица инвариантов в `docs/ontology.md` называет условия I1 и I4.
+Код печатает `ERR I1` для несущего документа без `node_type` и `ERR I4`
+для битой ссылки. Тесты держат инварианты I1–I10, код 0 у чистой KB,
+код 1 у `--strict` с ERR и named-отказ по несуществующему path-аргументу.
+Чем проверено: зелёный и красный прогоны линтера и целевые тесты ниже.
+
+Зелёный прогон (цветовые escape-коды сняты фильтром):
+
+```
+$ python3 skills/kb-search/gitmark.py lint --strict 2>&1 | sed -r 's/\x1B\[[0-9;]*m//g'
+
+scope: 785 файлов исключено по 4 префиксам
+✓ чисто  (102 файлов · —)
+rc=0
+```
+
+Красная проба:
+
+```
+$ d=/tmp/utr-t05-gates/kb-bad; rm -rf "$d"; mkdir -p "$d/docs/reference"; printf '%s\n' '# bad' '' 'Текст без frontmatter.' > "$d/docs/reference/bad.md"
+$ python3 skills/kb-search/gitmark.py --root "$d" lint --strict 2>&1 | sed -r 's/\x1B\[[0-9;]*m//g'
+ERR I1 docs/reference/bad.md — нет frontmatter с node_type
+WARN I5 docs/reference/ — нет README.md (индекс папки)
+
+1 ERR · 1 WARN  (1 файлов · I1×1 · I5×1)
+rc=1
+```
+
+Отказ без входа:
+
+```
+$ python3 skills/kb-search/gitmark.py lint docs/no-such-doc.md
+gitmark: путь не найден: docs/no-such-doc.md
+rc=2
+```
+
+Наблюдение: несуществующий `--root` не даёт отказа.
+
+```
+$ python3 skills/kb-search/gitmark.py --root /tmp/utr-t05-gates/no-such-root lint --strict 2>&1 | sed -r 's/\x1B\[[0-9;]*m//g'
+
+✓ чисто  (0 файлов · —)
+rc=0
+```
+
+Контракт `lint --help` называет отказом несуществующий path-аргумент.
+Случай с `--root` контракт не называет. Это пробел: пустой корпус
+проходит как чистая KB.
+
+Целевые тесты:
+
+```
+$ python3 -m pytest -q -p no:cacheprovider tests/test_engine.py::test_cli_clean_kb_lint_strict_exit0 tests/test_engine.py::test_i1_load_bearing_doc_without_frontmatter tests/test_engine.py::test_demo_flow_red_green tests/test_lint_paths.py::test_cli_refusal_exit2_stderr_stdout_empty tests/test_lint_paths.py::test_nonexistent_path_named_refusal
+.....                                                                    [100%]
+5 passed in 0.20s
+```
+
+## 4. validate_criteria
+
+Контракт и норма:
+
+- `docs/plans/formal-convergence.md`, Г4: форма, покрытие, рёбра, демо-путь и коды 0/1/2.
+- `docs/plans/dry-contract.md`, Г5: гигиена «Критерии готовности».
+- `docs/plans/plan-format.md`, Г1: оба имени раздела критериев.
+
+Код: `skills/to-tickets/validate_criteria.py`.
+Тест: `tests/test_ticket_criteria.py`.
+
+Совпадение контракта с кодом:
+Г4 называет десять категорий нарушений, named-отказ и запись записи гейта.
+Код печатает таблицу `| категория | место | утверждение |`, пишет
+`00-obligations.md` в `--check` и возвращает коды 0/1/2.
+Тест доказывает каждую категорию фикстурой и проверяет отказы.
+Чем проверено: прогон на живом юните, красная проба на временной копии,
+отказы и 30 тестов ниже.
+
+Зелёный прогон на живом юните (запись направлена в `/tmp`):
+
+```
+$ python3 skills/to-tickets/validate_criteria.py --check --spec docs/plans/utr-adoption.md --tickets tickets/utr-adoption --out /tmp/utr-t05-gates/validate-out
+нарушений нет
+запись: /tmp/utr-t05-gates/validate-out/00-obligations.md
+rc=0
+$ python3 -m pytest -q -p no:cacheprovider tests/test_ticket_criteria.py
+..............................                                           [100%]
+30 passed in 1.10s
+```
+
+Красная проба:
+
+```
+$ d=/tmp/utr-t05-gates/validate-red; rm -rf "$d"; mkdir -p "$d/docs/plans" "$d/tickets"; cp docs/plans/utr-adoption.md "$d/docs/plans/"; cp -R tickets/utr-adoption "$d/tickets/"; sed -i 's|`probe tickets/utr-adoption/05-evidence/gates.log`|`run gates`|' "$d/tickets/utr-adoption/05-release-consumers.md"
+$ python3 skills/to-tickets/validate_criteria.py --check --spec "$d/docs/plans/utr-adoption.md" --tickets "$d/tickets/utr-adoption" --root "$d" --out /tmp/utr-t05-gates/validate-red-out
+✗ форма | К5.1 | проверка не формы pytest <путь>::<тест> или probe <путь>: run gates
+нарушений: 1
+rc=1
+```
+
+Отказ без входа:
+
+```
+$ python3 skills/to-tickets/validate_criteria.py
+usage: validate_criteria [-h] (--check | --closure) --spec SPEC
+                         --tickets TICKETS [--root ROOT] [--out OUT]
+validate_criteria: error: the following arguments are required: --spec, --tickets
+rc=2
+$ python3 skills/to-tickets/validate_criteria.py --check --spec /tmp/utr-t05-gates/no-spec.md --tickets tickets/utr-adoption
+validate_criteria: спека не существует: '/tmp/utr-t05-gates/no-spec.md'
+rc=2
+```
+
+## 5. assertion_diff
+
+Контракт и норма: `docs/plans/dry-contract.md`, Г7.
+Код: `skills/to-tickets/assertion_diff.py`.
+Тест: `tests/test_assertion_diff.py`.
+
+Совпадение контракта с кодом:
+Г7 задаёт сравнение утверждений базиса с рабочим деревом. Потеря
+утверждения даёт код 1. Отказ контракта даёт код 2.
+Код возвращает эти коды и печатает потерянные утверждения.
+Тесты держат извлечение, сеяную потерю, переформулировку, строку выведения
+и отказ порога.
+Чем проверено: прогоны ниже и 10 тестов.
+
+Зелёный прогон:
+
+```
+$ python3 skills/to-tickets/assertion_diff.py --before HEAD docs/plans/utr-adoption.md
+потери утверждений: нет
+rc=0
+$ python3 -m pytest -q -p no:cacheprovider tests/test_assertion_diff.py
+..........                                                               [100%]
+10 passed in 0.53s
+```
+
+Красная проба на временном репозитории:
+
+```
+$ d=/tmp/utr-t05-gates/assertion-loss; rm -rf "$d"; mkdir -p "$d/docs/plans"; cat > "$d/docs/plans/probe.md" <<'EOF'
+---
+node_type: plan
+title: probe
+---
+
+# probe
+
+## Готово
+
+- **Г1 — первый пункт.** Инструмент читает базис из коммита и действующий
+  текст из рабочего дерева; потеря утверждения краснит прогон.
+- **Г2 — второй пункт.** Строка выведения убирает клаузу из базиса, а
+  неприменимая строка — отказ контракта.
+
+## Рамки
+
+- Скоуп пробы: только контрактная зона.
+EOF
+$ git -C "$d" init -q; git -C "$d" add -A; git -C "$d" -c user.name=t -c user.email=t@e commit -qm base
+$ cat > "$d/docs/plans/probe.md" <<'EOF'
+---
+node_type: plan
+title: probe
+---
+
+# probe
+
+## Готово
+
+- **Г1 — первый пункт.** Инструмент читает базис из коммита и действующий
+  текст из рабочего дерева; потеря утверждения краснит прогон.
+
+## Рамки
+
+- Скоуп пробы: только контрактная зона.
+EOF
+$ TOOL=$PWD/skills/to-tickets/assertion_diff.py
+$ (cd "$d" && python3 "$TOOL" --before HEAD docs/plans/probe.md)
+✗ docs/plans/probe.md :: 0.18 :: Г2 — второй пункт. Строка выведения убирает клаузу из базиса, а неприменимая строка — отказ контра…
+потери утверждений: есть
+rc=1
+```
+
+Временный `probe.md` в базовом коммите несёт два пункта «Критерии
+готовности». Перед красной пробой пункт Г2 удалён.
+
+Отказ без входа и с отсутствующим входом:
+
+```
+$ python3 skills/to-tickets/assertion_diff.py
+usage: assertion_diff [-h] --before BEFORE [--subtract SUBTRACT]
+                      [--threshold THRESHOLD] [--details] [--report REPORT]
+                      specs [specs ...]
+assertion_diff: error: the following arguments are required: --before, specs
+rc=2
+$ python3 skills/to-tickets/assertion_diff.py --before 0000000 docs/plans/utr-adoption.md
+assertion_diff: git show 0000000:docs/plans/utr-adoption.md: fatal: invalid object name '0000000'.
+rc=2
+$ python3 skills/to-tickets/assertion_diff.py --before HEAD docs/plans/absent.md
+assertion_diff: git show HEAD:docs/plans/absent.md: fatal: path 'docs/plans/absent.md' does not exist in 'HEAD'
+rc=2
+```
+
+## 6. install.sh --check
+
+Контракт и норма:
+
+- `docs/reference/harnesses.md`: корни скиллов и read-only `--check`.
+- `docs/plans/workflow-skills.md`, Г5: имена пропущенных и расходящихся скиллов.
+- `docs/reference/pack-contract.md`: `--check` валидирует паки.
+
+Код: `scripts/install.sh`, функция `check`.
+Тест: `tests/test_install.py`.
+
+Совпадение контракта с кодом:
+`--check` не пишет файлы, называет каждый пропущенный или расходящийся
+скилл и возвращает 1 при дрейфе. Код печатает `drift: <имя>` и
+`check: N skill(s) drifted`. Тест держит зелёный и красный пути и
+read-only свойство.
+Чем проверено: прогоны на временном потребителе в `/tmp` и 52 теста.
+
+Зелёный прогон (отсоединённая копия в `/tmp`):
+
+```
+$ d=/tmp/utr-t05-gates/consumer3; rm -rf "$d"; mkdir -p "$d"
+$ bash scripts/install.sh --copy "$d"
+copied kb-search -> /tmp/utr-t05-gates/consumer3/.agents/skills/kb-search
+copied kb-curate -> /tmp/utr-t05-gates/consumer3/.agents/skills/kb-curate
+copied init -> /tmp/utr-t05-gates/consumer3/.agents/skills/init
+copied grilling -> /tmp/utr-t05-gates/consumer3/.agents/skills/grilling
+copied to-tickets -> /tmp/utr-t05-gates/consumer3/.agents/skills/to-tickets
+copied ship -> /tmp/utr-t05-gates/consumer3/.agents/skills/ship
+copied orchestrator -> /tmp/utr-t05-gates/consumer3/.agents/skills/orchestrator
+copied testing -> /tmp/utr-t05-gates/consumer3/.agents/skills/testing
+copied critic -> /tmp/utr-t05-gates/consumer3/.agents/skills/critic
+copied onto-doc -> /tmp/utr-t05-gates/consumer3/.agents/skills/onto-doc
+copied pack -> /tmp/utr-t05-gates/consumer3/.agents/skills/pack
+copied deliver -> /tmp/utr-t05-gates/consumer3/.agents/skills/deliver
+copied simplified-technical-russian -> /tmp/utr-t05-gates/consumer3/.agents/skills/simplified-technical-russian
+stamped /tmp/utr-t05-gates/consumer3/.agents/ontoship.json (v3.3.0-27-gd74ac2e)
+rc=0
+$ bash scripts/install.sh --check "$d"
+ok kb-search (copy)
+ok kb-curate (copy)
+ok init (copy)
+ok grilling (copy)
+ok to-tickets (copy)
+ok ship (copy)
+ok orchestrator (copy)
+ok testing (copy)
+ok critic (copy)
+ok onto-doc (copy)
+ok pack (copy)
+ok deliver (copy)
+ok simplified-technical-russian (copy)
+check: ok
+rc=0
+```
+
+Красная проба: изменение файла скилла во временной копии.
+
+```
+$ printf '\n# drift probe\n' >> /tmp/utr-t05-gates/consumer3/.agents/skills/kb-curate/SKILL.md
+$ bash scripts/install.sh --check /tmp/utr-t05-gates/consumer3 2>&1 | grep -E "drift: kb-curate|check:"
+drift: kb-curate: directory differs from the source
+check: 1 skill(s) drifted
+rc=1
+```
+
+Отказ без входа:
+
+```
+$ bash scripts/install.sh
+install: missing <project>
+usage: scripts/install.sh [--dry-run] [--copy | --check] <project>
+...
+rc=2
+```
+
+Полный вывод usage сокращён до первой строки и начала usage. Полная
+справка проверена выводом команды.
+
+Тесты:
+
+```
+$ python3 -m pytest -q -p no:cacheprovider tests/test_install.py
+....................................................                     [100%]
+52 passed in 3.70s
+```
+
+## 7. upgrade verify
+
+Контракт и норма:
+
+- `docs/reference/versioning.md`: схема `ontoship-ledger/1`, гейт выпуска.
+- `docs/plans/upgrade-engine.md`, Г3 и Г4: CLI и коды выхода.
+
+Код: `upgrade/engine/cli.go`, `verify.go`, `ledger.go`, `surface.go`.
+Тесты: `upgrade/engine/*_test.go`, `tests/test_upgrade_cli.py`,
+`tests/test_upgrade_ledger.py`, `tests/test_versioning.py`.
+
+Совпадение контракта с кодом:
+`verify` читает реестр, теги и дерево потребителя. Запись без тега и
+тег без записи дают названный `upgrade: verify: ...` и код 2.
+`verify --package` проверяет манифест и evidence пакета.
+Код печатает `verify: ok` и возвращает 0 на зелёном пути.
+Тесты держат JSON-контракт, коды выхода, отказы и выпускную запись.
+Чем проверено: `go test ./upgrade/engine`, 12 Python-тестов и пробы ниже.
+
+Сборка и зелёные прогоны:
+
+```
+$ go build -o /tmp/utr-t05-gates/bin/upgrade ./upgrade/engine
+$ /tmp/utr-t05-gates/bin/upgrade verify --package kb-dry-contract
+verify: ok
+rc=0
+$ /tmp/utr-t05-gates/bin/upgrade verify
+verify: ok
+verify: печати нет: версия неизвестна, дрейф не вычислим
+rc=0
+$ go test -count=1 ./upgrade/engine
+ok  	ontoship/upgrade/engine	5.140s
+rc=0
+$ python3 -m pytest -q -p no:cacheprovider tests/test_upgrade_cli.py tests/test_upgrade_ledger.py tests/test_versioning.py
+............                                                             [100%]
+12 passed in 0.41s
+```
+
+Без `--consumer` команда берёт текущий каталог. Это контракт CLI,
+а не usage-отказ.
+
+Красные пробы на временных деревьях:
+
+```
+$ d=/tmp/utr-t05-gates/upgrade-red; rm -rf "$d"; mkdir -p "$d/upgrade"; cat > "$d/upgrade/ledger.yaml" <<'EOF'
+schema: ontoship-ledger/1
+base: v1.0.0
+versions:
+  - version: v1.0.0
+    tag: v1.0.0
+    packages: []
+    reason: проба записи без тега
+EOF
+$ git -C "$d" init -q; git -C "$d" add -A; git -C "$d" -c user.name=t -c user.email=t@e commit -qm base
+$ (cd "$d" && /tmp/utr-t05-gates/bin/upgrade verify --release)
+upgrade: verify: запись v1.0.0: тега v1.0.0 нет в git
+upgrade: verify: гейт выпуска: ни один выпущенный тег не достижим из HEAD — последний выпуск не определить
+rc=2
+$ d=/tmp/utr-t05-gates/upgrade-red2; rm -rf "$d"; mkdir -p "$d/upgrade"; cat > "$d/upgrade/ledger.yaml" <<'EOF'
+schema: ontoship-ledger/1
+base: v1.0.0
+versions: []
+EOF
+$ git -C "$d" init -q; git -C "$d" add -A; git -C "$d" -c user.name=t -c user.email=t@e commit -qm base; git -C "$d" tag v1.1.0
+$ (cd "$d" && /tmp/utr-t05-gates/bin/upgrade verify --release)
+upgrade: verify: дыра: тег v1.1.0 не ниже base v1.0.0 без записи
+rc=2
+```
+
+Отказ без входа и вне чекаута продюсера:
+
+```
+$ /tmp/utr-t05-gates/bin/upgrade
+upgrade: usage: upgrade <status|plan|apply|verify> --consumer <path> [flags]
+
+  status  version from the stamp, supply, drift, package verdicts, unfinished run
+  plan    steps in ledger record order; a skipped package is a skip line
+  apply   run the steps; --dry-run, --resume, --abort, --answer, --profile, --roles-check, --json
+  verify  stamp, ledger and tree; --package <id>, --release, --json
+rc=2
+$ (cd /tmp && /tmp/utr-t05-gates/bin/upgrade verify)
+upgrade: не внутри чекаута продюсера: upgrade/ledger.yaml не найден от /tmp
+rc=2
+```
+
+## 8. Гейты паков
+
+Контракт и норма:
+
+- `docs/reference/pack-contract.md`, раздел об исполнении гейтов.
+- `skills/pack/references/pack-contract.md`: поставляемая копия.
+
+Код: `skills/pack/run_gates.py`.
+Тест: `tests/test_pack_gates.py`.
+
+Совпадение контракта с кодом:
+контракт называет `паков нет: гейтов 0` с кодом 0, именованный отказ
+usage с кодом 2, красный гейт с кодом 1 и сравнение `expect_exit`.
+Код реализует эти пути. Тест держит usage-отказы, пустой проект,
+эталонный пак, красный и зелёный пробы, `expect_exit`, запуск без shell
+и тайм-аут.
+Чем проверено: 18 тестов и прямые пробы ниже.
+
+Пробел: установленных паков нет.
+
+```
+$ test -e .agents/packs; echo $?
+1
+$ python3 skills/pack/run_gates.py .
+паков нет: гейтов 0
+rc=0
+$ python3 -m pytest -q -p no:cacheprovider tests/test_pack_gates.py
+..................                                                       [100%]
+18 passed in 1.26s
+```
+
+Красная и зелёная пробы на временном проекте:
+
+```
+$ d=/tmp/utr-t05-gates/packproj; rm -rf "$d"; mkdir -p "$d/.agents/packs/toy-pack"; cat > "$d/.agents/packs/toy-pack/manifest.json" <<'EOF'
+{"name":"toy-pack","type":"team","version":"1.0.0","gates":[{"name":"marker-gate","command":["python3","-c","import pathlib,sys; sys.exit(0 if pathlib.Path('marker.txt').is_file() else 1)"]}]}
+EOF
+$ python3 skills/pack/run_gates.py "$d"
+✗ гейт toy-pack/marker-gate: ожидался exit 0, получен 1
+гейты паков: 1 из 1 красные
+rc=1
+$ printf 'fixed\n' > "$d/marker.txt"
+$ python3 skills/pack/run_gates.py "$d"
+✓ гейт toy-pack/marker-gate: exit 0
+✓ гейты паков: 1 пройдено
+rc=0
+```
+
+Файл манифеста пробы: `.agents/packs/toy-pack/manifest.json`.
+Гейт `marker-gate` проверяет наличие `marker.txt` в корне проекта.
+
+Отказ без входа:
+
+```
+$ python3 skills/pack/run_gates.py
+usage: run_gates [-h] project
+run_gates: error: the following arguments are required: project
+rc=2
+$ python3 skills/pack/run_gates.py /tmp/utr-t05-gates/no-such-project
+gates: каталог не существует: '/tmp/utr-t05-gates/no-such-project'
+rc=2
+```
+
+## 9. Внешний гейт хоста DSH
+
+Гейт `verify-md-wrap` живёт в репозитории DSH.
+Он назван вне аудита в `tickets/utr-adoption/05-release-consumers.md`,
+раздел «Что не входит», и в `docs/plans/utr-adoption.md`, Г7 и Контекст.
+Проверка не выполнялась.
+
+## 10. Слабые контрактные якоря
+
+Норма и код:
+
+- `AGENTS.md`: управляемый блок, «Правило текста оператору».
+- `skills/init/SKILL.md`: шаблон управляемого блока.
+- `tests/test_skill_init.py`: `OPERATOR_TEXT_ANCHORS` и `_operator_rule_errors`.
+- `tests/test_operator_text_rule.py`: `test_semicolon_enumeration_detail_is_anchored`.
+
+Якоря закоммичены в HEAD `f22e09f`:
+
+```
+$ git show HEAD:tests/test_skill_init.py | sed -n '1080,1095p'
+OPERATOR_TEXT_ANCHORS = (
+    "Первая строка — ответ или статус словами",
+    "Детали — списком, каждый пункт с новой строки",
+    "плотное перечисление в скобках через запятую — дефект",
+    "Строка через запятую — дефект",
+    "Внутренние коды (короткие обозначения из документов проекта)",
+    "Смысл называйте словами: «проверка тестов», «проверка документации», "
+    "«обязательная правка», «необязательное замечание»",
+    "Номер тикета и путь к файлу допустимы",
+    "Находка — что не так и что делать",
+    "Сухие строки находок с приоритетом и местом",
+    "Промежуточный статус называет, что уже проверено",
+    "Заголовок — 2–4 слова: объект и действие",
+    "Поле вопроса несёт само решение",
+    "списком из 2–3 пунктов",
+    "Название варианта — 1–4 слова",
+```
+
+Маркер `(Recommended)` был в якорях ранее.
+
+Новый тест якоря детали «перечисление через `;`»:
+
+```
+$ sed -n '223,231p' tests/test_operator_text_rule.py
+def test_semicolon_enumeration_detail_is_anchored():
+    """spec: docs/plans/utr-adoption.md#Г7 — потерянная деталь формы
+    «перечисление через `;`» держится механическим гейтом ask-формата."""
+    gate = ASK_GATE.read_text("utf-8")
+    assert "question.question.includes(';')" in gate
+    assert "перечисление идёт строкой через «;»" in gate
+    test = ASK_GATE_TEST.read_text("utf-8")
+    assert "real one-line semicolon question is refused" in test
+    assert "перечисление.*«;»" in test
+```
+
+Remove-мутации каждой добавленной детали и маркера:
+
+```
+$ python3 - <<'PY'
+import re
+import sys
+sys.path.insert(0, 'tests')
+import test_skill_init as t
+text = t.SKILL.read_text('utf-8')
+anchors = (
+    "к его названию дописан ровно машинный литерал `(Recommended)`",
+    "плотное перечисление в скобках через запятую — дефект",
+    "Строка через запятую — дефект",
+    "Смысл называйте словами: «проверка тестов», «проверка документации», «обязательная правка», «необязательное замечание»",
+    "Номер тикета и путь к файлу допустимы",
+)
+print("ошибок исходного блока:", len(t._operator_rule_errors(text)))
+for anchor in anchors:
+    pattern = re.escape(anchor).replace(r"\ ", r"\s+")
+    mutated, changed = re.subn(pattern, "", text, count=1, flags=re.IGNORECASE)
+    if changed != 1:
+        print("мутация не применена:", anchor)
+        continue
+    errors = t._operator_rule_errors(mutated)
+    print("anchor:", anchor)
+    print("  ошибок:", len(errors))
+    for error in errors:
+        print("  ", error)
+PY
+ошибок исходного блока: 0
+anchor: к его названию дописан ровно машинный литерал `(Recommended)`
+  ошибок: 1
+   rule lost anchor 'к его названию дописан ровно машинный литерал `(Recommended)`'
+anchor: плотное перечисление в скобках через запятую — дефект
+  ошибок: 1
+   rule lost anchor 'плотное перечисление в скобках через запятую — дефект'
+anchor: Строка через запятую — дефект
+  ошибок: 1
+   rule lost anchor 'Строка через запятую — дефект'
+anchor: Смысл называйте словами: «проверка тестов», «проверка документации», «обязательная правка», «необязательное замечание»
+  ошибок: 1
+   rule lost anchor 'Смысл называйте словами: «проверка тестов», «проверка документации», «обязательная правка», «необязательное замечание»'
+anchor: Номер тикета и путь к файлу допустимы
+  ошибок: 1
+   rule lost anchor 'Номер тикета и путь к файлу допустимы'
+```
+
+Зелёный тест:
+
+```
+$ python3 -m pytest -q -p no:cacheprovider tests/test_skill_init.py::test_operator_text_rule_in_init_template
+.                                                                        [100%]
+1 passed in 0.03s
+```
+
+Зелёный тест нового якоря:
+
+```
+$ python3 -m pytest -q -p no:cacheprovider tests/test_operator_text_rule.py::test_semicolon_enumeration_detail_is_anchored
+.                                                                        [100%]
+1 passed in 0.01s
+$ python3 -m pytest -q -p no:cacheprovider tests/test_operator_text_rule.py
+....                                                                     [100%]
+4 passed in 0.09s
+```
+
+Красная проба: удалить фразу «перечисление идёт строкой через «;»» из
+временной копии `plugins/dsh-ontoship/src/ask-format.ts`.
+
+```
+$ python3 - <<'PY' 2>&1
+import sys
+import traceback
+from pathlib import Path
+sys.path.insert(0, 'tests')
+import test_operator_text_rule as t
+gate = t.ASK_GATE.read_text('utf-8')
+mutated = gate.replace("перечисление идёт строкой через «;»", "", 1)
+assert mutated != gate
+path = Path('/tmp/utr-t05-gates/ask-format-mutated.ts')
+path.write_text(mutated, 'utf-8')
+t.ASK_GATE = path
+try:
+    t.test_semicolon_enumeration_detail_is_anchored()
+except AssertionError:
+    traceback.print_exc()
+    print("красная проба: AssertionError")
+    sys.exit(1)
+print("НЕ КРАСНЫЙ")
+PY
+Traceback (most recent call last):
+  File "<stdin>", line 13, in <module>
+  File "/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/utr-t05/tests/test_operator_text_rule.py", line 228, in test_semicolon_enumeration_detail_is_anchored
+    assert "перечисление идёт строкой через «;»" in gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+красная проба: AssertionError
+rc=1
+```
+
+Тест краснеет на потере якоря детали «перечисление через `;`».
+
+## 11. Устаревший список корпуса
+
+Исправление: `tests/test_assertion_diff.py` содержит
+`orchestrator-supervision` в `LATER_CLOSED`. Коммит `fc85e33`.
+
+```
+$ git show --stat --oneline fc85e33
+fc85e33 fix(tests): учесть orchestrator-supervision в списке закрытых спек
+ tests/test_assertion_diff.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git show --format= --unified=0 fc85e33 -- tests/test_assertion_diff.py
+diff --git a/tests/test_assertion_diff.py b/tests/test_assertion_diff.py
+index 66cae21..3475650 100644
+--- a/tests/test_assertion_diff.py
++++ b/tests/test_assertion_diff.py
+@@ -83 +83 @@ SELF_UNIT = "dry-contract"
+-LATER_CLOSED = ("delegation-presets", "delegation-roles", "core-roles-count", "pytest-corpus", "chairman-role", "upgrade-engine", "worker-route-high", "ask-question-readability", "plan-format", "upgrade-package-kinds", "orchestrator-role", "operator-text", "roles-layout-live-source", "cli-utf8", "norm-fixes", "layouts-panel-creation")
++LATER_CLOSED = ("delegation-presets", "delegation-roles", "core-roles-count", "pytest-corpus", "chairman-role", "upgrade-engine", "worker-route-high", "ask-question-readability", "plan-format", "upgrade-package-kinds", "orchestrator-role", "operator-text", "roles-layout-live-source", "cli-utf8", "norm-fixes", "layouts-panel-creation", "orchestrator-supervision")
+$ grep -n "orchestrator-supervision" tests/test_assertion_diff.py
+83:LATER_CLOSED = ("delegation-presets", "delegation-roles", "core-roles-count", "pytest-corpus", "chairman-role", "upgrade-engine", "worker-route-high", "ask-question-readability", "plan-format", "upgrade-package-kinds", "orchestrator-role", "operator-text", "roles-layout-live-source", "cli-utf8", "norm-fixes", "layouts-panel-creation", "orchestrator-supervision")
+```
+
+`LATER_CLOSED` в живом файле содержит `orchestrator-supervision`.
+
+Зелёный тест:
+
+```
+$ python3 -m pytest -q -p no:cacheprovider tests/test_assertion_diff.py
+..........                                                               [100%]
+10 passed in 0.53s
+```
+
+## 12. utr_lint.py по живым носителям
+
+Список носителей: `tests/test_utr_carriers.py`, `LIVE_CARRIERS`.
+
+Зелёный прогон линтера по списку:
+
+```
+$ python3 skills/simplified-technical-russian/scripts/utr_lint.py --fail-on error $(python3 -c "import sys; sys.path.insert(0, 'tests'); import test_utr_carriers as t; print(' '.join(str(p) for p in t.LIVE_CARRIERS))")
+...
+Итого: ошибок 0, предупреждений 1619, подсказок 1190.
+Правила: python3 utr_lint.py --list-rules
+rc=0
+```
+
+Вывод сокращён до итоговых строк: находки-предупреждения и подсказки не приведены.
+Среди ошибок нет `STR001` и `STR030`.
+Тест дополнительно фильтрует находки по этим правилам:
+
+```
+$ python3 -m pytest -q -p no:cacheprovider tests/test_utr_carriers.py::test_all_live_carriers_use_utr
+.                                                                        [100%]
+1 passed in 1.85s
+```
+
+Поиск старых формулировок, императивов единственного числа и второго лица
+единственного числа:
+
+```
+$ python3 - <<'PY'
+import re
+import sys
+sys.path.insert(0, 'tests')
+import test_utr_carriers as t
+old_hits = [(str(p.relative_to(t.REPO)), old) for p in t.LIVE_CARRIERS for old in t.OLD_NORMS if old in t._flat(p.read_text('utf-8'))]
+second = re.compile(r'[а-яё]+(?:ешь|ёшь|ишь)(?![а-яё])', re.I)
+imperative_hits = [(str(p.relative_to(t.REPO)), w) for p in t.LIVE_CARRIERS for w in t.SINGULAR_IMPERATIVES if re.search(rf'(?<![а-яёА-ЯЁ]){w}(?![а-яёА-ЯЁ])', p.read_text('utf-8'), re.I)]
+second_person_hits = [(str(p.relative_to(t.REPO)), m.group(0)) for p in t.LIVE_CARRIERS for m in second.finditer(p.read_text('utf-8')) if m.group(0).lower() != 'лишь']
+print('старые формулировки:', old_hits)
+print('императивы единственного числа:', imperative_hits)
+print('второе лицо единственного числа:', second_person_hits)
+PY
+старые формулировки: []
+императивы единственного числа: []
+второе лицо единственного числа: []
+```
+
+## Протокол
+
+Зелёные гейты:
+
+- ask-формат: 13 из 13 тестов, код 0.
+- planformat: `проверено 42, исключено 5`, код 0; `go test` зелёный; 8 тестов.
+- KB-линт: `✓ чисто`, код 0; целевые тесты 5 из 5.
+- validate_criteria: на живом юните `нарушений нет`, код 0; 30 тестов.
+- assertion_diff: `потери утверждений: нет`, код 0; 10 тестов.
+- install.sh --check: `check: ok`, код 0; 52 теста.
+- upgrade verify: `verify: ok`, код 0; `go test` зелёный; 12 тестов.
+- гейты паков: тесты 18 из 18; на проекте без паков `паков нет: гейтов 0`, код 0.
+- слабые якоря: тест `test_operator_text_rule_in_init_template` и новый тест
+  `test_semicolon_enumeration_detail_is_anchored` зелёные; 0 ошибок до мутаций.
+- utr_lint.py: ошибок 0; поиск старых формулировок и императивов пуст.
+
+Красные пробы сработали:
+
+- ask-формат: 6 нарушений, код 1.
+- planformat: 6 нарушений, код 1.
+- KB-линт: `ERR I1`, код 1.
+- validate_criteria: нарушение формы К5.1, код 1.
+- assertion_diff: потеря утверждения Г2, код 1.
+- install.sh --check: `drift: kb-curate`, код 1.
+- upgrade verify: запись без тега, код 2; тег без записи, код 2.
+- гейты паков: красный гейт `toy-pack/marker-gate`, код 1.
+- слабые якоря: remove-мутация якоря «Строка через запятую — дефект» и
+  удаление фразы про `;` из `ask-format.ts` краснят тесты.
+
+Отказы без входа названы:
+
+- planformat: usage, код 2.
+- validate_criteria: argparse, код 2; нет спеки, код 2.
+- assertion_diff: argparse, код 2; нет коммита, код 2; нет спеки, код 2.
+- install.sh: `missing <project>`, код 2.
+- upgrade: usage, код 2; вне чекаута продюсера, код 2.
+- гейты паков: argparse, код 2; нет каталога, код 2.
+- KB-линт: несуществующий path-аргумент, код 2.
+- ask-формат: usage-отказа нет, гейт не CLI; неполный вход пропускается,
+  форму аргументов держит схема инструмента хоста.
+
+Пробелы:
+
+- Установленных паков нет: `.agents/packs` отсутствует. Реальные гейты паков не проверены.
+- ask-формат не имеет отказа без входа с кодом 2 или 1.
+- KB-линт с несуществующим `--root` даёт `✓ чисто (0 файлов)`, код 0.
+  Контракт называет отказ только для path-аргумента.
+- Внешний гейт хоста DSH `verify-md-wrap` вне аудита; не проверялся.
+
+Протокол аудита зелёный: зелёные прогоны прошли, красные пробы
+сработали, отказы без входа названы, пробелы перечислены.

@@ -37,6 +37,9 @@ CONTRACT_TESTS = (
     "test_skill_to_tickets.py",
 )
 OLD_PLAN = REPO / "docs/plans/ask-question-readability.md"
+ASK_GATE = REPO / "plugins" / "dsh-ontoship" / "src" / "ask-format.ts"
+ASK_GATE_TEST = (REPO / "plugins" / "dsh-ontoship" / "test"
+                 / "ask-format.test.ts")
 RULE_MARKERS = (
     "поле вопроса несёт само решение",
     "первая строка — ответ или статус словами",
@@ -215,3 +218,14 @@ def test_old_plan_marked_replaced():
                                                "Заменено. Живая проба"), 1)
     assert mutated != text
     assert _replacement_errors(mutated)
+
+
+def test_semicolon_enumeration_detail_is_anchored():
+    """spec: docs/plans/utr-adoption.md#Г7 — потерянная деталь формы
+    «перечисление через `;`» держится механическим гейтом ask-формата."""
+    gate = ASK_GATE.read_text("utf-8")
+    assert "question.question.includes(';')" in gate
+    assert "перечисление идёт строкой через «;»" in gate
+    test = ASK_GATE_TEST.read_text("utf-8")
+    assert "real one-line semicolon question is refused" in test
+    assert "перечисление.*«;»" in test
