@@ -32,13 +32,13 @@ REPO = Path(__file__).resolve().parent.parent
 SKILL = REPO / "skills" / "onto-doc" / "SKILL.md"
 NAME_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 DESCRIPTION_MAX = 500
-TRIGGERS = ("онто-док", "погони онто-док", "бутстрап kb", "пересбор kb")
+TRIGGERS = ("онто-док", "погоните онто-док", "бутстрап kb", "пересбор kb")
 STEP_TITLES = (
-    "обследуй репозиторий",
-    "разбей на док-области",
-    "запусти кураторов (fan-out)",
+    "обследуйте репозиторий",
+    "разбейте на док-области",
+    "запустите кураторов (fan-out)",
     "точка входа и индексы",
-    "проверь и выведи производное",
+    "проверьте и выведите производное",
     "отчёт",
 )
 REQUIRED_PHRASES = (
@@ -65,9 +65,9 @@ REQUIRED_PHRASES = (
     "одна папка — одна область",
     "общий `.gitmark/index.db`",
     "`reindex` из `kb-curate` в прогоне выполняет она",
-    "запускай независимые области параллельно",
+    "запускайте независимые области параллельно",
     # step 4 — check and report, writing belongs to init (decision 2)
-    "проверь, что",
+    "проверьте, что",
     "главный индекс",
     "итог проверки — в отчёт",
     "домен скилла",
@@ -89,7 +89,7 @@ REQUIRED_PHRASES = (
     # launch procedure — the active layout owns the route (delegation-presets
     # ticket 04): `roles_check` names the profile and the coverage, `spawn_role`
     # hands the route out; a missing plugin or an uncovered role stops.
-    "сверь роль куратора",
+    "сверьте роль куратора",
     "`roles_check`",
     "активный профиль",
     "активную раскладку",
@@ -105,7 +105,7 @@ REQUIRED_PHRASES = (
     "строку на область — куратор, файлы, отказ",
     # read-back of the run card against the worktree fact (live proof
     # dwfrun-5efcd1d0: an unverified card reported empty files)
-    "сверь карточку с фактом",
+    "сверьте карточку с фактом",
     "git diff --cached --name-only",
     "пустой `files` при непустом diff — расхождение",
     "лишний `files` — тоже",
@@ -117,7 +117,7 @@ REQUIRED_PHRASES = (
     "файл бандла — первоисточник",
     "проект переопределяет его документом `docs/reference/ontodoc-run.md`",
     "проект переопределяет его документом `docs/reference/quality-rule.md`",
-    "написал свой, бери его",
+    "написал свой, берите его",
 )
 FORBIDDEN_PHRASES = (
     "$arguments",
@@ -170,7 +170,7 @@ DSH_RUN_PHRASES = (
     "одна папка — одна область",
     "`index`, `lint` и `map` не запускай",
     "`cwd` субагента — чекаут сессии",
-    "запись мимо `root` сверяй по `git status`",
+    "запись мимо `root` сверяйте по `git status`",
     "без `..`",
     "без начального `/`",
     "не повторяются",
@@ -440,7 +440,7 @@ def test_dsh_run_contract_can_fail():
     assert any("`files` (созданные или обновлённые файлы" in error
                for error in _dsh_run_errors(no_files))
 
-    no_field = text.replace("`refusal` (причина отказа", "`reason` (причина отказа", 1)
+    no_field = text.replace("`refusal` несёт причину", "`reason` несёт причину", 1)
     assert no_field != text
     assert any("`refusal`" in error for error in _dsh_run_errors(no_field))
 
@@ -546,7 +546,7 @@ def test_skill_is_a_discoverable_directory_bundle():
 
 def test_description_carries_triggers_and_the_kb_curate_boundary():
     """spec: docs/plans/onto-doc.md#Г2 — описание несёт триггеры («онто-док»,
-    «погони онто-док», «бутстрап KB», «пересбор KB») и границу с kb-curate:
+    «погоните онто-док», «бутстрап KB», «пересбор KB») и границу с kb-curate:
     одна статья — лёгкий путь."""
     fields, _ = _parse(SKILL.read_text("utf-8"))
     description = _normalized_lower(_unquote(fields["description"]))
@@ -574,10 +574,10 @@ def test_six_steps_of_the_original_in_the_original_order():
     assert any("expected six original steps" in error
                for error in _contract_errors(no_last_step))
 
-    swapped = text.replace("2. **Разбей на док-области**",
-                           "2. **Запусти кураторов (fan-out)**", 1)
-    swapped = swapped.replace("3. **Запусти кураторов (fan-out)**",
-                              "3. **Разбей на док-области**", 1)
+    swapped = text.replace("2. **Разбейте на док-области**",
+                           "2. **Запустите кураторов (fan-out)**", 1)
+    swapped = swapped.replace("3. **Запустите кураторов (fan-out)**",
+                              "3. **Разбейте на док-области**", 1)
     assert swapped != text
     assert any("expected six original steps" in error
                for error in _contract_errors(swapped))
@@ -619,8 +619,8 @@ def test_adaptations_are_limited_to_decision_two():
                for error in _contract_errors(plugin_root_back))
 
     claude_md_back = text.replace(
-        "проверь, что `AGENTS.md` существует как",
-        "проверь, что `CLAUDE.md` / `AGENTS.md` существует как", 1)
+        "проверьте, что `AGENTS.md` существует как",
+        "проверьте, что `CLAUDE.md` / `AGENTS.md` существует как", 1)
     assert claude_md_back != text
     assert any("claude.md" in error
                for error in _contract_errors(claude_md_back))
@@ -632,8 +632,8 @@ def test_adaptations_are_limited_to_decision_two():
     assert any("surveyor" in error for error in _contract_errors(surveyor_back))
 
     write_entry = text.replace(
-        "запись точки входа —\n   домен скилла `init`",
-        "запиши точку входа", 1)
+        "Запись точки входа — домен скилла `init`",
+        "Запиши точку входа", 1)
     assert write_entry != text
     assert any("домен скилла" in error
                for error in _contract_errors(write_entry))
@@ -647,7 +647,7 @@ def test_launch_procedure_verifies_model_and_level():
     (решения 4 и 8; транспорт ZCode снят с чисткой рельсов)."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)
-    assert "сверь роль куратора" in lowered
+    assert "сверьте роль куратора" in lowered
     assert "`roles_check`" in lowered
     assert "активный профиль" in lowered
     assert "активную раскладку" in lowered
@@ -708,9 +708,9 @@ def test_launch_contract_can_fail():
     text = SKILL.read_text("utf-8")
     assert _contract_errors(text) == []
 
-    no_verify = text.replace("Сверь роль куратора", "Сверь роль", 1)
+    no_verify = text.replace("Сверьте роль куратора", "Сверьте роль", 1)
     assert no_verify != text
-    assert any("сверь роль куратора" in error
+    assert any("сверьте роль куратора" in error
                for error in _contract_errors(no_verify))
 
     no_stop = text.replace("`ROLES_GAPS` — стоп", "`ROLES_GAPS` — предупреждение", 1)
@@ -783,15 +783,15 @@ def test_principle_is_word_for_word():
         "одна папка — одна область",
         "общий `.gitmark/index.db`",
         "`reindex` из `kb-curate` в прогоне выполняет она",
-        "сверь роль куратора",
+        "сверьте роль куратора",
         "`roles_check`",
         "активный профиль",
         "покрытие ролей",
         "пробел или отказ `roles_gaps` — стоп",
         "маршрут не угадывается",
         "implemented_by",
-        "запускай независимые области параллельно",
-        "проверь, что",
+        "запускайте независимые области параллельно",
+        "проверьте, что",
         "главный индекс",
         "итог проверки — в отчёт",
         "покрытие kb до→после",
@@ -801,13 +801,13 @@ def test_principle_is_word_for_word():
         "уровень отдаёт активная раскладка",
         "`workflow` не используется",
         "строку на область — куратор, файлы, отказ",
-        "сверь карточку с фактом",
+        "сверьте карточку с фактом",
         "git diff --cached --name-only",
         "пустой `files` при непустом diff — расхождение",
         "references/ontodoc-run.md",
         "../testing/references/quality-rule.md",
         "файл бандла — первоисточник",
-        "написал свой, бери его",
+        "написал свой, берите его",
         "проект переопределяет его документом `docs/reference/ontodoc-run.md`",
         "проект переопределяет его документом `docs/reference/quality-rule.md`",
     ],

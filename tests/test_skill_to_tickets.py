@@ -61,6 +61,9 @@ REQUIRED_PHRASES = (
     "демо-путь",
     "базовом коммите",
     "блокирующие рёбра",
+    "каждый файл несёт демо-путь, критерии и блокирующие рёбра",
+    "критерии нового поведения падают на базовом коммите",
+    "критерии-инварианты зелёные на базе",
     "сверка понимания",
     "file:line",
     "что я могу показать",
@@ -73,14 +76,14 @@ REQUIRED_PHRASES = (
     "../testing/references/quality-rule.md",
     "файл бандла — первоисточник",
     "проект переопределяет его документом `docs/reference/quality-rule.md`",
-    "написал свой, бери его",
+    "написал свой, берите его",
     "вызывает агент",
     "сигнал к чтению артефакта, не доказательство",
 )
 EVIDENCE_SECTIONS = ("Срезы", "Порядок")
 EVIDENCE_SECTION_PHRASES = ("наблюдаемый артефакт", "ожидание из спеки")
 CARRIERS_PHRASE = "вывод команды, строка лога, файл, живая проба"
-GATE_FILE_PHRASE = ("проверь запись гейта проекций: файл "
+GATE_FILE_PHRASE = ("проверьте запись гейта проекций: файл "
                     "`tickets/<slug>/00-projection-report.md`")
 GATE_PHRASES = (
     "запись гейта проекций",
@@ -92,7 +95,7 @@ GATE_PHRASES = (
 # critic-canon Г3: the projection gate check grows a verdict line. The literal
 # lives in both carriers — the critic writes it, to-tickets reads it.
 VERDICT_GATE_PHRASES = (
-    "проверь строку вердикта",
+    "проверьте строку вердикта",
     "«инварианты сохранены» — нарезка идёт",
     "«инварианты задеты» — нужна запись решения оператора названной формы",
     "«изменение инварианта»",
@@ -115,8 +118,8 @@ SELF_CHECK_PHRASES = (
     "падают на базовом коммите",
 )
 SLICING_DECISION_PHRASES = (
-    "не спрашивай оператора, резать ли план",
-    "это твоя оценка",
+    "не спрашивайте оператора, резать ли план",
+    "оценка — работа агента",
 )
 GATE_CONTRADICTIONS = (
     "запись гейта не проверяется",
@@ -295,15 +298,15 @@ def _contract_errors(text: str) -> list[str]:
             if phrase not in sequence:
                 errors.append(f"body: section 'Порядок' must carry {phrase!r}")
         gate_at = sequence.find("запись гейта проекций")
-        offer_at = sequence.find("предложи срезы")
+        offer_at = sequence.find("предложите срезы")
         if gate_at >= 0 and offer_at >= 0 and gate_at > offer_at:
             errors.append("body: the projection gate check must precede "
                           "the slicing offer")
-        verdict_at = sequence.find("проверь строку вердикта")
+        verdict_at = sequence.find("проверьте строку вердикта")
         if verdict_at >= 0 and offer_at >= 0 and verdict_at > offer_at:
             errors.append("body: the verdict check must precede "
                           "the slicing offer")
-        publish_at = sequence.find("опубликуй принятые тикеты")
+        publish_at = sequence.find("опубликуйте принятые тикеты")
         check_at = sequence.find("самопроверка нарезки")
         if publish_at >= 0 and check_at >= 0 and check_at < publish_at:
             errors.append("body: the slicing self-check must follow "
@@ -402,7 +405,7 @@ def test_slicing_handoff_follows_the_canon():
     """spec: docs/decisions/ontoship-core.md#три фазы — agent decides; one ask per ticket."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = re.sub(r"\s+", " ", body.lower())
-    assert "решение о нарезке принимаешь ты" in lowered
+    assert "решение о нарезке принимает агент" in lowered
     assert "нарезка — решение оператора" not in lowered
     for phrase in SLICING_DECISION_PHRASES:
         assert phrase in lowered, \
@@ -534,7 +537,7 @@ def test_projection_gate_is_checked_before_slicing():
         assert phrase not in section, \
             f"the contradictory phrase {phrase!r} survives in 'Порядок'"
     gate_at = section.find("запись гейта проекций")
-    offer_at = section.find("предложи срезы")
+    offer_at = section.find("предложите срезы")
     assert -1 < gate_at < offer_at, \
         "the gate check must stand before the slicing offer"
 
@@ -552,7 +555,7 @@ def test_slicing_carries_the_self_check():
     assert section, "section 'Порядок' is missing from the skill body"
     for phrase in SELF_CHECK_PHRASES:
         assert phrase in section, f"the phrase {phrase!r} is missing from 'Порядок'"
-    publish_at = section.find("опубликуй принятые тикеты")
+    publish_at = section.find("опубликуйте принятые тикеты")
     check_at = section.find("самопроверка нарезки")
     assert -1 < publish_at < check_at, \
         "the self-check must follow the ticket publication"
@@ -566,14 +569,14 @@ def test_gate_and_self_check_contract_can_fail():
     text = SKILL.read_text("utf-8")
     assert _contract_errors(text) == []
 
-    no_gate = text.replace("проверь запись гейта проекций",
+    no_gate = text.replace("проверьте запись гейта проекций",
                            "прочитай спеку ещё раз", 1)
     assert no_gate != text
     assert any("must carry 'запись гейта проекций'" in error
                for error in _contract_errors(no_gate))
 
     folder = re.sub(
-        r"проверь запись гейта проекций: файл\s+`tickets/<slug>/"
+        r"проверьте запись гейта проекций: файл\s+`tickets/<slug>/"
         r"00-projection-report\.md`",
         "проверь запись гейта проекций в папке юнита трекера: "
         "`tickets/<slug>/00-projection-report.md` — только пример имени",
@@ -581,8 +584,8 @@ def test_gate_and_self_check_contract_can_fail():
     assert folder != text
     assert any("must carry" in error for error in _contract_errors(folder))
 
-    silent = text.replace("тихий пропуск гейта не делается",
-                          "тихий пропуск допустим", 1)
+    silent = text.replace("Тихий пропуск гейта не делается",
+                          "Тихий пропуск допустим", 1)
     assert silent != text
     errors = _contract_errors(silent)
     assert any("тихий пропуск гейта не делается" in error for error in errors)
@@ -609,14 +612,14 @@ def test_gate_and_self_check_contract_can_fail():
         assert any(f"forbidden phrase {phrase!r}" in error
                    for error in errors), (phrase, errors)
 
-    no_carriers = text.replace("каждый пункт закрыт критерием",
+    no_carriers = text.replace("Каждый пункт закрыт критерием",
                                "по тикетам", 1)
     assert no_carriers != text
     assert any("каждый пункт закрыт критерием" in error
                for error in _contract_errors(no_carriers))
 
     early_check = text.replace(
-        "2. Предложи срезы",
+        "2. Предложите срезы",
         "2. Самопроверка нарезки (ранний дубль): после приёмки последнего "
         "тикета нарезки.\n2. Предложи срезы", 1)
     assert early_check != text
@@ -814,7 +817,7 @@ def test_contract_check_can_fail():
     assert missing_name != text
     assert any("name" in error for error in _contract_errors(missing_name))
 
-    operator_decides = text.replace("Решение о нарезке принимаешь ты",
+    operator_decides = text.replace("Решение о нарезке принимает агент",
                                     "Нарезка — решение оператора", 1)
     assert operator_decides != text
     assert any("нарезка — решение оператора" in error
@@ -845,7 +848,7 @@ def test_artifact_rule_comes_from_the_testing_bundle():
     assert "файл бандла — первоисточник" in lowered
     assert "проект переопределяет его документом " \
            "`docs/reference/quality-rule.md`" in lowered
-    assert "написал свой, бери его" in lowered
+    assert "написал свой, берите его" in lowered
     assert "docs/reference/testing.md" not in lowered
 
 
@@ -883,9 +886,9 @@ def test_reference_guard_can_fail():
     assert any("../testing/references/quality-rule.md" in error
                for error in _contract_errors(no_ref))
 
-    no_guard = _body_mutated(text, "написал свой, бери его", "проект решает сам",
+    no_guard = _body_mutated(text, "написал свой, берите его", "проект решает сам",
                              count=-1)
-    assert any("написал свой, бери его" in error
+    assert any("написал свой, берите его" in error
                for error in _contract_errors(no_guard))
 
     inverted = _body_mutated(text, "Файл бандла — первоисточник",
@@ -944,8 +947,8 @@ def test_verdict_gate_branches() -> None:
     for phrase in VERDICT_GATE_PHRASES:
         assert phrase in section, (
             f"the verdict phrase {phrase!r} is missing from 'Порядок'")
-    verdict_at = section.find("проверь строку вердикта")
-    offer_at = section.find("предложи срезы")
+    verdict_at = section.find("проверьте строку вердикта")
+    offer_at = section.find("предложите срезы")
     assert -1 < verdict_at < offer_at, (
         "the verdict check must stand before the slicing offer")
 

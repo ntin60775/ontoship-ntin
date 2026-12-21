@@ -233,7 +233,7 @@ def _body_from_first_h2(path: Path) -> str:
 GENRE_NEEDLES = (
     "контрактная зона",
     "зона записей «решения»",
-    "номер/решение/кто",
+    "номер, решение, кто",
     "хроника не пишется",
     "даты решений — git",
 )
@@ -277,7 +277,7 @@ MODEL_NEEDLES = (
     ("kb-corpus boundary", "kb-корпус поиска"),
     ("link paths document-relative", "пути относительно документа (не url)"),
     ("service vocabulary source", "`_platform` и имена подкаталогов `docs/`"),
-    ("type priority rule", "при совпадении выбирай тип по основной функции"),
+    ("type priority rule", "при совпадении выбирайте тип по основной функции"),
     ("guide differentia", "how-to под задачу"),
     ("runbook differentia", "операционная процедура непрерывности"),
     ("report differentia", "артефакт прогона"),
@@ -341,7 +341,7 @@ def test_plan_genre_ontology_parity():
     shipped = SHIPPED.read_text("utf-8")
     assert _plan_genre_errors(project, shipped) == []
 
-    mutated = _drop_phrase(project, "зона записей «Решения» (номер/решение/кто);")
+    mutated = _drop_phrase(project, "зона записей «Решения» — номер, решение, кто.")
     assert mutated != project, "the genre needle matched nothing"
     errors = _plan_genre_errors(mutated, shipped)
     assert any("bodies differ" in error for error in errors), errors

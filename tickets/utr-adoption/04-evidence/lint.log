@@ -1,0 +1,37 @@
+# К4.4 — линтер, поиск старых формулировок и механические гейты
+
+## utr_lint.py по изменённым носителям (26)
+$ python3 skills/simplified-technical-russian/scripts/utr_lint.py --fail-on error $(python3 -c "import sys; sys.path.insert(0, 'tests'); import test_utr_carriers as t; print(' '.join(str(p) for p in t.LIVE_CARRIERS))")
+
+Итого: ошибок 0, предупреждений 1121, подсказок 850.
+Правила: python3 utr_lint.py --list-rules
+exit=0
+строк STR001 и STR030 нет
+
+## Поиск старых формулировок
+$ python3 -c "import sys; sys.path.insert(0, 'tests'); import test_utr_carriers as t; hits = [(str(p.relative_to(t.REPO)), old) for p in t.LIVE_CARRIERS for old in t.OLD_NORMS if old in t._flat(p.read_text('utf-8'))]; print(hits)"
+[]
+
+Императивы единственного числа и формы второго лица: см. `carriers.log`, раздел поиска.
+
+## pytest (полный контур)
+$ python3 -m pytest -q
+.................................................                        [100%]
+1201 passed in 23.18s
+
+## gitmark index
+$ python3 skills/kb-search/gitmark.py index
+✓ index: 102 файлов · 961 чанков · 239 ссылок · trigram=on → .gitmark/index.db
+exit=0
+
+## gitmark lint --strict
+$ python3 skills/kb-search/gitmark.py lint --strict
+
+scope: 785 файлов исключено по 4 префиксам
+✓ чисто  (102 файлов · —)
+exit=0
+
+## gitmark map
+$ python3 skills/kb-search/gitmark.py map -o docs-map.html
+✓ map: docs-map.html · 102 файлов · 239 ссылок · 0 вне индекса
+exit=0

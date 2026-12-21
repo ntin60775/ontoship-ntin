@@ -86,9 +86,9 @@ REQUIRED_PHRASES = (
     "доказательные тесты",
     "один прогон ревью",
     "зацепки, а не цикл сходимости",
-    "p1/p2 исправляются в этом проходе",
+    "p1/p2 исправьте в этом проходе",
     "p3 — не долг, а триаж",
-    "остановись",
+    "остановитесь",
     "точки остановки",
     "раздела «ограничения» спеки",
     "dev-окружении",
@@ -163,8 +163,8 @@ PANEL_PHRASES = (
     "процедура запуска ролей — в том же `references/review-panel.md`",
     "файл бандла — первоисточник",
     "проект переопределяет его документом `docs/reference/review-panel.md`",
-    "написал свой, бери его",
-    "бери её оттуда",
+    "написал свой, берите его",
+    "берите её оттуда",
 )
 # review-output 01: the panel contract of input and output lives inside the
 # «Ревью-панель» section — a needle moved outside it must redden, so these are
@@ -230,7 +230,7 @@ GATE_STEP_PHRASES = (
     "run_gates.py",
     "без shell-интерпретации",
     "expect_exit",
-    "прочитай вывод каждого гейта",
+    "прочитайте вывод каждого гейта",
     "шаг называет ноль",
     "красный гейт — находка",
     "повторный прогон гейтов — механическая проверка",
@@ -247,7 +247,7 @@ ROUTE_STOP_PHRASES = (
 # delegation-roles 05: the rule has two carriers — the managed init block and
 # this skill; the route comes from `spawn_role`, never from the session.
 DELEGATION_PHRASES = (
-    "делегируй только ролью из активной раскладки",
+    "делегируйте только ролью из активной раскладки",
     "роли нет — остановка и вопрос оператору",
     "маршрут выбирает `spawn_role`, не сессия",
 )
@@ -399,7 +399,7 @@ def _section(lowered: str, heading: str) -> str:
 # managed init block — the template and its installed copy AGENTS.md — and the
 # ship skill. The rule text is taken from the block template, not retyped, so
 # a reworded rule reddens here until the ship skill follows it.
-DELEGATION_RULE_PREFIX = "- Делегируй только ролью из активной раскладки"
+DELEGATION_RULE_PREFIX = "- Делегируйте только ролью из активной раскладки"
 DELEGATION_CARRIERS = ("AGENTS.md", "skills/init/SKILL.md",
                        "skills/ship/SKILL.md")
 
@@ -604,7 +604,7 @@ def test_step_one_demands_an_isolated_worktree():
     lowered = _normalized_lower(_parse(text)[1])
     step1 = _pass_step_one(lowered)
     assert step1, "the «Один проход» section or its step 1 is missing"
-    assert "отдели изолированный worktree" in step1, \
+    assert "отделите изолированный worktree" in step1, \
         "step 1 lost the unconditional isolated worktree imperative"
     assert "или ветку" not in _normalized_lower(text), \
         "the permissive «или ветку» leaked back into the skill file"
@@ -629,9 +629,9 @@ def test_review_is_one_pass_and_yields_leads():
     lowered = _normalized_lower(body)
     assert "один прогон ревью" in lowered
     assert "зацепки, а не цикл сходимости" in lowered
-    assert "p1/p2 исправляются в этом проходе" in lowered
+    assert "p1/p2 исправьте в этом проходе" in lowered
     assert "p3 — не долг, а триаж" in lowered
-    assert "остановись" in lowered
+    assert "остановитесь" in lowered
     for phrase in FORBIDDEN_PHRASES[:2]:
         assert phrase not in lowered, f"convergence-loop phrase {phrase!r} leaked"
 
@@ -734,7 +734,7 @@ def test_no_remote_invariant_guard():
                for error in _no_remote_errors(branch))
 
 
-STATUS_TICKET_CLAUSE = "запиши слияние в файл тикета строкой `статус: влит <дата>`"
+STATUS_TICKET_CLAUSE = "запишите слияние в файл тикета строкой `статус: влит <дата>`"
 HASH_RULE = "hash не пишется — он в `git log`"
 
 
@@ -763,8 +763,8 @@ def _sync_ticket_errors(text: str) -> list[str]:
 
 
 CONTINUATION_NORMS = (
-    "исследуй до того, как писать",
-    "чужие правки не трогай",
+    "исследуйте до того, как писать",
+    "чужие правки не трогайте",
     "приёмка пачкой приёмкой не считается",
 )
 
@@ -775,7 +775,8 @@ def test_ticket_status_line_written():
     в `git log`; потеря клаузы краснит."""
     text = SKILL.read_text("utf-8")
     assert _status_line_errors(text) == []
-    dropped = text.replace("запиши слияние в файл тикета строкой", "запиши в файл")
+    dropped = _body_mutated(text, "Запишите слияние в файл тикета строкой",
+                            "Запишите в файл")
     assert any("no `Статус: влит" in error
                for error in _status_line_errors(dropped))
 
@@ -954,7 +955,7 @@ def test_contract_check_can_fail():
     assert anchored != text
     assert any("SKILL.md:42" in error for error in _contract_errors(anchored))
 
-    weakened = text.replace("Отдели изолированный worktree", "Отдели worktree", 1)
+    weakened = text.replace("Отделите изолированный worktree", "Отделите worktree", 1)
     assert weakened != text, "mutation must change the text"
     assert any("изолированный worktree" in error
                for error in _contract_errors(weakened))
@@ -1011,8 +1012,8 @@ def test_contract_check_can_fail():
     assert any("в автономной цепочке" in error for error in errors)
     assert any("оркестратор передаёт тикет" in error for error in errors)
 
-    ask_back = text.replace("Незакрытое или остановка — вопрос оператору",
-                            "Приёмка тикета идёт отдельным ask-вопросом", 1)
+    ask_back = _body_mutated(text, "Незакрытое или остановка — вопрос оператору",
+                             "Приёмка тикета идёт отдельным ask-вопросом")
     assert ask_back != text
     errors = _contract_errors(ask_back)
     assert any("приёмка тикета идёт отдельным ask-вопросом" in error
@@ -1033,10 +1034,10 @@ def test_gate_step_contract_can_fail():
         ("run_gates.py", "исполнитель бандла", "run_gates.py"),
         ("без shell-интерпретации", "через shell", "без shell-интерпретации"),
         ("expect_exit", "ожидаемый код", "expect_exit"),
-        ("Прочитай вывод каждого гейта", "Смотри сводку гейтов",
-         "прочитай вывод каждого гейта"),
+        ("Прочитайте вывод каждого гейта", "Смотрите сводку гейтов",
+         "прочитайте вывод каждого гейта"),
         ("шаг называет ноль", "шаг молчит", "шаг называет ноль"),
-        ("конфиги-данные исполняет ядро", "конфиги исполняет пак",
+        ("Конфиги-данные исполняет ядро", "Конфиги исполняет пак",
          "конфиги-данные исполняет ядро"),
     ):
         mutated = _body_mutated(text, old, new)
@@ -1067,7 +1068,7 @@ def test_auto_acceptance_contract_can_fail():
         ("Незакрытое или остановка — вопрос оператору",
          "Незакрытое закрывает исполнитель", "незакрытое или остановка — вопрос оператору"),
     ):
-        mutated = text.replace(old, new, 1)
+        mutated = _body_mutated(text, old, new)
         assert mutated != text, f"the mutation must change the text: {old!r}"
         assert any(needle in error for error in _contract_errors(mutated)), \
             (old, _contract_errors(mutated))
@@ -1120,9 +1121,9 @@ def test_delegation_rule_is_pinned_and_mutation_reddens():
     assert any("маршрут выбирает `spawn_role`" in error
                for error in _contract_errors(flipped)), _contract_errors(flipped)
 
-    dropped = _body_mutated(text, "Делегируй только ролью из активной раскладки",
-                            "Делегируй как угодно")
-    assert any("делегируй только ролью" in error
+    dropped = _body_mutated(text, "Делегируйте только ролью из активной раскладки",
+                            "Делегируйте как угодно")
+    assert any("делегируйте только ролью" in error
                for error in _contract_errors(dropped)), _contract_errors(dropped)
 
 
@@ -1138,8 +1139,8 @@ def test_delegation_rule_parity_between_block_and_ship():
     errors = _delegation_parity_errors(text)
     assert errors == [], errors
 
-    drifted = _body_mutated(text, "Делегируй только ролью из активной раскладки",
-                            "Делегируй любой ролью из активной раскладки")
+    drifted = _body_mutated(text, "Делегируйте только ролью из активной раскладки",
+                            "Делегируйте любой ролью из активной раскладки")
     assert _delegation_parity_errors(drifted), \
         "a reworded ship rule did not redden the parity check"
 
@@ -1183,7 +1184,7 @@ def test_projection_gate_contract_can_fail():
     assert any("записи гейта проекций" in error
                for error in _contract_errors(no_record))
 
-    silent = _body_mutated(text, "тихий пропуск гейта не делается",
+    silent = _body_mutated(text, "Тихий пропуск гейта не делается",
                            "тихий пропуск гейта допустим")
     assert any("тихий пропуск гейта не делается" in error
                for error in _contract_errors(silent))
@@ -1226,7 +1227,7 @@ def test_panel_role_input_output_and_independence():
 
     text = SKILL.read_text("utf-8")
     old_input = _body_mutated(
-        text, "у каждой роли своя область",
+        text, "У каждой роли своя область",
         "файлы изменения плюс приложенные артефакты роли (тикет, спека, лог)")
     assert any("у каждой роли своя область" in error
                for error in _contract_errors(old_input)), \
@@ -1303,7 +1304,7 @@ def test_panel_aggregate_is_dry_and_verdict_stays_with_role():
         assert phrase in report, f"the aggregate contract lost {phrase!r}"
 
     text = SKILL.read_text("utf-8")
-    pulled = _body_mutated(text, "в агрегат вердикт не входит",
+    pulled = _body_mutated(text, "В агрегат вердикт не входит",
                            "вердикт входит в агрегат")
     assert any("panel section lost 'в агрегат вердикт не входит'" in error
                for error in _contract_errors(pulled)), _contract_errors(pulled)
@@ -1338,7 +1339,7 @@ def test_panel_checks_routes_and_levels_before_launch():
     assert "активный профиль" in lowered
     assert "пробел" in lowered
     assert "references/review-panel.md" in lowered
-    assert "бери её оттуда" in lowered
+    assert "берите её оттуда" in lowered
 
 
 def test_panel_missing_role_route_stops():
@@ -1364,8 +1365,8 @@ def test_panel_check_can_fail():
     assert no_check != text
     assert any("`roles_check`" in error for error in _contract_errors(no_check))
 
-    no_dedup = text.replace("Дедуплицируй повторяющиеся находки — ",
-                            "Собери находки подряд — ", 1)
+    no_dedup = text.replace("Дедуплицируйте повторяющиеся находки.",
+                            "Соберите находки подряд.", 1)
     assert no_dedup != text, "mutation must change the text"
     assert any("дедуплицируй" in error for error in _contract_errors(no_dedup))
 
@@ -1379,9 +1380,9 @@ def test_panel_check_can_fail():
     assert any("без пропуска и подмены" in error
                for error in _contract_errors(silent_skip))
 
-    no_take = text.replace("бери её оттуда", "бери из описания", 1)
+    no_take = text.replace("берите её оттуда", "бери из описания", 1)
     assert no_take != text
-    assert any("бери её оттуда" in error for error in _contract_errors(no_take))
+    assert any("берите её оттуда" in error for error in _contract_errors(no_take))
 
     no_packs = text.replace("Панель собирается из ролей ядра и ролей паков",
                             "Панель собирается из ролей ядра", 1)
@@ -1399,7 +1400,7 @@ def test_panel_references_come_from_the_bundle():
     """spec: docs/plans/bundle-references.md#Г1 — контракты и процедуру
     запуска панели скилл берёт из references/review-panel.md своего бандла;
     guard-фраза в шаге: файл бандла — первоисточник, проект переопределяет
-    его документом docs/reference/review-panel.md — написал свой, бери его.
+    его документом docs/reference/review-panel.md — написал свой, берите его.
     Проектные носители v0.3.0 из шага убраны."""
     body = _parse(SKILL.read_text("utf-8"))[1]
     lowered = _normalized_lower(body)
@@ -1408,7 +1409,7 @@ def test_panel_references_come_from_the_bundle():
     assert "файл бандла — первоисточник" in lowered
     assert "проект переопределяет его документом " \
            "`docs/reference/review-panel.md`" in lowered
-    assert "написал свой, бери его" in lowered
+    assert "написал свой, берите его" in lowered
     assert "docs/reference/review-roles.md" not in lowered
     assert "docs/reference/harnesses.md" not in lowered
 
@@ -1432,9 +1433,9 @@ def test_reference_guard_can_fail():
     text = SKILL.read_text("utf-8")
     assert _contract_errors(text) == []
 
-    no_guard = _body_mutated(text, "написал свой, бери его", "берёт проект",
+    no_guard = _body_mutated(text, "Написал свой, берите его", "Берёт проект",
                              count=-1)
-    assert any("написал свой, бери его" in error
+    assert any("написал свой, берите его" in error
                for error in _contract_errors(no_guard))
 
     inverted = _body_mutated(text, "Файл бандла — первоисточник",
@@ -1602,14 +1603,14 @@ def test_dsh_ship_contract_can_fail():
     assert no_exit != text
     assert any("`exit_worktree`" in error for error in _contract_errors(no_exit))
 
-    fallback = text.replace("Подмены командой `git worktree` нет",
-                            "иначе `git worktree`")
+    fallback = _body_mutated(text, "Подмены командой `git worktree` нет",
+                             "Иначе `git worktree`")
     assert fallback != text
     assert any("подмены командой" in error
                for error in _contract_errors(fallback))
 
-    no_mirror = text.replace("каталог скиллов проекта пропадает",
-                             "каталог скиллов проекта остаётся")
+    no_mirror = _body_mutated(text, "Каталог скиллов проекта пропадает",
+                              "Каталог скиллов проекта остаётся")
     assert no_mirror != text
     assert any("каталог скиллов проекта" in error
                for error in _contract_errors(no_mirror))
@@ -1747,8 +1748,8 @@ def test_invariant_source_delivered():
 
     moved = tickets.replace(
         "  Ожидание из инварианта называет инвариант-источник — путь и раздел\n"
-        "  (`invariant:`): исполнитель получает его дословно вместе с критерием;\n"
-        "  без источника критерий не доказывает инвариант.\n", "", 1)
+        "  (`invariant:`). Исполнитель получает его дословно вместе с критерием.\n"
+        "  Без источника критерий не доказывает инвариант.\n", "", 1)
     assert moved != tickets
     moved += "\nОжидание из инварианта называет инвариант-источник вне блока.\n"
     assert any("lost the invariant-source" in error

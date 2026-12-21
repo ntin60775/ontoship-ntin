@@ -1,0 +1,70 @@
+# К4.1 — живые носители переведены на УТР и правило маркера
+
+## Список носителей Г5 (26)
+$ python3 -c "import sys; sys.path.insert(0, 'tests'); import test_utr_carriers as t; print('\n'.join(str(p.relative_to(t.REPO)) for p in t.LIVE_CARRIERS))"
+docs/decisions/ontoship-core.md
+skills/ship/references/method-phases.md
+docs/ontology.md
+skills/kb-curate/ontology.md
+skills/testing/SKILL.md
+skills/testing/references/quality-rule.md
+docs/reference/testing.md
+skills/onto-doc/SKILL.md
+skills/onto-doc/references/ontodoc-run.md
+docs/reference/harnesses.md
+docs/reference/pack-contract.md
+skills/pack/references/pack-contract.md
+docs/reference/text-style.md
+docs/reference/review-roles.md
+skills/ship/references/review-panel.md
+docs/reference/model-comparison.md
+AGENTS.md
+.agents/redpolitika.md
+skills/init/SKILL.md
+skills/grilling/SKILL.md
+skills/to-tickets/SKILL.md
+skills/critic/SKILL.md
+skills/deliver/SKILL.md
+skills/ship/SKILL.md
+skills/pack/SKILL.md
+skills/orchestrator/SKILL.md
+
+## Поиск старых формулировок по списку
+$ python3 -c "import sys; sys.path.insert(0, 'tests'); import test_utr_carriers as t; print(t.OLD_NORMS); hits = [(str(p.relative_to(t.REPO)), old) for p in t.LIVE_CARRIERS for old in t.OLD_NORMS if old in t._flat(p.read_text('utf-8'))]; print(hits)"
+('императив единственного числа', 'без «вы»-форм', '«вы»-формы не используются', 'всего до 30 слов', '1–2 предложения', '1-2 предложения', 'императив или инфинитив, без')
+[]
+
+## Поиск императивов единственного числа и форм второго лица единственного числа
+$ python3 -c "import re, sys; sys.path.insert(0, 'tests'); import test_utr_carriers as t; second = re.compile(r'[а-яё]+(?:ешь|ёшь|ишь)(?![а-яё])', re.I); informal = ('ты', 'тебя', 'тебе', 'тобой', 'твой', 'твоя', 'твоё', 'твои', 'публиковал'); hits = [(str(p.relative_to(t.REPO)), w) for p in t.LIVE_CARRIERS for w in t.SINGULAR_IMPERATIVES if re.search(rf'(?<![а-яёА-ЯЁ]){w}(?![а-яёА-ЯЁ])', p.read_text('utf-8'), re.I)]; hits += [(str(p.relative_to(t.REPO)), m.group(0)) for p in t.LIVE_CARRIERS for m in second.finditer(p.read_text('utf-8')) if m.group(0).lower() != 'лишь']; hits += [(str(p.relative_to(t.REPO)), w) for p in t.LIVE_CARRIERS for w in informal if re.search(rf'(?<![а-яёА-ЯЁ]){w}(?![а-яёА-ЯЁ])', p.read_text('utf-8'), re.I)]; print(hits)"
+[]
+
+## utr_lint.py по списку носителей
+$ python3 skills/simplified-technical-russian/scripts/utr_lint.py --fail-on error $(python3 -c "import sys; sys.path.insert(0, 'tests'); import test_utr_carriers as t; print(' '.join(str(p) for p in t.LIVE_CARRIERS))")
+
+Итого: ошибок 0, предупреждений 1121, подсказок 850.
+Правила: python3 utr_lint.py --list-rules
+exit=0
+строк STR001 и STR030 нет
+
+## Интерфейсные лимиты ask и маркер рекомендации в шаблоне init и блоке AGENTS.md
+$ python3 -c "import sys; sys.path.insert(0, 'tests'); import test_utr_carriers as t; template, root = t._init_template(), t._root_block(); flat_t = t._flat(template); marker = 'машинный литерал ' + chr(96) + '(Recommended)' + chr(96); print('блок init и блок AGENTS.md равны:', template == root); print('лимиты ask:', all(x in flat_t for x in t.ASK_LIMITS)); print('маркер (Recommended):', marker in flat_t); print('рекомендованный первым:', 'Рекомендованный вариант — первым' in flat_t)"
+блок init и блок AGENTS.md равны: True
+лимиты ask: True
+маркер (Recommended): True
+рекомендованный первым: True
+
+## Гейт ask: тест плагина (файлы плагина в тикете не менялись)
+$ cd plugins/dsh-ontoship && node test/run.ts ask-format
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 149.284999
+
+## Тест К4.1
+$ pytest -q tests/test_utr_carriers.py::test_all_live_carriers_use_utr
+.                                                                        [100%]
+1 passed in 1.32s

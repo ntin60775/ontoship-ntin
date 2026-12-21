@@ -196,7 +196,7 @@ def test_reports_hide_internal_metrics() -> None:
             step, require_mention=False) == [], (number, step)
     assert "до утверждения «поставлено»" in _flat(_report_step(deliver, 3))
     assert "назовите оператору" in _flat(_report_step(deliver, 3))
-    assert "Профиль и раскладку зафиксируй для акта" in _flat(deliver)
+    assert "Профиль и раскладку зафиксируйте для акта" in _flat(deliver)
     assert "Акт `upgrade` движка несёт `action` = `upgrade`, профиль, раскладку и результат `roles_check`" in _flat(deliver)
 
     orch_tests = (REPO / "tests" / "test_skill_orchestrator.py").read_text("utf-8")

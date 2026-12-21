@@ -47,9 +47,9 @@ POINTS = (
     ("ship", "Процедура запуска ролей — в том же", "references/review-panel.md",
      "docs/reference/review-panel.md",
      "процедура запуска ролей — в том же `references/review-panel.md`"),
-    ("onto-doc", "2. Запусти fan-out `spawn_role`", "references/ontodoc-run.md",
+    ("onto-doc", "2. Запустите fan-out `spawn_role`", "references/ontodoc-run.md",
      "docs/reference/ontodoc-run.md", "references/ontodoc-run.md"),
-    ("onto-doc", "3. Прочитай отчёт прогона",
+    ("onto-doc", "3. Прочитайте отчёт прогона",
      "../testing/references/quality-rule.md", "docs/reference/quality-rule.md",
      "../testing/references/quality-rule.md"),
     ("testing", "Носитель правила качества канона", "references/quality-rule.md",
@@ -101,7 +101,8 @@ ORDER_MARKER = "Самопроверка нарезки"
 CROSSLINK = "../ship/references/method-phases.md"
 
 GUARD_HEAD = "файл бандла — первоисточник"
-GUARD_TAIL = "написал свой, бери его"
+GUARD_TAIL = "берите его"
+GUARD_TAIL_PAIR = re.compile(r"написал свой\s*(?:,|—|-)\s*берите его")
 
 # The run reference carries one section per harness (dsh-adaptation ticket
 # 03): the DSH fan-out procedure lives beside the ZCode workflow procedure.
@@ -185,11 +186,13 @@ def _guard_errors(texts: dict[str, str]) -> list[str]:
             errors.append(f"{skill}: step marker {marker!r} is missing")
             continue
         for phrase in (GUARD_HEAD,
-                       f"проект переопределяет его документом `{override}`",
-                       GUARD_TAIL):
+                       f"проект переопределяет его документом `{override}`"):
             if phrase not in block:
                 errors.append(f"{skill}: step {marker!r} lost the guard "
                               f"phrase {phrase!r}")
+        if not GUARD_TAIL_PAIR.search(block):
+            errors.append(f"{skill}: step {marker!r} lost the guard "
+                          f"phrase 'написал свой, берите его'")
     return errors
 
 
@@ -500,7 +503,7 @@ def test_reference_checks_can_fail(tmp_path: Path):
         "", 1).rstrip() + (
         "\n\nФайл бандла — первоисточник; проект переопределяет его "
         "документом `docs/reference/quality-rule.md` — написал свой, "
-        "бери его.")
+        "берите его.")
     assert relocated != flat
     assert any(GUARD_HEAD in error
                for error in _guard_errors({**texts, "testing": relocated}))

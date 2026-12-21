@@ -1,0 +1,48 @@
+# К4.3 — управляемый блок init несёт ядро УТР и указатель
+
+## Шаблон init и блок AGENTS.md совпадают
+$ python3 -c "import sys; sys.path.insert(0, 'tests'); import test_utr_carriers as t; print('различий нет' if t._init_template() == t._root_block() else 'РАЗЛИЧИЯ ЕСТЬ')"
+различий нет
+
+## Ядро УТР и указатель в шаблоне
+$ grep -n "Упрощённый технический русский\|simplified-technical-russian\|glossary.json" skills/init/SKILL.md
+115:## Упрощённый технический русский (УТР)
+124:- Полные правила, примеры и линтер — в установленном скилле `simplified-technical-russian` (`SKILL.md`, `scripts/utr_lint.py`). Термины метода — в `glossary.json` этого скилла.
+
+## Проба повторного init: блок уже равен шаблону
+Проект: /tmp/utr-t04-init.izmMsz
+
+$ python3 - <<'PY'
+import hashlib
+import re
+from pathlib import Path
+
+init = Path('skills/init/SKILL.md').read_text('utf-8')
+template = re.search(r'^````markdown\n(.*?)^````$', init, re.M | re.S).group(1)
+path = Path('/tmp/utr-t04-init.izmMsz/AGENTS.md')
+path.write_text('# Проект\n\n' + template, 'utf-8')
+before = hashlib.sha256(path.read_bytes()).hexdigest()
+current = re.search(r'<!-- BEGIN ontoship -->\n(.*?)\n<!-- END ontoship -->', path.read_text('utf-8'), re.S).group(0)
+current += '\n'
+print('управляемый блок уже равен шаблону: файл не изменён' if current == template else 'РАЗЛИЧИЯ ЕСТЬ')
+after = hashlib.sha256(path.read_bytes()).hexdigest()
+print('хеш до:', before)
+print('хеш после:', after)
+print('различий нет' if before == after else 'файл изменён')
+PY
+управляемый блок уже равен шаблону: файл не изменён
+хеш до: fea746147e87a15f8b861f41e97a5f437b819d1bec0aeab55461715d704e3672
+хеш после: fea746147e87a15f8b861f41e97a5f437b819d1bec0aeab55461715d704e3672
+различий нет
+
+## Повторный запуск ничего не меняет по инструкции init
+$ grep -n "идемпотент\|уже актуален\|unchanged" skills/init/SKILL.md
+10:установки ядра. Скилл **идемпотентен**: повторный запуск ничего не меняет, и
+79:| один BEGIN и один END, в этом порядке, и внутренний текст равен шаблону | ничего не меняйте; файл уже актуален |
+285:`git status --short`. Это и есть проверка идемпотентности, а не утверждение.
+299:`updated inside markers` или `unchanged`.
+
+## Тесты, которые держат блок и правило текста оператору
+$ pytest -q tests/test_utr_carriers.py::test_init_managed_block_carries_utr tests/test_operator_text_rule.py tests/test_skill_init.py
+..................................                                       [100%]
+34 passed in 2.27s

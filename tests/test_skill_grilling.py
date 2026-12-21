@@ -54,12 +54,12 @@ REQUIRED_PHRASES = (
     "ask-инструмент хоста",
     "текст оператору — по правилу из agents.md",
     "вне рамок",
-    "не выдумывай",
+    "не выдумывайте",
 )
 FORBIDDEN = ("challenger", "provenance", "реестр")
 EVIDENCE_PHRASES = (
     "цена доказательства входит во фронтир",
-    "задай вопрос",
+    "задайте вопрос",
     "как каждый пункт будет доказываться и что будет дорого",
     "до написания спеки",
     "переформулируются или разрезаются на фронтире",
@@ -70,7 +70,7 @@ EXIT_HEADING = "готовность и выход"
 PROOFREAD_PHRASES = (
     "контрольная вычитка",
     "перед план-гейтом",
-    "перечитай её целиком",
+    "перечитайте её целиком",
     "носители шагов",
     "условные решения",
     "изменчивые числа",
@@ -86,7 +86,7 @@ PROOFREAD_PHRASES = (
 
 FACTS_HEADING = "раунды"
 FACTS_PHRASES = (
-    "каждое утверждение неси с первоисточником",
+    "каждое утверждение несите с первоисточником",
     "ишью и закрытая спека — вход, а не доказательство",
     "выводом команды на коммите",
     "спорную классификацию корпуса",
@@ -127,7 +127,7 @@ GENRE_PHRASES = (
     "контрактная зона",
     "цель, критерии готовности, рамки, ограничения, контекст",
     "зона записей «решения»",
-    "номер/решение/кто",
+    "номер, решение, кто",
     "хроника не пишется",
     "даты решений — git",
     "инцидент — ссылка на ишью",
@@ -396,9 +396,9 @@ def test_evidence_contract_can_fail():
     assert any("цена доказательства входит во фронтир" in error
                for error in _contract_errors(no_member))
 
-    no_imperative = text.replace("Задай вопрос", "Обсуди", 1)
+    no_imperative = text.replace("Задайте вопрос", "Обсуди", 1)
     assert no_imperative != text
-    assert any("задай вопрос" in error for error in _contract_errors(no_imperative))
+    assert any("задайте вопрос" in error for error in _contract_errors(no_imperative))
 
 
 def test_spec_gets_a_control_read_before_the_plan_gate():
@@ -448,18 +448,18 @@ def test_proofread_contract_can_fail():
     assert late != text
     assert any("перед план-гейтом" in error for error in _contract_errors(late))
 
-    no_carriers = text.replace("носители шагов", "шаги", 1)
+    no_carriers = text.replace("Носители шагов", "Шаги", 1)
     assert no_carriers != text
     assert any("носители шагов" in error
                for error in _contract_errors(no_carriers))
 
-    no_contradictions = text.replace("противоречия между разделами",
-                                     "несостыковки", 1)
+    no_contradictions = re.sub(
+        r"Противоречия между\s+разделами", "несостыковки", text, count=1)
     assert no_contradictions != text
     assert any("противоречия между разделами" in error
                for error in _contract_errors(no_contradictions))
 
-    no_numbers = text.replace("изменчивые числа", "цифры", 1)
+    no_numbers = text.replace("Изменчивые числа", "Цифры", 1)
     assert no_numbers != text
     assert any("изменчивые числа" in error
                for error in _contract_errors(no_numbers))
@@ -469,9 +469,9 @@ def test_proofread_contract_can_fail():
     assert any("утверждение | первоисточник" in error
                for error in _contract_errors(no_table))
 
-    no_read = text.replace("Перечитай её целиком", "Не перечитывай её", 1)
+    no_read = text.replace("Перечитайте её целиком", "Не перечитывайте её", 1)
     assert no_read != text
-    assert any("перечитай её целиком" in error
+    assert any("перечитайте её целиком" in error
                for error in _contract_errors(no_read))
     assert any("не перечитывай" in error
                for error in _contract_errors(no_read))
@@ -752,8 +752,8 @@ def test_projection_exit_contract_can_fail():
 
     direct_slicing = text.replace(
         "- Следующий шаг после план-гейта — проекционная валидация спеки (скилл\n"
-        "  `critic`): агент запускает её до нарезки, один прогон на юнит; отчёт\n"
-        "  триажа в папке юнита трекера — запись гейта проекций, без неё нарезка\n"
+        "  `critic`). Агент запускает её до нарезки, один прогон на юнит. Отчёт\n"
+        "  триажа в папке юнита трекера — запись гейта проекций. Без неё нарезка\n"
         "  не идёт. Затем нарезка — по правилу канона:",
         "- Дальше нарезка — по правилу канона:", 1)
     assert direct_slicing != text
