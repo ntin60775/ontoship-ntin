@@ -29,6 +29,7 @@ from pathlib import Path
 
 import test_install
 import test_skill_init
+import utr_report_rules
 
 REPO = Path(__file__).resolve().parent.parent
 SKILL = REPO / "skills" / "orchestrator" / "SKILL.md"
@@ -265,8 +266,7 @@ LOOP_PHRASES = (
     "отчёт называет тикет",
     "что сделано",
     "чем доказано (тесты, проверки, гейты, панель)",
-    "число доработок",
-    "число запусков ролей",
+    "Внутренние счётчики и названия в отчёт не входят",
     "что дальше",
     "весь юнит",
     "мерж и push каждого принятого тикета",
@@ -472,11 +472,12 @@ OLD_SPEC_NEW_LIMIT = "не сквозь новые запуски"
 OLD_SPEC_RETIRED_LIMIT = "не сквозь перезапуски"
 EVAL_SECTION = "Отчёт"
 EVAL_PHRASES = (
+    "Метрики фиксируются в evidence и строке `Метрики:` файла тикета",
     "число осмотров, поправок и перезапусков воркера",
     "число доработок",
     "число запусков ролей",
-    "пойманные отклонения (признак, действие, результат)",
-    "исход тикета: влит, стоп без вопроса оператору, вопрос оператору",
+    "пойманные отклонения: признак, действие, результат",
+    "исход тикета: влит; стоп без вопроса оператору; вопрос оператору",
     "фиксируются в evidence до сброса ветки и до стопа и восстанавливаются после сброса",
     "если evidence не переживает снос worktree, это названный пробел",
     "`baseline` — записи прогонов оркестратора по скиллу до этого юнита",
@@ -493,10 +494,16 @@ EVAL_PHRASES = (
     "не раньше трёх прогонов оркестратора на реальных тикетах",
     "отдельного файла-шаблона нет, единственный источник — поля записи",
 )
-
-
 def _flat(text: str) -> str:
     return re.sub(r"\s+", " ", text)
+
+
+def _report_rule_errors(text: str) -> list[str]:
+    """Every report clause must avoid internal counters and names."""
+    section = _section(text, EVAL_SECTION)
+    if not section.strip():
+        return ["no report rule"]
+    return utr_report_rules.report_rule_errors(section)
 
 
 def _watch_errors(text: str) -> list[str]:
@@ -688,3 +695,26 @@ def test_supervision_evals_fields_contract() -> None:
         "раньше прогонов", 1)
     assert _missing(_section(no_three, EVAL_SECTION),
                     EVAL_PHRASES) != []
+
+
+def test_report_rule_hides_internal_metrics() -> None:
+    """spec: docs/plans/utr-adoption.md#Г6 — сжатый отчёт оркестратора не
+    несёт внутренних счётчиков и названий; метрики остаются в evidence и
+    строке `Метрики:` файла тикета; возврат ярлыка краснит."""
+    text = SKILL.read_text("utf-8")
+    assert _report_rule_errors(text) == []
+    metrics = _section(text, EVAL_SECTION)
+    assert "Метрики фиксируются в evidence и строке `Метрики:` файла тикета" in _flat(metrics)
+    for label in ("`check`", "warning", "`roles_check`", "профиль",
+                  "раскладку", "маршруты", "число доработок"):
+        injected = re.sub(
+            r"Внутренние счётчики и названия в отчёт не\s+входят\.",
+            f"Отчёт называет {label}.", text, count=1)
+        assert injected != text, label
+        assert _report_rule_errors(injected) != [], label
+    second_paragraph = text.replace(
+        "Поля наблюдения фиксируются",
+        "Сжатый отчёт называет число доработок и число запусков ролей. "
+        "Поля наблюдения фиксируются", 1)
+    assert second_paragraph != text
+    assert _report_rule_errors(second_paragraph) != []

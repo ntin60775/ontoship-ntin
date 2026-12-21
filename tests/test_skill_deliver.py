@@ -39,6 +39,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import utr_report_rules
+
 REPO = Path(__file__).resolve().parent.parent
 SKILL = REPO / "skills" / "deliver" / "SKILL.md"
 
@@ -74,7 +76,8 @@ PROTOCOL_NEEDLES = (
     "`install.sh --check <X>` до обновления",
     "(legacy-записи, выведенные бандлы)",
     "до утверждения «поставлено»",
-    "`check: ok` не отменяет warning",
+    "назовите оператору",
+    "Успешная проверка не отменяет предупреждение",
     "ask канала link/copy",
     "обновление — тем же каналом",
     "смена канала — ask оператора",
@@ -110,7 +113,7 @@ PROTOCOL_NEEDLES = (
     "фолбэк-записи в другой носитель нет",
     "deliver не ставит реестр потребителям",
     "файла состояния целевого проекта deliver не пишет",
-    "Версия до/после, канал, вывод check, warning",
+    "Версия до и после, канал, предупреждения установщика",
 )
 
 # The plugin and coverage gate (delegation-presets ticket 04, K4.3): deliver
@@ -158,7 +161,6 @@ CONTRACT_NEEDLES = (
     "`action` в реестре — свободная строка",
     "схема реестра не меняется",
 )
-
 # T09: the retired act action and the package steps of the engine must not
 # come back into the deliver protocol (Г8).
 UPDATE_ACTION_FORBIDDEN = (
@@ -258,6 +260,24 @@ def _contract_errors(text: str) -> list[str]:
     match = PROJECT_FACT_RE.search(text)
     if match:
         errors.append(f"project fact in the bundle: {match.group(0)!r}")
+    return errors
+
+
+def _report_step(text: str, number: int) -> str:
+    """One numbered protocol step, up to the next step or section."""
+    match = re.search(
+        rf"(?ms)^{number}\. \*\*.*?(?=^\d+\. |\n## |\Z)", text)
+    return match.group(0) if match else ""
+
+
+def _report_rule_errors(text: str) -> list[str]:
+    """Every report clause must avoid internal counters and names."""
+    errors = utr_report_rules.report_rule_errors(text)
+    for number in (3, 11):
+        step = _report_step(text, number)
+        if step:
+            errors.extend(utr_report_rules.report_rule_errors(
+                step, require_mention=False))
     return errors
 
 
@@ -414,3 +434,47 @@ def test_contract_can_fail():
     assert unquoted != text
     assert any("must be quoted" in error
                for error in _contract_errors(unquoted))
+
+
+def test_report_rule_hides_internal_labels():
+    """spec: docs/plans/utr-adoption.md#Г6 — финальное сообщение deliver не
+    несёт внутренних названий (`check`, `warning`, `roles_check`, профиль,
+    раскладка, роль → маршрут); смысл предупреждения до «поставлено»
+    сохранён; возврат ярлыка в любом падеже и в новом шаге краснит."""
+    text = SKILL.read_text("utf-8")
+    assert _report_rule_errors(text) == []
+    state_rule = re.sub(r"\s+", " ", _report_step(text, 3))
+    report_rule = re.sub(r"\s+", " ", _report_step(text, 11))
+    assert "до утверждения «поставлено»" in state_rule
+    assert "назовите оператору" in state_rule
+    assert "Успешная проверка не отменяет предупреждение" in state_rule
+    assert "Версия до и после, канал, предупреждения установщика" in report_rule
+
+    injected_state = re.sub(
+        r"Успешная\s+проверка не отменяет предупреждение\.",
+        "`check: ok` не отменяет warning.", text, count=1)
+    assert injected_state != text
+    assert _report_rule_errors(injected_state) != []
+
+    injected_report = re.sub(
+        r"Версия до и после, канал, предупреждения\s+установщика",
+        "Версия до/после, канал, вывод check, warning, профиль и раскладка",
+        text, count=1)
+    assert injected_report != text
+    assert _report_rule_errors(injected_report) != []
+
+    for label in ("`check`", "warning", "`roles_check`", "профиль",
+                  "раскладку", "маршруты", "число доработок"):
+        injected_label = re.sub(
+            r"финальным\s+сообщением сессии\.",
+            f"финальным сообщением сессии. Отчёт называет {label}.",
+            text, count=1)
+        assert injected_label != text, label
+        assert _report_rule_errors(injected_label) != [], label
+
+    new_step = text.replace(
+        "## Контракт акта",
+        "12. **Отчёт.** Отчёт называет профиль и раскладку.\n\n"
+        "## Контракт акта", 1)
+    assert new_step != text
+    assert _report_rule_errors(new_step) != []
