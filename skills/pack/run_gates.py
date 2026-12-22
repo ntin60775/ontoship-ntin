@@ -86,8 +86,8 @@ def _group_exists(pgid: int) -> bool:
 
 
 def _terminate_group(proc: subprocess.Popen) -> bool:
-    """Kill the gate process group and wait for its exit; False means the
-    termination is not confirmed."""
+    """Завершает группу процессов гейта и ждёт её выхода; False —
+    завершение не подтверждено."""
     try:
         os.killpg(proc.pid, signal.SIGKILL)
     except ProcessLookupError:
@@ -122,6 +122,10 @@ def _run_gate(command: list[str], root: Path, timeout_s: int,
         return None, "", f"команда не запускается: {e}"
     try:
         out, err = proc.communicate(timeout=timeout_s)
+    except OverflowError:
+        # timeout_s is unbounded in the contract; an OS timeout limit must
+        # not turn a valid declaration into a crash.
+        out, err = proc.communicate()
     except subprocess.TimeoutExpired:
         confirmed = _terminate_group(proc)
         reason = f"таймаут {timeout_s} с"

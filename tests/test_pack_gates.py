@@ -393,7 +393,7 @@ def test_gate_stderr_is_shown_on_red(tmp_path: Path):
 
 
 def test_stage_filter_order_and_phase_zero(tmp_path: Path):
-    """spec: docs/plans/post-merge-review.md#Г1 — --stage запускает только
+    """spec: docs/plans/post-merge-review.md#Г2 — --stage запускает только
     выбранную фазу в порядке имён паков и манифестов; пустая фаза даёт
     строку о нуле гейтов и код 0; «паков нет» и «пак без гейтов»
     различаются; вывод и коды pre-merge не меняются."""
@@ -481,13 +481,14 @@ def test_stage_filter_order_and_phase_zero(tmp_path: Path):
     assert "✓ гейты паков: 0 пройдено" in gap.stdout
 
 
-def test_gate_timeout_process_group_and_env(tmp_path: Path):
+def test_gate_timeout_process_group_and_env(tmp_path: Path, runner,
+                                            monkeypatch, capsys):
     """spec: docs/plans/post-merge-review.md#Г1 — команда получает
     ONTOSHIP_UNIT и ONTOSHIP_TICKET, фаза post-merge ещё ONTOSHIP_REVIEW_BASE
-    и ONTOSHIP_REVIEW_TIP; неизвестная фаза — код 2; невалидный манифест
-    отвергается до запуска.
+    и ONTOSHIP_REVIEW_TIP.
     spec: docs/plans/post-merge-review.md#Г2 — время берётся из timeout_s;
-    таймаут завершает группу процессов и ждёт выхода."""
+    таймаут завершает группу процессов и ждёт выхода; неизвестная фаза —
+    код 2; невалидный манифест отвергается до запуска."""
     env_project = tmp_path / "env-project"
     env_project.mkdir()
     env_code = ("import os; "
@@ -546,6 +547,18 @@ def test_gate_timeout_process_group_and_env(tmp_path: Path):
     child_pid = int((timeout_project / "child.pid").read_text("utf-8"))
     assert not _alive(child_pid), "the gate child process is still alive"
 
+    huge_project = tmp_path / "huge-timeout-project"
+    huge_project.mkdir()
+    _pack(huge_project, "huge-timeout-pack", [{
+        "name": "huge", "timeout_s": 10 ** 18,
+        "command": ["python3", "-c", "print('huge timeout ok')"],
+    }])
+    huge = _run([str(huge_project)], timeout=10)
+    assert huge.returncode == 0, huge.stderr
+    assert "✓ гейт huge-timeout-pack/huge: exit 0" in huge.stdout
+    assert "huge timeout ok" in huge.stdout
+    assert "Traceback" not in huge.stderr
+
     side_project = tmp_path / "side-project"
     side_project.mkdir()
     _pack(side_project, "side-pack", [{
@@ -579,3 +592,17 @@ def test_gate_timeout_process_group_and_env(tmp_path: Path):
     assert refused.stdout == ""
     assert "timeout_s" in refused.stderr
     assert not (invalid_project / "ran.txt").exists()
+
+    unconfirmed_project = tmp_path / "unconfirmed-project"
+    unconfirmed_project.mkdir()
+    _pack(unconfirmed_project, "unconfirmed-pack", [{
+        "name": "slow", "timeout_s": 1,
+        "command": ["python3", "-c", "import time; time.sleep(30)"],
+    }])
+    monkeypatch.setattr(runner, "GROUP_WAIT_S", 0.05)
+    monkeypatch.setattr(runner, "_group_exists", lambda pgid: True)
+    code = runner.main([str(unconfirmed_project)])
+    out = capsys.readouterr().out
+    assert code == 1
+    assert "✗ гейт unconfirmed-pack/slow" in out
+    assert "таймаут 1 с; завершение группы процессов не подтверждено" in out

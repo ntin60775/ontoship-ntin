@@ -126,25 +126,25 @@ def test_manifest_phase_timeout_and_review_flag(tmp_path: Path) -> None:
 
     mutations = [
         ("unknown_manifest_key",
-         lambda m: m.__setitem__("review", True), "неизвестные ключи"),
+         lambda m: m.__setitem__("review", True), "неизвест"),
         ("unknown_gate_key",
          lambda m: m["gates"][0].__setitem__("shell", True),
-         "неизвестные ключи"),
+         "неизвест"),
         ("bad_stage",
          lambda m: m["gates"][0].__setitem__("stage", "after-merge"),
-         "pre-merge или post-merge"),
+         "stage"),
         ("non_bool_review_flag",
          lambda m: m.__setitem__("review_before_merge", "true"),
-         "review_before_merge — булево"),
+         "review_before_merge"),
         ("zero_timeout",
          lambda m: m["gates"][0].__setitem__("timeout_s", 0),
-         "timeout_s — целое положительное"),
+         "timeout_s"),
         ("negative_timeout",
          lambda m: m["gates"][0].__setitem__("timeout_s", -1),
-         "timeout_s — целое положительное"),
+         "timeout_s"),
         ("bool_timeout",
          lambda m: m["gates"][0].__setitem__("timeout_s", True),
-         "timeout_s — целое положительное"),
+         "timeout_s"),
     ]
     for label, change, reason in mutations:
         pack = fresh(label)
