@@ -42,13 +42,14 @@ RUNNER = BUNDLE / "run_gates.py"
 REFERENCE = BUNDLE / "reference-pack"
 
 
-def _run(args: list[str], env: dict | None = None) -> subprocess.CompletedProcess:
+def _run(args: list[str], env: dict | None = None,
+         timeout: float = 60) -> subprocess.CompletedProcess:
     full_env = dict(os.environ)
     if env:
         full_env.update(env)
     return subprocess.run([sys.executable, str(RUNNER), *args],
                           capture_output=True, text=True, encoding="utf-8",
-                          env=full_env)
+                          env=full_env, timeout=timeout)
 
 
 def _pack(root: Path, name: str, gates: list[dict]) -> Path:
@@ -66,6 +67,30 @@ def _install_reference(root: Path) -> Path:
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(REFERENCE, target)
     return target
+
+
+def _append_command(marker: str) -> list[str]:
+    code = ("import pathlib; "
+            "pathlib.Path('calls.txt').open('a', encoding='utf-8')"
+            f".write({marker!r} + '\\n')")
+    return ["python3", "-c", code]
+
+
+def _alive(pid: int) -> bool:
+    stat = Path(f"/proc/{pid}/stat")
+    if stat.exists():
+        try:
+            rest = stat.read_text("utf-8").rsplit(")", 1)[1].split()
+        except OSError:
+            return False
+        return rest[0] != "Z"
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
 
 
 @pytest.fixture()
@@ -365,3 +390,191 @@ def test_gate_stderr_is_shown_on_red(tmp_path: Path):
     result = _run([str(tmp_path)])
     assert result.returncode == 1
     assert "причина сбоя" in result.stdout
+
+
+def test_stage_filter_order_and_phase_zero(tmp_path: Path):
+    """spec: docs/plans/post-merge-review.md#Г1 — --stage запускает только
+    выбранную фазу в порядке имён паков и манифестов; пустая фаза даёт
+    строку о нуле гейтов и код 0; «паков нет» и «пак без гейтов»
+    различаются; вывод и коды pre-merge не меняются."""
+    project = tmp_path / "project"
+    project.mkdir()
+    zeta_gates = [
+        {"name": "zeta-pre-z", "command": _append_command("zeta-pre-z")},
+        {"name": "zeta-pre-a", "stage": "pre-merge",
+         "command": _append_command("zeta-pre-a")},
+        {"name": "zeta-post-z", "stage": "post-merge",
+         "command": _append_command("zeta-post-z")},
+        {"name": "zeta-post-a", "stage": "post-merge",
+         "command": _append_command("zeta-post-a")},
+    ]
+    alpha_gates = [
+        {"name": "alpha-pre-z", "command": _append_command("alpha-pre-z")},
+        {"name": "alpha-pre-a", "stage": "pre-merge",
+         "command": _append_command("alpha-pre-a")},
+        {"name": "alpha-post-z", "stage": "post-merge",
+         "command": _append_command("alpha-post-z")},
+        {"name": "alpha-post-a", "stage": "post-merge",
+         "command": _append_command("alpha-post-a")},
+    ]
+    _pack(project, "zeta-pack", zeta_gates)
+    _pack(project, "alpha-pack", alpha_gates)
+    calls = project / "calls.txt"
+
+    post = _run([str(project), "--stage", "post-merge"])
+    assert post.returncode == 0, post.stderr
+    assert calls.read_text("utf-8").splitlines() == [
+        "alpha-post-z", "alpha-post-a", "zeta-post-z", "zeta-post-a"]
+    calls.unlink()
+
+    default = _run([str(project)])
+    assert default.returncode == 0, default.stderr
+    assert calls.read_text("utf-8").splitlines() == [
+        "alpha-pre-z", "alpha-pre-a", "zeta-pre-z", "zeta-pre-a"]
+    assert default.stdout.splitlines() == [
+        "✓ гейт alpha-pack/alpha-pre-z: exit 0",
+        "✓ гейт alpha-pack/alpha-pre-a: exit 0",
+        "✓ гейт zeta-pack/zeta-pre-z: exit 0",
+        "✓ гейт zeta-pack/zeta-pre-a: exit 0",
+        "✓ гейты паков: 4 пройдено",
+    ]
+    calls.unlink()
+
+    explicit = _run([str(project), "--stage", "pre-merge"])
+    assert explicit.returncode == 0, explicit.stderr
+    assert explicit.stdout == default.stdout
+    assert calls.read_text("utf-8").splitlines() == [
+        "alpha-pre-z", "alpha-pre-a", "zeta-pre-z", "zeta-pre-a"]
+
+    phase_project = tmp_path / "phase-project"
+    phase_project.mkdir()
+    _pack(phase_project, "only-post", [{
+        "name": "after", "stage": "post-merge",
+        "command": _append_command("after")},
+    ])
+    zero = _run([str(phase_project), "--stage", "pre-merge"])
+    assert zero.returncode == 0, zero.stderr
+    assert "гейтов фазы pre-merge: 0" in zero.stdout
+    assert "✓ гейты паков: 0 пройдено" in zero.stdout
+    assert "пак без гейтов" not in zero.stdout
+    assert not (phase_project / "calls.txt").exists()
+
+    after = _run([str(phase_project), "--stage", "post-merge"])
+    assert after.returncode == 0, after.stderr
+    assert (phase_project / "calls.txt").read_text("utf-8").splitlines() == [
+        "after"]
+
+    no_packs = tmp_path / "no-packs"
+    no_packs.mkdir()
+    none = _run([str(no_packs)])
+    assert none.returncode == 0
+    assert "паков нет: гейтов 0" in none.stdout
+    assert "пак без гейтов" not in none.stdout
+
+    empty_project = tmp_path / "empty-pack-project"
+    empty_project.mkdir()
+    _pack(empty_project, "empty-pack", [])
+    gap = _run([str(empty_project)])
+    assert gap.returncode == 0
+    assert "пак без гейтов: empty-pack" in gap.stdout
+    assert "паков нет: гейтов 0" not in gap.stdout
+    assert "✓ гейты паков: 0 пройдено" in gap.stdout
+
+
+def test_gate_timeout_process_group_and_env(tmp_path: Path):
+    """spec: docs/plans/post-merge-review.md#Г1, Г2 — время берётся из
+    timeout_s; таймаут завершает группу процессов и ждёт выхода; команда
+    получает ONTOSHIP_UNIT и ONTOSHIP_TICKET, фаза post-merge ещё
+    ONTOSHIP_REVIEW_BASE и ONTOSHIP_REVIEW_TIP; неизвестная фаза — код 2;
+    невалидный манифест отвергается до запуска."""
+    env_project = tmp_path / "env-project"
+    env_project.mkdir()
+    env_code = ("import os; "
+                "print('UNIT=' + str(os.environ.get('ONTOSHIP_UNIT'))); "
+                "print('TICKET=' + str(os.environ.get('ONTOSHIP_TICKET'))); "
+                "print('BASE=' + str(os.environ.get('ONTOSHIP_REVIEW_BASE'))); "
+                "print('TIP=' + str(os.environ.get('ONTOSHIP_REVIEW_TIP')))")
+    _pack(env_project, "env-pack", [
+        {"name": "pre-env", "command": ["python3", "-c", env_code]},
+        {"name": "post-env", "stage": "post-merge",
+         "command": ["python3", "-c", env_code]},
+    ])
+    gate_env = {
+        "ONTOSHIP_UNIT": "unit-07",
+        "ONTOSHIP_TICKET": "ticket-01",
+        "ONTOSHIP_REVIEW_BASE": "base-aaa",
+        "ONTOSHIP_REVIEW_TIP": "tip-bbb",
+    }
+    pre = _run([str(env_project)], env=gate_env)
+    assert pre.returncode == 0, pre.stdout
+    assert "UNIT=unit-07" in pre.stdout
+    assert "TICKET=ticket-01" in pre.stdout
+    assert "BASE=None" in pre.stdout
+    assert "TIP=None" in pre.stdout
+
+    post = _run([str(env_project), "--stage", "post-merge"], env=gate_env)
+    assert post.returncode == 0, post.stdout
+    assert "UNIT=unit-07" in post.stdout
+    assert "TICKET=ticket-01" in post.stdout
+    assert "BASE=base-aaa" in post.stdout
+    assert "TIP=tip-bbb" in post.stdout
+
+    timeout_project = tmp_path / "timeout-project"
+    timeout_project.mkdir()
+    (timeout_project / "gate.py").write_text(
+        "import pathlib, subprocess, sys, time\n"
+        "child = subprocess.Popen("
+        "[sys.executable, str(pathlib.Path('child.py'))])\n"
+        "pathlib.Path('child.pid').write_text(str(child.pid), encoding='utf-8')\n"
+        "time.sleep(30)\n", "utf-8")
+    (timeout_project / "child.py").write_text(
+        "import pathlib, time\n"
+        "while True:\n"
+        "    pathlib.Path('heartbeat.txt').write_text("
+        "str(time.time()), encoding='utf-8')\n"
+        "    time.sleep(0.02)\n", "utf-8")
+    _pack(timeout_project, "timeout-pack", [{
+        "name": "slow", "stage": "post-merge", "timeout_s": 1,
+        "command": ["python3", str(timeout_project / "gate.py")],
+    }])
+    timed_out = _run([str(timeout_project), "--stage", "post-merge"],
+                     timeout=15)
+    assert timed_out.returncode == 1, timed_out.stdout
+    assert "✗ гейт timeout-pack/slow" in timed_out.stdout
+    assert "таймаут 1 с" in timed_out.stdout
+    child_pid = int((timeout_project / "child.pid").read_text("utf-8"))
+    assert not _alive(child_pid), "the gate child process is still alive"
+
+    side_project = tmp_path / "side-project"
+    side_project.mkdir()
+    _pack(side_project, "side-pack", [{
+        "name": "side",
+        "command": ["python3", "-c",
+                    "import pathlib; "
+                    "pathlib.Path('ran.txt').write_text('x', encoding='utf-8')"],
+    }])
+    unknown = _run([str(side_project), "--stage", "after-merge"], timeout=10)
+    assert unknown.returncode == 2
+    assert unknown.stdout == ""
+    assert "неизвестная фаза" in unknown.stderr
+    assert not (side_project / "ran.txt").exists()
+
+    invalid_project = tmp_path / "invalid-project"
+    invalid_project.mkdir()
+    _pack(invalid_project, "alpha-pack", [{
+        "name": "ok", "stage": "post-merge",
+        "command": ["python3", "-c",
+                    "import pathlib; "
+                    "pathlib.Path('ran.txt').write_text('x', encoding='utf-8')"],
+    }])
+    broken = invalid_project / ".agents" / "packs" / "beta-pack"
+    broken.mkdir(parents=True)
+    (broken / "manifest.json").write_text(json.dumps({
+        "name": "beta-pack", "type": "team", "version": "1.0.0",
+        "gates": [{"name": "bad", "command": ["true"], "timeout_s": 0}],
+    }), "utf-8")
+    refused = _run([str(invalid_project), "--stage", "post-merge"], timeout=10)
+    assert refused.returncode == 2
+    assert refused.stdout == ""
+    assert "timeout_s" in refused.stderr
+    assert not (invalid_project / "ran.txt").exists()

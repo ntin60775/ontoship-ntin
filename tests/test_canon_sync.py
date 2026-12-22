@@ -281,6 +281,26 @@ PACK_CONTRACT_ANCHORS = (
     "пак — доверенный источник команды",
 )
 
+# post-merge-review ticket 01 (Г1, Г2): both pack contract carriers and the
+# pack skill name the phase/time fields, gate environment and empty-phase rule.
+PACK_PHASE_CARRIERS = (
+    REPO / "docs/reference/pack-contract.md",
+    REPO / "skills/pack/references/pack-contract.md",
+    REPO / "skills/pack/SKILL.md",
+)
+PACK_PHASE_ANCHORS = (
+    "необязательное булево `review_before_merge`",
+    "`stage` (`pre-merge` по умолчанию или `post-merge`)",
+    "`timeout_s` — целое положительное, по умолчанию 600",
+    "верхней границы нет",
+    "ONTOSHIP_UNIT",
+    "ONTOSHIP_TICKET",
+    "ONTOSHIP_REVIEW_BASE",
+    "ONTOSHIP_REVIEW_TIP",
+    "пустая фаза при наличии гейтов в другой фазе",
+    "пак без гейтов: <имена>",
+)
+
 # Operator decision 2026-11-18 (superseded by 2026-11-23): done includes
 # commit and push; no remote or no push access is a named gap, never a silent
 # skip. Decision 2026-11-23: readiness does not depend on a remote — a local
@@ -738,6 +758,25 @@ def test_parity_mutations_can_fail(tmp_path: Path) -> None:
     page = seed("page2.md", "skills/testing/references/quality-rule.md.")
     assert not _page_names_carrier(
         page, "skills/testing/references/quality-rule.md")
+
+
+def test_pack_phase_contract_anchors(tmp_path: Path) -> None:
+    """spec: docs/plans/post-merge-review.md#Г1 — оба носителя контракта
+    пака и скилл pack называют поля, фазы, время, окружение и правило
+    пустой фазы; компаратор краснеет при потере якоря в одном носителе."""
+    for anchor in PACK_PHASE_ANCHORS:
+        missing = _missing_carriers(anchor, PACK_PHASE_CARRIERS)
+        assert not missing, (
+            f"anchor «{anchor}» missing from: {', '.join(missing)}")
+
+    for index, carrier in enumerate(PACK_PHASE_CARRIERS):
+        text = carrier.read_text(encoding="utf-8")
+        seed = tmp_path / f"pack-phase-{index}.md"
+        for anchor in PACK_PHASE_ANCHORS:
+            mutated = _mutate(text, anchor, "мутация", count=0)
+            seed.write_text(mutated, "utf-8")
+            assert _missing_carriers(anchor, (seed,)) == [seed.as_posix()], (
+                carrier, anchor)
 
 
 def test_gate_anchors_in_canon_and_mirror() -> None:

@@ -91,6 +91,67 @@ def test_gate_without_expect_exit_is_valid(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stderr
 
 
+def test_manifest_phase_timeout_and_review_flag(tmp_path: Path) -> None:
+    """spec: docs/plans/post-merge-review.md#Г1 — эталон без новых полей
+    валиден; stage, timeout_s и review_before_merge принимаются в своём
+    наборе; неизвестный ключ, чужое значение фазы, небулев флаг, нулевое
+    и отрицательное время отвергаются именованным отказом."""
+    def fresh(label: str) -> Path:
+        base = tmp_path / label
+        base.mkdir()
+        return _copy_reference(base)
+
+    plain = fresh("plain")
+    result = _run(plain)
+    assert result.returncode == 0, result.stderr
+
+    flagged = fresh("flagged")
+    _mutate(flagged, lambda m: m.update({
+        "review_before_merge": True,
+        "gates": [{
+            "name": "after",
+            "command": ["true"],
+            "stage": "post-merge",
+            "timeout_s": 10 ** 9,
+        }],
+    }))
+    result = _run(flagged)
+    assert result.returncode == 0, result.stderr
+
+    unflagged = fresh("unflagged")
+    _mutate(unflagged, lambda m: m.__setitem__(
+        "review_before_merge", False))
+    result = _run(unflagged)
+    assert result.returncode == 0, result.stderr
+
+    mutations = [
+        ("unknown_manifest_key",
+         lambda m: m.__setitem__("review", True), "неизвестные ключи"),
+        ("unknown_gate_key",
+         lambda m: m["gates"][0].__setitem__("shell", True),
+         "неизвестные ключи"),
+        ("bad_stage",
+         lambda m: m["gates"][0].__setitem__("stage", "after-merge"),
+         "pre-merge или post-merge"),
+        ("non_bool_review_flag",
+         lambda m: m.__setitem__("review_before_merge", "true"),
+         "review_before_merge — булево"),
+        ("zero_timeout",
+         lambda m: m["gates"][0].__setitem__("timeout_s", 0),
+         "timeout_s — целое положительное"),
+        ("negative_timeout",
+         lambda m: m["gates"][0].__setitem__("timeout_s", -1),
+         "timeout_s — целое положительное"),
+        ("bool_timeout",
+         lambda m: m["gates"][0].__setitem__("timeout_s", True),
+         "timeout_s — целое положительное"),
+    ]
+    for label, change, reason in mutations:
+        pack = fresh(label)
+        _mutate(pack, change)
+        _assert_refusal(_run(pack), reason)
+
+
 def _drop(key):
     return lambda m: m.pop(key)
 
