@@ -1,0 +1,27 @@
+# Краснота новых тестов на базовом коммите 275502c (тесты скопированы в дерево базы)
+
+$ git archive 275502c | tar -x -C <tmp>; cp tests/test_pack_validator.py tests/test_pack_gates.py tests/test_canon_sync.py <tmp>/tests/
+$ (в <tmp>) python3 -m pytest tests/test_pack_validator.py::test_manifest_phase_timeout_and_review_flag tests/test_pack_gates.py::test_stage_filter_order_and_phase_zero tests/test_pack_gates.py::test_gate_timeout_process_group_and_env tests/test_canon_sync.py::test_pack_phase_contract_anchors -q
+
+tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-22/test_pack_phase_contract_ancho0')
+
+    def test_pack_phase_contract_anchors(tmp_path: Path) -> None:
+        """spec: docs/plans/post-merge-review.md#Г1 — оба носителя контракта
+        пака и скилл pack называют поля, фазы, время, окружение и правило
+        пустой фазы; компаратор краснеет при потере якоря в одном носителе."""
+        for anchor in PACK_PHASE_ANCHORS:
+            missing = _missing_carriers(anchor, PACK_PHASE_CARRIERS)
+>           assert not missing, (
+                f"anchor «{anchor}» missing from: {', '.join(missing)}")
+E           AssertionError: anchor «необязательное булево `review_before_merge`» missing from: docs/reference/pack-contract.md, skills/pack/references/pack-contract.md, skills/pack/SKILL.md
+E           assert not ['docs/reference/pack-contract.md', 'skills/pack/references/pack-contract.md', 'skills/pack/SKILL.md']
+
+tests/test_canon_sync.py:769: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pack_validator.py::test_manifest_phase_timeout_and_review_flag
+FAILED tests/test_pack_gates.py::test_stage_filter_order_and_phase_zero - Ass...
+FAILED tests/test_pack_gates.py::test_gate_timeout_process_group_and_env - As...
+FAILED tests/test_canon_sync.py::test_pack_phase_contract_anchors - Assertion...
+4 failed in 0.28s
+
+exit=1

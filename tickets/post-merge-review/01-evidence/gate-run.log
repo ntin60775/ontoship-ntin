@@ -1,0 +1,8 @@
+# К1.2 — фазы гейтов, порядок паков, пустая фаза (Г1, Г2)
+
+$ python3 -m pytest tests/test_pack_gates.py::test_stage_filter_order_and_phase_zero -q
+
+.                                                                        [100%]
+1 passed in 0.77s
+
+exit=0
