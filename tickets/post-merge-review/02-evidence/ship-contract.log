@@ -3,6 +3,6 @@
 $ python3 -m pytest tests/test_skill_ship.py::test_post_merge_step_and_rollback_contract -q
 
 .                                                                        [100%]
-1 passed in 0.05s
+1 passed in 0.04s
 
 exit=0
