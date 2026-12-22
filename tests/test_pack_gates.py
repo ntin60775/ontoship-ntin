@@ -482,11 +482,12 @@ def test_stage_filter_order_and_phase_zero(tmp_path: Path):
 
 
 def test_gate_timeout_process_group_and_env(tmp_path: Path):
-    """spec: docs/plans/post-merge-review.md#Г1, Г2 — время берётся из
-    timeout_s; таймаут завершает группу процессов и ждёт выхода; команда
-    получает ONTOSHIP_UNIT и ONTOSHIP_TICKET, фаза post-merge ещё
-    ONTOSHIP_REVIEW_BASE и ONTOSHIP_REVIEW_TIP; неизвестная фаза — код 2;
-    невалидный манифест отвергается до запуска."""
+    """spec: docs/plans/post-merge-review.md#Г1 — команда получает
+    ONTOSHIP_UNIT и ONTOSHIP_TICKET, фаза post-merge ещё ONTOSHIP_REVIEW_BASE
+    и ONTOSHIP_REVIEW_TIP; неизвестная фаза — код 2; невалидный манифест
+    отвергается до запуска.
+    spec: docs/plans/post-merge-review.md#Г2 — время берётся из timeout_s;
+    таймаут завершает группу процессов и ждёт выхода."""
     env_project = tmp_path / "env-project"
     env_project.mkdir()
     env_code = ("import os; "
