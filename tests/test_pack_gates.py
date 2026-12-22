@@ -606,3 +606,81 @@ def test_gate_timeout_process_group_and_env(tmp_path: Path, runner,
     assert code == 1
     assert "✗ гейт unconfirmed-pack/slow" in out
     assert "таймаут 1 с; завершение группы процессов не подтверждено" in out
+
+
+def test_descendant_with_open_pipe_is_a_bounded_timeout(tmp_path: Path):
+    """spec: docs/plans/post-merge-review.md#Г2 — таймаут завершает группу
+    процессов и ждёт выхода; новый сбор вывода через потоки не вешается,
+    когда потомок гейта держит трубу открытой после выхода команды."""
+    project = tmp_path / "pipe-project"
+    project.mkdir()
+    code = (
+        "import pathlib, subprocess, sys\n"
+        "child = subprocess.Popen("
+        "[sys.executable, '-c', 'import time; time.sleep(30)'])\n"
+        "pathlib.Path('child.pid').write_text(str(child.pid), "
+        "encoding='utf-8')\n"
+        "print('gate done', flush=True)\n")
+    _pack(project, "pipe-pack", [{
+        "name": "hold-pipe", "timeout_s": 1,
+        "command": ["python3", "-c", code],
+    }])
+    result = _run([str(project)], timeout=15)
+    assert result.returncode == 1, result.stdout
+    assert "✗ гейт pipe-pack/hold-pipe" in result.stdout
+    assert "таймаут 1 с" in result.stdout
+    child_pid = int((project / "child.pid").read_text("utf-8"))
+    assert not _alive(child_pid), "the pipe-holding descendant is still alive"
+
+
+def test_stream_read_error_is_named(runner):
+    """spec: docs/plans/post-merge-review.md#Г2 — ошибка чтения вывода не
+    теряется молча; причина сохраняется в собранных данных."""
+    class BrokenStream:
+        def read(self):
+            raise OSError("boom")
+
+        def close(self):
+            pass
+
+    captured: dict[str, str] = {}
+    runner._read_stream(BrokenStream(), captured, "out")
+    assert captured["out_error"].startswith("ошибка чтения вывода:")
+    assert "boom" in captured["out_error"]
+
+
+def test_stream_read_error_is_a_red_gate(tmp_path: Path, runner,
+                                         monkeypatch, capsys):
+    """spec: docs/plans/post-merge-review.md#Г2 — ошибка чтения потока не
+    даёт зелёный гейт и не теряется молча: причина попадает в отчёт."""
+    def broken(stream, captured, key):
+        captured[f"{key}_error"] = "ошибка чтения вывода: boom"
+        stream.close()
+
+    project = tmp_path / "read-error-project"
+    project.mkdir()
+    _pack(project, "read-pack", [{
+        "name": "read", "command": ["python3", "-c", "print('x')"],
+    }])
+    monkeypatch.setattr(runner, "_read_stream", broken)
+    code = runner.main([str(project)])
+    out = capsys.readouterr().out
+    assert code == 1
+    assert "✗ гейт read-pack/read" in out
+    assert "ошибка чтения вывода: boom" in out
+
+
+def test_extreme_timeout_does_not_overflow(tmp_path: Path):
+    """spec: docs/plans/post-merge-review.md#Г1 — верхней границы
+    timeout_s нет; переход на ожидание короткими срезами не даёт
+    OverflowError на очень большом положительном значении."""
+    project = tmp_path / "extreme-timeout"
+    project.mkdir()
+    _pack(project, "extreme-pack", [{
+        "name": "extreme", "timeout_s": 10 ** 400,
+        "command": ["python3", "-c", "print('extreme timeout ok')"],
+    }])
+    result = _run([str(project)], timeout=10)
+    assert result.returncode == 0, result.stderr
+    assert "✓ гейт extreme-pack/extreme: exit 0" in result.stdout
+    assert "extreme timeout ok" in result.stdout

@@ -349,10 +349,7 @@ def test_two_diagrams_and_no_acceptance_edge() -> None:
     main = skill_diagrams[0]
     for node in ("Воркер: фича + тесты", "Механик: прогон, отчёт",
                  "Панель уже была?", "Автоприёмка: зелёный контур?",
-                 "Мерж тикета", "Шаг после слияния: зелёный?",
-                 "Сброс целевой ветки к base",
-                 "Статус, синхронизация, снос worktree",
-                 "Вопрос оператору, стоп"):
+                 "Мерж тикета", "Вопрос оператору, стоп"):
         assert node in main, node
     assert text.index("```mermaid") < text.index("## INIT")
     assert "```mermaid" not in text.split("## Схема", 1)[0]
@@ -360,8 +357,8 @@ def test_two_diagrams_and_no_acceptance_edge() -> None:
     match = MERMAID_RE.search(isolation)
     assert match, "no isolation diagram in the worktree section"
     diagram = match.group(1)
-    for node in ("enter_worktree", "шаг после слияния", "exit_worktree",
-                 "Следующий тикет", "Сброс целевой ветки к base"):
+    for node in ("enter_worktree", "слияние", "exit_worktree",
+                 "Следующий тикет"):
         assert node in diagram, node
     assert not _acceptance_edge_to_worker(diagram)
     probe = diagram.replace("Вопрос оператору, стоп", "Воркер: работа", 1)
@@ -736,7 +733,7 @@ RED_GATE_RULES = (
     "четвёртой доработки нет",
     "оркестратор останавливает проход и задаёт вопрос оператору",
     "ручной `ship` без воркера останавливается и задаёт вопрос оператору",
-    "ссылки обзора при красном шаге и при отказе ревью остаются",
+    "ссылки обзора при отказе ревью остаются",
     "неподтверждённое завершение процесса шага и изменившаяся целевая "
     "ветка останавливают проход без сброса и задают вопрос оператору",
     "внешние действия проекта откат git не отменяет",
@@ -751,7 +748,7 @@ RED_GATE_RULES = (
 )
 SHIP_RED_GATE_RULES = (
     "ручной `ship` без воркера останавливается и задаёт вопрос оператору",
-    "ссылки обзора при красном шаге и при отказе ревью остаются",
+    "ссылки обзора при отказе ревью остаются",
     "неподтверждённое завершение процесса шага и изменившаяся целевая "
     "ветка останавливают проход без сброса и задают вопрос оператору",
 )
@@ -785,6 +782,28 @@ def _isolation_order_errors(text: str) -> list[str]:
     return []
 
 
+def _post_merge_diagram_errors(text: str) -> list[str]:
+    diagrams = MERMAID_RE.findall(text)
+    if not diagrams:
+        return ["no mermaid diagram"]
+    labels = _diagram_labels(diagrams[0])
+    posts = {node for node, label in labels.items()
+             if "шаг после слияния" in label.lower()}
+    if not posts:
+        return ["main diagram lost the post-merge step"]
+    branches = {
+        labels.get(match.group(3), "").lower()
+        for match in EDGE_RE.finditer(diagrams[0])
+        if match.group(1) in posts
+    }
+    errors = []
+    if not any("статус" in label for label in branches):
+        errors.append("main diagram lost the status branch of the post-merge step")
+    if not any("сброс" in label for label in branches):
+        errors.append("main diagram lost the rollback branch of the post-merge step")
+    return errors
+
+
 def _mutate_text(text: str, old: str, new: str, count: int = 1) -> str:
     pattern = re.escape(old).replace(r"\ ", r"\s+")
     mutated = re.sub(pattern, new, text, count=count, flags=re.IGNORECASE)
@@ -801,6 +820,13 @@ def test_orchestrator_post_merge_and_rollback_contract() -> None:
     text = SKILL.read_text("utf-8")
     assert _post_merge_rule_errors(text) == []
     assert _isolation_order_errors(text) == []
+    assert _post_merge_diagram_errors(text) == []
+
+    broken = text.replace(
+        "    PM -- нет --> RB[Сброс целевой ветки к base]\n", "", 1)
+    assert broken != text
+    assert _post_merge_diagram_errors(broken) != [], \
+        "a removed rollback branch must redden the diagram fact"
 
     for old, new in (
         ("Автоприёмка идёт до слияния", "Автоприёмка идёт после слияния"),
@@ -863,9 +889,9 @@ def test_post_merge_red_gate_refinement_limit() -> None:
          "Красный шаг после слияния продолжает проход",
          ("красный шаг после слияния исчерпал предел трёх доработок — "
           "стоп и вопрос оператору",)),
-        ("Ссылки обзора при красном шаге и при отказе ревью остаются",
-         "Ссылки обзора при красном шаге и при отказе ревью удаляются",
-         ("ссылки обзора при красном шаге и при отказе ревью остаются",)),
+        ("Ссылки обзора при отказе ревью остаются",
+         "Ссылки обзора при отказе ревью удаляются",
+         ("ссылки обзора при отказе ревью остаются",)),
         ("Неподтверждённое завершение процесса шага и изменившаяся "
          "целевая ветка останавливают проход без сброса и задают вопрос "
          "оператору",
@@ -876,9 +902,9 @@ def test_post_merge_red_gate_refinement_limit() -> None:
         ("Внешние действия проекта откат git не отменяет",
          "Внешние действия проекта откат git отменяет",
          ("внешние действия проекта откат git не отменяет",)),
-        ):
-            mutated = _mutate_text(text, old, new, count=0)
-            assert _rule_errors(mutated, rules) == list(rules), (old, rules)
+    ):
+        mutated = _mutate_text(text, old, new, count=0)
+        assert _rule_errors(mutated, rules) == list(rules), (old, rules)
 
     mutated_ship = _mutate_text(
         ship,

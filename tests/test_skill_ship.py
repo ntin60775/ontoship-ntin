@@ -220,7 +220,7 @@ AUTOSHIP_PHRASES = (
     "проверки dev/prod пройдены",
     "механические гейты пака зелёные",
     "точки остановки спеки пройдены",
-    "синхронизация названа",
+    "автоприёмка идёт до слияния; синхронизация — после зелёного шага",
     "пак без гейтов назван пробелом",
     "p3 не блокируют автоприёмку",
     "у каждой зацепки исход в этом проходе",
@@ -1764,8 +1764,7 @@ POST_MERGE_CARRIERS = (SKILL, CANON, METHOD_MIRROR)
 REPORT_CARRIERS = (SKILL, CANON, METHOD_MIRROR, ORCHESTRATOR_SKILL)
 REPORT_ANCHORS = (
     "отчёт и файл тикета называют имена шагов, код выхода, причину "
-    "красного шага, диапазон обзора и путь проектного артефакта",
-    "нет проектного артефакта — пробел отчёта",
+    "красного шага",
     "цикл тикета закрыт только после зелёного шага, записи статуса и "
     "синхронизации или названного sync-пробела",
 )
@@ -1851,11 +1850,11 @@ def test_post_merge_step_and_rollback_contract():
 
 
 def test_post_merge_report_and_cycle_contract():
-    """spec: docs/plans/post-merge-review.md#Г6 — отчёт и файл тикета
-    называют имена шагов, код выхода, причину красного шага, диапазон
-    обзора и путь проектного артефакта; отсутствие проектного артефакта —
-    пробел отчёта; цикл тикета закрыт только после зелёного шага, записи
-    статуса и синхронизации или названного sync-пробела."""
+    """spec: docs/plans/post-merge-review.md#Г6 — критерий К2.4: отчёт и
+    файл тикета называют имена шагов, код выхода и причину красного
+    шага; цикл тикета закрыт только после зелёного шага, записи статуса
+    и синхронизации или названного sync-пробела. Диапазон обзора и путь
+    проектного артефакта — критерий тикета 03, здесь его не требуем."""
     for carrier in REPORT_CARRIERS:
         text = carrier.read_text("utf-8")
         assert _report_rule_errors(text) == [], carrier
@@ -1863,10 +1862,8 @@ def test_post_merge_report_and_cycle_contract():
     text = SKILL.read_text("utf-8")
     for old, new, count in (
         ("Отчёт и файл тикета называют имена шагов, код выхода, причину "
-         "красного шага, диапазон обзора и путь проектного артефакта",
+         "красного шага",
          "Отчёт называет только тесты", -1),
-        ("Нет проектного артефакта — пробел отчёта",
-         "Нет проектного артефакта — тихий пропуск", -1),
         ("Цикл тикета закрыт только после зелёного шага, записи статуса и "
          "синхронизации или названного sync-пробела",
          "Цикл тикета закрыт после записи статуса", -1),
@@ -1878,7 +1875,7 @@ def test_post_merge_report_and_cycle_contract():
     dropped = _body_mutated(
         orchestrator,
         "Отчёт и файл тикета называют имена шагов, код выхода, причину "
-        "красного шага, диапазон обзора и путь проектного артефакта",
+        "красного шага",
         "Отчёт называет только тесты", -1)
     assert _report_rule_errors(dropped) != []
 
@@ -1886,16 +1883,22 @@ def test_post_merge_report_and_cycle_contract():
 def test_core_bundles_have_no_1c_commands():
     """spec: docs/plans/post-merge-review.md#Г6 — ядро не содержит
     1С-команд: поиск `unica` и `1c-` по бандлам ship, orchestrator и pack
-    пуст при непустом списке файлов."""
+    обязан дать пустой вывод при непустом списке файлов."""
     files = [
         path for root in CORE_BUNDLES
         for path in sorted(root.rglob("*"))
         if path.is_file() and "__pycache__" not in path.parts
     ]
     assert files, "the core bundle file list is empty"
+    assert ONE_C_RE.search("unica --help")
+    assert ONE_C_RE.search("1c-command")
+    assert ONE_C_RE.search("1с-команда")
     hits = []
     for path in files:
         text = path.read_text("utf-8", errors="replace")
         for match in ONE_C_RE.finditer(text):
             hits.append((path.relative_to(REPO).as_posix(), match.group(0)))
-    assert hits == [], f"1C-command markers in the core bundles: {hits}"
+    assert hits == [], (
+        "grep 'unica|1[cс]-' по skills/ship, skills/orchestrator и "
+        "skills/pack обязан дать пустой вывод на непустом списке файлов; "
+        f"совпадения: {hits}")

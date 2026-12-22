@@ -50,6 +50,7 @@ from validate_pack import (DEFAULT_STAGE, DEFAULT_TIMEOUT_S, STAGES, PackError,
 # names the value (pack-contract.md); the timeout itself comes from the gate.
 TIMEOUT_S = DEFAULT_TIMEOUT_S
 GROUP_WAIT_S = 5
+WAIT_SLICE_S = 0.05
 REVIEW_ENV = ("ONTOSHIP_REVIEW_BASE", "ONTOSHIP_REVIEW_TIP")
 
 
@@ -108,11 +109,16 @@ def _terminate_group(proc: subprocess.Popen) -> bool:
 
 
 def _read_stream(stream, captured: dict[str, str], key: str) -> None:
-    """Читает поток команды в фоне, чтобы ожидание не блокировало трубу."""
+    """Читает поток команды в фоне; ошибка чтения не теряется."""
     try:
         captured[key] = stream.read()
+    except Exception as error:  # noqa: BLE001 - поток чужой команды
+        captured[f"{key}_error"] = f"ошибка чтения вывода: {error}"
     finally:
-        stream.close()
+        try:
+            stream.close()
+        except OSError:
+            pass
 
 
 def _run_gate(command: list[str], root: Path, timeout_s: int,
@@ -138,23 +144,41 @@ def _run_gate(command: list[str], root: Path, timeout_s: int,
     ]
     for reader in readers:
         reader.start()
-    try:
-        try:
-            proc.wait(timeout=timeout_s)
-        except OverflowError:
-            # timeout_s is unbounded in the contract; an OS timeout limit must
-            # not turn a valid declaration into a crash.
-            proc.wait()
-    except subprocess.TimeoutExpired:
+    started = time.monotonic()
+    timed_out = False
+    while True:
+        code = proc.poll()
+        if code is not None and not any(
+                reader.is_alive() for reader in readers):
+            break
+        if time.monotonic() - started >= timeout_s:
+            timed_out = True
+            break
+        if code is None:
+            try:
+                proc.wait(timeout=WAIT_SLICE_S)
+            except subprocess.TimeoutExpired:
+                pass
+        else:
+            time.sleep(WAIT_SLICE_S)
+    if timed_out:
         confirmed = _terminate_group(proc)
         reason = f"таймаут {timeout_s} с"
         if not confirmed:
             reason += "; завершение группы процессов не подтверждено"
         for reader in readers:
             reader.join(GROUP_WAIT_S)
+        errors = [captured[key] for key in ("out_error", "err_error")
+                  if key in captured]
+        if errors:
+            reason += "; " + "; ".join(errors)
         return None, "", reason
     for reader in readers:
         reader.join()
+    errors = [captured[key] for key in ("out_error", "err_error")
+              if key in captured]
+    if errors:
+        return None, "", "; ".join(errors)
     return proc.returncode, captured.get("out", ""), captured.get("err", "")
 
 
