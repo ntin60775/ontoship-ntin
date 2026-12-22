@@ -3,7 +3,7 @@
 $ git archive 275502c | tar -x -C <tmp>; cp tests/test_pack_validator.py tests/test_pack_gates.py tests/test_canon_sync.py <tmp>/tests/
 $ (в <tmp>) python3 -m pytest tests/test_pack_validator.py::test_manifest_phase_timeout_and_review_flag tests/test_pack_gates.py::test_stage_filter_order_and_phase_zero tests/test_pack_gates.py::test_gate_timeout_process_group_and_env tests/test_canon_sync.py::test_pack_phase_contract_anchors -q
 
-tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-22/test_pack_phase_contract_ancho0')
+tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-45/test_pack_phase_contract_ancho0')
 
     def test_pack_phase_contract_anchors(tmp_path: Path) -> None:
         """spec: docs/plans/post-merge-review.md#Г1 — оба носителя контракта
@@ -22,6 +22,6 @@ FAILED tests/test_pack_validator.py::test_manifest_phase_timeout_and_review_flag
 FAILED tests/test_pack_gates.py::test_stage_filter_order_and_phase_zero - Ass...
 FAILED tests/test_pack_gates.py::test_gate_timeout_process_group_and_env - As...
 FAILED tests/test_canon_sync.py::test_pack_phase_contract_anchors - Assertion...
-4 failed in 0.28s
+4 failed in 0.32s
 
 exit=1

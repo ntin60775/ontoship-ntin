@@ -3,6 +3,6 @@
 $ python3 -m pytest tests/test_pack_gates.py::test_gate_timeout_process_group_and_env -q
 
 .                                                                        [100%]
-1 passed in 1.35s
+1 passed in 2.43s
 
 exit=0

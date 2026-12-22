@@ -1,6 +1,7 @@
 # Тикет 01 — Контракт пака и фазы гейтов
 
 Блокеры: нет.
+Статус: влит 2026-12-22.
 
 Зачем: проект объявляет фазу гейта, время и флаг ревью в манифесте пака.
 Ядро исполняет гейты выбранной фазы и передаёт команде контекст тикета.
@@ -31,3 +32,34 @@
 ## Разбор расхождений
 
 не было
+
+## Панель
+
+Панель: reviewer-spec → minimax-high (minimax-deepseek/DeepSeek-Flash), high; reviewer-tests → minimax-high (minimax-deepseek/DeepSeek-Flash), high; reviewer-code → minimax-high (minimax-deepseek/DeepSeek-Flash), high; reviewer-kb → minimax-high (minimax-deepseek/DeepSeek-Flash), high.
+
+Обязательные замечания панели исправлены в этом проходе: трассировка
+`test_stage_filter_order_and_phase_zero` переведена на Г2; огромный
+`timeout_s` больше не даёт traceback. Необязательные замечания тоже
+исправлены: трассировки разделены по Г1/Г2, ожидания валидатора ослаблены
+до контрактных фактов, docstring переведён, дубли контракта убраны,
+описаны хвост таймаута, наследование окружения и условие `exit 0`,
+добавлена проба неподтверждённого завершения группы. Отчёт панели —
+`01-evidence/panel-report.md`.
+
+## Проверки
+
+- `python3 -m pytest tests/test_pack_validator.py tests/test_pack_gates.py tests/test_canon_sync.py -q` — 188 passed.
+- `python3 -m pytest tests/ -q` — 1207 passed.
+- `python3 skills/kb-search/gitmark.py index`, `lint --strict` — чисто.
+- Краснота новых тестов на базовом коммите `275502c` — 4 failed,
+  `01-evidence/base-red.log`.
+- Механические гейты паков — паков нет (`.agents/packs` отсутствует),
+  названный пробел.
+- Доказательства К1.1–К1.4 — `01-evidence/schema.log`,
+  `01-evidence/gate-run.log`, `01-evidence/timeout-env.log`,
+  `01-evidence/contract.log`.
+- `sync`: main отправлен в origin вместе с веткой тикета.
+
+## Метрики
+
+Метрики: осмотров — 1, поправок — 0, перезапусков воркера — 0, доработок — 1, запусков ролей — 6. Пойманных отклонений нет.
