@@ -1902,3 +1902,87 @@ def test_core_bundles_have_no_1c_commands():
         "grep 'unica|1[cс]-' по skills/ship, skills/orchestrator и "
         "skills/pack обязан дать пустой вывод на непустом списке файлов; "
         f"совпадения: {hits}")
+
+
+REVIEW_CARRIERS = (SKILL, CANON, METHOD_MIRROR, ORCHESTRATOR_SKILL)
+CLEANUP_ANCHORS = (
+    "Закрытие юнита ведёт основная сессия",
+    "После успешной записи `unit: done`",
+    "удаляет все ссылки `refs/ontoship/review/<unit>/*`",
+    "`git update-ref -d` по списку из `git for-each-ref`",
+    "называет число удалённых в отчёте",
+    "очистка идемпотентна",
+)
+
+
+def _review_errors(text: str, anchors: tuple[str, ...]) -> list[str]:
+    flat = _normalized_lower(text)
+    return [anchor for anchor in anchors
+            if _normalized_lower(anchor) not in flat]
+
+
+def test_review_refs_and_report_contract():
+    """spec: docs/plans/post-merge-review.md#Г4 — ссылки обзора создаются
+    для каждого тикета, именуются `refs/ontoship/review/<unit>/<ticket>/base`
+    и `.../tip`, локальные; отчёт и файл тикета называют диапазон и путь
+    артефакта из вывода шага или пробел; ревью до слияния включается только
+    флагом проекта и только в режиме одного тикета, спрашивает «вливать?»
+    после автоприёмки, ответ «нет» не входит в счётчик, прерывание оставляет
+    следы, «весь юнит» вопрос не задаёт."""
+    for carrier in REVIEW_CARRIERS:
+        text = carrier.read_text("utf-8")
+        assert _review_errors(text, test_canon_sync.REVIEW_REF_ANCHORS) == [], carrier
+
+    text = SKILL.read_text("utf-8")
+    for old, new in (
+        ("Ссылки обзора создаются для каждого тикета независимо от объявления проекта",
+         "Ссылки обзора создаются только при объявлении проекта"),
+        ("`refs/ontoship/review/<unit>/<ticket>/base`",
+         "`refs/heads/review/<unit>/<ticket>/base`"),
+        ("Ссылки локальные и в удалённый репозиторий не отправляются",
+         "Ссылки отправляются в удалённый репозиторий"),
+        ("Отчёт и файл тикета называют диапазон `git diff <base>..<tip>`",
+         "Отчёт и файл тикета не называют диапазон"),
+        ("Отсутствие проектного артефакта обзора — пробел отчёта",
+         "Отсутствие артефакта обзора — не пробел отчёта"),
+        ("Ревью до слияния включается только значением `review_before_merge: true`",
+         "Ревью до слияния включается всегда"),
+        ("только в режиме одного тикета", "в любом режиме"),
+        ("показывает «готово к ревью» и задаёт вопрос «вливать?» в том же проходе",
+         "задаёт вопрос ревью после прохода"),
+        ("Слияние идёт только после ответа «да»", "Слияние идёт без ответа"),
+        ("Ответ «нет» возвращает работу воркеру или останавливает ручной проход "
+         "и не входит в счётчик доработок",
+         "Ответ «нет» входит в счётчик доработок"),
+        ("Ожидание ответа не ограничено", "Ожидание ответа ограничено"),
+        ("прерывание оставляет worktree, ветку и ссылки",
+         "прерывание сносит worktree и ветки"),
+        ("Режим «весь юнит» вопрос не задаёт", "Режим «весь юнит» задаёт вопрос"),
+        ("обзор идёт после по ссылкам", "обзор не идёт"),
+    ):
+        mutated = _body_mutated(text, old, new, count=-1)
+        assert _review_errors(mutated, test_canon_sync.REVIEW_REF_ANCHORS) != [], \
+            (old, new)
+
+
+def test_cleanup_review_refs_contract():
+    """spec: docs/plans/post-merge-review.md#Г4 — чистку ссылок обзора ведёт
+    основная сессия после успешной записи `unit: done`: список из
+    `git for-each-ref`, удаление `git update-ref -d`, число удалённых в
+    отчёте, идемпотентность; правило есть в зеркале методов и каноне."""
+    for carrier in REVIEW_CARRIERS:
+        text = carrier.read_text("utf-8")
+        assert _review_errors(text, CLEANUP_ANCHORS) == [], carrier
+
+    canon = CANON.read_text("utf-8")
+    for old, new in (
+        ("Закрытие юнита ведёт основная сессия",
+         "Закрытие юнита ведёт оператор"),
+        ("`git update-ref -d` по списку из `git for-each-ref`",
+         "`git push` ссылок обзора"),
+        ("называет число удалённых в отчёте",
+         "не называет число удалённых"),
+        ("Очистка идемпотентна", "Очистка не идемпотентна"),
+    ):
+        mutated = _body_mutated(canon, old, new, count=-1)
+        assert _review_errors(mutated, CLEANUP_ANCHORS) != [], (old, new)

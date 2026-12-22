@@ -174,7 +174,7 @@ METHOD_CARRIERS = (
 # are the only manual gates; the ship command left the list, ticket acceptance
 # is automatic on the full green contour. The three literals live once and
 # feed both the anchor tuple and the gate-shape test.
-MANUAL_GATES = "Гейты ручные: план-гейт, нарезка и финишная приёмка"
+MANUAL_GATES = ("Гейты ручные: план-гейт, нарезка, подтверждение ревью и финишная приёмка")
 GATE_EXCLUSIVITY = "других ручных гейтов нет"
 AUTO_ACCEPT = "автоприёмка на полном зелёном контуре"
 
@@ -276,6 +276,59 @@ POST_MERGE_ANCHORS = (
     "синхронизации или названного sync-пробела",
 )
 METHOD_ANCHORS += POST_MERGE_ANCHORS
+
+# post-merge-review ticket 03 (Г4, Г9): review refs, pre-merge review and
+# unit-closure cleanup live in the canon and the method mirror with one
+# wording; the ship/orchestrator contract tests read both carriers too.
+REVIEW_REF_ANCHORS = (
+    "ссылки обзора создаются для каждого тикета независимо от объявления проекта",
+    "refs/ontoship/review/<unit>/<ticket>/base",
+    "refs/ontoship/review/<unit>/<ticket>/tip",
+    "`base` — последний коммит целевой ветки до слияния",
+    "`tip` — последний коммит ветки тикета",
+    "ссылки локальные и в удалённый репозиторий не отправляются",
+    "обзор идёт в том же клоне",
+    "отчёт и файл тикета называют диапазон `git diff <base>..<tip>`",
+    "проект называет путь артефакта в выводе шага",
+    "ядро переносит путь в отчёт",
+    "отсутствие проектного артефакта обзора — пробел отчёта",
+    "ревью до слияния включается только значением `review_before_merge: true`",
+    "только в режиме одного тикета",
+    "показывает «готово к ревью» и задаёт вопрос «вливать?» в том же проходе",
+    "worktree остаётся живым",
+    "слияние идёт только после ответа «да»",
+    "ответ «нет» возвращает работу воркеру или останавливает ручной проход",
+    "не входит в счётчик доработок",
+    "ожидание ответа не ограничено",
+    "прерывание оставляет worktree, ветку и ссылки",
+    "следующий проход останавливается на вопросе о существующем worktree",
+    "режим «весь юнит» вопрос не задаёт",
+    "команда оператора заранее разрешает слияние",
+    "обзор идёт после по ссылкам",
+    "закрытие юнита ведёт основная сессия",
+    "после успешной записи `unit: done`",
+    "удаляет все ссылки `refs/ontoship/review/<unit>/*`",
+    "`git update-ref -d` по списку из `git for-each-ref`",
+)
+METHOD_ANCHORS += REVIEW_REF_ANCHORS
+
+# post-merge-review ticket 03 (Г9): the canon, the method mirror and the three
+# revised closed specs name the four manual gates, the post-merge step,
+# auto-acceptance before merge and the three refinement causes.
+CLOSED_CONTRACT_CARRIERS = (
+    REPO / "docs/plans/orchestrator-role.md",
+    REPO / "docs/plans/orchestrator-supervision.md",
+    REPO / "docs/plans/standards-autoship.md",
+)
+CLOSED_CONTRACT_CARRIERS_ALL = METHOD_CARRIERS + CLOSED_CONTRACT_CARRIERS
+FOUR_MANUAL_GATES = "план-гейт, нарезка, подтверждение ревью и финишная приёмка"
+THREE_CAUSES = "красный прогон, красный гейт и P1/P2 панели"
+CLOSED_CONTRACT_ANCHORS = (
+    FOUR_MANUAL_GATES,
+    "шаг после слияния",
+    "автоприёмка идёт до слияния",
+    THREE_CAUSES,
+)
 
 # The retired flow phrases must not return into the canon or the mirror. The
 # full old gate list and the bare «команда ship» are a deliberate double
@@ -576,8 +629,9 @@ def test_kb_page_names_its_bundle_carrier(page: Path, carrier: str) -> None:
 @pytest.mark.parametrize("carrier", METHOD_CARRIERS, ids=_carrier_name)
 def test_manual_gates_shape(carrier: Path) -> None:
     """spec: docs/plans/standards-autoship.md#Г10 — «Готово» 10, решение 11:
-    план-гейт, нарезка и финишная приёмка — единственные ручные гейты; команда
-    ship из перечня ручных гейтов ушла, автоприёмка тикета названа; снятый
+    план-гейт, нарезка, подтверждение ревью и финишная приёмка —
+    единственные ручные гейты; команда ship из перечня ручных гейтов
+    ушла, автоприёмка тикета названа; снятый
     поток (критик после нарезки, «автоматических цепочек нет») не
     возвращается."""
     errors = _gate_shape_errors(carrier.read_text(encoding="utf-8"))
@@ -592,14 +646,15 @@ def test_gate_shape_can_fail() -> None:
     canon = METHOD_CARRIERS[0].read_text(encoding="utf-8")
     assert _gate_shape_errors(canon) == []
 
-    returned = canon.replace(
-        MANUAL_GATES,
-        "Гейты ручные: план-гейт, нарезка, финишная приёмка и команда ship", 1)
+    returned = _mutate(
+        canon, MANUAL_GATES,
+        "Гейты ручные: план-гейт, нарезка, подтверждение ревью, "
+        "финишная приёмка и команда ship")
     assert returned != canon, "the mutation must change the gate list"
     assert any("команда ship" in error
                for error in _gate_shape_errors(returned))
 
-    no_final = canon.replace("и финишная приёмка", "и приёмка тикета", 1)
+    no_final = _mutate(canon, "и финишная приёмка", "и приёмка тикета")
     assert no_final != canon
     assert any("gate shape lost" in error and "финишная приёмка" in error
                for error in _gate_shape_errors(no_final))
@@ -884,3 +939,42 @@ def test_critic_invariant_priority_clause_can_fail() -> None:
     drifted = _mutate(critic, "нарушение инварианта — P1 по определению",
                       "нарушение инварианта — P2 по умолчанию")
     assert _flat("нарушение инварианта — P1 по определению") not in _flat(drifted)
+
+
+def _closed_contract_errors(text: str) -> list[str]:
+    """Missing closed-contract anchors of one carrier."""
+    flat = _flat(text)
+    return [f"closed contract lost {anchor!r}"
+            for anchor in CLOSED_CONTRACT_ANCHORS
+            if _flat(anchor) not in flat]
+
+
+def test_manual_gates_and_closed_specs_contract() -> None:
+    """spec: docs/plans/post-merge-review.md#Г9 — канон, зеркало методов и
+    закрытые спеки называют четыре ручных гейта, шаг после слияния,
+    автоприёмку до слияния и три причины доработок; мутационная проба
+    ловит возврат старого перечня без подтверждения ревью."""
+    for carrier in CLOSED_CONTRACT_CARRIERS_ALL:
+        errors = _closed_contract_errors(carrier.read_text(encoding="utf-8"))
+        assert errors == [], (_carrier_name(carrier), errors)
+
+    canon = METHOD_CARRIERS[0].read_text(encoding="utf-8")
+    old_gates = _mutate(canon, FOUR_MANUAL_GATES,
+                        "план-гейт, нарезка и финишная приёмка", count=0)
+    assert _closed_contract_errors(old_gates) != [],         "the returned three-gate list must redden the closed contract"
+
+    no_step = _mutate(canon, "шаг после слияния", "шаг проверки", count=0)
+    assert _closed_contract_errors(no_step) != []
+
+    late_auto = _mutate(canon, "автоприёмка идёт до слияния",
+                        "автоприёмка идёт после слияния", count=0)
+    assert _closed_contract_errors(late_auto) != []
+
+    no_causes = _mutate(canon, THREE_CAUSES, "только красный гейт", count=0)
+    assert _closed_contract_errors(no_causes) != []
+
+    for carrier in CLOSED_CONTRACT_CARRIERS:
+        text = carrier.read_text(encoding="utf-8")
+        old = _mutate(text, FOUR_MANUAL_GATES,
+                      "план-гейт, нарезка и финишная приёмка", count=0)
+        assert _closed_contract_errors(old) != [], _carrier_name(carrier)
