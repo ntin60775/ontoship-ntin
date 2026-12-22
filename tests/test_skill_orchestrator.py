@@ -942,6 +942,13 @@ def test_review_stop_and_modes_contract() -> None:
     text = SKILL.read_text("utf-8")
     assert _rule_errors(text, REVIEW_STOP_ANCHORS) == []
 
+    diagrams = MERMAID_RE.findall(text)
+    assert diagrams, "the orchestrator skill lost its diagrams"
+    main = diagrams[0]
+    assert "вливать?" in main, "the main diagram lost the review question"
+    assert "ревью до слияния" in main.lower(), \
+        "the main diagram lost the review gate"
+    assert "Мерж тикета" in main
     for old, new in (
         ("Ревью до слияния включается только значением `review_before_merge: true`",
          "Ревью до слияния включается всегда"),

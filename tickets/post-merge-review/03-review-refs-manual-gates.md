@@ -1,6 +1,7 @@
 # Тикет 03 — Ссылки обзора, ревью до слияния, чистка и ручные гейты
 
 Блокеры: 02.
+Статус: влит 2026-12-23.
 
 Зачем: после сноса worktree и ветки дифф тикета остаётся доступным по
 ссылкам. Проект с флагом ревью останавливает проход перед слиянием.
@@ -32,4 +33,38 @@ review-worktree и 1С-команды — 1C-DSH.
 
 ## Разбор расхождений
 
-не было
+Расхождений ожидание/факт не было. Замечания панели разобраны в разделе
+«Панель» и закрыты в этом проходе. Исполнение шло в основной сессии по
+команде оператора, без воркера.
+
+## Панель
+
+Панель: reviewer-spec → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-tests → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-code → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-kb → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high.
+
+Обязательные замечания панели исправлены в этом проходе: шаг Merge и схема
+оркестратора остановлены вопросом ревью; живая проба показывает команду
+удаления ссылок. Необязательные замечания исправлены все: порядок ship в
+каноне и зеркале, дубль `base` и `tip`, сохранение ссылок при отказе
+ревью, переносы строк, нормы закрытых спек без хроники, перечень ручных
+гейтов в `plan-format.md`. Отчёт панели — `03-evidence/panel-report.md`.
+
+## Проверки
+
+- `python3 -m pytest tests/test_skill_ship.py::test_review_refs_and_report_contract tests/test_skill_orchestrator.py::test_review_stop_and_modes_contract tests/test_skill_ship.py::test_cleanup_review_refs_contract tests/test_canon_sync.py::test_manual_gates_and_closed_specs_contract -q` — 4 passed.
+- `python3 -m pytest tests/ -q` — 1275 passed.
+- `python3 skills/kb-search/gitmark.py index`, `lint --strict` — чисто.
+- Краснота новых тестов на базовом коммите `0e4c364` — 4 failed,
+  `03-evidence/base-red.log`.
+- Живая проба — `03-evidence/live-probe.md`: локальные ссылки `base`/`tip`,
+  дифф после сноса worktree и ветки, чистка после `unit: done`, прежний
+  порядок без объявления шага после слияния.
+- Доказательства К3.1–К3.4 — `03-evidence/refs.log`,
+  `03-evidence/review-mode.log`, `03-evidence/cleanup.log`,
+  `03-evidence/closed-contracts.log`.
+- Механические гейты паков — паков нет (`.agents/packs` отсутствует),
+  названный пробел.
+- `sync`: main отправлен в origin вместе с веткой тикета.
+
+## Метрики
+
+Метрики: осмотров — 0, поправок — 0, перезапусков воркера — 0, доработок — 1, запусков ролей — 4. Пойманных отклонений нет.

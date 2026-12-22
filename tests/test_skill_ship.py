@@ -1934,6 +1934,14 @@ def test_review_refs_and_report_contract():
         assert _review_errors(text, test_canon_sync.REVIEW_REF_ANCHORS) == [], carrier
 
     text = SKILL.read_text("utf-8")
+    body = _normalized_lower(_parse(text)[1])
+    merge_start = body.find("**merge.")
+    merge_end = body.find("**шаг после слияния.", merge_start + 1)
+    assert merge_start != -1 and merge_end != -1
+    merge_step = body[merge_start:merge_end]
+    for needle in ("ревью до слияния", "вливать?", "весь юнит"):
+        assert needle in merge_step, (
+            f"the Merge step must carry the review stop: missing {needle!r}")
     for old, new in (
         ("Ссылки обзора создаются для каждого тикета независимо от объявления проекта",
          "Ссылки обзора создаются только при объявлении проекта"),

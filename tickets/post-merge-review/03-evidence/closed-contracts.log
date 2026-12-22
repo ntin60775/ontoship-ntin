@@ -3,6 +3,6 @@
 $ python3 -m pytest tests/test_canon_sync.py::test_manual_gates_and_closed_specs_contract -q
 
 .                                                                        [100%]
-1 passed in 0.03s
+1 passed in 0.04s
 
 exit=0

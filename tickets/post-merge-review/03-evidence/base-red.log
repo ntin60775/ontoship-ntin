@@ -16,12 +16,12 @@ E
 E             Left contains 2 more items, first extra item: "closed contract lost 'план-гейт, нарезка, подтверждение ревью и финишная приёмка'"
 E             Use -v to get more diff
 
-tests/test_canon_sync.py:959: AssertionError
+tests/test_canon_sync.py:960: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_skill_ship.py::test_review_refs_and_report_contract - Asser...
 FAILED tests/test_skill_orchestrator.py::test_review_stop_and_modes_contract
 FAILED tests/test_skill_ship.py::test_cleanup_review_refs_contract - Assertio...
 FAILED tests/test_canon_sync.py::test_manual_gates_and_closed_specs_contract
-4 failed in 0.45s
+4 failed in 0.53s
 
 exit=1
