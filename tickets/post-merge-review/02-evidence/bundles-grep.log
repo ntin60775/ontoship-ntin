@@ -1,0 +1,21 @@
+# Г6 — точный grep по бандлам ядра
+
+$ grep -RniE 'unica|1[cс]-' skills/ship skills/orchestrator skills/pack
+
+
+exit=1
+
+# Непустой список файлов, по которым идёт поиск
+skills/orchestrator/SKILL.md
+skills/pack/__pycache__/run_gates.cpython-313.pyc
+skills/pack/__pycache__/validate_pack.cpython-313.pyc
+skills/pack/reference-pack/manifest.json
+skills/pack/reference-pack/roles/reference-code.md
+skills/pack/reference-pack/standards/reference-standards.md
+skills/pack/references/pack-contract.md
+skills/pack/run_gates.py
+skills/pack/SKILL.md
+skills/pack/validate_pack.py
+skills/ship/references/method-phases.md
+skills/ship/references/review-panel.md
+skills/ship/SKILL.md

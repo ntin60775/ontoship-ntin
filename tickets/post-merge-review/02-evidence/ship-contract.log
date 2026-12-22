@@ -1,0 +1,8 @@
+# К2.1 — порядок ship: автоприёмка до слияния, шаг после слияния, откат (Г3)
+
+$ python3 -m pytest tests/test_skill_ship.py::test_post_merge_step_and_rollback_contract -q
+
+.                                                                        [100%]
+1 passed in 0.05s
+
+exit=0

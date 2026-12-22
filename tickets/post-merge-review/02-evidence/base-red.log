@@ -1,0 +1,32 @@
+# Краснота новых тестов на базовом коммите cacd215 (тесты скопированы в дерево базы)
+
+$ git archive cacd215 | tar -x -C <tmp>; cp tests/test_skill_ship.py tests/test_skill_orchestrator.py tests/test_canon_sync.py <tmp>/tests/
+$ (в <tmp>) python3 -m pytest tests/test_skill_ship.py::test_post_merge_step_and_rollback_contract tests/test_skill_orchestrator.py::test_orchestrator_post_merge_and_rollback_contract tests/test_skill_orchestrator.py::test_post_merge_red_gate_refinement_limit tests/test_skill_ship.py::test_post_merge_report_and_cycle_contract -q
+
+tests/test_skill_orchestrator.py:846: AssertionError
+__________________ test_post_merge_report_and_cycle_contract ___________________
+
+    def test_post_merge_report_and_cycle_contract():
+        """spec: docs/plans/post-merge-review.md#Г6 — отчёт и файл тикета
+        называют имена шагов, код выхода, причину красного шага, диапазон
+        обзора и путь проектного артефакта; отсутствие проектного артефакта —
+        пробел отчёта; цикл тикета закрыт только после зелёного шага, записи
+        статуса и синхронизации или названного sync-пробела."""
+        for carrier in REPORT_CARRIERS:
+            text = carrier.read_text("utf-8")
+>           assert _report_rule_errors(text) == [], carrier
+E           AssertionError: PosixPath('/tmp/pmr02-base-1324253/skills/ship/SKILL.md')
+E           assert ["report rule...ync-пробела'"] == []
+E             
+E             Left contains 3 more items, first extra item: "report rule lost 'отчёт и файл тикета называют имена шагов, код выхода, причину красного шага, диапазон обзора и путь проектного артефакта'"
+E             Use -v to get more diff
+
+tests/test_skill_ship.py:1861: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_ship.py::test_post_merge_step_and_rollback_contract
+FAILED tests/test_skill_orchestrator.py::test_orchestrator_post_merge_and_rollback_contract
+FAILED tests/test_skill_orchestrator.py::test_post_merge_red_gate_refinement_limit
+FAILED tests/test_skill_ship.py::test_post_merge_report_and_cycle_contract - ...
+4 failed in 0.45s
+
+exit=1

@@ -1,0 +1,8 @@
+# К2.2 — порядок orchestrator: тот же порядок, откат, worktree, прерывание (Г3)
+
+$ python3 -m pytest tests/test_skill_orchestrator.py::test_orchestrator_post_merge_and_rollback_contract -q
+
+.                                                                        [100%]
+1 passed in 0.05s
+
+exit=0

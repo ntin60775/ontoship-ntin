@@ -1,0 +1,8 @@
+# К2.3 — красный шаг как гейт и доработка, лимит три, стопы (Г5)
+
+$ python3 -m pytest tests/test_skill_orchestrator.py::test_post_merge_red_gate_refinement_limit -q
+
+.                                                                        [100%]
+1 passed in 0.04s
+
+exit=0
