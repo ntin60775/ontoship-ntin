@@ -74,6 +74,9 @@ import test_skill_init  # reuse: the managed block and its entry rules
 REPO = Path(__file__).resolve().parent.parent
 SKILL = REPO / "skills" / "ship" / "SKILL.md"
 PANEL_FILE = REPO / "skills" / "ship" / "references" / "review-panel.md"
+CANON = REPO / "docs" / "decisions" / "ontoship-core.md"
+METHOD_MIRROR = REPO / "skills" / "ship" / "references" / "method-phases.md"
+ORCHESTRATOR_SKILL = REPO / "skills" / "orchestrator" / "SKILL.md"
 NAME_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 DESCRIPTION_MAX = 500
 ANCHOR_RE = re.compile(r"\b[\w-]+(?:\.[\w-]+)+:\d+")
@@ -1755,3 +1758,144 @@ def test_invariant_source_delivered():
     assert any("lost the invariant-source" in error
                for error in _ticket_invariant_source_errors(moved)), \
         _ticket_invariant_source_errors(moved)
+
+
+POST_MERGE_CARRIERS = (SKILL, CANON, METHOD_MIRROR)
+REPORT_CARRIERS = (SKILL, CANON, METHOD_MIRROR, ORCHESTRATOR_SKILL)
+REPORT_ANCHORS = (
+    "отчёт и файл тикета называют имена шагов, код выхода, причину "
+    "красного шага, диапазон обзора и путь проектного артефакта",
+    "нет проектного артефакта — пробел отчёта",
+    "цикл тикета закрыт только после зелёного шага, записи статуса и "
+    "синхронизации или названного sync-пробела",
+)
+CORE_BUNDLES = (
+    REPO / "skills" / "ship",
+    REPO / "skills" / "orchestrator",
+    REPO / "skills" / "pack",
+)
+ONE_C_RE = re.compile(r"unica|1[cс]-", re.IGNORECASE)
+
+
+def _post_merge_rule_errors(text: str) -> list[str]:
+    """Missing rules of the merge/post-merge contract in one carrier."""
+    flat = _normalized_lower(text)
+    return [f"post-merge rule lost {anchor!r}"
+            for anchor in test_canon_sync.POST_MERGE_ANCHORS
+            if anchor not in flat]
+
+
+def _post_merge_pass_order_errors(text: str) -> list[str]:
+    """The pass must merge, run the post-merge step, then write status."""
+    lowered = _normalized_lower(_parse(text)[1])
+    section = _section(lowered, "один проход")
+    markers = ("**merge", "**шаг после слияния",
+               "**статус, синхронизация, снос")
+    positions = [section.find(marker) for marker in markers]
+    if any(position < 0 for position in positions):
+        return ["the pass lost merge → post-merge step → status order"]
+    if positions != sorted(positions):
+        return ["the pass step order is not merge → post-merge step → status"]
+    return []
+
+
+def _report_rule_errors(text: str) -> list[str]:
+    """Missing report and cycle-closure rules in one carrier."""
+    flat = _normalized_lower(text)
+    return [f"report rule lost {anchor!r}"
+            for anchor in REPORT_ANCHORS if anchor not in flat]
+
+
+def test_post_merge_step_and_rollback_contract():
+    """spec: docs/plans/post-merge-review.md#Г3 — скилл ship, канон и
+    зеркало методов несут один порядок: автоприёмка до слияния, слияние
+    без принудительного merge-коммита, шаг после слияния в worktree
+    целевой ветки до статуса, синхронизации и сноса, зелёный порядок,
+    красный сброс к `base` с проверкой последнего коммита, `base` и
+    чистоты, прерывание без повторного слияния и прежний порядок без
+    объявления. Мутации порядка, отката, защиты от чужих коммитов и
+    негативная проба без объявления краснят проверку."""
+    for carrier in POST_MERGE_CARRIERS:
+        text = carrier.read_text("utf-8")
+        assert _post_merge_rule_errors(text) == [], carrier
+
+    text = SKILL.read_text("utf-8")
+    assert _post_merge_pass_order_errors(text) == []
+
+    swapped = text.replace("**Merge.", "**TMP_MERGE.", 1)
+    swapped = swapped.replace("**Шаг после слияния.", "**Merge.", 1)
+    swapped = swapped.replace("**TMP_MERGE.", "**Шаг после слияния.", 1)
+    assert swapped != text
+    assert _post_merge_pass_order_errors(swapped) != [], \
+        "a reversed pass order must redden the contract"
+
+    for old, new, count in (
+        ("Автоприёмка идёт до слияния", "Автоприёмка идёт после слияния", -1),
+        ("Зелёный шаг разрешает статус, синхронизацию, затем выход и снос",
+         "Зелёный шаг разрешает выход и снос, затем статус и синхронизацию", -1),
+        ("Красный шаг возвращает целевую ветку к `base` сбросом",
+         "Красный шаг возвращает целевую ветку обратным коммитом", -1),
+        ("Перед сбросом проход сверяет последний коммит целевой ветки "
+         "с зафиксированным результатом слияния",
+         "Перед сбросом проход не сверяет последний коммит", -1),
+        ("Проход проверяет `base` предком и пустой вывод `git status --porcelain`",
+         "Проход не проверяет `base` предком и грязь", -1),
+        ("чужие коммиты не удаляются", "чужие коммиты удаляются", -1),
+        ("Проход останавливается с вопросом, без повторного слияния",
+         "Проход повторяет слияние без вопроса", -1),
+        ("Без объявления шага после слияния фаза не исполняется",
+         "Без объявления шаг после слияния исполняется", -1),
+    ):
+        mutated = _body_mutated(text, old, new, count)
+        assert _post_merge_rule_errors(mutated) != [], (old, new)
+
+
+def test_post_merge_report_and_cycle_contract():
+    """spec: docs/plans/post-merge-review.md#Г6 — отчёт и файл тикета
+    называют имена шагов, код выхода, причину красного шага, диапазон
+    обзора и путь проектного артефакта; отсутствие проектного артефакта —
+    пробел отчёта; цикл тикета закрыт только после зелёного шага, записи
+    статуса и синхронизации или названного sync-пробела."""
+    for carrier in REPORT_CARRIERS:
+        text = carrier.read_text("utf-8")
+        assert _report_rule_errors(text) == [], carrier
+
+    text = SKILL.read_text("utf-8")
+    for old, new, count in (
+        ("Отчёт и файл тикета называют имена шагов, код выхода, причину "
+         "красного шага, диапазон обзора и путь проектного артефакта",
+         "Отчёт называет только тесты", -1),
+        ("Нет проектного артефакта — пробел отчёта",
+         "Нет проектного артефакта — тихий пропуск", -1),
+        ("Цикл тикета закрыт только после зелёного шага, записи статуса и "
+         "синхронизации или названного sync-пробела",
+         "Цикл тикета закрыт после записи статуса", -1),
+    ):
+        mutated = _body_mutated(text, old, new, count)
+        assert _report_rule_errors(mutated) != [], (old, new)
+
+    orchestrator = ORCHESTRATOR_SKILL.read_text("utf-8")
+    dropped = _body_mutated(
+        orchestrator,
+        "Отчёт и файл тикета называют имена шагов, код выхода, причину "
+        "красного шага, диапазон обзора и путь проектного артефакта",
+        "Отчёт называет только тесты", -1)
+    assert _report_rule_errors(dropped) != []
+
+
+def test_core_bundles_have_no_1c_commands():
+    """spec: docs/plans/post-merge-review.md#Г6 — ядро не содержит
+    1С-команд: поиск `unica` и `1c-` по бандлам ship, orchestrator и pack
+    пуст при непустом списке файлов."""
+    files = [
+        path for root in CORE_BUNDLES
+        for path in sorted(root.rglob("*"))
+        if path.is_file() and "__pycache__" not in path.parts
+    ]
+    assert files, "the core bundle file list is empty"
+    hits = []
+    for path in files:
+        text = path.read_text("utf-8", errors="replace")
+        for match in ONE_C_RE.finditer(text):
+            hits.append((path.relative_to(REPO).as_posix(), match.group(0)))
+    assert hits == [], f"1C-command markers in the core bundles: {hits}"

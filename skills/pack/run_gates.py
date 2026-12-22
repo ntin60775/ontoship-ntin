@@ -39,6 +39,7 @@ import os
 import signal
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -95,7 +96,7 @@ def _terminate_group(proc: subprocess.Popen) -> bool:
     except OSError:
         return False
     try:
-        proc.communicate(timeout=GROUP_WAIT_S)
+        proc.wait(timeout=GROUP_WAIT_S)
     except subprocess.TimeoutExpired:
         return False
     deadline = time.monotonic() + GROUP_WAIT_S
@@ -104,6 +105,14 @@ def _terminate_group(proc: subprocess.Popen) -> bool:
             return False
         time.sleep(0.05)
     return True
+
+
+def _read_stream(stream, captured: dict[str, str], key: str) -> None:
+    """Читает поток команды в фоне, чтобы ожидание не блокировало трубу."""
+    try:
+        captured[key] = stream.read()
+    finally:
+        stream.close()
 
 
 def _run_gate(command: list[str], root: Path, timeout_s: int,
@@ -120,19 +129,33 @@ def _run_gate(command: list[str], root: Path, timeout_s: int,
         return None, "", f"команда не найдена: {command[0]}"
     except OSError as e:
         return None, "", f"команда не запускается: {e}"
+    captured: dict[str, str] = {}
+    readers = [
+        threading.Thread(target=_read_stream,
+                         args=(proc.stdout, captured, "out"), daemon=True),
+        threading.Thread(target=_read_stream,
+                         args=(proc.stderr, captured, "err"), daemon=True),
+    ]
+    for reader in readers:
+        reader.start()
     try:
-        out, err = proc.communicate(timeout=timeout_s)
-    except OverflowError:
-        # timeout_s is unbounded in the contract; an OS timeout limit must
-        # not turn a valid declaration into a crash.
-        out, err = proc.communicate()
+        try:
+            proc.wait(timeout=timeout_s)
+        except OverflowError:
+            # timeout_s is unbounded in the contract; an OS timeout limit must
+            # not turn a valid declaration into a crash.
+            proc.wait()
     except subprocess.TimeoutExpired:
         confirmed = _terminate_group(proc)
         reason = f"таймаут {timeout_s} с"
         if not confirmed:
             reason += "; завершение группы процессов не подтверждено"
+        for reader in readers:
+            reader.join(GROUP_WAIT_S)
         return None, "", reason
-    return proc.returncode, out, err
+    for reader in readers:
+        reader.join()
+    return proc.returncode, captured.get("out", ""), captured.get("err", "")
 
 
 def main(argv: list[str] | None = None) -> int:

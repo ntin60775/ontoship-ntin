@@ -29,10 +29,12 @@ from pathlib import Path
 
 import test_install
 import test_skill_init
+import test_canon_sync
 import utr_report_rules
 
 REPO = Path(__file__).resolve().parent.parent
 SKILL = REPO / "skills" / "orchestrator" / "SKILL.md"
+SHIP_SKILL = REPO / "skills" / "ship" / "SKILL.md"
 INIT = REPO / "skills" / "init" / "SKILL.md"
 AGENTS = REPO / "AGENTS.md"
 INSTALL = REPO / "scripts" / "install.sh"
@@ -347,7 +349,10 @@ def test_two_diagrams_and_no_acceptance_edge() -> None:
     main = skill_diagrams[0]
     for node in ("Воркер: фича + тесты", "Механик: прогон, отчёт",
                  "Панель уже была?", "Автоприёмка: зелёный контур?",
-                 "Мерж тикета, снос worktree", "Вопрос оператору, стоп"):
+                 "Мерж тикета", "Шаг после слияния: зелёный?",
+                 "Сброс целевой ветки к base",
+                 "Статус, синхронизация, снос worktree",
+                 "Вопрос оператору, стоп"):
         assert node in main, node
     assert text.index("```mermaid") < text.index("## INIT")
     assert "```mermaid" not in text.split("## Схема", 1)[0]
@@ -355,8 +360,8 @@ def test_two_diagrams_and_no_acceptance_edge() -> None:
     match = MERMAID_RE.search(isolation)
     assert match, "no isolation diagram in the worktree section"
     diagram = match.group(1)
-    for node in ("enter_worktree", "merge commit", "exit_worktree",
-                 "Следующий тикет"):
+    for node in ("enter_worktree", "шаг после слияния", "exit_worktree",
+                 "Следующий тикет", "Сброс целевой ветки к base"):
         assert node in diagram, node
     assert not _acceptance_edge_to_worker(diagram)
     probe = diagram.replace("Вопрос оператору, стоп", "Воркер: работа", 1)
@@ -719,3 +724,165 @@ def test_report_rule_hides_internal_metrics() -> None:
         "Поля наблюдения фиксируются", 1)
     assert second_paragraph != text
     assert _report_rule_errors(second_paragraph) != []
+
+
+RED_GATE_RULES = (
+    "красный шаг после слияния — красный гейт и доработка "
+    "в пределах трёх доработок",
+    "исчерпание лимита — стоп и вопрос оператору",
+    "красный шаг после слияния считается красным гейтом и доработкой",
+    "он входит в тот же предел трёх доработок",
+    "на тикет не больше трёх доработок",
+    "четвёртой доработки нет",
+    "оркестратор останавливает проход и задаёт вопрос оператору",
+    "ручной `ship` без воркера останавливается и задаёт вопрос оператору",
+    "ссылки обзора при красном шаге и при отказе ревью остаются",
+    "неподтверждённое завершение процесса шага и изменившаяся целевая "
+    "ветка останавливают проход без сброса и задают вопрос оператору",
+    "внешние действия проекта откат git не отменяет",
+    "красный шаг после слияния исчерпал предел трёх доработок — "
+    "стоп и вопрос оператору",
+    "целевая ветка изменилась после слияния или worktree грязный — "
+    "стоп и вопрос оператору без сброса; чужие коммиты не удаляются",
+    "неподтверждённое завершение процесса шага после слияния — "
+    "стоп и вопрос оператору без сброса",
+    "после прерывания между слиянием и записью статуса `tip` предок "
+    "целевой ветки — стоп и вопрос оператору, без повторного слияния",
+)
+SHIP_RED_GATE_RULES = (
+    "ручной `ship` без воркера останавливается и задаёт вопрос оператору",
+    "ссылки обзора при красном шаге и при отказе ревью остаются",
+    "неподтверждённое завершение процесса шага и изменившаяся целевая "
+    "ветка останавливают проход без сброса и задают вопрос оператору",
+)
+
+
+def _rule_errors(text: str, rules: tuple[str, ...]) -> list[str]:
+    flat = _flat(text).lower()
+    return [rule for rule in rules if rule not in flat]
+
+
+def _post_merge_rule_errors(text: str) -> list[str]:
+    return _rule_errors(text, test_canon_sync.POST_MERGE_ANCHORS)
+
+
+def _isolation_order_errors(text: str) -> list[str]:
+    section = _flat(_section(text, "Изоляция worktree")).lower()
+    needles = (
+        "автоприёмка идёт до слияния",
+        "после автоприёмки — мерж",
+        "затем — шаг после слияния",
+        "зелёный шаг разрешает статус, синхронизацию, затем выход и снос",
+        "после зелёного шага — строка `статус: влит <дата>`",
+        "синхронизация по методу",
+        "`exit_worktree`",
+    )
+    positions = [section.find(needle) for needle in needles]
+    if any(position < 0 for position in positions):
+        return ["isolation lost merge → post-merge → status → sync → exit"]
+    if positions != sorted(positions):
+        return ["isolation order is not merge → post-merge → status → sync → exit"]
+    return []
+
+
+def _mutate_text(text: str, old: str, new: str, count: int = 1) -> str:
+    pattern = re.escape(old).replace(r"\ ", r"\s+")
+    mutated = re.sub(pattern, new, text, count=count, flags=re.IGNORECASE)
+    assert mutated != text, f"the mutation must change the text: {old!r}"
+    return mutated
+
+
+def test_orchestrator_post_merge_and_rollback_contract() -> None:
+    """spec: docs/plans/post-merge-review.md#Г3 — оркестратор несёт тот же
+    порядок: автоприёмка до слияния, слияние без принудительного
+    merge-коммита, шаг после слияния до статуса и синхронизации, зелёный
+    порядок, красный сброс с защитой, worktree и ветка тикета остаются,
+    прерывание без повторного слияния и прежний порядок без объявления."""
+    text = SKILL.read_text("utf-8")
+    assert _post_merge_rule_errors(text) == []
+    assert _isolation_order_errors(text) == []
+
+    for old, new in (
+        ("Автоприёмка идёт до слияния", "Автоприёмка идёт после слияния"),
+        ("Зелёный шаг разрешает статус, синхронизацию, затем выход и снос",
+         "Зелёный шаг разрешает выход и снос, затем статус и синхронизацию"),
+        ("Красный шаг возвращает целевую ветку к `base` сбросом",
+         "Красный шаг возвращает целевую ветку обратным коммитом"),
+        ("Перед сбросом проход сверяет последний коммит целевой ветки "
+         "с зафиксированным результатом слияния",
+         "Перед сбросом проход не сверяет последний коммит"),
+        ("Проход проверяет `base` предком и пустой вывод `git status --porcelain`",
+         "Проход не проверяет `base` предком и грязь"),
+        ("чужие коммиты не удаляются", "чужие коммиты удаляются"),
+        ("Worktree и ветка тикета остаются: сброс не сносит их",
+         "Worktree и ветка тикета удаляются"),
+        ("Проход останавливается с вопросом, без повторного слияния",
+         "Проход повторяет слияние без вопроса"),
+        ("Без объявления шага после слияния фаза не исполняется",
+         "Без объявления шаг после слияния исполняется"),
+        ("Нет чистого worktree — остановка и вопрос оператору",
+         "Нет чистого worktree — продолжение без вопроса"),
+    ):
+        mutated = _mutate_text(text, old, new, count=0)
+        assert _post_merge_rule_errors(mutated) != [], (old, new)
+
+    reordered = _mutate_text(
+        text,
+        "После автоприёмки — мерж ветки worktree в целевую ветку из основного checkout",
+        "После слияния — автоприёмка", count=1)
+    assert _isolation_order_errors(reordered) != [], \
+        "a reordered isolation flow must redden the contract"
+
+
+def test_post_merge_red_gate_refinement_limit() -> None:
+    """spec: docs/plans/post-merge-review.md#Г5 — красный шаг после
+    слияния — красный гейт и доработка в пределах трёх доработок;
+    исчерпание лимита — стоп и вопрос; ручной `ship` без воркера
+    останавливается и задаёт вопрос; неподтверждённое завершение процесса
+    и изменившаяся целевая ветка останавливают проход без сброса; ссылки
+    обзора остаются."""
+    text = SKILL.read_text("utf-8")
+    ship = SHIP_SKILL.read_text("utf-8")
+    assert _rule_errors(text, RED_GATE_RULES) == []
+    assert _rule_errors(ship, SHIP_RED_GATE_RULES) == []
+
+    for old, new, rules in (
+        ("Он входит в тот же предел трёх доработок.",
+         "Он не входит в предел доработок.",
+         ("он входит в тот же предел трёх доработок",)),
+        ("на тикет не больше трёх доработок",
+         "на тикет не больше четырёх доработок",
+         ("на тикет не больше трёх доработок",)),
+        ("Четвёртой доработки нет", "Четвёртая доработка есть",
+         ("четвёртой доработки нет",)),
+        ("Оркестратор останавливает проход и задаёт вопрос оператору",
+         "Оркестратор продолжает проход",
+         ("оркестратор останавливает проход и задаёт вопрос оператору",)),
+        ("Красный шаг после слияния исчерпал предел трёх доработок — "
+         "стоп и вопрос оператору",
+         "Красный шаг после слияния продолжает проход",
+         ("красный шаг после слияния исчерпал предел трёх доработок — "
+          "стоп и вопрос оператору",)),
+        ("Ссылки обзора при красном шаге и при отказе ревью остаются",
+         "Ссылки обзора при красном шаге и при отказе ревью удаляются",
+         ("ссылки обзора при красном шаге и при отказе ревью остаются",)),
+        ("Неподтверждённое завершение процесса шага и изменившаяся "
+         "целевая ветка останавливают проход без сброса и задают вопрос "
+         "оператору",
+         "Неподтверждённое завершение возвращает целевую ветку к base",
+         ("неподтверждённое завершение процесса шага и изменившаяся "
+          "целевая ветка останавливают проход без сброса и задают "
+          "вопрос оператору",)),
+        ("Внешние действия проекта откат git не отменяет",
+         "Внешние действия проекта откат git отменяет",
+         ("внешние действия проекта откат git не отменяет",)),
+        ):
+            mutated = _mutate_text(text, old, new, count=0)
+            assert _rule_errors(mutated, rules) == list(rules), (old, rules)
+
+    mutated_ship = _mutate_text(
+        ship,
+        "Ручной `ship` без воркера останавливается и задаёт вопрос оператору",
+        "Ручной `ship` без воркера продолжает проход", count=0)
+    assert _rule_errors(mutated_ship, SHIP_RED_GATE_RULES) == [
+        "ручной `ship` без воркера останавливается и задаёт вопрос оператору"]
