@@ -13,8 +13,11 @@
 
 Найдены места:
 
-- `tests/test_skill_ship.py`, `tests/test_skill_pack.py`,
-  `tests/test_skill_critic.py`, `tests/test_skill_to_tickets.py` —
+- `tests/test_install.py`, `tests/test_skill_critic.py`,
+  `tests/test_skill_grilling.py`, `tests/test_skill_init.py`,
+  `tests/test_skill_onto_doc.py`, `tests/test_skill_pack.py`,
+  `tests/test_skill_ship.py`, `tests/test_skill_testing.py`,
+  `tests/test_skill_to_tickets.py` —
   `docs/plans/harness-agnostic.md#критерии-готовности` (статус `archived`);
 - `tests/test_install.py` — `docs/plans/core-team-boundaries.md#готово`
   (полный съём).
