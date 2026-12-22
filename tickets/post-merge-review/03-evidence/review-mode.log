@@ -1,0 +1,8 @@
+# К3.2 — остановка ревью и режимы оркестратора (Г4, Г5)
+
+$ python3 -m pytest tests/test_skill_orchestrator.py::test_review_stop_and_modes_contract -q
+
+.                                                                        [100%]
+1 passed in 0.04s
+
+exit=0

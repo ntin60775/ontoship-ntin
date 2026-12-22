@@ -1,0 +1,27 @@
+# Краснота новых тестов на базовом коммите 0e4c364 (тесты скопированы в дерево базы)
+
+$ git archive 0e4c364 | tar -x -C <tmp>; cp tests/test_skill_ship.py tests/test_skill_orchestrator.py tests/test_canon_sync.py <tmp>/tests/
+$ (в <tmp>) python3 -m pytest tests/test_skill_ship.py::test_review_refs_and_report_contract tests/test_skill_orchestrator.py::test_review_stop_and_modes_contract tests/test_skill_ship.py::test_cleanup_review_refs_contract tests/test_canon_sync.py::test_manual_gates_and_closed_specs_contract -q
+
+        """spec: docs/plans/post-merge-review.md#Г9 — канон, зеркало методов и
+        закрытые спеки называют четыре ручных гейта, шаг после слияния,
+        автоприёмку до слияния и три причины доработок; мутационная проба
+        ловит возврат старого перечня без подтверждения ревью."""
+        for carrier in CLOSED_CONTRACT_CARRIERS_ALL:
+            errors = _closed_contract_errors(carrier.read_text(encoding="utf-8"))
+>           assert errors == [], (_carrier_name(carrier), errors)
+E           AssertionError: ('docs/decisions/ontoship-core.md', ["closed contract lost 'план-гейт, нарезка, подтверждение ревью и финишная приёмка'", "closed contract lost 'красный прогон, красный гейт и P1/P2 панели'"])
+E           assert ["closed cont...1/P2 панели'"] == []
+E             
+E             Left contains 2 more items, first extra item: "closed contract lost 'план-гейт, нарезка, подтверждение ревью и финишная приёмка'"
+E             Use -v to get more diff
+
+tests/test_canon_sync.py:959: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_ship.py::test_review_refs_and_report_contract - Asser...
+FAILED tests/test_skill_orchestrator.py::test_review_stop_and_modes_contract
+FAILED tests/test_skill_ship.py::test_cleanup_review_refs_contract - Assertio...
+FAILED tests/test_canon_sync.py::test_manual_gates_and_closed_specs_contract
+4 failed in 0.45s
+
+exit=1
