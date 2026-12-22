@@ -40,6 +40,7 @@ links:
 - [orchestrator-supervision.md](orchestrator-supervision.md)
 - [plan-format.md](plan-format.md)
 - [plan-gate-ask.md](plan-gate-ask.md)
+- [post-merge-review.md](post-merge-review.md)
 - [pytest-corpus.md](pytest-corpus.md)
 - [registry-source.md](registry-source.md)
 - [review-config.md](review-config.md)
