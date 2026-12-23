@@ -12,7 +12,6 @@ import test_upgrade_ledger
 
 REPO = Path(__file__).resolve().parent.parent
 LEDGER = REPO / "upgrade" / "ledger.yaml"
-VERSION = "v3.5.0"
 PREVIOUS = "v3.4.0"
 RECORD_RE = re.compile(r"(?ms)^  - version: v3\.5\.0\n(?:    .*\n?)+")
 

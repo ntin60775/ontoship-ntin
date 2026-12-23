@@ -1,6 +1,7 @@
 # Тикет 04 — Живая проба, полный контур и выпуск
 
 Блокеры: 03.
+Статус: влит 2026-12-23.
 
 Зачем: собрать доказательства всего юнита, проверить полный контур и
 выпустить изменённую поставляемую поверхность записью MINOR. Тег и
@@ -29,4 +30,44 @@
 
 ## Разбор расхождений
 
-не было
+- Тест выпуска на базовом коммите `3c84ad9` красный: записи `v3.5.0` нет.
+  Тест зелёный после записи в реестр; мутация `packages` краснит.
+- Гейт `upgrade verify --release` до тега красный: поставляемая поверхность
+  изменена после тега `v3.4.0`, записи версии выше нет. После merge тикета
+  тег `v3.5.0` ставится на tip main; гейт зелёный, вывод —
+  `04-evidence/release-gate.log` следующим docs-коммитом.
+- К4.4 проверяет тег после merge; раздел «Что не входит» называет тег и push
+  шагом регламента версий. По команде оператора выпуск выполнен в этом
+  проходе: коммит записи → тег → `upgrade verify --release` → push.
+
+## Панель
+
+Панель: reviewer-spec → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-tests → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-code → cash-plan-high (qwen-token-plan-deepseek/deepseek-v4.1-flash-1214), high; reviewer-kb → пропуск: пустая область (документов KB в срезе нет).
+
+Обязательные замечания панели закрываются порядком выпуска: до merge тега
+нет, поэтому `release-gate.log` и тег добавляются после merge в этом же
+проходе. Необязательные замечания исправлены: неиспользуемая константа
+теста убрана, повтор пробела в живой пробе убран. Отчёт панели —
+`04-evidence/panel-report.md`.
+
+## Проверки
+
+- `python3 -m pytest tests/test_post_merge_release.py::test_release_record_minor_no_packages -q` — 1 passed.
+- `python3 -m pytest tests/ -q` — 1276 passed, `04-evidence/contour.log`.
+- `python3 skills/kb-search/gitmark.py index`, `lint --strict` — чисто,
+  `04-evidence/contour.log`.
+- Краснота теста выпуска на базовом коммите `3c84ad9` — 1 failed,
+  `04-evidence/base-red.log`.
+- Сводная живая проба — `04-evidence/live-probe.md`: зелёный и красный шаг,
+  откат с защитой, ссылки и дифф после сноса, чистка после `unit: done`,
+  прежний порядок без объявления.
+- Доказательства К4.1–К4.4 — `04-evidence/live-probe.md`,
+  `04-evidence/contour.log`, `04-evidence/release.log`,
+  `04-evidence/release-gate.log`.
+- Механические гейты паков — паков нет (`.agents/packs` отсутствует),
+  названный пробел.
+- `sync`: main и тег v3.5.0 отправлены в origin.
+
+## Метрики
+
+Метрики: осмотров — 0, поправок — 0, перезапусков воркера — 0, доработок — 1, запусков ролей — 3. Пойманных отклонений нет.
