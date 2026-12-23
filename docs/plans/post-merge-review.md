@@ -3,9 +3,9 @@ node_type: plan
 title: post-merge-review — шаг после слияния, ссылки обзора и режимы оркестратора
 service: _platform
 status: active
-unit: open
+unit: done
 upgrade: record
-updated: 2026-12-22
+updated: 2026-12-23
 tags: [plan, ship, orchestrator, pack, gates, review, refs]
 links:
   part_of: [README.md]
