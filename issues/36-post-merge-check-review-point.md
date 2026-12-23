@@ -1,6 +1,6 @@
 # Ишью 36 — Post-merge проверка и точка обзора кода: хук, base/tip refs, режимы оркестратора
 
-Статус: open
+Статус: closed
 Метки: enhancement
 Источник: сессия 2026-12-21; решения оператора (вариант 2, review через Unica Designer)
 Проекция: https://github.com/ntin60775/ontoship-ntin/issues/22

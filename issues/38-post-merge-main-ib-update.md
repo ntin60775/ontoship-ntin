@@ -1,6 +1,6 @@
 # Ишью 38 — 1С: post-merge обновление основной тестовой ИБ в контракте ship и проверка в приёмке
 
-Статус: open
+Статус: closed
 Метки: enhancement
 Источник: 1C-DSH issue 06 (сессия 2026-12-18)
 Проекция: https://github.com/ntin60775/ontoship-ntin/issues/23
