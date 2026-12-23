@@ -58,3 +58,4 @@
 - [38 — 1С: post-merge обновление основной тестовой ИБ в контракте ship и проверка в приёмке](38-post-merge-main-ib-update.md) — closed; метки: enhancement
 - [39 — Роль UI-тестера в ship-флоу: сценарии на этапе тикета и ручной проход](39-ui-tester-ship-flow.md) — open; метки: enhancement, roles, tests
 - [40 — invariant-маркеры тестов ведут на вытесненные спеки](40-invariant-markers-stale-specs.md) — open; метки: documentation, tests
+- [41 — Архитектор и границы ответственности в OntoShip](41-architecture-owner.md) — open; метки: enhancement, roles
