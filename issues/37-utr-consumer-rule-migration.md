@@ -79,8 +79,8 @@
 `docs/plans/<slug>.md`, 53 тикета — в `tickets/<slug>/`. У `ut-10`
 план `moped-health-metrics` перенесён в `docs/plans/<slug>.md`, 7
 тикетов — в `tickets/<slug>/`; версия `v3.5.0`. У `retail` план
-`nodeadmin-style` переписан в жанр dry-contract, созданы локальные
-ишью 01; версия `v3.5.0`. У `project-bp` 2 плана перенесены в
+`nodeadmin-style` переписан в жанр dry-contract; версия `v3.5.0`.
+У `project-bp` 2 плана перенесены в
 `docs/plans/<slug>.md`, тикеты — в `tickets/<slug>/`; версия `v3.5.0`.
 
 Остался со старым блоком:
@@ -186,8 +186,6 @@ Worktree `contrib/forks/deepseek-harness/.agents/worktrees/workspace-groups-04`
   оператора.
 - У `contrib/forks/deepseek-harness` worktree наследует старый блок.
 - Запланированные получат текущий блок при первой поставке.
-- У `zupupr` оператору нужно разобрать локальные ишью 01 и 02.
-- У `retail` оператору нужно решить судьбу плана `nodeadmin-style`.
 - Записи лежат в `followups` реестра потребителей.
 
 ## Доказательство
@@ -205,5 +203,4 @@ Worktree `contrib/forks/deepseek-harness/.agents/worktrees/workspace-groups-04`
   без remote.
 - `planformat check` в `ut-10`, `retail` и `project-bp` — 0 нарушений.
   У `retail` и `project-bp` остаётся предупреждение I8 об онтологии.
-  В `zupupr` и `retail` есть локальные ишью.
 - Записи `followups` обновлены в реестре потребителей под замком.
