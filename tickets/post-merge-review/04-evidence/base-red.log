@@ -1,0 +1,22 @@
+# Краснота теста выпуска на базовом коммите 3c84ad9
+
+$ git archive 3c84ad9 | tar -x -C <tmp>; cp tests/test_post_merge_release.py <tmp>/tests/
+$ (в <tmp>) python3 -m pytest tests/test_post_merge_release.py::test_release_record_minor_no_packages -q
+
+    def test_release_record_minor_no_packages() -> None:
+        """spec: docs/plans/post-merge-review.md#Г8 — в реестре версий есть
+        запись MINOR v3.5.0 с пустым packages и непустой причиной; мутация
+        packages краснит."""
+        text = LEDGER.read_text("utf-8")
+>       assert _release_record_errors(text) == []
+E       AssertionError: assert ['запись посл... отсутствует'] == []
+E         
+E         Left contains one more item: 'запись после v3.4.0: отсутствует'
+E         Use -v to get more diff
+
+tests/test_post_merge_release.py:60: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_post_merge_release.py::test_release_record_minor_no_packages
+1 failed in 0.06s
+
+exit=1

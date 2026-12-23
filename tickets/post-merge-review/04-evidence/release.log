@@ -1,0 +1,14 @@
+# К4.3 — запись MINOR v3.5.0, тест и мутация packages
+
+$ python3 -m pytest tests/test_post_merge_release.py::test_release_record_minor_no_packages -q
+.                                                                        [100%]
+1 passed in 0.02s
+exit=0
+
+# Запись реестра
+$ tail -5 upgrade/ledger.yaml
+    reason: "УТР в тексте оператору и наглядный ask-вопрос: вендоренный скилл упрощённого технического русского в ядре, единое правило текста в управляемом блоке AGENTS.md, маркер (Recommended) и самостоятельный анализ вариантов; обязательного перехода потребителей нет"
+  - version: v3.5.0
+    tag: v3.5.0
+    packages: []
+    reason: "post-merge-review: фазы гейтов и время шага, шаг после слияния с откатом, ссылки обзора base/tip и подтверждение ревью до слияния; обязательного перехода потребителей нет"
