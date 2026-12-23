@@ -1,0 +1,53 @@
+# Проба с дерева тега v3.5.0
+
+$ git clone --branch v3.5.0 --single-branch /home/prog7/home/dev/contrib/forks/ontoship-ntin /tmp/pmr04-tag.e240fZ/clone
+Примечание: переключение на «a1b973eea00ad122538028544bd0c695b65ef49a».
+
+Вы сейчас в состоянии «отсоединённого указателя HEAD». Можете осмотреться,
+внести экспериментальные изменения и зафиксировать их, также можете
+отменить любые коммиты, созданные в этом состоянии, не затрагивая другие
+ветки, переключившись обратно на любую ветку.
+
+Если хотите создать новую ветку для сохранения созданных коммитов, можете
+сделать это (сейчас или позже), используя команду switch с параметром -c.
+Например:
+
+  git switch -c <новая-ветка>
+
+Или отмените эту операцию с помощью:
+
+  git switch -
+
+Отключите этот совет, установив переменную конфигурации
+advice.detachedHead в значение false
+
+clone_exit=0
+$ git -C /tmp/pmr04-tag.e240fZ/clone rev-parse HEAD
+a1b973eea00ad122538028544bd0c695b65ef49a
+$ git -C /home/prog7/home/dev/contrib/forks/ontoship-ntin rev-parse v3.5.0^{commit}
+a1b973eea00ad122538028544bd0c695b65ef49a
+$ /tmp/pmr04-tag.e240fZ/clone/scripts/install.sh --copy /tmp/pmr04-tag.e240fZ/project
+copied onto-doc -> /tmp/pmr04-tag.e240fZ/project/.agents/skills/onto-doc
+copied pack -> /tmp/pmr04-tag.e240fZ/project/.agents/skills/pack
+copied deliver -> /tmp/pmr04-tag.e240fZ/project/.agents/skills/deliver
+copied simplified-technical-russian -> /tmp/pmr04-tag.e240fZ/project/.agents/skills/simplified-technical-russian
+stamped /tmp/pmr04-tag.e240fZ/project/.agents/ontoship.json (v3.5.0)
+install_copy_exit=0
+$ /tmp/pmr04-tag.e240fZ/clone/scripts/install.sh --check /tmp/pmr04-tag.e240fZ/project
+ok onto-doc (copy)
+ok pack (copy)
+ok deliver (copy)
+ok simplified-technical-russian (copy)
+check: ok
+install_check_exit=0
+$ (в /tmp/pmr04-tag.e240fZ/clone) python3 -m pytest tests/ -q
+........................................................................ [ 95%]
+....................................................                     [100%]
+1276 passed in 55.30s
+pytest_exit=0
+$ (в /tmp/pmr04-tag.e240fZ/clone) python3 skills/kb-search/gitmark.py index
+✓ index: 103 файлов · 973 чанков · 240 ссылок · trigram=on → .gitmark/index.db
+$ (в /tmp/pmr04-tag.e240fZ/clone) python3 skills/kb-search/gitmark.py lint --strict
+scope: 813 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (103 файлов · —)
+lint_exit=0

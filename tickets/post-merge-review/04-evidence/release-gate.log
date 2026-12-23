@@ -1,0 +1,14 @@
+# К4.4 — тег v3.5.0 на tip main и гейт выпуска
+
+$ git rev-parse main
+a1b973eea00ad122538028544bd0c695b65ef49a
+$ git rev-parse v3.5.0^{commit}
+a1b973eea00ad122538028544bd0c695b65ef49a
+$ git cat-file -t v3.5.0
+tag
+$ git ls-remote origin refs/heads/main refs/tags/v3.5.0
+a1b973eea00ad122538028544bd0c695b65ef49a	refs/heads/main
+f78ca6a90fb67809e84e1b6ff86f5cfd1458420c	refs/tags/v3.5.0
+$ ./upgrade/engine/engine verify --release
+verify: ok
+exit=0
