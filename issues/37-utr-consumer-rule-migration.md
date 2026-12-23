@@ -5,11 +5,12 @@
 Источник: сессия перехода на УТР, решение оператора
 Проекция: —
 
-Проверка 44 записей реестра и внереестровых копий закончена. Девять
-активных проектов обновлены до v3.4.0: `1C-DSH`, `cross-project`,
-`dealer-network-orders`, `erp-mini`, `erp-demo`, `erp-main`,
-`contrib/forks/deepseek-harness`, `zupupr`, `rusbread-rt255`. У 3
-активных проектов управляемый блок `AGENTS.md` ещё старого канона.
+Проверка 44 записей реестра и внереестровых копий закончена. Десять
+активных проектов обновлены до v3.4.0 или v3.5.0: `1C-DSH`,
+`cross-project`, `dealer-network-orders`, `erp-mini`, `erp-demo`,
+`erp-main`, `ut-10`, `contrib/forks/deepseek-harness`, `zupupr`,
+`rusbread-rt255`. У 2 активных проектов управляемый блок `AGENTS.md`
+ещё старого канона.
 `rh_torg` оператор исключил из обновления.
 `financial-bridge` снят из реестра по решению
 оператора. У 28 запланированных записей и у 5 внереестровых копий
@@ -69,15 +70,17 @@
 `contrib/forks/deepseek-harness` (`808c27c8a6`, `faca814d2b`),
 `zupupr` (`5a366b8f`), `rusbread-rt255` (`39af312`, `cfe4ef2`,
 `0bf3075`), `erp-main` (`78e13efc9`, `353c21482`, `29bb0878c`,
-`e817b1d50`). Управляемый блок во всех несёт УТР. Собственных старых
+`e817b1d50`), `ut-10` (`a258a91c`, `1c4db14e`, `bd6b5889`, `0764973b`,
+`4fd9e43d`, `7b29483e`, `2aa9aad9`, `ebb2e95b`). Управляемый блок во всех несёт УТР. Собственных старых
 правил вне блока нет. У `erp-main` 9 планов мигрированы в
-`docs/plans/<slug>.md`, 53 тикета — в `tickets/<slug>/`.
+`docs/plans/<slug>.md`, 53 тикета — в `tickets/<slug>/`. У `ut-10`
+план `moped-health-metrics` перенесён в `docs/plans/<slug>.md`, 7
+тикетов — в `tickets/<slug>/`; версия `v3.5.0`.
 
 Остались со старым блоком:
 
 | проект | вердикт | носители и владелец |
 |---|---|---|
-| `ut-10` | обновляется блоком | Блок `AGENTS.md:29–51`, старый императив на строке 33; владелец — `init`. Правил вне блока нет. Дерево чистое. |
 | `retail` | обновляется блоком | Блок `AGENTS.md:201–223`, старый императив на строке 205; владелец — `init`. Правил вне блока нет. Дерево чистое. |
 | `project-bp` | обновляется блоком | Блок `AGENTS.md:173–195`, старый императив на строке 177; владелец — `init`. Правил вне блока нет. Дерево чистое. |
 | `rh_torg` | не обновляется | Исключён решением оператора. |
@@ -158,7 +161,7 @@ Worktree `contrib/forks/deepseek-harness/.agents/worktrees/workspace-groups-04`
 - `erp-mini` — v3.4.0.
 - `erp-demo` — v3.4.0.
 - `erp-main` — v3.4.0.
-- `ut-10` — v0.8.0-131-g46d4b7c.
+- `ut-10` — v3.5.0.
 - `retail` — v0.8.0-131-g46d4b7c.
 - `contrib/forks/deepseek-harness` — v3.4.0.
 - `zupupr` — v3.4.0.
@@ -174,7 +177,7 @@ Worktree `contrib/forks/deepseek-harness/.agents/worktrees/workspace-groups-04`
 
 ### Followups
 
-- У 3 активных проектов блок ещё старого канона. Следующая поставка
+- У 2 активных проектов блок ещё старого канона. Следующая поставка
   `deliver` или `upgrade` запускает `init` и обновляет блок. Деревья
   проектов чистые.
 - У `contrib/forks/deepseek-harness` worktree наследует старый блок.
@@ -195,7 +198,7 @@ Worktree `contrib/forks/deepseek-harness/.agents/worktrees/workspace-groups-04`
 - Для обновлённых проектов движок записал акты `upgrade` в реестр. Push
   в `origin` есть у `deepseek-harness` и `1C-DSH`. Остальные проекты
   без remote.
-- Вывод `init` и `verify` для 3 оставшихся активных проектов будет при
+- Вывод `init` и `verify` для 2 оставшихся активных проектов будет при
   следующей поставке. Блок нельзя обновить без нового скилла
   `simplified-technical-russian`. В реестре стоят followups.
 - Записи `followups` обновлены в реестре потребителей под замком.
