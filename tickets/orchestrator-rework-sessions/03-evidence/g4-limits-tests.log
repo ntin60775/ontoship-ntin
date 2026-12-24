@@ -1,3 +1,4 @@
+# HEAD кода при прогоне: 73e3f3a3aaadccf0692cee312498af34f527f9ce
 $ python3 -m pytest tests/test_skill_orchestrator.py::test_separate_limits_scopes_and_sum -v
 ============================= test session starts ==============================
 platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3

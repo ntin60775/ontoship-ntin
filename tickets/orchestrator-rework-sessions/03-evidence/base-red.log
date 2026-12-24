@@ -1,17 +1,20 @@
-# К3.1: новые тесты К3.2 и К3.3 на неизменённом скилле базы.
-#
-# Метод:
-# 1. git archive cea92575c4f1f0109371bd1137330aca7f6c66ed | tar -x -C /tmp/ors03-basecheck
-# 2. cp tests/test_skill_orchestrator.py /tmp/ors03-basecheck/tests/test_skill_orchestrator.py
-#    (SKILL.md базы не изменён)
-# 3. cd /tmp/ors03-basecheck
-# 4. Запуск двух новых тестов (команда ниже).
-#
-# Базовый коммит <base>: cea92575c4f1f0109371bd1137330aca7f6c66ed
-# sha256 финального tests/test_skill_orchestrator.py: b8c3c2d915efdccff63237402ca0cd362a783180bbe4f7d2603dbe4c3870bdf0
-# sha256 skills/orchestrator/SKILL.md базы: b052512e4742f7ff6bf4b9b5d817dd41f500ac225e8e19e3c51cf13fa4de0f3f
-$ python3 -m pytest tests/test_skill_orchestrator.py::test_review_refusal_new_session_loop tests/test_skill_orchestrator.py::test_separate_limits_scopes_and_sum -q
-FF                                                                       [100%]
+# К3.1: красный прогон финальной версии тестов К3.2 и К3.3 на неизменённом SKILL.md базы
+# метод: дерево git archive базового коммита + финальный файл тестов, неизменённый SKILL.md базы
+# base commit: cea92575c4f1f0109371bd1137330aca7f6c66ed
+# sha256 финального tests/test_skill_orchestrator.py: 2c64828ca8bdebb28b0083e64cdcd14172f43dc42b55b49b11bd6baf618c1457
+
+$ (cd /tmp/ors03-basecheck && python3 -m pytest tests/test_skill_orchestrator.py::test_review_refusal_new_session_loop tests/test_skill_orchestrator.py::test_separate_limits_scopes_and_sum -v)
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /tmp/ors03-basecheck
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collecting ... collected 2 items
+
+tests/test_skill_orchestrator.py::test_review_refusal_new_session_loop FAILED [ 50%]
+tests/test_skill_orchestrator.py::test_separate_limits_scopes_and_sum FAILED [100%]
+
 =================================== FAILURES ===================================
 _____________________ test_review_refusal_new_session_loop _____________________
 
@@ -29,9 +32,15 @@ _____________________ test_review_refusal_new_session_loop _____________________
 E       AssertionError: assert ['В режиме ор...аняются', ...] == []
 E         
 E         Left contains 18 more items, first extra item: 'В режиме оркестратора с воркером ответ «нет» запускает новую сессию воркера'
-E         Use -v to get more diff
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'В режиме оркестратора с воркером ответ «нет» запускает новую сессию '...
+E         
+E         ...Full output truncated (21 lines hidden), use '-vv' to show
 
-tests/test_skill_orchestrator.py:1766: AssertionError
+tests/test_skill_orchestrator.py:1770: AssertionError
 _____________________ test_separate_limits_scopes_and_sum ______________________
 
     def test_separate_limits_scopes_and_sum() -> None:
@@ -48,11 +57,17 @@ _____________________ test_separate_limits_scopes_and_sum ______________________
 E       AssertionError: assert ['Перезапуск ...водится', ...] == []
 E         
 E         Left contains 10 more items, first extra item: 'Перезапуск после отклонения идёт не больше одного на запуск оркестратора'
-E         Use -v to get more diff
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'Перезапуск после отклонения идёт не больше одного на запуск оркестратора',...
+E         
+E         ...Full output truncated (12 lines hidden), use '-vv' to show
 
-tests/test_skill_orchestrator.py:1845: AssertionError
+tests/test_skill_orchestrator.py:1853: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_skill_orchestrator.py::test_review_refusal_new_session_loop
 FAILED tests/test_skill_orchestrator.py::test_separate_limits_scopes_and_sum
-2 failed in 0.08s
+============================== 2 failed in 0.42s ===============================
 # return code: 1

@@ -1,4 +1,4 @@
-# К3.4: синхронные носители и закрытые спеки (HEAD кода: c62920abe8d575d307d0a691cde29bcfdff4a69d)
+# К3.4: синхронные носители и закрытые спеки (HEAD кода: 73e3f3a3aaadccf0692cee312498af34f527f9ce)
 
 $ git diff --name-only 6c53d4e..HEAD -- docs/decisions/ontoship-core.md skills/ship/references/method-phases.md tests/test_canon_sync.py
 # return code: 0 (пустой вывод — три носителя неизменены относительно базы юнита 6c53d4e)
@@ -46,6 +46,13 @@ tickets/orchestrator-rework-sessions/02-evidence/g3-p3-round-tests.log
 tickets/orchestrator-rework-sessions/02-evidence/g5-gates.log
 tickets/orchestrator-rework-sessions/02-evidence/g5-pytest.log
 tickets/orchestrator-rework-sessions/02-panel-batches-p3-outcomes.md
+tickets/orchestrator-rework-sessions/03-evidence/base-red.log
+tickets/orchestrator-rework-sessions/03-evidence/g4-demo-path.log
+tickets/orchestrator-rework-sessions/03-evidence/g4-limits-tests.log
+tickets/orchestrator-rework-sessions/03-evidence/g4-review-tests.log
+tickets/orchestrator-rework-sessions/03-evidence/g4-self-check.log
+tickets/orchestrator-rework-sessions/03-evidence/g5-full-gates.log
+tickets/orchestrator-rework-sessions/03-evidence/g5-sync-and-ref-check.log
 tickets/orchestrator-rework-sessions/03-review-refusal-loop-gates.md
 tickets/orchestrator-rework-sessions/04-live-probe-version-record.md
 # return code: 0
