@@ -1,0 +1,23 @@
+# Локальный тег v3.6.0 и гейт выпуска до пуша
+$ git rev-parse HEAD
+e236db85cd09ca6f230225d23ae72f379120894a
+$ git rev-parse v3.6.0^{commit}
+e236db85cd09ca6f230225d23ae72f379120894a
+$ git rev-parse v3.6.0 (объект тега)
+288dc5d5d242979b302c43c212b658bdd1061fe9
+$ git cat-file -t v3.6.0
+tag
+Красный прогон до постановки тега сохранён в tickets/orchestrator-rework-sessions/04-evidence/g7-ledger-gate.log (HEAD 49c734e, код 2, «тега v3.6.0 нет в git»).
+$ /tmp/ors-rel-gate verify --release --consumer . (из корня main, после постановки локального тега)
+verify: ok
+exit=0
+
+# Сверка пуша по SSH (ветка сначала, затем тег)
+$ git push origin main — ok
+$ git push origin refs/tags/v3.6.0:refs/tags/v3.6.0 — ok
+$ git ls-remote origin refs/heads/main refs/tags/v3.6.0
+e236db85cd09ca6f230225d23ae72f379120894a	refs/heads/main
+288dc5d5d242979b302c43c212b658bdd1061fe9	refs/tags/v3.6.0
+$ git rev-parse main; git rev-parse v3.6.0
+e236db85cd09ca6f230225d23ae72f379120894a
+288dc5d5d242979b302c43c212b658bdd1061fe9

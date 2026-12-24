@@ -1,0 +1,75 @@
+# Проба с дерева тега v3.6.0 (git clone --branch v3.6.0 --single-branch, как релиз v3.5.0)
+Примечание: первая распаковка git archive без .git дала 6 падений git-зависимых тестов (git ls-files/git tag код 128) и версию штампа unknown; дерево кода тега не менялось, тег не переставлялся — проба повторена в клоне тега с .git.
+$ git clone --branch v3.6.0 --single-branch /home/prog7/home/dev/contrib/forks/ontoship-ntin /tmp/ors-v360-tag/clone → clone_exit=0
+$ git -C /tmp/ors-v360-tag/clone rev-parse HEAD
+e236db85cd09ca6f230225d23ae72f379120894a
+$ git rev-parse v3.6.0^{commit}
+e236db85cd09ca6f230225d23ae72f379120894a
+$ git -C /tmp/ors-v360-tag/clone describe --tags --exact-match
+v3.6.0
+describe_exit=0
+$ /tmp/ors-v360-tag/clone/scripts/install.sh --copy /tmp/ors-v360-tag/consumer
+copied kb-search -> /tmp/ors-v360-tag/consumer/.agents/skills/kb-search
+copied kb-curate -> /tmp/ors-v360-tag/consumer/.agents/skills/kb-curate
+copied init -> /tmp/ors-v360-tag/consumer/.agents/skills/init
+copied grilling -> /tmp/ors-v360-tag/consumer/.agents/skills/grilling
+copied to-tickets -> /tmp/ors-v360-tag/consumer/.agents/skills/to-tickets
+copied ship -> /tmp/ors-v360-tag/consumer/.agents/skills/ship
+copied orchestrator -> /tmp/ors-v360-tag/consumer/.agents/skills/orchestrator
+copied testing -> /tmp/ors-v360-tag/consumer/.agents/skills/testing
+copied critic -> /tmp/ors-v360-tag/consumer/.agents/skills/critic
+copied onto-doc -> /tmp/ors-v360-tag/consumer/.agents/skills/onto-doc
+copied pack -> /tmp/ors-v360-tag/consumer/.agents/skills/pack
+copied deliver -> /tmp/ors-v360-tag/consumer/.agents/skills/deliver
+copied simplified-technical-russian -> /tmp/ors-v360-tag/consumer/.agents/skills/simplified-technical-russian
+stamped /tmp/ors-v360-tag/consumer/.agents/ontoship.json (v3.6.0)
+install_copy_exit=0
+$ /tmp/ors-v360-tag/clone/scripts/install.sh --check /tmp/ors-v360-tag/consumer
+ok kb-search (copy)
+ok kb-curate (copy)
+ok init (copy)
+ok grilling (copy)
+ok to-tickets (copy)
+ok ship (copy)
+ok orchestrator (copy)
+ok testing (copy)
+ok critic (copy)
+ok onto-doc (copy)
+ok pack (copy)
+ok deliver (copy)
+ok simplified-technical-russian (copy)
+check: ok
+install_check_exit=0
+$ (в /tmp/ors-v360-tag/clone) python3 -m pytest tests/ -q
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 16%]
+........................................................................ [ 22%]
+........................................................................ [ 28%]
+........................................................................ [ 33%]
+........................................................................ [ 39%]
+........................................................................ [ 44%]
+........................................................................ [ 50%]
+........................................................................ [ 56%]
+........................................................................ [ 61%]
+........................................................................ [ 67%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 95%]
+.............................................................            [100%]
+1285 passed in 31.18s
+pytest_exit=0
+$ (в /tmp/ors-v360-tag/clone) python3 skills/kb-search/gitmark.py index
+✓ index: 105 файлов · 991 чанков · 242 ссылок · trigram=on → .gitmark/index.db
+index_exit=0
+$ (в /tmp/ors-v360-tag/clone) python3 skills/kb-search/gitmark.py lint --strict
+
+scope: 854 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (105 файлов · —)
+lint_exit=0
+$ (в /tmp/ors-v360-tag/clone/tools/planformat) go run . check /tmp/ors-v360-tag/clone
+проверено 45, исключено 5
+planformat_exit=0
+tag_probe_overall_exit=0

@@ -3,7 +3,7 @@ node_type: plan
 title: orchestrator-rework-sessions — новая сессия воркера на пачку доработок
 service: _platform
 status: draft
-unit: open
+unit: done
 updated: 2026-12-24
 upgrade: record
 tags: [plan, orchestrator, worker, sessions, context, rework]
