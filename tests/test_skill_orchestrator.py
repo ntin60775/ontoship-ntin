@@ -264,7 +264,14 @@ LOOP_PHRASES = (
     "Непройденная автоприёмка",
     "вопрос оператору, не возврат воркеру",
     "в счётчик доработок она не входит",
-    "P3 панели — триаж",
+    "пачка панели содержит все P1, P2 и P3 одного прогона",
+    "Исходы P3",
+    "`исправлено` или `не правим`",
+    "`не проблема` либо `вне рамок тикета`",
+    "Отдельный P3-раунд идёт не больше одного на тикет за запуск "
+    "оркестратора",
+    "он вне счётчика трёх",
+    "P3 автоприёмку не блокируют",
     "отчёт называет тикет",
     "что сделано",
     "чем доказано (тесты, проверки, гейты, панель)",
@@ -1309,3 +1316,244 @@ def test_restart_and_retry_common_packet() -> None:
     no_report = _mutate_text(
         roles, "вернул пустой или битый отчёт", "вернул пустой отчёт")
     assert _missing(no_report, RETRY_PHRASES) != []
+
+
+# orchestrator-rework-sessions 02: the full panel batch, P3 outcomes and one
+# separate P3 round outside the three-rework counter.
+PANEL_BATCH_PHRASES = (
+    "пачка панели содержит все P1, P2 и P3 одного прогона",
+    "Пачка механика содержит все падения одного отчёта механика",
+    "В пачку входят список падающих тестов, команда прогона, код "
+    "возврата и короткий текст ошибки без длинного трейсбека",
+    "Путь к полному логу входит в пачку",
+    "Пачка проверок оркестратора содержит все красные гейты одного "
+    "прогона",
+    "Она включает красный шаг после слияния",
+    "остаётся красным гейтом и доработкой в пределах трёх доработок",
+    "имя гейта или шага, команда, фактический и ожидаемый `expect_exit` "
+    "коды, короткий хвост ошибки и путь к полному логу",
+    "Разные этапы не смешиваются вручную в одну пачку находок",
+    "По красному коду панель не запускается",
+    "Панель — один прогон на тикет",
+    "после правок по P1/P2 панель не перезапускается",
+)
+
+
+def _panel_rule_errors(text: str) -> list[str]:
+    panel = _section(text, "Панель и проверки")
+    errors = [] if panel.strip() else ["no «Панель и проверки» section"]
+    errors.extend(_missing(panel, PANEL_BATCH_PHRASES))
+    if "панель перезапускается" in _flat(panel).lower():
+        errors.append("the panel is restarted after fixes")
+    return errors
+
+
+def test_panel_full_batch_and_sources() -> None:
+    """spec: docs/plans/orchestrator-rework-sessions.md#Г3 — К2.2: полная
+    пачка панели P1, P2 и P3, полные формы пачек механика и проверок с
+    `expect_exit` и красным шагом после слияния в пределах трёх, запрет
+    ручного смешения этапов, один прогон панели и незапуск панели по
+    красному коду; старый якорь «P3 панели — триаж» удалён."""
+    text = SKILL.read_text("utf-8")
+    assert _panel_rule_errors(text) == []
+    assert "P3 панели — триаж" not in _flat(text)
+
+
+P3_OUTCOME_PHRASES = (
+    "Исходы P3",
+    "воркер возвращает по каждому P3 ровно один исход",
+    "`исправлено` или `не правим`",
+    "с причиной `не проблема` либо `вне рамок тикета`",
+    "Команды исходов не склоняются",
+    "Перед обработкой исходов оркестратор сам читает коммиты и дифф",
+    "Исход `исправлено` он сверяет с коммитом и диффом в «Рамках» тикета",
+    "исход `не проблема` — с «Рамками» и «Ограничениями»",
+    "снимает без записи в реестр зацепок",
+    "оформляет отдельным ишью",
+    "ссылкой на него в реестре зацепок по канону "
+    "`docs/decisions/ontoship-core.md`",
+    "Изменение вне «Рамок» — отклонение по правилам наблюдения",
+    "Молчаливого снятия нет",
+    "при споре об исходе — правка в рамках, ишью либо вопрос оператору",
+    "P3 автоприёмку не блокируют",
+)
+WORKER_REPORT_RULE = (
+    "Отчёт воркера не доказательство: оркестратор читает коммиты и дифф сам")
+
+
+def _p3_outcome_errors(text: str) -> list[str]:
+    panel = _section(text, "Панель и проверки")
+    errors = [] if panel.strip() else ["no «Панель и проверки» section"]
+    errors.extend(_missing(panel, P3_OUTCOME_PHRASES))
+    if WORKER_REPORT_RULE not in _flat(text):
+        errors.append("the worker report is not proof rule is missing")
+    return errors
+
+
+def test_p3_outcomes_and_orchestrator_verification() -> None:
+    """spec: docs/plans/orchestrator-rework-sessions.md#Г3 — К2.3: исходы
+    P3 `исправлено` и `не правим` с причинами `не проблема` и `вне рамок
+    тикета` без склонения, проверка исходов оркестратором по коммитам,
+    диффу, «Рамкам» и «Ограничениям», снятие `не проблема` без реестра
+    зацепок, `вне рамок тикета` в ишью и реестр зацепок, запрет
+    молчаливого снятия и отклонение при правках вне рамок."""
+    text = SKILL.read_text("utf-8")
+    assert _p3_outcome_errors(text) == []
+
+    dropped = _mutate_text(
+        text, "`исправлено` или `не правим`", "`исправлено`")
+    assert _p3_outcome_errors(dropped) != []
+
+
+PANEL_P3_ROUND_PHRASES = (
+    "Панель с P1 или P2 передаёт воркеру новой сессии",
+    "всю пачку находок панели, включая P3",
+    "занимает одну из трёх доработок тикета",
+    "Панель без P1 и P2, но с P3",
+    "пока отдельного P3-раунда в этом запуске не было",
+    "запускает отдельный P3-раунд",
+    "Новая сессия идёт через `spawn_role` в новой пачке "
+    "`spawn_batch_begin` … `spawn_batch_end`",
+    "с новым именем",
+    "Её стартовый пакет несёт только пачку находок P3",
+    "Отдельный P3-раунд идёт не больше одного на тикет за запуск "
+    "оркестратора",
+    "не входит в счётчик доработок: он вне счётчика трёх",
+    "После него идут проверки и автоприёмка без повторной панели и без "
+    "второго отдельного P3-раунда",
+    "P3 автоприёмку не блокируют",
+    "Признак проведённого отдельного P3-раунда живёт в сессии "
+    "оркестратора",
+    "новый файл состояния не заводится",
+)
+P3_ROUND_LIMIT_PHRASES = (
+    "Отдельный P3-раунд идёт вне этого счётчика",
+    "не больше одного раза на тикет за запуск оркестратора",
+    "не отменяет однократный отдельный P3-раунд",
+)
+
+
+def _p3_round_errors(text: str) -> list[str]:
+    panel = _section(text, "Панель и проверки")
+    limits = _section(text, "Лимиты доработок")
+    errors = [] if panel.strip() else ["no «Панель и проверки» section"]
+    errors.extend(_missing(panel, PANEL_P3_ROUND_PHRASES))
+    errors.extend(_missing(limits, P3_ROUND_LIMIT_PHRASES))
+    if "на тикет не больше трёх доработок" not in _flat(text):
+        errors.append("the three-rework limit anchor is lost")
+    return errors
+
+
+def _p3_round_diagram_errors(text: str) -> list[str]:
+    diagrams = MERMAID_RE.findall(text)
+    if not diagrams:
+        return ["no main mermaid diagram"]
+    main = diagrams[0]
+    labels = _diagram_labels(main)
+    edges = [match.groups() for match in EDGE_RE.finditer(main)]
+    plain = re.findall(r"\b([A-Za-z_]\w*)\s*-->\s*([A-Za-z_]\w*)", main)
+    errors: list[str] = []
+    findings = {node for node, label in labels.items()
+                if "Находки P1/P2" in label}
+    p3_rounds = {node for node, label in labels.items()
+                 if "P3-раунд" in label
+                 and "новая сессия" in label.lower()}
+    panels = {node for node, label in labels.items()
+              if "панель, один прогон" in label.lower()}
+    gates = {node for node, label in labels.items()
+             if "проверки и гейты" in label.lower()}
+    panels_done = {node for node, label in labels.items()
+                   if "Панель уже была?" in label}
+    acceptance = {node for node, label in labels.items()
+                  if "Автоприёмка" in label}
+    if not findings:
+        errors.append("the main diagram lost the panel findings decision")
+    if not p3_rounds:
+        errors.append("the main diagram lost the separate P3 round node")
+    if not any(source in findings and "нет P1/P2" in edge
+               and "P3" in edge and "не был" in edge.lower()
+               and target in p3_rounds
+               for source, edge, target in edges):
+        errors.append("the findings decision lacks the separate P3 round "
+                      "branch")
+    if not any(source in findings and edge.strip() == "да"
+               and "Доработок меньше 3?" in labels.get(target, "")
+               for source, edge, target in edges):
+        errors.append("the findings decision lost the rework branch")
+    if not any(source in findings and "нет p3" in edge.lower()
+               and target in acceptance
+               for source, edge, target in edges):
+        errors.append("the findings decision lacks the no-P3 branch")
+    if not any(source in p3_rounds and target in gates
+               for source, target in plain):
+        errors.append("the separate P3 round does not continue to checks")
+    if any(source in p3_rounds and target in panels
+           for source, _edge, target in edges):
+        errors.append("the separate P3 round returns to the panel")
+    if any(source in p3_rounds and target in findings
+           for source, _edge, target in edges):
+        errors.append("the separate P3 round returns to the findings "
+                      "decision")
+    if not any(source in gates and "чисто" in edge and target in panels_done
+               for source, edge, target in edges):
+        errors.append("the checks no longer continue to the panel-done check")
+    if not any(source in panels_done and "да" in edge
+               and target in acceptance
+               for source, edge, target in edges):
+        errors.append("the panel-done check no longer reaches acceptance")
+    for node in p3_rounds:
+        label = labels[node]
+        if "вне счётчика трёх" not in label or "P3" not in label:
+            errors.append("the separate P3 round node loses its scope")
+            break
+    return errors
+
+
+def test_p3_only_round_once_outside_counter() -> None:
+    """spec: docs/plans/orchestrator-rework-sessions.md#Г3 — К2.4: панель с
+    P1/P2 несёт P3 в общей доработке в счётчике трёх; панель только с P3
+    запускает отдельный P3-раунд новой сессией в новой пачке спавна, не
+    больше одного на тикет за запуск, вне счётчика трёх; после него идут
+    проверки и автоприёмка без повторной панели и второго P3-раунда.
+    spec: docs/plans/orchestrator-rework-sessions.md#Г4 — К2.4: признак
+    отдельного P3-раунда живёт в сессии оркестратора без нового файла
+    состояния; якорь «на тикет не больше трёх доработок» сохранён."""
+    text = SKILL.read_text("utf-8")
+    assert _p3_round_errors(text) == []
+    assert _p3_round_diagram_errors(text) == []
+
+    no_branch = _mutate_text(
+        text, "H -- нет P1/P2, есть P3, P3-раунд не был --> B3",
+        "H -- нет --> B3")
+    assert _p3_round_diagram_errors(no_branch) != []
+    back_to_panel = _mutate_text(text, "    B3 --> G\n", "    B3 --> P\n")
+    assert _p3_round_diagram_errors(back_to_panel) != []
+
+
+def test_p3_and_panel_mutations_redden() -> None:
+    """spec: docs/plans/orchestrator-rework-sessions.md#Г3 — К2.5: потеря
+    P3 из пачки панели, снятие предела единственности отдельного
+    P3-раунда и разрешение повторной панели после правок краснят
+    проверяющие функции; каждая мутация реально меняет текст."""
+    text = SKILL.read_text("utf-8")
+    assert _panel_rule_errors(text) == []
+    assert _p3_round_errors(text) == []
+
+    lost_p3 = _mutate_text(
+        text,
+        "пачка панели содержит все P1, P2 и P3 одного прогона",
+        "пачка панели содержит все P1 и P2 одного прогона")
+    assert lost_p3 != text
+    assert _panel_rule_errors(lost_p3) != []
+
+    no_limit = _mutate_text(
+        text,
+        "не больше одного на тикет за запуск оркестратора",
+        "без предела на тикет за запуск оркестратора")
+    assert no_limit != text
+    assert _p3_round_errors(no_limit) != []
+
+    restarted_panel = _mutate_text(
+        text, "панель не перезапускается", "панель перезапускается")
+    assert restarted_panel != text
+    assert _panel_rule_errors(restarted_panel) != []
