@@ -1,5 +1,7 @@
 # 01 — сессия на раунд и единый стартовый пакет
 
+Статус: влит 2026-12-24
+
 Блокеры: нет.
 
 **Спека:** [docs/plans/orchestrator-rework-sessions.md](../../docs/plans/orchestrator-rework-sessions.md)
