@@ -1724,6 +1724,10 @@ def _review_refusal_diagram_errors(text: str) -> list[str]:
     if not any(source in reviews and "да" in edge and target in questions
                for source, edge, target in edges):
         errors.append("the review gate no longer asks «вливать?»")
+    if any(source in (refusals | workers)
+           and target in (panels | findings) for source, target in pairs):
+        errors.append("the review refusal or new worker shortcuts directly "
+                      "to the panel or findings")
     blocked = panels | findings
     for start in refusals:
         for goal in questions:
@@ -1791,6 +1795,10 @@ def test_review_refusal_new_session_loop() -> None:
         "входит в счётчик трёх доработок")
     assert counted != text
     assert _review_refusal_errors(counted) != []
+
+    shortcut = _mutate_text(text, "RN --> BR", "RN --> P\n    RN --> BR")
+    assert shortcut != text
+    assert _review_refusal_errors(shortcut) != []
 
 
 LIMIT_SCOPE_PHRASES = (
