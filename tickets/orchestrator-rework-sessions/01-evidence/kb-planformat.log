@@ -1,17 +1,11 @@
-# command
-python3 skills/kb-search/gitmark.py index
-# output
+$ python3 skills/kb-search/gitmark.py index
 ✓ index: 105 файлов · 991 чанков · 242 ссылок · trigram=on → .gitmark/index.db
 # return code: 0
-# command
-python3 skills/kb-search/gitmark.py lint --strict
-# output
+$ python3 skills/kb-search/gitmark.py lint --strict
 
 scope: 851 файлов исключено по 4 префиксам
 [32m✓ чисто[0m  (105 файлов · —)
 # return code: 0
-# command
-(cd tools/planformat && go run . check /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-rework-sessions-01)
-# output
+$ (cd tools/planformat && go run . check <worktree>)
 проверено 45, исключено 5
 # return code: 0

@@ -1,10 +1,18 @@
-# command
-git diff a0fa7dd7c0d853873d6855b4f10b00fba42dedf6..HEAD -- docs/plans/orchestrator-role.md docs/plans/orchestrator-supervision.md tests/test_skill_orchestrator.py
-# output
+# git diff a0fa7dd7c0d853873d6855b4f10b00fba42dedf6..HEAD -- docs/plans/orchestrator-role.md docs/plans/orchestrator-supervision.md tests/test_skill_orchestrator.py
+# HEAD: ae4ac6a324eb5e090cf13075690c6bd8cd3b9773
 diff --git a/docs/plans/orchestrator-role.md b/docs/plans/orchestrator-role.md
-index 9b3e3cb..da4627d 100644
+index 9b3e3cb..a1429f4 100644
 --- a/docs/plans/orchestrator-role.md
 +++ b/docs/plans/orchestrator-role.md
+@@ -4,7 +4,7 @@ title: orchestrator-role — поставляемый оркестратор ю
+ service: _platform
+ status: active
+ unit: done
+-updated: 2026-12-23
++updated: 2026-12-24
+ upgrade: record
+ tags: [plan, orchestrator, skill, unit, delegation, roles, acceptance]
+ links:
 @@ -150,11 +150,17 @@ main/worktree и точку мержа.
    cwd оркестратора). Воркер коммитит код и тесты в ветку worktree после
    каждой правки; другого кода и тестов не пишет никто. Оркестратор
@@ -33,7 +41,7 @@ index 9b3e3cb..da4627d 100644
  | 9 | Новая поверхность даёт запись MINOR в реестре версий и зелёный гейт выпуска; тег и push — отдельной командой оператора `release`, не оркестратором; обязательного перехода потребителей нет | агент по регламенту; оператор — акт релиза | MAJOR с пакетом перехода; авторелиз оркестратором |
  | 10 | Автоприёмка тикета — оркестратор на полном зелёном контуре; незакрытое или остановка — вопрос оператору; оператору — сжатый отчёт; план-гейт, нарезка, подтверждение ревью и финишная приёмка юнита остаются за оператором | оператор | каждый тикет утверждает оператор |
 -| 11 | Воркер — одна продолжаемая сессия на тикет через `send_message`; перезапуск воркера — исключение по спеке `docs/plans/orchestrator-supervision.md` (новая сессия с новым именем); следующий тикет — новый worktree и новая сессия воркера; механик — на прогон | оператор | новый спавн на каждую доработку; продолжаемая сессия механика |
-+| 11 | Воркер запускается новой сессией через `spawn_role` в новой пачке на каждый раунд работы; имя новое, `cwd` равен worktree тикета; вход — общий «Стартовый пакет воркера», пакет доработки и перезапуска; короткая поправка `send_message` — только внутри текущего наблюдения; следующий тикет — новый worktree и новая сессия воркера; механик — на прогон | оператор (решения план-гейта orchestrator-rework-sessions) | прежняя продолжаемая сессия; новый спавн на каждую доработку; продолжаемая сессия механика |
++| 11 | Воркер запускается новой сессией через `spawn_role` в новой пачке на каждый раунд работы; имя новое, `cwd` равен worktree тикета; вход — общий «Стартовый пакет воркера», пакет доработки и перезапуска; короткая поправка `send_message` — только внутри текущего наблюдения; следующий тикет — новый worktree и новая сессия воркера; механик — на прогон | оператор (решения план-гейта orchestrator-rework-sessions) | прежняя продолжаемая сессия; продолжаемая сессия механика |
  | 12 | Бюджет — без отдельного денежного порога; предел — три доработки и один прогон панели; метрика запусков ролей остаётся в evidence и строке `Метрики:` файла тикета; счётчик токенов агенту недоступен — названный пробел | оператор | денежный порог или отдельный страж |
  | 13 | Доказательство поведения — живая проба с дешёвым INIT-стопом; остальные ветви петли и стопов — нормы-промпты с названным пробелом | оператор | полная негативная проба |
  | 14 | Роли без маршрута: любая ожидаемая роль (воркер, механик, панель ядра и пака) без маршрута — стоп и вопрос оператору, без пропуска и подмены; отсутствие ожидаемой роли ловит сверка с ожидаемым набором, а не один `roles_check` | оператор | пропуск роли пака; полагаться только на `roles_check` |
@@ -42,9 +50,18 @@ index 9b3e3cb..da4627d 100644
  | 17 | Проверки dev/prod ведёт оркестратор в зелёном контуре; механик гоняет тесты | агент, по методу | механик ведёт dev/prod; только ссылка на `ship` |
 +| 18 | Явная ревизия нормы сессии: воркер идёт новой сессией через `spawn_role` в новой пачке на каждый раунд с общим «Стартовым пакетом воркера» для доработки и перезапуска; короткая поправка `send_message` остаётся только внутри текущего наблюдения | оператор (решения план-гейта orchestrator-rework-sessions) | прежняя продолжаемая сессия |
 diff --git a/docs/plans/orchestrator-supervision.md b/docs/plans/orchestrator-supervision.md
-index 467ac27..f862724 100644
+index 467ac27..9812770 100644
 --- a/docs/plans/orchestrator-supervision.md
 +++ b/docs/plans/orchestrator-supervision.md
+@@ -4,7 +4,7 @@ title: orchestrator-supervision — наблюдение за воркером 
+ service: _platform
+ status: active
+ unit: done
+-updated: 2026-12-23
++updated: 2026-12-24
+ upgrade: record
+ tags: [plan, orchestrator, skill, subagents, supervision]
+ links:
 @@ -114,17 +114,18 @@ links:
    `tests/test_skill_orchestrator.py` — якоря INIT, стопов, настройки
    `interrupt`, отсутствия второго цикла и новых ролей; цена — секунды.
@@ -119,7 +136,7 @@ index 467ac27..f862724 100644
  | 11 | Тривиальные решения агента: пятиминутный шаг фиксирован; термины «отклонение», «поправка», «перезапуск воркера», «осмотр», «чистый коммит», «базовый коммит тикета» определены в Г1–Г3; evidence и строка `Метрики:` файла тикета — носители полей; новых файлов состояния и ролей нет | агент | — |
 +| 12 | Явная ревизия нормы сессии: воркер идёт новой сессией на каждый раунд; короткая поправка `send_message` остаётся только внутри текущего наблюдения, не больше двух на запуск; правила перезапуска после отклонения сохранены | оператор (решения план-гейта orchestrator-rework-sessions) | прежняя продолжаемая сессия |
 diff --git a/tests/test_skill_orchestrator.py b/tests/test_skill_orchestrator.py
-index 4267783..dfa9ba9 100644
+index 4267783..7ae93ee 100644
 --- a/tests/test_skill_orchestrator.py
 +++ b/tests/test_skill_orchestrator.py
 @@ -217,7 +217,7 @@ ROLE_PHRASES = (
@@ -227,7 +244,17 @@ index 4267783..dfa9ba9 100644
      if limit not in anchors:
          errors.append("test anchor misses the revised limit")
      if any(OLD_SPEC_RETIRED_LIMIT in anchor for anchor in anchors):
-@@ -657,20 +690,38 @@ def test_supervision_stops_and_tools_contract() -> None:
+@@ -584,7 +617,8 @@ def test_worker_watch_contract() -> None:
+         "", 1)
+     assert _watch_errors(no_correction) != []
+     no_restart = text.replace(
+-        '    L -- поправка не помогла --> RS["Перезапуск воркера"]\n',
++        '    L -- повторное отклонение --> RS["Перезапуск воркера: новая '
++        'сессия, общий пакет"]\n',
+         "", 1)
+     assert _watch_errors(no_restart) != []
+ 
+@@ -657,20 +691,38 @@ def test_supervision_stops_and_tools_contract() -> None:
  
  
  def test_supervision_revises_old_contract() -> None:
@@ -274,7 +301,7 @@ index 4267783..dfa9ba9 100644
  
  
  def test_supervision_evals_fields_contract() -> None:
-@@ -973,3 +1024,253 @@ def test_review_stop_and_modes_contract() -> None:
+@@ -973,3 +1025,287 @@ def test_review_stop_and_modes_contract() -> None:
      ):
          mutated = _mutate_text(text, old, new, count=0)
          assert _rule_errors(mutated, REVIEW_STOP_ANCHORS) != [], (old, new)
@@ -301,7 +328,9 @@ index 4267783..dfa9ba9 100644
 +    "проверкой `list_agents` после окна",
 +    "новый спавн запрещён",
 +    "`git status --porcelain` в worktree",
-+    "кроме разрешённого evidence",
++    "Исключение — только незакоммиченные файлы доказательств в "
++    "`tickets/<slug>/` текущего тикета",
++    "Кода и тестов среди них нет",
 +    "Незакоммиченные правки после обычного завершения",
 +    "не сбрасываются",
 +    "стоп и вопрос оператору",
@@ -309,6 +338,8 @@ index 4267783..dfa9ba9 100644
 +    "Короткая поправка остаётся `send_message` в ту же сессию только "
 +    "внутри текущего наблюдения",
 +    "не больше двух на запуск",
++    "Неудачная поправка или повторное отклонение запускает перезапуск",
++    "сброс к последнему чистому коммиту",
 +    "Она идёт новой сессией с новым именем и тем же пакетом раунда",
 +    "не расходует счётчик доработок, признак отдельного P3-раунда и "
 +    "лимит перезапуска после отклонения",
@@ -338,15 +369,26 @@ index 4267783..dfa9ba9 100644
 +        errors.append("the rework branch does not lead to a new worker")
 +    corrections = {node for node, label in labels.items()
 +                   if "Поправка: send_message" in label}
-+    if not any(source in corrections and "не помогла" in edge.lower()
-+               and "новая сессия" in labels.get(target, "").lower()
-+               for source, edge, target in edges):
-+        errors.append("the failed correction does not lead to a new session")
 +    restarts = {node for node, label in labels.items()
 +                if "Перезапуск воркера" in label}
-+    if not any(source in restarts and "пакет" in edge.lower()
-+               for source, edge, _target in edges):
-+        errors.append("the restart branch does not use the common packet")
++    if not any(source in corrections and "не помогла" in edge.lower()
++               and target in restarts
++               for source, edge, target in edges):
++        errors.append("the failed correction does not lead to a restart")
++    if any(source in corrections and target not in restarts
++           and "новая сессия" in labels.get(target, "").lower()
++           for source, _edge, target in edges):
++        errors.append("the failed correction bypasses the restart")
++    if not any("новая сессия" in label.lower() and "пакет" in label.lower()
++               for label in (labels.get(node, "") for node in restarts)):
++        errors.append("the restart branch does not name the new session and "
++                      "common packet")
++    plain_edge = re.compile(r"\b([A-Za-z_]\w*)\s*-->\s*([A-Za-z_]\w*)")
++    plain_edges = [match.groups() for match in plain_edge.finditer(main)]
++    if not any(source in restarts
++               and "воркер" in labels.get(target, "").lower()
++               for source, target in plain_edges):
++        errors.append("the restart branch does not continue to the worker")
 +    return errors
 +
 +
@@ -367,9 +409,14 @@ index 4267783..dfa9ba9 100644
 +    dropped = _mutate_text(
 +        text, "через `spawn_role` в новой пачке", "через старую пачку")
 +    assert _missing(_section(dropped, "Роли"), SESSION_ROLE_PHRASES) != []
-+    no_correction = text.replace("    F -- не помогла --> B\n", "", 1)
++    no_correction = text.replace("    F -- не помогла --> RS\n", "", 1)
 +    assert no_correction != text
 +    assert _session_round_diagram_errors(no_correction) != []
++    bypass = text.replace(
++        "    F -- не помогла --> RS\n",
++        "    F -- не помогла --> B\n", 1)
++    assert bypass != text
++    assert _session_round_diagram_errors(bypass) != []
 +    no_new_session = text.replace(
 +        "C -- да --> B[Воркер: новая сессия с пакетом пачки]",
 +        "C -- да --> W", 1)
@@ -400,6 +447,7 @@ index 4267783..dfa9ba9 100644
 +    "имя гейта или шага, команда, фактический и ожидаемый `expect_exit` "
 +    "коды выхода, короткий хвост ошибки и путь к логу",
 +    "замечания оператора при отказе ревью",
++    "пункты той же строковой формы",
 +    "Путь к отчёту панели или полному логу даётся только как справка при "
 +    "споре",
 +    "по умолчанию его не читают",
@@ -460,9 +508,14 @@ index 4267783..dfa9ba9 100644
 +        text, "Стартовый пакет не содержит полного `git diff`",
 +        "Стартовый пакет содержит полный `git diff`")
 +    assert _starter_packet_errors(packet_diff) != []
++    no_operator_form = _mutate_text(
++        text, "пункты той же строковой формы", "пункты")
++    assert _starter_packet_errors(no_operator_form) != []
 +
 +
 +RETRY_PHRASES = (
++    "Воркер или механик завершил работу ошибкой или вернул пустой или "
++    "битый отчёт",
 +    "Она идёт новой сессией с новым именем и тем же пакетом раунда",
 +    "Для начального раунда часть 3 называет «начальная реализация тикета "
 +    "по указателям части 1»",
@@ -474,6 +527,11 @@ index 4267783..dfa9ba9 100644
 +)
 +RESTART_PACKET_PHRASES = (
 +    "Вход нового воркера — общий «Стартовый пакет воркера»",
++    "Одно окно `wait_agent` до 300000 мс",
++    "`list_agents` проверяется после окна",
++    "Статус остался `running` или `interrupt_agent` недоступен и не "
++    "подтвердил остановку",
++    "без сброса и без нового спавна",
 +    "Перед сбросом снимите в evidence голову ветки, дифф, список "
 +    "неотслеживаемых файлов и историю отклонений",
 +    "сбросьте ветку и рабочее дерево к последнему чистому коммиту",
@@ -528,10 +586,15 @@ index 4267783..dfa9ba9 100644
 +        roles, "сохраняют ветку и коммиты тикета",
 +        "не сохраняют коммиты тикета")
 +    assert _missing(no_keep, RETRY_PHRASES) != []
-# return code: 0
-# command
-python3 -m pytest tests/test_skill_orchestrator.py -k test_supervision_revises_old_contract -v
-# output
++    no_report = _mutate_text(
++        roles, "вернул пустой или битый отчёт", "вернул пустой отчёт")
++    assert _missing(no_report, RETRY_PHRASES) != []
+# diff return code: 0
+
+$ git diff a0fa7dd7c0d853873d6855b4f10b00fba42dedf6..HEAD -- docs/decisions/ontoship-core.md skills/ship/references/method-phases.md tests/test_canon_sync.py
+# canon diff return code: 0 (вывод пуст — файлы неизменены)
+
+$ python3 -m pytest tests/test_skill_orchestrator.py -k test_supervision_revises_old_contract -v
 ============================= test session starts ==============================
 platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
 cachedir: .pytest_cache

@@ -1,6 +1,4 @@
-# command
-python3 -m pytest tests/test_skill_orchestrator.py::test_restart_and_retry_common_packet -v
-# output
+$ python3 -m pytest tests/test_skill_orchestrator.py::test_restart_and_retry_common_packet -v
 ============================= test session starts ==============================
 platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
 cachedir: .pytest_cache
