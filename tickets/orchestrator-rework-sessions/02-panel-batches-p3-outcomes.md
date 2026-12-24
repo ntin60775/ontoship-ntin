@@ -1,5 +1,7 @@
 # 02 — полная пачка находок, исходы P3 и отдельный P3-раунд
 
+Статус: влит 2026-12-24
+
 Блокеры: 01.
 
 **Спека:** [docs/plans/orchestrator-rework-sessions.md](../../docs/plans/orchestrator-rework-sessions.md)
