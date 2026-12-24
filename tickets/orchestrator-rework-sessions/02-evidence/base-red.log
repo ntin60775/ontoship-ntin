@@ -1,0 +1,119 @@
+# К2.1: красный прогон финальной версии 4 новых тестов на неизменённом SKILL.md базы
+# метод: git archive базового коммита в /tmp/ors02-basecheck + финальный tests/test_skill_orchestrator.py (неизменный SKILL.md базы)
+# base commit: 671d8cfa1be66274c6b4c7f89c925a595b76a076
+# sha256 финального tests/test_skill_orchestrator.py: 4ab34e4c8ad61ee2e68aeaea72861648d717868630769624faa896c5215fc8c2
+
+$ (cd /tmp/ors02-basecheck && python3 -m pytest tests/test_skill_orchestrator.py::test_panel_full_batch_and_sources tests/test_skill_orchestrator.py::test_p3_outcomes_and_orchestrator_verification tests/test_skill_orchestrator.py::test_p3_only_round_once_outside_counter tests/test_skill_orchestrator.py::test_p3_and_panel_mutations_redden -v)
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /tmp/ors02-basecheck
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collecting ... collected 4 items
+
+tests/test_skill_orchestrator.py::test_panel_full_batch_and_sources FAILED [ 25%]
+tests/test_skill_orchestrator.py::test_p3_outcomes_and_orchestrator_verification FAILED [ 50%]
+tests/test_skill_orchestrator.py::test_p3_only_round_once_outside_counter FAILED [ 75%]
+tests/test_skill_orchestrator.py::test_p3_and_panel_mutations_redden FAILED [100%]
+
+=================================== FAILURES ===================================
+______________________ test_panel_full_batch_and_sources _______________________
+
+    def test_panel_full_batch_and_sources() -> None:
+        """spec: docs/plans/orchestrator-rework-sessions.md#Г3 — К2.2: полная
+        пачка панели P1, P2 и P3, полные формы пачек механика и проверок с
+        `expect_exit` и красным шагом после слияния в пределах трёх, запрет
+        ручного смешения этапов, один прогон панели и незапуск панели по
+        красному коду; старый якорь «P3 панели — триаж» удалён."""
+        text = SKILL.read_text("utf-8")
+>       assert _panel_rule_errors(text) == []
+E       AssertionError: assert ['пачка панел...слияния', ...] == []
+E         
+E         Left contains 10 more items, first extra item: 'пачка панели содержит все P1, P2 и P3 одного прогона'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'пачка панели содержит все P1, P2 и P3 одного прогона',...
+E         
+E         ...Full output truncated (12 lines hidden), use '-vv' to show
+
+tests/test_skill_orchestrator.py:1358: AssertionError
+________________ test_p3_outcomes_and_orchestrator_verification ________________
+
+    def test_p3_outcomes_and_orchestrator_verification() -> None:
+        """spec: docs/plans/orchestrator-rework-sessions.md#Г3 — К2.3: исходы
+        P3 `исправлено` и `не правим` с причинами `не проблема` и `вне рамок
+        тикета` без склонения, проверка исходов оркестратором по коммитам,
+        диффу, «Рамкам» и «Ограничениям», снятие `не проблема` без реестра
+        зацепок, `вне рамок тикета` в ишью и реестр зацепок, запрет
+        молчаливого снятия и отклонение при правках вне рамок; правило
+        исходов P3 не ссылается на проектный путь канона."""
+        text = SKILL.read_text("utf-8")
+>       assert _p3_outcome_errors(text) == []
+E       AssertionError: assert ['Исходы P3',... и дифф', ...] == []
+E         
+E         Left contains 15 more items, first extra item: 'Исходы P3'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'Исходы P3',...
+E         
+E         ...Full output truncated (15 lines hidden), use '-vv' to show
+
+tests/test_skill_orchestrator.py:1403: AssertionError
+___________________ test_p3_only_round_once_outside_counter ____________________
+
+    def test_p3_only_round_once_outside_counter() -> None:
+        """spec: docs/plans/orchestrator-rework-sessions.md#Г3 — К2.4: панель с
+        P1/P2 несёт P3 в общей доработке в счётчике трёх; панель только с P3
+        запускает отдельный P3-раунд новой сессией в новой пачке спавна, не
+        больше одного на тикет за запуск, вне счётчика трёх; после него идут
+        проверки и автоприёмка без повторной панели и второго P3-раунда.
+        spec: docs/plans/orchestrator-rework-sessions.md#Г4 — К2.4: признак
+        отдельного P3-раунда живёт в сессии оркестратора без нового файла
+        состояния; якорь «на тикет не больше трёх доработок» сохранён."""
+        text = SKILL.read_text("utf-8")
+>       assert _p3_round_errors(text) == []
+E       AssertionError: assert ['Панель с P1...3-раунд', ...] == []
+E         
+E         Left contains 18 more items, first extra item: 'Панель с P1 или P2 передаёт воркеру новой сессии'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'Панель с P1 или P2 передаёт воркеру новой сессии',...
+E         
+E         ...Full output truncated (20 lines hidden), use '-vv' to show
+
+tests/test_skill_orchestrator.py:1524: AssertionError
+______________________ test_p3_and_panel_mutations_redden ______________________
+
+    def test_p3_and_panel_mutations_redden() -> None:
+        """spec: docs/plans/orchestrator-rework-sessions.md#Г3 — К2.5: потеря
+        P3 из пачки панели, снятие предела единственности отдельного
+        P3-раунда и разрешение повторной панели после правок краснят
+        проверяющие функции; каждая мутация реально меняет текст."""
+        text = SKILL.read_text("utf-8")
+>       assert _panel_rule_errors(text) == []
+E       AssertionError: assert ['пачка панел...слияния', ...] == []
+E         
+E         Left contains 10 more items, first extra item: 'пачка панели содержит все P1, P2 и P3 одного прогона'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'пачка панели содержит все P1, P2 и P3 одного прогона',...
+E         
+E         ...Full output truncated (12 lines hidden), use '-vv' to show
+
+tests/test_skill_orchestrator.py:1541: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_orchestrator.py::test_panel_full_batch_and_sources - ...
+FAILED tests/test_skill_orchestrator.py::test_p3_outcomes_and_orchestrator_verification
+FAILED tests/test_skill_orchestrator.py::test_p3_only_round_once_outside_counter
+FAILED tests/test_skill_orchestrator.py::test_p3_and_panel_mutations_redden
+============================== 4 failed in 0.42s ===============================
+# return code: 1
