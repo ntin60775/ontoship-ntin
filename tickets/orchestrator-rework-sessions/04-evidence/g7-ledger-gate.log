@@ -1,0 +1,130 @@
+# Носитель 6 Г7: запись версии в реестре и прогон гейта до тега
+
+## Запись реестра
+
+- версия: v3.6.0
+- тег записи: v3.6.0
+- пакеты: []
+- причина: «оркестратор запускает новую сессию воркера на раунд с единым стартовым пакетом, полными пачками находок и исходами P3, веткой отказа ревью и отдельными пределами; обязательного перехода потребителей нет»
+- коммит записи (HEAD): 49c734eb6db97bff808a8349d53d1c5367f21316
+
+## diff upgrade/ledger.yaml от базы тикета до коммита записи
+
+команда: `git diff 344c03cfae22433b78ed1a88557fdcbc7aa13398..HEAD -- upgrade/ledger.yaml` → код 0
+```diff
+diff --git a/upgrade/ledger.yaml b/upgrade/ledger.yaml
+index 1d3a7ec..8ea3af2 100644
+--- a/upgrade/ledger.yaml
++++ b/upgrade/ledger.yaml
+@@ -55,3 +55,7 @@ versions:
+     tag: v3.5.0
+     packages: []
+     reason: "post-merge-review: фазы гейтов и время шага, шаг после слияния с откатом, ссылки обзора base/tip и подтверждение ревью до слияния; обязательного перехода потребителей нет"
++  - version: v3.6.0
++    tag: v3.6.0
++    packages: []
++    reason: "оркестратор запускает новую сессию воркера на раунд с единым стартовым пакетом, полными пачками находок и исходами P3, веткой отказа ревью и отдельными пределами; обязательного перехода потребителей нет"
+```
+
+## Проверка отсутствия тега на коммите записи
+
+команда: `git tag --points-at HEAD` → код 0, вывод: `(пусто)` (пусто = тег не ставился)
+
+## Зелёные тесты движка
+
+команда: `cd upgrade/engine && go test ./...` → код 0
+```text
+ok  	ontoship/upgrade/engine	5.859s
+```
+
+## Прогон гейта verify --release --consumer . до тега
+
+- бинарник собран из `upgrade/engine`: `cd upgrade/engine && go build -o /tmp/ors04-upgrade-bin .` (код 0, затем удалён)
+- имя тега: v3.6.0
+- HEAD: 49c734eb6db97bff808a8349d53d1c5367f21316
+- команда: `/tmp/ors04-upgrade-bin verify --release --consumer .` (cwd — корень worktree тикета)
+- фактический код возврата: 2
+- stdout:
+```text
+(пусто)
+```
+- stderr:
+```text
+upgrade: verify: запись v3.6.0: тега v3.6.0 нет в git
+```
+- строка причины «тега v3.6.0 нет в git»: PASS
+- код возврата 2: PASS
+
+# return code: 2
+
+## Коммит записи — потомок всех коммитов правки skills/**
+
+### git log --oneline v3.5.0..HEAD
+```text
+49c734e chore(upgrade): запись MINOR v3.6.0 за юнит orchestrator-rework-sessions
+344c03c docs(orchestrator-rework-sessions): тикет 03 влит
+2e31422 Merge branch 'orchestrator-rework-sessions-03'
+d91dce4 docs(orchestrator-rework-sessions): итог панели и P3-раунда тикета 03, финальное evidence
+73e3f3a test(orchestrator): запрет ярлыка RN в панель в стороже отказа ревью (P3 тикета 03)
+1e25575 docs(orchestrator-rework-sessions): evidence тикета 03 перед панелью
+c62920a feat(orchestrator): раунд после отказа ревью и отдельные пределы (тикет 03)
+6d5da2d docs(issues): закрытие вопросов сокращения юнита — роли вне CORE_ROLES, upgrade record, координатный ввод
+1ffe83a docs(issues): решение оператора — сокращённый юнит ишью 39+41 четвёртым в очереди, черновик в git
+cea9257 docs(orchestrator-rework-sessions): тикет 02 влит
+01ba0d8 docs(orchestrator-rework-sessions): итог панели и финальное evidence тикета 02
+297f585 fix(orchestrator): маршрут P3-раунда через наблюдение и формат исходов в пакете (тикет 02)
+883234a docs(orchestrator-rework-sessions): evidence тикета 02 перед панелью
+6ba19e3 fix(orchestrator): убрать путь канона из правила исходов P3 (тикет 02)
+2caa590 feat(orchestrator): полные пачки находок и отдельный P3-раунд (тикет 02)
+671d8cf docs(orchestrator-rework-sessions): тикет 01 влит
+f508510 Merge branch 'orchestrator-rework-sessions-01'
+6cbea59 docs(orchestrator-rework-sessions): итог панели и обновлённое evidence тикета 01
+ae4ac6a fix(orchestrator): правки панели тикета 01 — единый путь перезапуска и окно ожидания
+501242d docs(issues): решение оператора — ишью 44 отдельным юнитом третьим в очереди
+d641c7b docs(orchestrator-rework-sessions): evidence тикета 01 и разбор расхождений
+e0459dc feat(orchestrator): сессия воркера на раунд и стартовый пакет (тикет 01)
+a0fa7dd docs(invariant-marker-sources): status active для закрытого юнита
+50ece01 issues: 44 — validate_criteria и форма красноты на базе вне target-тестов
+cae9a0c docs(issues): ишью 43 — решение оператора о порядке юнитов
+86796de docs(issues): ишью 43 — границы с orchestrator-rework-sessions и порядок перезапуска гриллинга
+01099f1 docs(issues): добавлен ишью 43 о worktree на юнит вместо worktree на тикет
+ae79ec9 docs(orchestrator-rework-sessions): спека unit: open, гейт проекций и нарезка 01–04 с самопроверкой
+6c53d4e chore(invariant-marker-sources): юнит закрыт — unit: done, 00-closure.md
+7beaee4 docs(invariant-marker-sources): тикет 01 влит в main
+b688998 fix(invariant-marker-sources): правка панели — 15 маркеров на прямой запрет review-config#ограничения
+36ad51c docs(invariant-marker-sources): тикет 01 — живые адреса invariant-маркеров, ишью 40 закрыто
+6461154 docs(invariant-marker-sources): спека, гейт проекций и нарезка 01 с самопроверкой
+f09a9ff docs(issues): добавлен ишью 42 в индекс
+403db48 docs(issues): 37 — убрать из отчёта чужие задачи проектов
+c4548d9 docs(issues): 37 закрыт — 12 активных проектов на УТР, rh_torg исключён
+6ddc800 docs(issues): 37 — retail обновлён до v3.5.0
+763b22e docs(issues): 37 — ut-10 обновлён до v3.5.0
+6135a97 docs(issues): 37 — erp-main обновлён, rh_torg исключён
+33fb9ad docs(issues): 41 — архитектор и границы ответственности с SPA-артефактом
+21876dd docs(issues): закрыты 36 и 38 по юниту post-merge-review
+77817fe chore(post-merge-review): юнит закрыт — unit: done, 00-closure.md
+b6f40d8 docs(post-merge-review): доказательства выпуска v3.5.0 — тег, гейт, проба с дерева тега
+```
+
+### Коммиты, меняющие skills/ от v3.5.0 до коммита записи
+```text
+c62920abe8d575d307d0a691cde29bcfdff4a69d
+297f5853e2afa88560ffc0022c9d4a3de27124dc
+6ba19e3486dde3d8cd87c265e371da31e79cacea
+2caa5900a82b8927d202ed2150217a83129e2e4e
+ae4ac6a324eb5e090cf13075690c6bd8cd3b9773
+e0459dc2340f870f452ad27193aa30b012741e34
+```
+
+- `git merge-base --is-ancestor c62920abe8d575d307d0a691cde29bcfdff4a69d 49c734eb6db97bff808a8349d53d1c5367f21316` → код 0 PASS
+- `git merge-base --is-ancestor 297f5853e2afa88560ffc0022c9d4a3de27124dc 49c734eb6db97bff808a8349d53d1c5367f21316` → код 0 PASS
+- `git merge-base --is-ancestor 6ba19e3486dde3d8cd87c265e371da31e79cacea 49c734eb6db97bff808a8349d53d1c5367f21316` → код 0 PASS
+- `git merge-base --is-ancestor 2caa5900a82b8927d202ed2150217a83129e2e4e 49c734eb6db97bff808a8349d53d1c5367f21316` → код 0 PASS
+- `git merge-base --is-ancestor ae4ac6a324eb5e090cf13075690c6bd8cd3b9773 49c734eb6db97bff808a8349d53d1c5367f21316` → код 0 PASS
+- `git merge-base --is-ancestor e0459dc2340f870f452ad27193aa30b012741e34 49c734eb6db97bff808a8349d53d1c5367f21316` → код 0 PASS
+
+Все коммиты правки skills/** — предки коммита записи: PASS
+
+## Итог
+
+VERDICT: PASS

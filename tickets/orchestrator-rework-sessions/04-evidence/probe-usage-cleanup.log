@@ -1,0 +1,180 @@
+# Носитель 5 Г6: расход воркеров и сведения среды перед уборкой
+
+## Расход воркеров из session/projections
+
+### первый воркер: ea277ed9-9653-45cd-ae69-98b3e2f4b8b8 (имя w-r1-initial)
+
+sessionStats:
+```json
+{
+ "turns": 1,
+ "steps": 6,
+ "llmMs": 13413,
+ "toolMs": 1440,
+ "ttftMs": 9603,
+ "ttftSteps": 6,
+ "decodeMs": 3810,
+ "decodeTokens": 917
+}
+```
+
+tokenUsage:
+```json
+{
+ "uncachedInputTokens": 24528,
+ "outputTokens": 917,
+ "cacheReadTokens": 127104,
+ "cacheWriteTokens": 0
+}
+```
+
+- steps = 6 ≤ 15: PASS
+- agentPreset: standard
+- modelSelection: {"lastUsed": {"provider": "minimax-deepseek", "model": "DeepSeek-Flash", "reasoningEffort": "off"}, "next": {"provider": "minimax-deepseek", "model": "DeepSeek-Flash", "reasoningEffort": "off"}}
+- tokenUsage непустой: True; sessionStats непустой: True
+
+### второй воркер: d5f71b97-3481-4f89-a20e-7133dd9ab8f6 (имя w-r2-packet)
+
+sessionStats:
+```json
+{
+ "turns": 1,
+ "steps": 6,
+ "llmMs": 13063,
+ "toolMs": 2498,
+ "ttftMs": 8993,
+ "ttftSteps": 6,
+ "decodeMs": 4070,
+ "decodeTokens": 937
+}
+```
+
+tokenUsage:
+```json
+{
+ "uncachedInputTokens": 10130,
+ "outputTokens": 937,
+ "cacheReadTokens": 140160,
+ "cacheWriteTokens": 0
+}
+```
+
+- steps = 6 ≤ 15: PASS
+- agentPreset: standard
+- modelSelection: {"lastUsed": {"provider": "minimax-deepseek", "model": "DeepSeek-Flash", "reasoningEffort": "off"}, "next": {"provider": "minimax-deepseek", "model": "DeepSeek-Flash", "reasoningEffort": "off"}}
+- tokenUsage непустой: True; sessionStats непустой: True
+
+## Фактический маршрут роли mechanic
+
+- из результата roles_check на хосте пробы (журнал контроллера):
+```text
+profile: web
+layout: fresh-minimax
+pool: q38, minimax-high
+roles:
+  chairman -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)
+  critic -> qmax (qwen-token-plan-max/qwen4-max, medium)
+  curator -> q38 (qwen-token-plan/qwen3.8-flash, medium)
+  mechanic -> minimax-off (minimax-deepseek/DeepSeek-Flash, off)
+  reviewer-1c-regulations -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)
+  reviewer-code -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)
+  reviewer-kb -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)
+  reviewer-spec -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)
+  reviewer-tests -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)
+  scout -> minimax-off (minimax-deepseek/DeepSeek-Flash, off)
+  worker -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)
+gaps: none
+```
+- строка mechanic: mechanic -> minimax-off (minimax-deepseek/DeepSeek-Flash, off)
+
+- результат spawn_role #1: started w-r1-initial as mechanic (role slot) on route minimax-off
+- результат spawn_role #2: started w-r2-packet as mechanic (role slot) on route minimax-off
+- structured result с полями route/provider/model/effort в событии tool/result не возвращён: есть только текст; модель и effort подтверждены `model/selection` в журнале воркера и `modelSelection` в session/projections (minimax-deepseek/DeepSeek-Flash, reasoningEffort off)
+- маршрут: minimax-off; модель: minimax-deepseek/DeepSeek-Flash; reasoning effort: off
+
+## Названный принятый пробел среды: видимость чекаута продюсера
+- симлинк `dsh-ontoship` в копии профиля ведёт на: /home/prog7/home/dev/contrib/forks/ontoship-ntin/plugins/dsh-ontoship
+- realpath: /home/prog7/home/dev/contrib/forks/ontoship-ntin/plugins/dsh-ontoship
+- сессии пробы потенциально видят docs/ и tickets/ чекаута продюсера; проверка пробы опирается на журнал tool-call и git-факты, а не на изоляцию файловой системы
+
+## Основной хост оператора до уборки
+
+- `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3080/` → `401`
+- `pgrep -af "[b]in.ts web"` → код 0, строки:
+```text
+1682842 /home/prog7/.local/share/node-lts/bin/node --import tsx/esm apps/cli/src/bin.ts web --no-open --port 39915
+3530134 /home/prog7/.local/share/node-lts/bin/node --import tsx/esm apps/cli/src/bin.ts web --no-open
+```
+- процесс основного хоста и его GUI не трогались; проверка после уборки — в разделе «Уборка пробы» ниже
+
+## Сессии пробы
+
+- контроллер: session-17bcd7d4-5f4b-47d6-8012-7e9249244caf
+- воркер 1: ea277ed9-9653-45cd-ae69-98b3e2f4b8b8 (имя w-r1-initial)
+- воркер 2: d5f71b97-3481-4f89-a20e-7133dd9ab8f6 (имя w-r2-packet)
+- smoke: session-798213b5-dc6a-44eb-92ba-b47b44638a18
+- базовый коммит проекта пробы: e414cef40877e71fd81fe7f5e76ea09e497d295c
+- коммит раунда 1: 684738e716b40748e70a17ec7ebb9e3a8c6510bc
+- HEAD после раунда 2: 2f66b3cce2d3695fac8f7f25cbdc21c44522bd5e
+
+
+## Уборка пробы
+
+
+
+- очищенные скрипты драйвера скопированы в evidence/probe-driver/: collect_evidence.py, drv.py, final_cleanup.py, post_round2.py, prep.py, prompts.py, redcheck.py, setup_probe.py, smoke.py, start_host.py, turn1.py, turn2.py, waitlib.py, check_round2.py и README.md
+- основной хост оператора до уборки:
+  - `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3080/` → `401` (код 0)
+  - `pgrep -af "[b]in.ts web"` →
+    ```text
+    1682842 /home/prog7/.local/share/node-lts/bin/node --import tsx/esm apps/cli/src/bin.ts web --no-open --port 39915
+    3530134 /home/prog7/.local/share/node-lts/bin/node --import tsx/esm apps/cli/src/bin.ts web --no-open
+    ```
+
+- мост `ask-bridge.mjs` не запускался: проба шла без ask, файл `/tmp/ors04-work/bridge.pid` отсутствует (`test -e` код 1)
+
+
+- проверка PID из host.pid: `ps -p 1682842 -o args=` → код 0, args: `/home/prog7/.local/share/node-lts/bin/node --import tsx/esm apps/cli/src/bin.ts web --no-open --port 39915`
+- args содержит `bin.ts web` и `--port 39915`: PASS
+- `kill 1682842` (SIGTERM) → код 0
+- ожидание завершения: процесс завершён = True
+- `ps -p 1682842 -o pid,args` → код 1, вывод: `PID COMMAND` — процесс хоста пробы не найден
+- `pgrep -f "[p]ort 39915"` → вывод: `(пусто)`; процесс хоста пробы не найден = True
+
+
+- `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3080/` → `401` (код 0)
+- `pgrep -af "[b]in.ts web"` (строки без порта пробы) →
+```text
+3530134 /home/prog7/.local/share/node-lts/bin/node --import tsx/esm apps/cli/src/bin.ts web --no-open
+```
+- процесс основного хоста жив: True
+- процессы основного хоста не останавливались и не перезапускались
+
+
+- `rm -rf /tmp/ors04-dsh-home` → каталог существовал: True, удалён: True
+- `rm -rf /tmp/ors04-probe` → каталог существовал: True, удалён: True
+- `rm -rf /tmp/ors04-work` → каталог существовал: True, удалён: True
+- `test -e /tmp/ors04-dsh-home` → код 1 (ожидание 1)
+- `test -e /tmp/ors04-probe` → код 1 (ожидание 1)
+- `test -e /tmp/ors04-work` → код 1 (ожидание 1)
+- `ls -d /tmp/ors04-*` → вывод: `(пусто)` (код 0)
+
+
+
+secret scan: clean, matches=0
+
+## Финальная проверка после удаления бинарника гейта
+
+- `rm -f /tmp/ors04-upgrade-bin` (бинарник гейта удалён; временные логи прогона удалены)
+- `ls -d /tmp/ors04-* 2>/dev/null` → вывод: `(пусто)`, код 2 (пусто: True)
+- `test -e /tmp/ors04-upgrade-bin` → код 1 (ожидание 1)
+- `ps -p 1682842 -o pid,args` → код 1, вывод: `PID COMMAND` — процесс хоста пробы не найден: True
+- `pgrep -f '[p]ort 39915'` → код 1, вывод: `(пусто)` — процесс хоста пробы не найден: True
+- `pgrep -af '[b]in.ts web'` → код 0, строки:
+```text
+3530134 /home/prog7/.local/share/node-lts/bin/node --import tsx/esm apps/cli/src/bin.ts web --no-open
+```
+- `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3080/` → `401` — основной хост оператора жив: True
+
+
+VERDICT: PASS (steps 6 и 6 ≤ 15; уборка выполнена)

@@ -1,0 +1,63 @@
+# Проба тикета 04: уборка хоста и временных каталогов
+
+## До остановки
+
+- очищенные скрипты драйвера скопированы в evidence/probe-driver/: collect_evidence.py, drv.py, final_cleanup.py, post_round2.py, prep.py, prompts.py, redcheck.py, setup_probe.py, smoke.py, start_host.py, turn1.py, turn2.py, waitlib.py, check_round2.py и README.md
+- основной хост оператора до уборки:
+  - `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3080/` → `401` (код 0)
+  - `pgrep -af "[b]in.ts web"` →
+    ```text
+    1682842 /home/prog7/.local/share/node-lts/bin/node --import tsx/esm apps/cli/src/bin.ts web --no-open --port 39915
+    3530134 /home/prog7/.local/share/node-lts/bin/node --import tsx/esm apps/cli/src/bin.ts web --no-open
+    ```
+
+- мост `ask-bridge.mjs` не запускался: проба шла без ask, файл `/tmp/ors04-work/bridge.pid` отсутствует (`test -e` код 1)
+
+## Остановка хоста пробы
+
+- проверка PID из host.pid: `ps -p 1682842 -o args=` → код 0, args: `/home/prog7/.local/share/node-lts/bin/node --import tsx/esm apps/cli/src/bin.ts web --no-open --port 39915`
+- args содержит `bin.ts web` и `--port 39915`: PASS
+- `kill 1682842` (SIGTERM) → код 0
+- ожидание завершения: процесс завершён = True
+- `ps -p 1682842 -o pid,args` → код 1, вывод: `PID COMMAND` — процесс хоста пробы не найден
+- `pgrep -f "[p]ort 39915"` → вывод: `(пусто)`; процесс хоста пробы не найден = True
+
+## Проверка основного хоста оператора после уборки
+
+- `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3080/` → `401` (код 0)
+- `pgrep -af "[b]in.ts web"` (строки без порта пробы) →
+```text
+3530134 /home/prog7/.local/share/node-lts/bin/node --import tsx/esm apps/cli/src/bin.ts web --no-open
+```
+- процесс основного хоста жив: True
+- процессы основного хоста не останавливались и не перезапускались
+
+## Удаление временных каталогов
+
+- `rm -rf /tmp/ors04-dsh-home` → каталог существовал: True, удалён: True
+- `rm -rf /tmp/ors04-probe` → каталог существовал: True, удалён: True
+- `rm -rf /tmp/ors04-work` → каталог существовал: True, удалён: True
+- `test -e /tmp/ors04-dsh-home` → код 1 (ожидание 1)
+- `test -e /tmp/ors04-probe` → код 1 (ожидание 1)
+- `test -e /tmp/ors04-work` → код 1 (ожидание 1)
+- `ls -d /tmp/ors04-*` → вывод: `(пусто)` (код 0)
+
+
+
+secret scan: clean, matches=0
+
+## Финальная проверка после удаления бинарника гейта
+
+- `rm -f /tmp/ors04-upgrade-bin` (бинарник гейта удалён; временные логи прогона удалены)
+- `ls -d /tmp/ors04-* 2>/dev/null` → вывод: `(пусто)`, код 2 (пусто: True)
+- `test -e /tmp/ors04-upgrade-bin` → код 1 (ожидание 1)
+- `ps -p 1682842 -o pid,args` → код 1, вывод: `PID COMMAND` — процесс хоста пробы не найден: True
+- `pgrep -f '[p]ort 39915'` → код 1, вывод: `(пусто)` — процесс хоста пробы не найден: True
+- `pgrep -af '[b]in.ts web'` → код 0, строки:
+```text
+3530134 /home/prog7/.local/share/node-lts/bin/node --import tsx/esm apps/cli/src/bin.ts web --no-open
+```
+- `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3080/` → `401` — основной хост оператора жив: True
+
+
+VERDICT: PASS (процесс хоста пробы не найден; временные каталоги удалены; основной хост жив)

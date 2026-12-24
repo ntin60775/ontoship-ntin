@@ -1,0 +1,89 @@
+# Проба тикета 04: изолированный хост и smoke
+
+## Проверяемый чекаут DSH
+- путь: /home/prog7/home/dev/contrib/forks/deepseek-harness
+- версия package.json: 0.3.0-rc.2
+- git rev-parse HEAD: 47868bb565e1fc78d1812dea3f137f66452b8ced
+- git status --porcelain: (пусто)
+- node: /home/prog7/.local/share/node-lts/bin/node (v24.22.3)
+
+## Изолированный DSH_HOME
+- путь: /tmp/ors04-dsh-home
+- порт пробы: 39915 (свободный, выбран bind 127.0.0.1:0, не 3080)
+- скопировано, верхний уровень: .anonymous-user-id, .credentials.yaml, cordis.patch.yml, ontoship, profiles
+- profiles/: headless, node_modules, sdk, web, web-stock
+- ontoship/: layouts.yaml
+- .credentials.yaml: скопирован копированием, права 600; содержимое не читалось
+
+### Исключённые каталоги (test -e в копии, код 1 = отсутствует)
+- sessions: код 1
+- state: код 1
+- attachments: код 1
+- storages: код 1
+
+### Снятие контуров 1С в копии профиля web
+- убраны из dependencies: @ingvarconsulting/unica, dsh-1c-contour
+- убраны из dsh.profile.bundles: dsh-1c-contour, @ingvarconsulting/unica
+- удалены из node_modules копии: node_modules/dsh-1c-contour, node_modules/@ingvarconsulting/unica
+- активные ссылки на снятые плагины в cordis.patch.yml/cordis.yml копии: (нет) (отключать нечего; остаётся только комментарий в cordis.patch.yml)
+- pnpm-lock.yaml копии не правился (названный факт: при переустановке снятые пакеты вернулись бы)
+- dsh-ontoship, @deepseek-ai/dsh-base, @deepseek-ai/dsh-web-app, @deepseek-ai/dsh-experimental-tool-worktree оставлены
+
+### Симлинки копии
+- перевязано внешних симлинков на абсолюты оригинала: 269
+- внутренних относительных симлинков оставлено: 1
+- dangling-симлинков оригинала сохранено: 43
+- dsh-ontoship readlink: /home/prog7/home/dev/contrib/forks/ontoship-ntin/plugins/dsh-ontoship
+- dsh-ontoship realpath: /home/prog7/home/dev/contrib/forks/ontoship-ntin/plugins/dsh-ontoship
+- принятый пробел среды: симлинк ведёт в чекаут продюсера, сессии пробы потенциально видят его docs/ и tickets/; проверка опирается на журнал tool-call и git-факты
+
+### Активная раскладка копии
+- активная раскладка: fresh-minimax
+- маршрут mechanic: minimax-off (minimax-deepseek/DeepSeek-Flash, effort off)
+
+## Запуск хоста пробы
+- команда: /home/prog7/.local/share/node-lts/bin/node --import tsx/esm apps/cli/src/bin.ts web --no-open --port 39915
+- cwd: /home/prog7/home/dev/contrib/forks/deepseek-harness
+- env: DSH_HOME=/tmp/ors04-dsh-home, PATH с /home/prog7/.local/share/node-lts/bin
+- PID: 1682842
+- строка запуска в host.log (маскирована): dsh web: http://127.0.0.1:39915/?token=[REDACTED]
+- строка с токеном появилась за 9.0 с
+
+## Smoke-цикл до спавнов
+- session/create: request {cwd: /tmp/ors04-work/smoke-cwd, agentPreset: standard} → sessionId session-798213b5-dc6a-44eb-92ba-b47b44638a18, agentPreset standard
+- модель smoke-сессии (request/header): minimax-deepseek/DeepSeek-Flash, reasoningEffort high, maxTokens 384000
+- permission/preset smoke-сессии: danger-full-access
+- session/prompt: текст «Ответь ровно одним словом: ОК», mode queue
+- session/wait: reason idle, cursor 20, running false
+- ответ ассистента: «ОК» (непустой: True)
+- smoke exit code: 0
+
+## Результат roles_check на хосте пробы из журнала сессии контроллера
+- сессия контроллера: session-17bcd7d4-5f4b-47d6-8012-7e9249244caf
+- tool-call roles_check: seq 28, arguments {}
+- tool/result roles_check: seq 30, toolCallId call_function_1za6zh3uiv8n_1
+- текст результата:
+```text
+profile: web
+layout: fresh-minimax
+pool: q38, minimax-high
+roles:
+  chairman -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)
+  critic -> qmax (qwen-token-plan-max/qwen4-max, medium)
+  curator -> q38 (qwen-token-plan/qwen3.8-flash, medium)
+  mechanic -> minimax-off (minimax-deepseek/DeepSeek-Flash, off)
+  reviewer-1c-regulations -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)
+  reviewer-code -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)
+  reviewer-kb -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)
+  reviewer-spec -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)
+  reviewer-tests -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)
+  scout -> minimax-off (minimax-deepseek/DeepSeek-Flash, off)
+  worker -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)
+gaps: none
+```
+- строка mechanic: mechanic -> minimax-off (minimax-deepseek/DeepSeek-Flash, off)
+- gaps: none подтверждён
+
+secret scan: clean, matches=0
+
+VERDICT: PASS (smoke exit code 0; roles_check gaps: none)

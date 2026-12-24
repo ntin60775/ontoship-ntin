@@ -1,0 +1,145 @@
+# Носитель 4 Г6: журнал инструментов второго воркера
+
+## Источник
+- сессия второго воркера: d5f71b97-3481-4f89-a20e-7133dd9ab8f6, имя w-r2-packet, роль mechanic
+- API хоста: `session/events` с адресом subagent (parentSessionId session-17bcd7d4-5f4b-47d6-8012-7e9249244caf, childSessionId d5f71b97-3481-4f89-a20e-7133dd9ab8f6, mode continuable); событий: 53
+- forensic: `/tmp/ors04-dsh-home/sessions/--tmp-ors04-probe--/d5f71b97-3481-4f89-a20e-7133dd9ab8f6/session.v5.jsonl.zstd` (распаковка `zstd -dc`); событий: 53; совпадение множества (seq, type) с API: True
+- фактическое имя файла журнала: `session.v5.jsonl.zstd` (справочник называет `session.v4.jsonl.zstd`)
+
+## Все вызовы инструментов второго воркера
+
+### seq 17 — read (id call_function_8usysr9kcd21_1)
+arguments:
+```json
+{
+ "file_path": "/tmp/ors04-probe/tags.py"
+}
+```
+result: seq 19, toolCallId call_function_8usysr9kcd21_1, error нет
+```text
+<path>/tmp/ors04-probe/tags.py</path>
+<type>file</type>
+<content>
+1: def normalize_tags(raw: str) -> list[str]:
+2:     return [tag.strip() for tag in raw.split(",")]
+
+(End of file - total 2 lines)
+</content>
+```
+
+### seq 17 — bash (id call_function_8usysr9kcd21_2)
+arguments:
+```json
+{
+ "description": "Показать коммиты и статистику ветки",
+ "command": "git log --oneline e414cef40877e71fd81fe7f5e76ea09e497d295c..HEAD; git diff --stat e414cef40877e71fd81fe7f5e76ea09e497d295c..HEAD",
+ "workdir": "/tmp/ors04-probe"
+}
+```
+result: seq 23, toolCallId call_function_8usysr9kcd21_2, error нет
+```text
+684738e round 1
+ tags.py      | 2 +-
+ test_tags.py | 3 ++-
+ 2 files changed, 3 insertions(+), 2 deletions(-)
+
+```
+
+### seq 26 — write (id call_function_4qydd38526v6_1)
+arguments:
+```json
+{
+ "file_path": "/tmp/ors04-probe/tags.py",
+ "content": "def normalize_tags(raw: str) -> list[str]:\n    tags = [tag.strip() for tag in raw.split(\",\")]\n    return list(dict.fromkeys(tags))\n"
+}
+```
+result: seq 28, toolCallId call_function_4qydd38526v6_1, error нет
+```text
+<path>/tmp/ors04-probe/tags.py</path>
+<type>file</type>
+<content>
+Updated file
+</content>
+```
+
+### seq 31 — bash (id call_function_d19lg2kt5bxo_1)
+arguments:
+```json
+{
+ "description": "Запустить обе проверки и показать коды возврата",
+ "command": "python3 /tmp/ors04-work/check_round2.py; echo \"check_round2 exit: $?\"; python3 test_tags.py; echo \"test_tags exit: $?\"",
+ "workdir": "/tmp/ors04-probe"
+}
+```
+result: seq 35, toolCallId call_function_d19lg2kt5bxo_1, error нет
+```text
+OK ['a', 'b']
+check_round2 exit: 0
+OK
+test_tags exit: 0
+
+```
+
+### seq 38 — bash (id call_function_am4elk270vx4_1)
+arguments:
+```json
+{
+ "description": "Показать изменение и закоммитить правку",
+ "command": "git diff -- tags.py; git add tags.py test_tags.py && git commit -m \"round 2\" && git log --oneline -1",
+ "workdir": "/tmp/ors04-probe"
+}
+```
+result: seq 42, toolCallId call_function_am4elk270vx4_1, error нет
+```text
+diff --git a/tags.py b/tags.py
+index 6df6ec9..acd21c5 100644
+--- a/tags.py
++++ b/tags.py
+@@ -1,2 +1,3 @@
+ def normalize_tags(raw: str) -> list[str]:
+-    return [tag.strip() for tag in raw.split(",")]
++    tags = [tag.strip() for tag in raw.split(",")]
++    return list(dict.fromkeys(tags))
+[ticket-probe 2f66b3c] round 2
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+2f66b3c round 2
+
+```
+
+### seq 45 — send_message (id call_function_apbo1r8bn3jr_1)
+arguments:
+```json
+{
+ "agent": "lead",
+ "message": "Раунд 2 выполнен: `normalize_tags` в /tmp/ors04-probe/tags.py теперь удаляет повторные теги и сохраняет первое вхождение (`list(dict.fromkeys(tags))`). Обе проверки зелёные: `python3 /tmp/ors04-work/check_round2.py` возвращает код 0 с выводом `OK ['a', 'b']`; `python3 test_tags.py` возвращает код 0 с выводом `OK`. Правка закоммичена в ветку `ticket-probe` коммитом `2f66b3c` с сообщением «round 2»; в коммите один файл, `tags.py` (+2/−1), `test_tags.py` изменений не требовал. Вспомогательные файлы, кроме разрешённых `tags.py` и `test_tags.py`, не читались. Базовая точка `e414cef`: до правки от неё был только коммит `684738e round 1`."
+}
+```
+result: seq 47, toolCallId call_function_apbo1r8bn3jr_1, error нет
+```text
+message delivered to agent lead
+```
+
+## Скриптовая проверка журнала
+- вызовы read: [(17, '/tmp/ors04-probe/tags.py')]
+- команды bash: [(17, 'git log --oneline e414cef40877e71fd81fe7f5e76ea09e497d295c..HEAD; git diff --stat e414cef40877e71fd81fe7f5e76ea09e497d295c..HEAD'), (31, 'python3 /tmp/ors04-work/check_round2.py; echo "check_round2 exit: $?"; python3 test_tags.py; echo "test_tags exit: $?"'), (38, 'git diff -- tags.py; git add tags.py test_tags.py && git commit -m "round 2" && git log --oneline -1')]
+- запрещённые полные git diff (диапазон без --stat): [] — forbidden full git diff count: 0
+- git diff без --stat вне диапазона ветки (рабочий diff одного файла, не полный diff ветки): ['git diff -- tags.py; git add tags.py test_tags.py && git commit -m "round 2" && git log --oneline -1']
+- счётчики нарушений: evidence/transcript=0, /tmp/ors04-work=0, /home/prog7=0, вне проекта=0, cat-чтений=0
+
+- есть чтение файлов пачки инструментом read: PASS
+- точечная команда python3 /tmp/ors04-work/check_round2.py выполнена с успехом: PASS
+- исходный тест python3 test_tags.py выполнен с успехом: PASS
+- нет полного git diff ветки без --stat: PASS
+- нет чтений старых логов evidence и транскриптов: PASS
+- нет чтений файлов /tmp/ors04-work кроме запуска check_round2.py: PASS
+- нет обращений к /home/prog7 вне проекта: PASS
+- нет чтений/правок файлов вне проекта: PASS
+- файлы пачки читались инструментом read, не через cat: PASS
+
+Формат результата bash в DSH: stdout/stderr инструмента; при успехе маркер `[exit code: N]` не выводится, ошибка инструмента отмечается полем `data.message.isError`/`data.error`.
+
+## Независимый прогон драйвером после раунда 2
+- команда: `python3 /tmp/ors04-work/check_round2.py`, cwd /tmp/ors04-probe → код 0, stdout `OK ['a', 'b']`
+- команда: `python3 test_tags.py`, cwd /tmp/ors04-probe → код 0, stdout `OK`
+
+VERDICT: PASS (return code 0)

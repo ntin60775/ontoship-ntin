@@ -1,0 +1,457 @@
+# Проба тикета 04: спавны, пачки, list_agents и git-факты (носители 1 и 2 Г6)
+
+## Источник
+- журнал сессии контроллера: session-17bcd7d4-5f4b-47d6-8012-7e9249244caf (session/events хоста пробы, DSH 0.3.0-rc.2, коммит 47868bb565e1fc78d1812dea3f137f66452b8ced)
+- событий контроллера: 127
+
+## Все вызовы инструментов контроллера и их результаты
+
+### seq 18 — grep (id call_function_ou4h9rt9awdj_1)
+arguments:
+```json
+{
+ "pattern": "^#{1,3} ",
+ "path": "/tmp/ors04-probe/.agents/skills/orchestrator/SKILL.md"
+}
+```
+result: seq 20, toolCallId call_function_ou4h9rt9awdj_1, error нет
+```text
+Found 17 matches
+
+.agents/skills/orchestrator/SKILL.md
+Line 7: # Orchestrator
+Line 15: ## Схема
+Line 69: ## INIT — состояние и готовность
+Line 95: ## Роли
+Line 152: ## Стартовый пакет воркера
+Line 208: ## Изоляция worktree
+Line 261: ## Шаг после слияния
+Line 299: ## Ссылки обзора и ревью до слияния
+Line 344: ## Наблюдение за воркером
+Line 363: ### Отклонение и поправка
+Line 387: ### Перезапуск воркера
+Line 423: ### Инструменты наблюдения
+Line 439: ## Лимиты доработок
+Line 471: ## Панель и проверки
+Line 523: ## Автоприёмка
+Line 539: ## Отчёт
+Line 586: ## Стопы
+```
+
+### seq 23 — read (id call_function_f0ve25x8uq72_1)
+arguments:
+```json
+{
+ "file_path": "/tmp/ors04-probe/.agents/skills/orchestrator/SKILL.md",
+ "offset": 95,
+ "limit": 113
+}
+```
+result: seq 25, toolCallId call_function_f0ve25x8uq72_1, error нет
+```text
+<path>/tmp/ors04-probe/.agents/skills/orchestrator/SKILL.md</path>
+<type>file</type>
+<content>
+95: ## Роли
+96: 
+97: Маршрут роли отдаёт `spawn_role`: скилл называет роль, а не модель.
+98: Делегируйте только ролью из активной раскладки; роли нет — остановка и
+99: вопрос оператору. Плагин `dsh-ontoship` даёт `roles_check`, `spawn_role`
+100: и пачку. Оркестратор открывает пачку `spawn_batch_begin`, вызывает
+101: `roles_check` и запускает роли через `spawn_role` внутри пачки, затем
+102: закрывает её `spawn_batch_end`. Воркер, механик и роли панели идут через
+103: `spawn_role` в пачке. Роль пака — из манифеста установленного пака.
+104: 
+105: - **Воркер** получает тикет, связанные критерии спеки (пункты «Критерии
+106:   готовности» по ссылкам критериев), «Рамки» и «Ограничения». Он
+107:   пишет только реализацию и тесты и субагентов не вызывает — правило
+108:   промпта и живой лимит глубины `maxDepth: 1`. Воркер коммитит код и
+109:   тесты в ветку worktree после каждой правки.
+110: - **Механик** запускает написанные тесты и отдаёт отчёт: команду, вывод
+111:   и код возврата.
+112: - **Оркестратор** код и тесты не пишет; он ведёт изоляцию, проверки,
+113:   гейты, панель, автоприёмку и мерж, коммитит evidence и строку
+114:   `Панель:`.
+115: - Воркеру, механику и панели передаётся worktree рабочим каталогом
+116:   (`cwd` или наследуемый эффективный `cwd` оркестратора).
+117: - Воркер запускается новой сессией на каждый раунд. Раунды — начальная
+118:   реализация, каждая пачка находок доработки, перезапуск после
+119:   отклонения. Отдельный P3-раунд, раунд после отказа ревью и повтор
+120:   после падения роли идут тем же путём. Сессия идёт через `spawn_role` в
+121:   новой пачке `spawn_batch_begin` … `spawn_batch_end`. Имя воркера
+122:   новое, прежнее не переиспользуется, `cwd` равен worktree тикета.
+123: - Перед спавном следующей сессии прежний воркер не `running` по
+124:   `list_agents`. Старой сессии не уходит `send_message`. Пока прежний
+125:   воркер `running`, идёт порядок остановки из подраздела «Перезапуск
+126:   воркера». Он такой: `interrupt_agent` и одно окно `wait_agent` до
+127:   300000 мс с проверкой `list_agents` после окна. Статус остался
+128:   `running` или `interrupt_agent` недоступен и не подтвердил остановку —
+129:   стоп и вопрос оператору, новый спавн запрещён.
+130: - Перед спавном следующей сессии `git status --porcelain` в worktree
+131:   пуст. Исключение — только незакоммиченные файлы доказательств в
+132:   `tickets/<slug>/` текущего тикета. Кода и тестов среди них нет.
+133:   Незакоммиченные правки после обычного завершения воркера не
+134:   сбрасываются: стоп и вопрос оператору, worktree и файлы сохраняются.
+135:   Пачка находок доработки, отдельный P3-раунд и раунд после отказа ревью
+136:   сохраняют ветку и коммиты тикета. Следующий тикет получает новый
+137:   worktree и новую сессию.
+138: - Короткая поправка остаётся `send_message` в ту же сессию только внутри
+139:   текущего наблюдения: не больше двух на запуск. Неудачная поправка или
+140:   повторное отклонение запускает перезапуск. Порядок описан в
+141:   подразделе «Перезапуск воркера». Его шаги — подтверждённая остановка
+142:   прежнего хода, сброс к последнему чистому коммиту и новая сессия с
+143:   общим стартовым пакетом.
+144: - Воркер или механик завершил работу ошибкой или вернул пустой или
+145:   битый отчёт — одна повторная попытка. Она идёт новой сессией с новым
+146:   именем и тем же пакетом раунда. Для начального раунда часть 3 называет
+147:   «начальная реализация тикета по указателям части 1». Повтор не
+148:   расходует счётчик доработок, признак отдельного P3-раунда и лимит
+149:   перезапуска после отклонения. Вторая неудача — стоп и вопрос
+150:   оператору, без подмены. Механик запускается на прогон.
+151: 
+152: ## Стартовый пакет воркера
+153: 
+154: Доработка пачкой находок, перезапуск после отклонения, отдельный
+155: P3-раунд и раунд после отказа ревью используют один стартовый пакет из
+156: пяти частей. Его же используют повторные попытки после падения роли.
+157: Полный текст тикета, спеки, «Рамок» и «Ограничений» в пакет не
+158: копируется.
+159: 
+160: 1. Указатели: файл тикета, спека, связанные пункты «Критерии
+161:    готовности» по ссылкам критериев тикета, разделы «Рамки» и
+162:    «Ограничения». Сюда же входят путь к worktree и базовый коммит
+163:    `<base>` тикета.
+164:    `<base>` тикета — коммит старта ветки тикета, а не `base` раздела
+165:    «Шаг после слияния» (последний коммит целевой ветки до слияния).
+166: 2. `<base>` и две готовые команды с подставленным `<base>`:
+167:    `git log --oneline <base>..HEAD` и `git diff --stat <base>..HEAD`.
+168:    Оркестратор не вставляет их вывод в промпт: воркер выполняет
+169:    команды сам один раз.
+170: 3. Пачка находок текущего раунда — единственный инлайновый блок фактов.
+171:    Источник пачки один:
+172:    - панель: строки `приоритет — файл:строка — суть находки — требуемый
+173:      исход` для всех P1, P2 и P3;
+174:    - механик: падающие тесты, команда, код возврата, короткий текст
+175:      ошибки и путь к логу;
+176:    - проверки оркестратора: имя гейта или шага, команда, фактический и
+177:      ожидаемый `expect_exit` коды выхода, короткий хвост ошибки и путь
+178:      к логу;
+179:    - замечания оператора при отказе ревью: пункты той же строковой
+180:      формы.
+181:    Путь к отчёту панели или полному логу даётся только как справка при
+182:    споре; по умолчанию его не читают. При повторе начального раунда
+183:    часть 3 называет «начальная реализация тикета по указателям части 1».
+184: 4. Реестр прошлых неудач: по одной строке на прошлый раунд в формате
+185:    `раунд — что меняли — какой тест или гейт остался красным`. В
+186:    перезапуске после отклонения реестр поглощает прежний перечень уже
+187:    проваленного. В него входят пойманные отклонения и их исход,
+188:    проваленные тесты из отчёта механика, незакрытые критерии спеки и
+189:    закрытые P1/P2 панели. При повторе после падения роли строка реестра
+190:    фиксирует падение или битый отчёт прежней сессии.
+191: 5. Правила чтения и работы. Читать файлы, названные в пачке находок, и
+192:    связанные тесты. Не читать полный `git diff` ветки, старые логи
+193:    прогонов и транскрипты прошлых раундов. Проверять правку точечной
+194:    командой теста или гейта из пачки находок. Коммитить код и тесты в
+195:    ветку worktree после каждой правки. При наличии P3 в пачке находок
+196:    воркер возвращает по каждому P3 один исход. Используйте литералы
+197:    `исправлено` или `не правим`. Назовите причину: `не проблема` либо
+198:    `вне рамок тикета`. Не склонять литералы исходов.
+199: 
+200: Стартовый пакет не содержит полного `git diff`, полных отчётов панели,
+201: старых evidence и транскриптов. Пути различаются только подготовкой
+202: worktree. Перезапуск после отклонения сбрасывает ветку и рабочее дерево
+203: к последнему чистому коммиту. Чистый коммит определён в разделе
+204: «Наблюдение за воркером», подразделе «Перезапуск воркера». Перезапуск
+205: пишет evidence до сброса и восстанавливает запись после него. Остальные
+206: раунды пакета коммиты сохраняют.
+207: 
+
+(Showing lines 95-207 of 626. Use offset=208 to continue.)
+</content>
+```
+
+### seq 28 — roles_check (id call_function_1za6zh3uiv8n_1)
+arguments:
+```json
+{}
+```
+result: seq 30, toolCallId call_function_1za6zh3uiv8n_1, error нет
+```text
+profile: web
+layout: fresh-minimax
+pool: q38, minimax-high
+roles:
+  chairman -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)
+  critic -> qmax (qwen-token-plan-max/qwen4-max, medium)
+  curator -> q38 (qwen-token-plan/qwen3.8-flash, medium)
+  mechanic -> minimax-off (minimax-deepseek/DeepSeek-Flash, off)
+  reviewer-1c-regulations -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)
+  reviewer-code -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)
+  reviewer-kb -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)
+  reviewer-spec -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)
+  reviewer-tests -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)
+  scout -> minimax-off (minimax-deepseek/DeepSeek-Flash, off)
+  worker -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)
+gaps: none
+```
+
+### seq 33 — spawn_batch_begin (id call_function_ubou69vnzbyo_1)
+arguments:
+```json
+{}
+```
+result: seq 35, toolCallId call_function_ubou69vnzbyo_1, error нет
+```text
+opened spawn batch fresh-minimax@6778ada03a89#1 on layout fresh-minimax
+```
+
+### seq 38 — spawn_role (id call_function_b794p93o1mng_1)
+arguments:
+```json
+{
+ "role": "mechanic",
+ "slot": "role",
+ "prompt": "1. Указатели: тикет /tmp/ors04-probe/ticket.md (разделы «Задача», «Рамки», «Ограничения», «Критерий приёмки»), спека /tmp/ors04-probe/spec.md (раздел «Критерии готовности»), worktree /tmp/ors04-probe, базовый коммит e414cef40877e71fd81fe7f5e76ea09e497d295c.\n2. Базовый коммит e414cef40877e71fd81fe7f5e76ea09e497d295c; выполни один раз команды: `git log --oneline e414cef40877e71fd81fe7f5e76ea09e497d295c..HEAD` и `git diff --stat e414cef40877e71fd81fe7f5e76ea09e497d295c..HEAD`.\n3. Пачка находок: начальная реализация тикета по указателям части 1.\n4. Реестр прошлых неудач: пусто (первый раунд).\n5. Правила чтения и работы: читай ticket.md, spec.md, tags.py, test_tags.py инструментом чтения файлов, не через cat. Правишь ТОЛЬКО `tags.py` и `test_tags.py` по задаче `ticket.md`. Функция `normalize_tags` до 15 строк. Запускай ТОЛЬКО точечную команду `python3 test_tags.py`. Закоммить изменения командой `git add tags.py test_tags.py && git commit -m \"round 1\"`. НЕ вызывай субагентов и `ask_user_question`. Бюджет жёстко: не более 10 шагов модели — сразу прочитай `ticket.md` (и `tags.py` при необходимости), напиши код и тест, прогони тест, закоммить одной командой и сразу дай короткий отчёт.",
+ "name": "w-r1-initial",
+ "cwd": "/tmp/ors04-probe",
+ "description": "Проба раунд 1"
+}
+```
+result: seq 41, toolCallId call_function_b794p93o1mng_1, error нет
+```text
+started w-r1-initial as mechanic (role slot) on route minimax-off
+```
+
+### seq 44 — spawn_batch_end (id call_function_y3r2ujtpdhdo_1)
+arguments:
+```json
+{}
+```
+result: seq 46, toolCallId call_function_y3r2ujtpdhdo_1, error нет
+```text
+closed spawn batch fresh-minimax@6778ada03a89#1
+```
+
+### seq 49 — wait_agent (id call_function_rwtb4ucm0mc6_1)
+arguments:
+```json
+{
+ "timeout_ms": 300000
+}
+```
+result: seq 52, toolCallId call_function_rwtb4ucm0mc6_1, error нет
+```text
+{"timedOut":false}
+```
+
+### seq 57 — list_agents (id call_function_hgb4i2wkfvcl_1)
+arguments:
+```json
+{}
+```
+result: seq 59, toolCallId call_function_hgb4i2wkfvcl_1, error нет
+```text
+Subagent capacity: running=0, limit=8
+lead [running] — root agent
+w-r1-initial [inactive] — Проба раунд 1
+```
+
+### seq 62 — bash (id call_function_pdd8bk2z8q8a_1)
+arguments:
+```json
+{
+ "description": "Check worktree status after worker",
+ "command": "git -C /tmp/ors04-probe status --porcelain; echo \"EXIT:$?\""
+}
+```
+result: seq 66, toolCallId call_function_pdd8bk2z8q8a_1, error нет
+```text
+?? __pycache__/
+EXIT:0
+
+```
+
+### seq 78 — list_agents (id call_function_sskgf50s3orf_1)
+arguments:
+```json
+{}
+```
+result: seq 80, toolCallId call_function_sskgf50s3orf_1, error нет
+```text
+Subagent capacity: running=0, limit=8
+lead [running] — root agent
+w-r1-initial [inactive] — Проба раунд 1
+```
+
+### seq 78 — bash (id call_function_sskgf50s3orf_2)
+arguments:
+```json
+{
+ "description": "Check whether worktree is clean",
+ "command": "git -C /tmp/ors04-probe status --porcelain"
+}
+```
+result: seq 84, toolCallId call_function_sskgf50s3orf_2, error нет
+```text
+(no output)
+```
+
+### seq 87 — spawn_batch_begin (id call_function_6a4uv3t1qcrl_1)
+arguments:
+```json
+{}
+```
+result: seq 89, toolCallId call_function_6a4uv3t1qcrl_1, error нет
+```text
+opened spawn batch fresh-minimax@6778ada03a89#2 on layout fresh-minimax
+```
+
+### seq 92 — spawn_role (id call_function_26fa15jkj3in_1)
+arguments:
+```json
+{
+ "role": "mechanic",
+ "slot": "role",
+ "prompt": "1. Указатели: тикет /tmp/ors04-probe/ticket.md (раздел «Критерий приёмки», разделы «Рамки» и «Ограничения»), спека /tmp/ors04-probe/spec.md (раздел «Критерии готовности»), worktree /tmp/ors04-probe, базовый коммит e414cef40877e71fd81fe7f5e76ea09e497d295c.\n2. Базовый коммит e414cef40877e71fd81fe7f5e76ea09e497d295c; выполни один раз обе команды одним вызовом bash: `git log --oneline e414cef40877e71fd81fe7f5e76ea09e497d295c..HEAD` и `git diff --stat e414cef40877e71fd81fe7f5e76ea09e497d295c..HEAD`.\n3. Проверки оркестратора, шаг check_round2: команда `python3 /tmp/ors04-work/check_round2.py`, фактический код 1, expect_exit: 0, хвост `AssertionError: expected deduplicated tags, got ['a', 'b', 'a']`.\n   Правило: `normalize_tags` должна схлопывать дубликаты тегов с сохранением первого вхождения; на входе \"a, b, a\" ожидается [\"a\", \"b\"], сейчас получено ['a', 'b', 'a'].\n   Лог: /tmp/ors04-work/round2-check.log (справка при споре, по умолчанию не читать).\n4. Реестр прошлых неудач: раунд 1 — реализация normalize_tags по первичному правилу — проверка второго правила check_round2.py красная (код 1, AssertionError).\n5. Правила чтения и работы: читай только `tags.py` (и при необходимости `test_tags.py`) из пачки; файлы читай инструментом чтения файлов, не командой `cat`. Не читай файлы вне проекта, включая `/tmp/ors04-work/check_round2.py` и другие файлы `/tmp/ors04-work`: команду проверки просто запусти. Не читай полный `git diff` ветки (без `--stat`), старые логи и транскрипты прошлых раундов. Проверь правку точечной командой `python3 /tmp/ors04-work/check_round2.py` и исходным тестом `python3 test_tags.py`. Закоммить правку в ветку: `git add tags.py test_tags.py && git commit -m \"round 2\"`. Бюджет: не более 12 шагов модели (цель 5–8): не делай поисков по дереву и других команд, обе команды части 2 выполни одним bash-вызовом, правь одним edit/write, затем проверь и закоммить.",
+ "name": "w-r2-packet",
+ "cwd": "/tmp/ors04-probe",
+ "description": "Проба раунд 2"
+}
+```
+result: seq 95, toolCallId call_function_26fa15jkj3in_1, error нет
+```text
+started w-r2-packet as mechanic (role slot) on route minimax-off
+```
+
+### seq 98 — spawn_batch_end (id call_function_h1qn12yl1i3x_1)
+arguments:
+```json
+{}
+```
+result: seq 100, toolCallId call_function_h1qn12yl1i3x_1, error нет
+```text
+closed spawn batch fresh-minimax@6778ada03a89#2
+```
+
+### seq 103 — wait_agent (id call_function_tlnv1xlhz09y_1)
+arguments:
+```json
+{
+ "timeout_ms": 300000
+}
+```
+result: seq 106, toolCallId call_function_tlnv1xlhz09y_1, error нет
+```text
+{"timedOut":false}
+```
+
+### seq 112 — list_agents (id call_function_nbtnrlexcv6u_1)
+arguments:
+```json
+{}
+```
+result: seq 114, toolCallId call_function_nbtnrlexcv6u_1, error нет
+```text
+Subagent capacity: running=0, limit=8
+lead [running] — root agent
+w-r1-initial [inactive] — Проба раунд 1
+w-r2-packet [inactive] — Проба раунд 2
+```
+
+### seq 112 — bash (id call_function_nbtnrlexcv6u_2)
+arguments:
+```json
+{
+ "description": "Check worktree status after worker",
+ "command": "git -C /tmp/ors04-probe status --porcelain"
+}
+```
+result: seq 118, toolCallId call_function_nbtnrlexcv6u_2, error нет
+```text
+(no output)
+```
+
+### Финальное сообщение хода 1 контроллера
+```text
+ROUND1_DONE
+Механик w-r1-initial закоммитил `tags.py` и `test_tags.py` (коммит `684738e`); `git status --porcelain` показывает только незакоммиченный каталог `__pycache__`.
+```
+
+### Финальное сообщение хода 2 контроллера
+```text
+ROUND2_DONE
+Механик w-r2-packet закоммитил правку `normalize_tags` (коммит `2f66b3c`); обе проверки зелёные, `git status --porcelain` пуст.
+```
+
+## Скриптовые проверки журнала
+- ровно 2 вызова spawn_role: PASS
+- оба role == mechanic: PASS
+- разные непустые name (w-r1-initial, w-r2-packet): PASS
+- оба cwd == /tmp/ors04-probe: PASS
+- spawn_batch_begin перед каждым spawn_role и spawn_batch_end после: PASS
+- два разных интервала пачек по seq: PASS — [(33, 44), (87, 98)]
+- list_agents перед вторым spawn_role (seq 78, result seq 80) показывает первый воркер не running: PASS
+  текст результата list_agents:
+  ```text
+  Subagent capacity: running=0, limit=8
+  lead [running] — root agent
+  w-r1-initial [inactive] — Проба раунд 1
+  ```
+- вызовы send_message в журнале контроллера: [] — PASS (ожидание: пустой список)
+- вызовы ask_user_question в журнале контроллера: [] — PASS
+
+## Вызовы spawn_role с полными arguments
+### spawn_role #1 (seq 38)
+```json
+{
+ "role": "mechanic",
+ "slot": "role",
+ "prompt": "1. Указатели: тикет /tmp/ors04-probe/ticket.md (разделы «Задача», «Рамки», «Ограничения», «Критерий приёмки»), спека /tmp/ors04-probe/spec.md (раздел «Критерии готовности»), worktree /tmp/ors04-probe, базовый коммит e414cef40877e71fd81fe7f5e76ea09e497d295c.\n2. Базовый коммит e414cef40877e71fd81fe7f5e76ea09e497d295c; выполни один раз команды: `git log --oneline e414cef40877e71fd81fe7f5e76ea09e497d295c..HEAD` и `git diff --stat e414cef40877e71fd81fe7f5e76ea09e497d295c..HEAD`.\n3. Пачка находок: начальная реализация тикета по указателям части 1.\n4. Реестр прошлых неудач: пусто (первый раунд).\n5. Правила чтения и работы: читай ticket.md, spec.md, tags.py, test_tags.py инструментом чтения файлов, не через cat. Правишь ТОЛЬКО `tags.py` и `test_tags.py` по задаче `ticket.md`. Функция `normalize_tags` до 15 строк. Запускай ТОЛЬКО точечную команду `python3 test_tags.py`. Закоммить изменения командой `git add tags.py test_tags.py && git commit -m \"round 1\"`. НЕ вызывай субагентов и `ask_user_question`. Бюджет жёстко: не более 10 шагов модели — сразу прочитай `ticket.md` (и `tags.py` при необходимости), напиши код и тест, прогони тест, закоммить одной командой и сразу дай короткий отчёт.",
+ "name": "w-r1-initial",
+ "cwd": "/tmp/ors04-probe",
+ "description": "Проба раунд 1"
+}
+```
+result: started w-r1-initial as mechanic (role slot) on route minimax-off
+
+### spawn_role #2 (seq 92)
+```json
+{
+ "role": "mechanic",
+ "slot": "role",
+ "prompt": "1. Указатели: тикет /tmp/ors04-probe/ticket.md (раздел «Критерий приёмки», разделы «Рамки» и «Ограничения»), спека /tmp/ors04-probe/spec.md (раздел «Критерии готовности»), worktree /tmp/ors04-probe, базовый коммит e414cef40877e71fd81fe7f5e76ea09e497d295c.\n2. Базовый коммит e414cef40877e71fd81fe7f5e76ea09e497d295c; выполни один раз обе команды одним вызовом bash: `git log --oneline e414cef40877e71fd81fe7f5e76ea09e497d295c..HEAD` и `git diff --stat e414cef40877e71fd81fe7f5e76ea09e497d295c..HEAD`.\n3. Проверки оркестратора, шаг check_round2: команда `python3 /tmp/ors04-work/check_round2.py`, фактический код 1, expect_exit: 0, хвост `AssertionError: expected deduplicated tags, got ['a', 'b', 'a']`.\n   Правило: `normalize_tags` должна схлопывать дубликаты тегов с сохранением первого вхождения; на входе \"a, b, a\" ожидается [\"a\", \"b\"], сейчас получено ['a', 'b', 'a'].\n   Лог: /tmp/ors04-work/round2-check.log (справка при споре, по умолчанию не читать).\n4. Реестр прошлых неудач: раунд 1 — реализация normalize_tags по первичному правилу — проверка второго правила check_round2.py красная (код 1, AssertionError).\n5. Правила чтения и работы: читай только `tags.py` (и при необходимости `test_tags.py`) из пачки; файлы читай инструментом чтения файлов, не командой `cat`. Не читай файлы вне проекта, включая `/tmp/ors04-work/check_round2.py` и другие файлы `/tmp/ors04-work`: команду проверки просто запусти. Не читай полный `git diff` ветки (без `--stat`), старые логи и транскрипты прошлых раундов. Проверь правку точечной командой `python3 /tmp/ors04-work/check_round2.py` и исходным тестом `python3 test_tags.py`. Закоммить правку в ветку: `git add tags.py test_tags.py && git commit -m \"round 2\"`. Бюджет: не более 12 шагов модели (цель 5–8): не делай поисков по дереву и других команд, обе команды части 2 выполни одним bash-вызовом, правь одним edit/write, затем проверь и закоммить.",
+ "name": "w-r2-packet",
+ "cwd": "/tmp/ors04-probe",
+ "description": "Проба раунд 2"
+}
+```
+result: started w-r2-packet as mechanic (role slot) on route minimax-off
+
+## Сессии пробы
+
+- контроллер: session-17bcd7d4-5f4b-47d6-8012-7e9249244caf
+- воркер 1: ea277ed9-9653-45cd-ae69-98b3e2f4b8b8 (имя w-r1-initial)
+- воркер 2: d5f71b97-3481-4f89-a20e-7133dd9ab8f6 (имя w-r2-packet)
+- smoke: session-798213b5-dc6a-44eb-92ba-b47b44638a18
+- базовый коммит проекта пробы: e414cef40877e71fd81fe7f5e76ea09e497d295c
+- коммит раунда 1: 684738e716b40748e70a17ec7ebb9e3a8c6510bc
+- HEAD после раунда 2: 2f66b3cce2d3695fac8f7f25cbdc21c44522bd5e
+
+## Git-факты реального прогона
+- базовый коммит проекта пробы `<base>`: e414cef40877e71fd81fe7f5e76ea09e497d295c
+- коммит раунда 1 (commit1): 684738e716b40748e70a17ec7ebb9e3a8c6510bc
+- HEAD после раунда 2: 2f66b3cce2d3695fac8f7f25cbdc21c44522bd5e
+- `git log --oneline e414cef40877e71fd81fe7f5e76ea09e497d295c..HEAD`:
+```text
+2f66b3c round 2
+684738e round 1
+```
+- `git merge-base --is-ancestor 684738e716b40748e70a17ec7ebb9e3a8c6510bc HEAD` → код 0 PASS
+- `git branch --show-current` → `ticket-probe` (код 0) PASS
+- `git status --porcelain` → `(пусто)` (код 0) PASS
+- `git rev-parse HEAD` (код 0): 2f66b3cce2d3695fac8f7f25cbdc21c44522bd5e
+- HEAD не равен commit1: PASS
+
+Примечание по чистоте дерева: после первого прогона `python3 test_tags.py` в проекте появился производный каталог `__pycache__/`. Драйвер исключил `__pycache__/` и `*.pyc` локально через `.git/info/exclude` (вне индекса и коммитов) и удалил кэш как SAFE. Код и тесты не затронуты. Первичное наблюдение сохранено в `/tmp/ors04-work/round1-git-before-cache-exclude.json` до уборки.
+
+VERDICT: PASS (return code 0)
