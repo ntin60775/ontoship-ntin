@@ -1,5 +1,7 @@
 # 03 — раунд после отказа ревью, лимиты и зелёный контур
 
+Статус: влит 2026-12-24
+
 Блокеры: 01, 02.
 
 **Спека:** [docs/plans/orchestrator-rework-sessions.md](../../docs/plans/orchestrator-rework-sessions.md)
