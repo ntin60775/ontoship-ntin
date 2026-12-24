@@ -37,6 +37,7 @@ links:
 - [norm-fixes.md](norm-fixes.md)
 - [onto-doc.md](onto-doc.md)
 - [operator-text.md](operator-text.md)
+- [orchestrator-rework-sessions.md](orchestrator-rework-sessions.md)
 - [orchestrator-role.md](orchestrator-role.md)
 - [orchestrator-supervision.md](orchestrator-supervision.md)
 - [plan-format.md](plan-format.md)

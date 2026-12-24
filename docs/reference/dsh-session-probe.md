@@ -30,9 +30,11 @@ deliver/03 (`tickets/deliver/03-evidence/README.md`). Знание durable: пр
 идёт на своем хосте с копией профиля.
 
 1. Скопируйте `DSH_HOME` выборочно: `profiles/`, `.credentials.yaml`,
-   корневой `cordis.patch.yml`, `.anonymous-user-id`. Не копируйте
-   `sessions/`, `attachments/`, `storages/`, `state/` — хост одноразовый,
-   чужие сессии и планировщик не нужны.
+   корневой `cordis.patch.yml`, `.anonymous-user-id` и
+   `ontoship/layouts.yaml` (без файла раскладок `spawn_role` на копии
+   отказывает). Каталог `ontoship/` целиком не копируйте. Не копируйте
+   также `sessions/`, `attachments/`, `storages/`, `state/`. Хост
+   одноразовый: чужие сессии и планировщик ему не нужны.
 2. В копии `profiles/<профиль>/package.json` снимите строки контуров,
    которых проба не должна нести: deps и `dsh.profile.bundles`. Удалите
    их симлинки из `node_modules` и каталоги профиля контуров.
