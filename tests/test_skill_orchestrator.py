@@ -217,7 +217,7 @@ ROLE_PHRASES = (
     "Роль пака — из манифеста установленного пака",
     "одна повторная попытка",
     "`send_message`",
-    "продолжаемая сессия",
+    "Воркер запускается новой сессией на каждый раунд",
     "`cwd`",
     "внутри пачки",
 )
@@ -406,8 +406,8 @@ DEVIATION_PHRASES = (
     "что видно в артефактах (файл, строка, коммит) и что сделать",
     "вопроса «как дела» нет",
     "Поправка вне счётчика доработок",
-    "поправок — не больше двух на запуск",
-    "третья — тот же путь, что повторное отклонение",
+    "Поправок — не больше двух на запуск",
+    "Третья — тот же путь, что повторное отклонение",
     "После поправки застой не считается, пока воркер не закроет ход, в который она доставлена",
     "статус не станет не `running`",
     "свежий коммит или сообщение",
@@ -429,7 +429,7 @@ RESTART_PHRASES = (
     "чужие неотслеживаемые файлы — стоп и вопрос оператору",
     "Новый воркер заводится в новой пачке `spawn_batch_begin … spawn_batch_end` с новым именем",
     "прежнее не переиспользуется",
-    "передаются тикет, критерии, «Рамки», «Ограничения» и перечень уже проваленного",
+    "Вход нового воркера — общий «Стартовый пакет воркера»",
     "пойманные отклонения и их исход",
     "проваленные тесты из отчёта механика",
     "незакрытые критерии спеки",
@@ -467,9 +467,21 @@ TOOL_PHRASES = (
     "Новых ролей и файлов состояния нет",
 )
 OLD_SPEC = REPO / "docs/plans/orchestrator-role.md"
-OLD_SPEC_EXCEPTION = (
-    "перезапуск воркера — исключение по спеке "
-    "`docs/plans/orchestrator-supervision.md`"
+OLD_SPEC_SUPERVISION = REPO / "docs/plans/orchestrator-supervision.md"
+OLD_SPEC_SESSION_NORM = (
+    "Воркер запускается новой сессией через `spawn_role` в новой пачке "
+    "на каждый раунд"
+)
+OLD_SPEC_REVISION = "Явная ревизия нормы сессии"
+OLD_SPEC_REVISION_WHO = (
+    "оператор (решения план-гейта orchestrator-rework-sessions)"
+)
+OLD_SPEC_REVISION_ALTERNATIVE = "прежняя продолжаемая сессия"
+OLD_SPEC_RETIRED_SESSION = (
+    "одна продолжаемая сессия на тикет",
+    "одной продолжаемой сессией на тикет",
+    "одной продолжаемой сессией через `send_message`",
+    "норма одной сессии получает исключение",
 )
 OLD_SPEC_NEW_LIMIT = "не сквозь новые запуски"
 OLD_SPEC_RETIRED_LIMIT = "не сквозь перезапуски"
@@ -543,24 +555,45 @@ def _stops_tools_errors(text: str) -> list[str]:
     return errors
 
 
-def _old_spec_revision_errors(old_text: str, skill_text: str,
+def _old_spec_revision_errors(old_text: str, supervision_text: str,
+                              skill_text: str,
                               anchors: tuple[str, ...]) -> list[str]:
     old_flat = _flat(old_text)
+    supervision_flat = _flat(supervision_text)
     skill_flat = _flat(skill_text)
     errors: list[str] = []
-    if OLD_SPEC_EXCEPTION not in old_flat:
-        errors.append("old spec misses the one-session exception")
-    if "новая сессия с новым именем" not in old_flat:
-        errors.append("old spec misses the new worker session")
+    if _flat(OLD_SPEC_SESSION_NORM) not in old_flat:
+        errors.append("old spec misses the session-per-round norm")
+    if "пакет доработки и перезапуска" not in old_flat:
+        errors.append("old spec misses the rework and restart packet")
     if OLD_SPEC_NEW_LIMIT not in old_flat:
         errors.append("old spec misses «не сквозь новые запуски»")
     if OLD_SPEC_RETIRED_LIMIT in old_flat:
         errors.append("old spec keeps «не сквозь перезапуски»")
+    for name, flat in (("role", old_flat),
+                       ("supervision", supervision_flat)):
+        if _flat(OLD_SPEC_REVISION) not in flat:
+            errors.append(f"{name} spec misses the revision record")
+        if _flat(OLD_SPEC_REVISION_WHO) not in flat:
+            errors.append(f"{name} spec misses the operator in the revision")
+        if OLD_SPEC_REVISION_ALTERNATIVE not in flat:
+            errors.append(f"{name} spec misses the retired alternative")
+        for phrase in OLD_SPEC_RETIRED_SESSION:
+            if _flat(phrase) in flat:
+                errors.append(
+                    f"{name} spec keeps the retired session norm: {phrase}")
+    if OLD_SPEC_NEW_LIMIT not in supervision_flat:
+        errors.append("supervision spec misses «не сквозь новые запуски»")
+    if OLD_SPEC_RETIRED_LIMIT in supervision_flat:
+        errors.append("supervision spec keeps «не сквозь перезапуски»")
     limit = f"Предел действует на запуск, {OLD_SPEC_NEW_LIMIT}"
     if limit not in skill_flat:
         errors.append("skill misses the revised limit")
     if OLD_SPEC_RETIRED_LIMIT in skill_flat:
         errors.append("skill keeps «не сквозь перезапуски»")
+    if ("новая сессия" not in skill_flat
+            or "на каждый раунд" not in skill_flat):
+        errors.append("skill misses the session-per-round norm")
     if limit not in anchors:
         errors.append("test anchor misses the revised limit")
     if any(OLD_SPEC_RETIRED_LIMIT in anchor for anchor in anchors):
@@ -657,20 +690,38 @@ def test_supervision_stops_and_tools_contract() -> None:
 
 
 def test_supervision_revises_old_contract() -> None:
-    """spec: docs/plans/orchestrator-supervision.md#Г5 — К1.5: закрытая
-    спека получает исключение нормы одной сессии и фразу «не сквозь новые
-    запуски», тест-якорь и скилл обновлены."""
+    """spec: docs/plans/orchestrator-rework-sessions.md#Г5 — К1.5: обе
+    закрытые спеки явно ревизуют норму на сессию на раунд, запись ревизии
+    с оператором и прежней продолжаемой сессией стоит в «Решениях»,
+    фраза «не сквозь новые запуски» сохранена, снятые формулировки
+    удалены."""
     old = OLD_SPEC.read_text("utf-8")
+    supervision = OLD_SPEC_SUPERVISION.read_text("utf-8")
     skill = SKILL.read_text("utf-8")
-    assert _old_spec_revision_errors(old, skill, LOOP_PHRASES) == []
+    assert _old_spec_revision_errors(
+        old, supervision, skill, LOOP_PHRASES) == []
     retired = old.replace(OLD_SPEC_NEW_LIMIT, OLD_SPEC_RETIRED_LIMIT)
-    assert _old_spec_revision_errors(retired, skill, LOOP_PHRASES) != []
-    no_exception = old.replace("исключение по спеке", "оговорка")
-    assert _old_spec_revision_errors(no_exception, skill, LOOP_PHRASES) != []
+    assert retired != old
+    assert _old_spec_revision_errors(
+        retired, supervision, skill, LOOP_PHRASES) != []
+    no_revision = old.replace(OLD_SPEC_REVISION, "Прочее", 1)
+    assert no_revision != old
+    assert _old_spec_revision_errors(
+        no_revision, supervision, skill, LOOP_PHRASES) != []
+    restored = old + "\n\nВоркер — одна продолжаемая сессия на тикет.\n"
+    assert restored != old
+    assert _old_spec_revision_errors(
+        restored, supervision, skill, LOOP_PHRASES) != []
+    no_supervision_revision = supervision.replace(
+        OLD_SPEC_REVISION, "Прочее", 1)
+    assert no_supervision_revision != supervision
+    assert _old_spec_revision_errors(
+        old, no_supervision_revision, skill, LOOP_PHRASES) != []
     stale_anchors = tuple(
         anchor.replace(OLD_SPEC_NEW_LIMIT, OLD_SPEC_RETIRED_LIMIT)
         for anchor in LOOP_PHRASES)
-    assert _old_spec_revision_errors(old, skill, stale_anchors) != []
+    assert _old_spec_revision_errors(
+        old, supervision, skill, stale_anchors) != []
 
 
 def test_supervision_evals_fields_contract() -> None:
@@ -973,3 +1024,253 @@ def test_review_stop_and_modes_contract() -> None:
     ):
         mutated = _mutate_text(text, old, new, count=0)
         assert _rule_errors(mutated, REVIEW_STOP_ANCHORS) != [], (old, new)
+
+
+# orchestrator-rework-sessions 01: a new worker session per round, one
+# starter packet shared by rework and restart, and the retry path.
+SESSION_ROLE_PHRASES = (
+    "Воркер запускается новой сессией на каждый раунд",
+    "начальная реализация",
+    "каждая пачка находок доработки",
+    "перезапуск после отклонения",
+    "отдельный P3-раунд",
+    "раунд после отказа ревью",
+    "повтор после падения роли",
+    "через `spawn_role` в новой пачке",
+    "`spawn_batch_begin` … `spawn_batch_end`",
+    "Имя воркера новое",
+    "`cwd` равен worktree тикета",
+    "не `running` по `list_agents`",
+    "Старой сессии не уходит `send_message`",
+    "`interrupt_agent`",
+    "одно окно `wait_agent` до 300000 мс",
+    "проверкой `list_agents` после окна",
+    "новый спавн запрещён",
+    "`git status --porcelain` в worktree",
+    "кроме разрешённого evidence",
+    "Незакоммиченные правки после обычного завершения",
+    "не сбрасываются",
+    "стоп и вопрос оператору",
+    "сохраняют ветку и коммиты тикета",
+    "Короткая поправка остаётся `send_message` в ту же сессию только "
+    "внутри текущего наблюдения",
+    "не больше двух на запуск",
+    "Она идёт новой сессией с новым именем и тем же пакетом раунда",
+    "не расходует счётчик доработок, признак отдельного P3-раунда и "
+    "лимит перезапуска после отклонения",
+    "Вторая неудача — стоп и вопрос оператору",
+)
+SESSION_GLOBAL_PHRASES = (
+    "не сквозь новые запуски",
+    "не больше одного на запуск оркестратора",
+    "Стартовый пакет воркера",
+)
+
+
+def _session_round_diagram_errors(text: str) -> list[str]:
+    diagrams = MERMAID_RE.findall(text)
+    if not diagrams:
+        return ["no main mermaid diagram"]
+    main = diagrams[0]
+    labels = _diagram_labels(main)
+    edges = [match.groups() for match in EDGE_RE.finditer(main)]
+    errors: list[str] = []
+    limits = {node for node, label in labels.items()
+              if "Доработок меньше 3?" in label}
+    if not any(source in limits and "да" in edge
+               and "новая сессия" in labels.get(target, "").lower()
+               and "пакет" in labels.get(target, "").lower()
+               for source, edge, target in edges):
+        errors.append("the rework branch does not lead to a new worker")
+    corrections = {node for node, label in labels.items()
+                   if "Поправка: send_message" in label}
+    if not any(source in corrections and "не помогла" in edge.lower()
+               and "новая сессия" in labels.get(target, "").lower()
+               for source, edge, target in edges):
+        errors.append("the failed correction does not lead to a new session")
+    restarts = {node for node, label in labels.items()
+                if "Перезапуск воркера" in label}
+    if not any(source in restarts and "пакет" in edge.lower()
+               for source, edge, _target in edges):
+        errors.append("the restart branch does not use the common packet")
+    return errors
+
+
+def test_session_per_round_contract() -> None:
+    """spec: docs/plans/orchestrator-rework-sessions.md#Г1 — К1.2: новая
+    сессия spawn_role на каждый раунд в новой пачке спавна, новое имя,
+    cwd worktree, статус прежнего не running и отсутствие send_message
+    старой сессии, окно ожидания и стоп при running, стоп без сброса при
+    незакоммиченных правках после обычного финиша, сохранение коммитов
+    при доработке, отсутствие фразы «продолжаемая сессия»."""
+    text = SKILL.read_text("utf-8")
+    roles = _section(text, "Роли")
+    assert _missing(roles, SESSION_ROLE_PHRASES) == []
+    assert _missing(text, SESSION_GLOBAL_PHRASES) == []
+    assert "продолжаемая сессия" not in _flat(text)
+    assert _session_round_diagram_errors(text) == []
+
+    dropped = _mutate_text(
+        text, "через `spawn_role` в новой пачке", "через старую пачку")
+    assert _missing(_section(dropped, "Роли"), SESSION_ROLE_PHRASES) != []
+    no_correction = text.replace("    F -- не помогла --> B\n", "", 1)
+    assert no_correction != text
+    assert _session_round_diagram_errors(no_correction) != []
+    no_new_session = text.replace(
+        "C -- да --> B[Воркер: новая сессия с пакетом пачки]",
+        "C -- да --> W", 1)
+    assert no_new_session != text
+    assert _session_round_diagram_errors(no_new_session) != []
+
+
+PACKET_PHRASES = (
+    "один стартовый пакет из пяти частей",
+    "Полный текст тикета, спеки, «Рамок» и «Ограничений» в пакет не "
+    "копируется",
+    "файл тикета",
+    "связанные пункты «Критерии готовности» по ссылкам критериев тикета",
+    "разделы «Рамки» и «Ограничения»",
+    "путь к worktree и базовый коммит `<base>` тикета",
+    "`<base>` тикета — коммит старта ветки тикета",
+    "а не `base` раздела «Шаг после слияния»",
+    "последний коммит целевой ветки до слияния",
+    "`git log --oneline <base>..HEAD`",
+    "`git diff --stat <base>..HEAD`",
+    "Оркестратор не вставляет их вывод в промпт",
+    "воркер выполняет команды сам один раз",
+    "Пачка находок текущего раунда — единственный инлайновый блок фактов",
+    "строки `приоритет — файл:строка — суть находки — требуемый исход` "
+    "для всех P1, P2 и P3",
+    "падающие тесты, команда, код возврата, короткий текст ошибки и путь "
+    "к логу",
+    "имя гейта или шага, команда, фактический и ожидаемый `expect_exit` "
+    "коды выхода, короткий хвост ошибки и путь к логу",
+    "замечания оператора при отказе ревью",
+    "Путь к отчёту панели или полному логу даётся только как справка при "
+    "споре",
+    "по умолчанию его не читают",
+    "При повторе начального раунда часть 3 называет «начальная "
+    "реализация тикета по указателям части 1»",
+    "Реестр прошлых неудач",
+    "по одной строке на прошлый раунд",
+    "`раунд — что меняли — какой тест или гейт остался красным`",
+    "поглощает прежний перечень уже проваленного",
+    "пойманные отклонения и их исход",
+    "проваленные тесты из отчёта механика",
+    "незакрытые критерии спеки",
+    "закрытые P1/P2 панели",
+    "При повторе после падения роли строка реестра фиксирует падение или "
+    "битый отчёт прежней сессии",
+    "Чистый коммит определён в разделе «Наблюдение за воркером», "
+    "подразделе «Перезапуск воркера»",
+    "Перезапуск пишет evidence до сброса и восстанавливает запись после "
+    "него",
+    "Читать файлы, названные в пачке находок, и связанные тесты",
+    "Не читать полный `git diff` ветки, старые логи прогонов и "
+    "транскрипты прошлых раундов",
+    "Проверять правку точечной командой теста или гейта из пачки находок",
+    "Коммитить код и тесты в ветку worktree после каждой правки",
+    "Стартовый пакет не содержит полного `git diff`, полных отчётов "
+    "панели, старых evidence и транскриптов",
+)
+
+
+def _starter_packet_errors(text: str) -> list[str]:
+    section = _section(text, "Стартовый пакет воркера")
+    if not section.strip():
+        return ["no «Стартовый пакет воркера» section"]
+    return _missing(section, PACKET_PHRASES)
+
+
+def test_starter_packet_contract() -> None:
+    """spec: docs/plans/orchestrator-rework-sessions.md#Г2 — К1.3:
+    подраздел «Стартовый пакет воркера» несёт пять частей: указатели и
+    `<base>` тикета с отличием от `base` шага после слияния, две команды
+    без вставки их вывода, формы пачки четырёх источников, реестр прошлых
+    неудач с поглощением прежнего перечня, правила чтения, точечной
+    проверки и коммитов; запреты полного diff, полных отчётов и старых
+    логов с транскриптами; мутации удаления части и возврата полного
+    diff дают отказ."""
+    text = SKILL.read_text("utf-8")
+    assert _starter_packet_errors(text) == []
+    assert text.count("\n## Стартовый пакет воркера\n") == 1
+
+    no_registry = _mutate_text(
+        text, "4. Реестр прошлых неудач", "4. Прочее")
+    assert _starter_packet_errors(no_registry) != []
+    full_diff = _mutate_text(
+        text, "Не читать полный `git diff` ветки",
+        "Читать полный `git diff` ветки")
+    assert _starter_packet_errors(full_diff) != []
+    packet_diff = _mutate_text(
+        text, "Стартовый пакет не содержит полного `git diff`",
+        "Стартовый пакет содержит полный `git diff`")
+    assert _starter_packet_errors(packet_diff) != []
+
+
+RETRY_PHRASES = (
+    "Она идёт новой сессией с новым именем и тем же пакетом раунда",
+    "Для начального раунда часть 3 называет «начальная реализация тикета "
+    "по указателям части 1»",
+    "Повтор не расходует счётчик доработок, признак отдельного P3-раунда "
+    "и лимит перезапуска после отклонения",
+    "Вторая неудача — стоп и вопрос оператору",
+    "Пачка находок доработки, отдельный P3-раунд и раунд после отказа "
+    "ревью сохраняют ветку и коммиты тикета",
+)
+RESTART_PACKET_PHRASES = (
+    "Вход нового воркера — общий «Стартовый пакет воркера»",
+    "Перед сбросом снимите в evidence голову ветки, дифф, список "
+    "неотслеживаемых файлов и историю отклонений",
+    "сбросьте ветку и рабочее дерево к последнему чистому коммиту",
+    "После сброса восстановить запись evidence",
+    "Перезапусков воркера — не больше одного на запуск оркестратора",
+)
+PACKET_FAILURE_PHRASES = (
+    "реестр прошлых неудач",
+    "поглощает пойманные отклонения и их исход",
+    "проваленные тесты из отчёта механика",
+    "незакрытые критерии спеки",
+    "закрытые P1/P2 панели",
+)
+SHORT_CORRECTION_PHRASES = (
+    "Короткая поправка остаётся `send_message` в ту же сессию только "
+    "внутри текущего наблюдения",
+    "не больше двух на запуск",
+)
+
+
+def test_restart_and_retry_common_packet() -> None:
+    """spec: docs/plans/orchestrator-rework-sessions.md#Г1 — К1.4:
+    перезапуск после отклонения использует общий пакет после сброса к
+    последнему чистому коммиту с evidence до и после сброса, доработка
+    коммиты сохраняет.
+    spec: docs/plans/orchestrator-rework-sessions.md#Г2 — К1.4: повтор
+    после падения роли или битого отчёта идёт новой сессией с новым
+    именем и тем же пакетом раунда вне счётчиков доработок, P3-раунда и
+    перезапуска, вторая неудача — стоп и вопрос оператору; короткая
+    поправка остаётся send_message внутри наблюдения до двух на запуск."""
+    text = SKILL.read_text("utf-8")
+    watch = _section(text, "Наблюдение за воркером")
+    roles = _section(text, "Роли")
+    packet = _section(text, "Стартовый пакет воркера")
+    assert _missing(watch, RESTART_PACKET_PHRASES) == []
+    assert _missing(watch, PACKET_FAILURE_PHRASES) == []
+    assert _missing(roles, RETRY_PHRASES) == []
+    assert _missing(
+        packet, ("Остальные раунды пакета коммиты сохраняют",)) == []
+    assert _missing(text, SHORT_CORRECTION_PHRASES) == []
+
+    no_packet = _mutate_text(
+        watch, "Вход нового воркера — общий «Стартовый пакет воркера»",
+        "Вход нового воркера — тикет")
+    assert _missing(no_packet, RESTART_PACKET_PHRASES) != []
+    no_retry = _mutate_text(
+        roles,
+        "Она идёт новой сессией с новым именем и тем же пакетом раунда",
+        "Она идёт прежней сессией")
+    assert _missing(no_retry, RETRY_PHRASES) != []
+    no_keep = _mutate_text(
+        roles, "сохраняют ветку и коммиты тикета",
+        "не сохраняют коммиты тикета")
+    assert _missing(no_keep, RETRY_PHRASES) != []
