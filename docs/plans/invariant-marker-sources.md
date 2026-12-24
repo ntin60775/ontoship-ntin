@@ -3,8 +3,8 @@ node_type: plan
 title: invariant-marker-sources — живые носители инвариантов тестов
 service: _platform
 status: draft
-unit: open
-updated: 2026-12-23
+unit: done
+updated: 2026-12-24
 upgrade: none
 tags: [plan, testing, invariants, traceability, critic]
 links:

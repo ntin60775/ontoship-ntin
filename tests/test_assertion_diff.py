@@ -80,7 +80,7 @@ DISPLACED = ("entry-and-continuity", "review-slices", "dsh-adaptation",
 SELF_UNIT = "dry-contract"
 # Юниты, закрытые после партий A и B: их спеки входят в корпус
 # нулевого скана тем же правилом.
-LATER_CLOSED = ("delegation-presets", "delegation-roles", "core-roles-count", "pytest-corpus", "chairman-role", "upgrade-engine", "worker-route-high", "ask-question-readability", "plan-format", "upgrade-package-kinds", "orchestrator-role", "operator-text", "roles-layout-live-source", "cli-utf8", "norm-fixes", "layouts-panel-creation", "orchestrator-supervision", "utr-adoption", "post-merge-review")
+LATER_CLOSED = ("delegation-presets", "delegation-roles", "core-roles-count", "pytest-corpus", "chairman-role", "upgrade-engine", "worker-route-high", "ask-question-readability", "plan-format", "upgrade-package-kinds", "orchestrator-role", "operator-text", "roles-layout-live-source", "cli-utf8", "norm-fixes", "layouts-panel-creation", "orchestrator-supervision", "utr-adoption", "post-merge-review", "invariant-marker-sources")
 DISPLACEMENT_MARKS = ("> **Заменено.**", "> Superseded:")
 
 BEFORE = """---
