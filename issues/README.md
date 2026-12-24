@@ -60,3 +60,4 @@
 - [40 — invariant-маркеры тестов ведут на вытесненные спеки](40-invariant-markers-stale-specs.md) — closed; метки: documentation, tests
 - [41 — Архитектор и границы ответственности в OntoShip](41-architecture-owner.md) — open; метки: enhancement, roles
 - [42 — Оркестратор: новая сессия воркера на пачку доработок и регламент стартового контекста](42-orchestrator-rework-fresh-session.md) — open; метки: enhancement, orchestrator, roles
+- [43 — Worktree на юнит вместо worktree на каждый тикет: пересмотр модели изоляции](43-unit-worktree.md) — open; метки: enhancement, orchestrator
