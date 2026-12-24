@@ -1,6 +1,7 @@
 # 01 — живые адреса invariant-маркеров и закрытие ишью 40
 
 Блокеры: нет.
+Статус: влит 2026-12-24
 **Спека:** [docs/plans/invariant-marker-sources.md](../../docs/plans/invariant-marker-sources.md)
 
 **Зачем:** 22 маркера `invariant:` в девяти файлах тестов ссылаются на
