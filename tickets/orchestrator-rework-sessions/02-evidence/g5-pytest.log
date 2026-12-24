@@ -3,7 +3,7 @@ $ python3 -m pytest tests/test_skill_orchestrator.py tests/test_canon_sync.py te
 ........................................................................ [ 63%]
 ........................................................................ [ 94%]
 ............                                                             [100%]
-228 passed in 3.39s
+228 passed in 3.02s
 # return code: 0
 
 $ python3 -m pytest
@@ -80,6 +80,5 @@ tests/test_utr_core.py ...                                               [ 99%]
 tests/test_utr_release.py .                                              [ 99%]
 tests/test_versioning.py .....                                           [100%]
 
-============================ 1283 passed in 34.27s =============================
+============================ 1283 passed in 34.07s =============================
 # return code: 0
-

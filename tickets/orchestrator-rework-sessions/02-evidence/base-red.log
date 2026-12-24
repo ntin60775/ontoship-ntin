@@ -1,7 +1,7 @@
 # К2.1: красный прогон финальной версии 4 новых тестов на неизменённом SKILL.md базы
-# метод: git archive базового коммита в /tmp/ors02-basecheck + финальный tests/test_skill_orchestrator.py (неизменный SKILL.md базы)
+# метод: git archive базового коммита в /tmp/ors02-basecheck + финальный tests/test_skill_orchestrator.py (неизменённый SKILL.md базы)
 # base commit: 671d8cfa1be66274c6b4c7f89c925a595b76a076
-# sha256 финального tests/test_skill_orchestrator.py: 4ab34e4c8ad61ee2e68aeaea72861648d717868630769624faa896c5215fc8c2
+# sha256 финального tests/test_skill_orchestrator.py: 54afdf0c251e3752d45e8cb105a920e687bf2fa83d912517243fecc3e4efbed5
 
 $ (cd /tmp/ors02-basecheck && python3 -m pytest tests/test_skill_orchestrator.py::test_panel_full_batch_and_sources tests/test_skill_orchestrator.py::test_p3_outcomes_and_orchestrator_verification tests/test_skill_orchestrator.py::test_p3_only_round_once_outside_counter tests/test_skill_orchestrator.py::test_p3_and_panel_mutations_redden -v)
 ============================= test session starts ==============================
@@ -39,7 +39,7 @@ E         +     'пачка панели содержит все P1, P2 и P3 о
 E         
 E         ...Full output truncated (12 lines hidden), use '-vv' to show
 
-tests/test_skill_orchestrator.py:1358: AssertionError
+tests/test_skill_orchestrator.py:1369: AssertionError
 ________________ test_p3_outcomes_and_orchestrator_verification ________________
 
     def test_p3_outcomes_and_orchestrator_verification() -> None:
@@ -63,7 +63,7 @@ E         +     'Исходы P3',...
 E         
 E         ...Full output truncated (15 lines hidden), use '-vv' to show
 
-tests/test_skill_orchestrator.py:1403: AssertionError
+tests/test_skill_orchestrator.py:1414: AssertionError
 ___________________ test_p3_only_round_once_outside_counter ____________________
 
     def test_p3_only_round_once_outside_counter() -> None:
@@ -79,16 +79,16 @@ ___________________ test_p3_only_round_once_outside_counter ____________________
 >       assert _p3_round_errors(text) == []
 E       AssertionError: assert ['Панель с P1...3-раунд', ...] == []
 E         
-E         Left contains 18 more items, first extra item: 'Панель с P1 или P2 передаёт воркеру новой сессии'
+E         Left contains 19 more items, first extra item: 'Панель с P1 или P2 передаёт воркеру новой сессии'
 E         
 E         Full diff:
 E         - []
 E         + [
 E         +     'Панель с P1 или P2 передаёт воркеру новой сессии',...
 E         
-E         ...Full output truncated (20 lines hidden), use '-vv' to show
+E         ...Full output truncated (22 lines hidden), use '-vv' to show
 
-tests/test_skill_orchestrator.py:1524: AssertionError
+tests/test_skill_orchestrator.py:1573: AssertionError
 ______________________ test_p3_and_panel_mutations_redden ______________________
 
     def test_p3_and_panel_mutations_redden() -> None:
@@ -109,11 +109,11 @@ E         +     'пачка панели содержит все P1, P2 и P3 о
 E         
 E         ...Full output truncated (12 lines hidden), use '-vv' to show
 
-tests/test_skill_orchestrator.py:1541: AssertionError
+tests/test_skill_orchestrator.py:1592: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_skill_orchestrator.py::test_panel_full_batch_and_sources - ...
 FAILED tests/test_skill_orchestrator.py::test_p3_outcomes_and_orchestrator_verification
 FAILED tests/test_skill_orchestrator.py::test_p3_only_round_once_outside_counter
 FAILED tests/test_skill_orchestrator.py::test_p3_and_panel_mutations_redden
-============================== 4 failed in 0.42s ===============================
+============================== 4 failed in 0.55s ===============================
 # return code: 1

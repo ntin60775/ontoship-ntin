@@ -1,7 +1,9 @@
-$ python3 skills/to-tickets/validate_criteria.py --check ... --out /tmp/ors02-check
-нарушений нет, return code: 0
-$ (validate_criteria --closure --out /tmp/ors02-closure | фильтр К2.)
-строк с ошибками К2.* нет (0 шт.; полный --closure красный только по невыполненным тикетам 03–04)
+# Проверки оркестратора тикета 02 на коммите 297f5853e2afa88560ffc0022c9d4a3de27124dc (+ обновлённое evidence)
+$ python3 skills/to-tickets/validate_criteria.py --check --spec ... --tickets ... --out /tmp/ors02-check
+нарушений нет
+# return code: 0
+$ validate_criteria --closure ... --out /tmp/ors02-closure | grep К2.
+строк с ошибками К2.*: 0 (ошибки --closure только по будущим тикетам 03 и 04)
 $ python3 skills/kb-search/gitmark.py lint --strict
 
 scope: 851 файлов исключено по 4 префиксам
