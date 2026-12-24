@@ -1,0 +1,7 @@
+$ python3 -m pytest tests/test_bundle_references.py tests/test_skill_orchestrator.py tests/test_canon_sync.py tests/test_plan_format.py tests/test_no_session_state.py tests/test_traceability.py tests/test_utr_carriers.py tests/test_utr_contracts.py -q
+........................................................................ [ 28%]
+........................................................................ [ 57%]
+........................................................................ [ 86%]
+..................................                                       [100%]
+250 passed in 4.30s
+# return code: 0

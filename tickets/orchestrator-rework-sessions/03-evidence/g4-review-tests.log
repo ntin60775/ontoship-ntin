@@ -1,0 +1,14 @@
+# HEAD кода при прогоне: 73e3f3a3aaadccf0692cee312498af34f527f9ce
+$ python3 -m pytest tests/test_skill_orchestrator.py::test_review_refusal_new_session_loop -v
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-rework-sessions-03
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collecting ... collected 1 item
+
+tests/test_skill_orchestrator.py::test_review_refusal_new_session_loop PASSED [100%]
+
+============================== 1 passed in 0.50s ===============================
+# return code: 0

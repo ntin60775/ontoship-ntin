@@ -1,0 +1,122 @@
+# HEAD: 73e3f3a3aaadccf0692cee312498af34f527f9ce
+$ python3 -m pytest tests/test_skill_orchestrator.py tests/test_canon_sync.py tests/test_plan_format.py tests/test_no_session_state.py tests/test_traceability.py
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-rework-sessions-03
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 230 items
+
+tests/test_skill_orchestrator.py ...........................             [ 11%]
+tests/test_canon_sync.py ............................................... [ 32%]
+........................................................................ [ 63%]
+............................................................             [ 89%]
+tests/test_plan_format.py ........                                       [ 93%]
+tests/test_no_session_state.py ...........                               [ 97%]
+tests/test_traceability.py .....                                         [100%]
+
+============================= 230 passed in 3.48s ==============================
+# return code: 0
+$ python3 -m pytest
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-rework-sessions-03
+configfile: pytest.ini
+testpaths: tests
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1285 items
+
+tests/test_assertion_diff.py ..........                                  [  0%]
+tests/test_baseline_standards.py ....................                    [  2%]
+tests/test_bundle_references.py ...............                          [  3%]
+tests/test_canon_sync.py ............................................... [  7%]
+........................................................................ [ 12%]
+............................................................             [ 17%]
+tests/test_cli_utf8.py ..............                                    [ 18%]
+tests/test_delegation_roles.py ...                                       [ 18%]
+tests/test_engine.py ................................................... [ 22%]
+.....                                                                    [ 23%]
+tests/test_install.py .................................................. [ 27%]
+..                                                                       [ 27%]
+tests/test_kb_flow.py .....                                              [ 27%]
+tests/test_lint_paths.py ............................                    [ 29%]
+tests/test_no_session_state.py ...........                               [ 30%]
+tests/test_operator_text_rule.py ....                                    [ 30%]
+tests/test_pack_channel.py ................                              [ 32%]
+tests/test_pack_gates.py ........................                        [ 34%]
+tests/test_pack_validator.py ........................................... [ 37%]
+..                                                                       [ 37%]
+tests/test_plan_format.py ........                                       [ 38%]
+tests/test_post_merge_release.py .                                       [ 38%]
+tests/test_pytest_corpus.py .                                            [ 38%]
+tests/test_redact.py ................................................... [ 42%]
+                                                                         [ 42%]
+tests/test_retired_skills.py ..                                          [ 42%]
+tests/test_review_roles.py ..................                            [ 43%]
+tests/test_role_registry.py .................                            [ 45%]
+tests/test_sa08_unfreeze.py ..                                           [ 45%]
+tests/test_scope.py ...................................................  [ 49%]
+tests/test_skill_critic.py ............................................. [ 52%]
+........................................................................ [ 58%]
+........................................................................ [ 63%]
+.............................................                            [ 67%]
+tests/test_skill_deliver.py ......                                       [ 67%]
+tests/test_skill_grilling.py ............................                [ 70%]
+tests/test_skill_init.py ..............................                  [ 72%]
+tests/test_skill_kb_curate.py ............                               [ 73%]
+tests/test_skill_kb_search.py ..........................                 [ 75%]
+tests/test_skill_onto_doc.py ........................................... [ 78%]
+......                                                                   [ 79%]
+tests/test_skill_orchestrator.py ...........................             [ 81%]
+tests/test_skill_pack.py ........                                        [ 81%]
+tests/test_skill_ship.py ............................................... [ 85%]
+........                                                                 [ 86%]
+tests/test_skill_testing.py ................                             [ 87%]
+tests/test_skill_to_tickets.py ......................................... [ 90%]
+.......................                                                  [ 92%]
+tests/test_ticket_criteria.py ..............................             [ 94%]
+tests/test_traceability.py .....                                         [ 95%]
+tests/test_upgrade_cli.py .....                                          [ 95%]
+tests/test_upgrade_continue_state.py ...                                 [ 95%]
+tests/test_upgrade_decision.py ........                                  [ 96%]
+tests/test_upgrade_kb_dry_contract.py .......                            [ 96%]
+tests/test_upgrade_kb_plan_format.py ......                              [ 97%]
+tests/test_upgrade_ledger.py ..                                          [ 97%]
+tests/test_upgrade_operator_text.py ...                                  [ 97%]
+tests/test_upgrade_roles_layout.py ...........                           [ 98%]
+tests/test_utr_ask.py ...                                                [ 98%]
+tests/test_utr_carriers.py ...                                           [ 99%]
+tests/test_utr_contracts.py ..                                           [ 99%]
+tests/test_utr_core.py ...                                               [ 99%]
+tests/test_utr_release.py .                                              [ 99%]
+tests/test_versioning.py .....                                           [100%]
+
+============================ 1285 passed in 33.89s =============================
+# return code: 0
+
+# Дополнение гейтов оркестратора после последней правки документов (дерево кода HEAD=73e3f3a3aaadccf0692cee312498af34f527f9ce)
+
+$ python3 skills/kb-search/gitmark.py index
+✓ index: 105 файлов · 991 чанков · 242 ссылок · trigram=on → .gitmark/index.db
+# return code: 0
+$ python3 skills/kb-search/gitmark.py lint --strict
+
+scope: 851 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (105 файлов · —)
+# return code: 0
+$ (cd tools/planformat && go run . check /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-rework-sessions-03)
+проверено 45, исключено 5
+# return code: 0
+
+$ python3 <скрипт проверки def <имя>( для всех pytest-строк таблиц тикетов 01-03>
+К1.2: pytest tests/test_skill_orchestrator.py::test_session_per_round_contract -> def test_session_per_round_contract( found (line 1122)
+К1.3: pytest tests/test_skill_orchestrator.py::test_starter_packet_contract -> def test_starter_packet_contract( found (line 1219)
+К1.4: pytest tests/test_skill_orchestrator.py::test_restart_and_retry_common_packet -> def test_restart_and_retry_common_packet( found (line 1293)
+К2.2: pytest tests/test_skill_orchestrator.py::test_panel_full_batch_and_sources -> def test_panel_full_batch_and_sources( found (line 1362)
+К2.3: pytest tests/test_skill_orchestrator.py::test_p3_outcomes_and_orchestrator_verification -> def test_p3_outcomes_and_orchestrator_verification( found (line 1405)
+К2.4: pytest tests/test_skill_orchestrator.py::test_p3_only_round_once_outside_counter -> def test_p3_only_round_once_outside_counter( found (line 1563)
+К2.5: pytest tests/test_skill_orchestrator.py::test_p3_and_panel_mutations_redden -> def test_p3_and_panel_mutations_redden( found (line 1586)
+К3.2: pytest tests/test_skill_orchestrator.py::test_review_refusal_new_session_loop -> def test_review_refusal_new_session_loop( found (line 1760)
+К3.3: pytest tests/test_skill_orchestrator.py::test_separate_limits_scopes_and_sum -> def test_separate_limits_scopes_and_sum( found (line 1843)
+ИТОГ: проверено 9 pytest-строк тикетов 01–03, неразрешимых: 0
+# return code: 0

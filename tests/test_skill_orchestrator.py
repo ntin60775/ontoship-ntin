@@ -340,7 +340,7 @@ def test_loop_limit_panel_autoacceptance_and_report() -> None:
     text = SKILL.read_text("utf-8")
     assert _missing(text, LOOP_PHRASES) == []
     mutated = text.replace("не больше трёх доработок",
-                           "не больше четырёх доработок", 1)
+                           "не больше четырёх доработок")
     assert _missing(mutated, ("не больше трёх доработок",)) != []
 
 
@@ -1615,3 +1615,267 @@ def test_p3_and_panel_mutations_redden() -> None:
     bypass_watch = _mutate_text(text, "    B3 --> L\n", "    B3 --> G\n")
     assert bypass_watch != text
     assert _p3_round_diagram_errors(bypass_watch) != []
+
+
+# orchestrator-rework-sessions 03: the review refusal starts a new worker
+# session and the separate limits are named with their scopes.
+REVIEW_REFUSAL_PHRASES = (
+    "Ответ «нет» возвращает работу воркеру или останавливает ручной проход "
+    "и не входит в счётчик доработок",
+    "В режиме оркестратора с воркером ответ «нет» запускает новую сессию "
+    "воркера",
+    "Сессия идёт через `spawn_role` в новой пачке `spawn_batch_begin` … "
+    "`spawn_batch_end` с новым именем",
+    "общий «Стартовый пакет воркера»",
+    "Замечания оператора при отказе ревью входят частью 3",
+    "пункты той же строковой формы",
+    "Ветка, worktree и ссылки обзора сохраняются",
+    "не входит в счётчик трёх доработок",
+    "число таких раундов задаётся ответами оператора",
+    "без повторной панели",
+    "строка `Панель:` уже на месте",
+    "Панель по новому проходу не перезапускается",
+    "снова задаёт вопрос «вливать?»",
+    "Ручной `ship` без воркера по-прежнему останавливается и задаёт "
+    "вопрос оператору",
+)
+REVIEW_REFUSAL_GLOBAL_PHRASES = (
+    "Ручной `ship` без воркера останавливается и задаёт вопрос оператору",
+)
+
+
+def _shortest_path(
+        pairs: list[tuple[str, str]], start: str, goal: str,
+        blocked: set[str]) -> list[str]:
+    parent: dict[str, str | None] = {start: None}
+    queue = [start]
+    while queue:
+        node = queue.pop(0)
+        if node == goal:
+            path: list[str] = []
+            current: str | None = node
+            while current is not None:
+                path.append(current)
+                current = parent[current]
+            return path[::-1]
+        for source, target in pairs:
+            if source != node or target in parent or target in blocked:
+                continue
+            parent[target] = node
+            queue.append(target)
+    return []
+
+
+def _review_refusal_diagram_errors(text: str) -> list[str]:
+    diagrams = MERMAID_RE.findall(text)
+    if not diagrams:
+        return ["no main mermaid diagram"]
+    main = diagrams[0]
+    labels = _diagram_labels(main)
+    edges = [match.groups() for match in EDGE_RE.finditer(main)]
+    plain = re.findall(r"\b([A-Za-z_]\w*)\s*-->\s*([A-Za-z_]\w*)", main)
+    pairs = [(source, target) for source, _edge, target in edges] + plain
+    errors: list[str] = []
+    refusals = {node for node, label in labels.items()
+                if "Ответ «нет»" in label}
+    workers = {node for node, label in labels.items()
+               if "новая сессия" in label.lower()
+               and "пакет" in label.lower()
+               and "замечаниями оператора" in label.lower()}
+    observations = {node for node, label in labels.items()
+                    if "наблюдение за воркером" in label.lower()}
+    gates = {node for node, label in labels.items()
+             if "проверки и гейты" in label.lower()}
+    acceptance = {node for node, label in labels.items()
+                  if "Автоприёмка" in label}
+    questions = {node for node, label in labels.items()
+                 if "вливать?" in label}
+    panels = {node for node, label in labels.items()
+              if "панель, один прогон" in label.lower()}
+    findings = {node for node, label in labels.items()
+                if "Находки P1/P2" in label}
+    panel_done = {node for node, label in labels.items()
+                  if "Панель уже была?" in label}
+    reviews = {node for node, label in labels.items()
+               if "Ревью до слияния" in label}
+    if not refusals:
+        errors.append("the main diagram lost the review refusal node")
+    if not workers:
+        errors.append("the review refusal lacks a new worker session node")
+    if not questions:
+        errors.append("the main diagram lost the review question")
+    if not any(source in refusals for source, _target in pairs):
+        errors.append("the review refusal node is a dead end")
+    if not any(source in refusals and target in workers
+               for source, target in pairs):
+        errors.append("the review refusal does not lead to the new worker")
+    if not any(source in workers and target in observations
+               for source, target in pairs):
+        errors.append("the new worker session does not go to observation")
+    if not any(source in gates and "чисто" in edge and target in panel_done
+               for source, edge, target in edges):
+        errors.append("the checks no longer continue to the panel-done check")
+    if not any(source in panel_done and "да" in edge and target in acceptance
+               for source, edge, target in edges):
+        errors.append("the panel-done check no longer reaches acceptance")
+    if not any(source in acceptance and "да" in edge and target in reviews
+               for source, edge, target in edges):
+        errors.append("auto-acceptance no longer reaches the review gate")
+    if not any(source in reviews and "да" in edge and target in questions
+               for source, edge, target in edges):
+        errors.append("the review gate no longer asks «вливать?»")
+    if any(source in (refusals | workers)
+           and target in (panels | findings) for source, target in pairs):
+        errors.append("the review refusal or new worker shortcuts directly "
+                      "to the panel or findings")
+    blocked = panels | findings
+    for start in refusals:
+        for goal in questions:
+            path = _shortest_path(pairs, start, goal, blocked)
+            if not path:
+                errors.append("the review refusal has no return path to the "
+                              "review question")
+                continue
+            if not any(node in workers for node in path):
+                errors.append("the return path bypasses the new worker")
+            if not any(node in gates for node in path):
+                errors.append("the return path bypasses the checks")
+            if not any(node in acceptance for node in path):
+                errors.append("the return path bypasses auto-acceptance")
+            if not any(labels.get(node, "") == "Панель уже была?"
+                       for node in path):
+                errors.append("the return path bypasses the panel-done check")
+    return errors
+
+
+def _review_refusal_errors(text: str) -> list[str]:
+    section = _section(text, "Ссылки обзора и ревью до слияния")
+    if not section.strip():
+        return ["no «Ссылки обзора и ревью до слияния» section"]
+    errors = _missing(section, REVIEW_REFUSAL_PHRASES)
+    errors.extend(_review_refusal_diagram_errors(text))
+    return errors
+
+
+def test_review_refusal_new_session_loop() -> None:
+    """spec: docs/plans/orchestrator-rework-sessions.md#Г4 — К3.2: ответ
+    «нет» на «вливать?» запускает новую сессию воркера через `spawn_role`
+    в новой пачке спавна с общим стартовым пакетом и замечаниями
+    оператора частью 3; ветка, worktree и ссылки обзора сохраняются;
+    раунд вне счётчика трёх и число раундов задают ответы оператора;
+    путь `RN` через нового воркера, проверки и автоприёмку без повторной
+    панели возвращает к `RQ`; дословное предложение канона и остановка
+    ручного `ship` вопросом оператору сохранены."""
+    text = SKILL.read_text("utf-8")
+    assert _review_refusal_errors(text) == []
+    assert _missing(text, REVIEW_REFUSAL_GLOBAL_PHRASES) == []
+
+    no_exit = _mutate_text(text, "RN --> BR", "BR")
+    assert no_exit != text
+    assert _review_refusal_errors(no_exit) != []
+
+    dropped_counter = _mutate_text(
+        text,
+        "Ответ «нет» возвращает работу воркеру или останавливает ручной "
+        "проход и не входит в счётчик доработок",
+        "Ответ «нет» возвращает работу воркеру или останавливает ручной "
+        "проход")
+    assert dropped_counter != text
+    assert _review_refusal_errors(dropped_counter) != []
+
+    same_session = _mutate_text(
+        text,
+        "ответ «нет» запускает новую сессию воркера",
+        "ответ «нет» продолжает в ту же сессию воркера после отказа")
+    assert same_session != text
+    assert _review_refusal_errors(same_session) != []
+
+    counted = _mutate_text(
+        text, "не входит в счётчик трёх доработок",
+        "входит в счётчик трёх доработок")
+    assert counted != text
+    assert _review_refusal_errors(counted) != []
+
+    shortcut = _mutate_text(text, "RN --> BR", "RN --> P\n    RN --> BR")
+    assert shortcut != text
+    assert _review_refusal_errors(shortcut) != []
+
+
+LIMIT_SCOPE_PHRASES = (
+    "Красный прогон, красный гейт и P1/P2 панели",
+    "на тикет не больше трёх доработок",
+    "счётчик включает эти три причины",
+    "Четвёртой доработки нет",
+    "не отменяет однократный отдельный P3-раунд",
+    "Счётчик живёт в сеансе; новый запуск начинает счёт заново",
+    "новый файл состояния не заводится",
+    "Предел действует на запуск, не сквозь новые запуски — принятый риск",
+    "Отдельный P3-раунд идёт вне этого счётчика",
+    "не больше одного раза на тикет за запуск оркестратора",
+    "Перезапуск после отклонения идёт не больше одного на запуск "
+    "оркестратора",
+    "Второй — стоп и вопрос оператору",
+    "Короткая поправка — `send_message` в ту же сессию воркера внутри "
+    "текущего наблюдения",
+    "не больше двух коротких поправок на запуск оркестратора",
+    "вне счётчика доработок",
+    "Общий потолок сессий не вводится",
+    "до шести сессий воркера",
+    "1 начальная + 3 доработки + 1 отдельный P3-раунд + "
+    "1 перезапуск после отклонения",
+    "не считая одной повторной попытки после падения роли",
+)
+REPORT_ROUND_COUNTERS = (
+    "число отдельных P3-раундов и раундов после отказа ревью",
+)
+
+
+def _limit_scope_errors(text: str) -> list[str]:
+    limits = _section(text, "Лимиты доработок")
+    if not limits.strip():
+        return ["no «Лимиты доработок» section"]
+    errors = _missing(limits, LIMIT_SCOPE_PHRASES)
+    report = _section(text, EVAL_SECTION)
+    errors.extend(_missing(report, REPORT_ROUND_COUNTERS))
+    return errors
+
+
+def test_separate_limits_scopes_and_sum() -> None:
+    """spec: docs/plans/orchestrator-rework-sessions.md#Г4 — К3.3: четыре
+    отдельных предела с их областями — три доработки на тикет с тремя
+    причинами канона и сбросом новым запуском, один отдельный P3-раунд на
+    тикет за запуск, один перезапуск после отклонения на запуск, две
+    короткие поправки `send_message` на запуск; общего потолка сессий нет;
+    расчёт до шести сессий воркера на тикет за запуск без отказов ревью с
+    оговоркой о повторной попытке после падения роли; отчёт называет
+    новые счётчики."""
+    text = SKILL.read_text("utf-8")
+    assert _limit_scope_errors(text) == []
+    assert _missing(text, ("на тикет не больше трёх доработок",
+                           "Четвёртой доработки нет")) == []
+
+    no_cap = _mutate_text(
+        text, "Общий потолок сессий не вводится",
+        "Общий потолок сессий вводится")
+    assert no_cap != text
+    assert _limit_scope_errors(no_cap) != []
+
+    no_short = _mutate_text(
+        text, "не больше двух коротких поправок на запуск оркестратора",
+        "без предела коротких поправок на запуск оркестратора")
+    assert no_short != text
+    assert _limit_scope_errors(no_short) != []
+
+    no_restart_limit = _mutate_text(
+        text,
+        "Перезапуск после отклонения идёт не больше одного на запуск "
+        "оркестратора",
+        "Перезапуск после отклонения идёт без предела")
+    assert no_restart_limit != text
+    assert _limit_scope_errors(no_restart_limit) != []
+
+    no_report = _mutate_text(
+        text, "число отдельных P3-раундов и раундов после отказа ревью",
+        "число доработок")
+    assert no_report != text
+    assert _limit_scope_errors(no_report) != []

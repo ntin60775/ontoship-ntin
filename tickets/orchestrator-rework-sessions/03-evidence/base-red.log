@@ -1,0 +1,73 @@
+# К3.1: красный прогон финальной версии тестов К3.2 и К3.3 на неизменённом SKILL.md базы
+# метод: дерево git archive базового коммита + финальный файл тестов, неизменённый SKILL.md базы
+# base commit: cea92575c4f1f0109371bd1137330aca7f6c66ed
+# sha256 финального tests/test_skill_orchestrator.py: 2c64828ca8bdebb28b0083e64cdcd14172f43dc42b55b49b11bd6baf618c1457
+
+$ (cd /tmp/ors03-basecheck && python3 -m pytest tests/test_skill_orchestrator.py::test_review_refusal_new_session_loop tests/test_skill_orchestrator.py::test_separate_limits_scopes_and_sum -v)
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /tmp/ors03-basecheck
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collecting ... collected 2 items
+
+tests/test_skill_orchestrator.py::test_review_refusal_new_session_loop FAILED [ 50%]
+tests/test_skill_orchestrator.py::test_separate_limits_scopes_and_sum FAILED [100%]
+
+=================================== FAILURES ===================================
+_____________________ test_review_refusal_new_session_loop _____________________
+
+    def test_review_refusal_new_session_loop() -> None:
+        """spec: docs/plans/orchestrator-rework-sessions.md#Г4 — К3.2: ответ
+        «нет» на «вливать?» запускает новую сессию воркера через `spawn_role`
+        в новой пачке спавна с общим стартовым пакетом и замечаниями
+        оператора частью 3; ветка, worktree и ссылки обзора сохраняются;
+        раунд вне счётчика трёх и число раундов задают ответы оператора;
+        путь `RN` через нового воркера, проверки и автоприёмку без повторной
+        панели возвращает к `RQ`; дословное предложение канона и остановка
+        ручного `ship` вопросом оператору сохранены."""
+        text = SKILL.read_text("utf-8")
+>       assert _review_refusal_errors(text) == []
+E       AssertionError: assert ['В режиме ор...аняются', ...] == []
+E         
+E         Left contains 18 more items, first extra item: 'В режиме оркестратора с воркером ответ «нет» запускает новую сессию воркера'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'В режиме оркестратора с воркером ответ «нет» запускает новую сессию '...
+E         
+E         ...Full output truncated (21 lines hidden), use '-vv' to show
+
+tests/test_skill_orchestrator.py:1770: AssertionError
+_____________________ test_separate_limits_scopes_and_sum ______________________
+
+    def test_separate_limits_scopes_and_sum() -> None:
+        """spec: docs/plans/orchestrator-rework-sessions.md#Г4 — К3.3: четыре
+        отдельных предела с их областями — три доработки на тикет с тремя
+        причинами канона и сбросом новым запуском, один отдельный P3-раунд на
+        тикет за запуск, один перезапуск после отклонения на запуск, две
+        короткие поправки `send_message` на запуск; общего потолка сессий нет;
+        расчёт до шести сессий воркера на тикет за запуск без отказов ревью с
+        оговоркой о повторной попытке после падения роли; отчёт называет
+        новые счётчики."""
+        text = SKILL.read_text("utf-8")
+>       assert _limit_scope_errors(text) == []
+E       AssertionError: assert ['Перезапуск ...водится', ...] == []
+E         
+E         Left contains 10 more items, first extra item: 'Перезапуск после отклонения идёт не больше одного на запуск оркестратора'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'Перезапуск после отклонения идёт не больше одного на запуск оркестратора',...
+E         
+E         ...Full output truncated (12 lines hidden), use '-vv' to show
+
+tests/test_skill_orchestrator.py:1853: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_orchestrator.py::test_review_refusal_new_session_loop
+FAILED tests/test_skill_orchestrator.py::test_separate_limits_scopes_and_sum
+============================== 2 failed in 0.42s ===============================
+# return code: 1

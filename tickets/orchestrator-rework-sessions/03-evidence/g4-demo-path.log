@@ -1,0 +1,16 @@
+$ python3 -m pytest tests/test_skill_orchestrator.py::test_review_refusal_new_session_loop tests/test_skill_orchestrator.py::test_separate_limits_scopes_and_sum tests/test_canon_sync.py -q
+........................................................................ [ 39%]
+........................................................................ [ 79%]
+.....................................                                    [100%]
+181 passed in 0.75s
+# return code: 0
+
+$ go run ./tools/planformat check .
+проверено 45, исключено 5
+# return code: 0
+
+$ python3 skills/kb-search/gitmark.py lint --strict
+
+scope: 851 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (105 файлов · —)
+# return code: 0

@@ -1,0 +1,113 @@
+# К3.4: синхронные носители и закрытые спеки (HEAD кода: 73e3f3a3aaadccf0692cee312498af34f527f9ce)
+
+$ git diff --name-only 6c53d4e..HEAD -- docs/decisions/ontoship-core.md skills/ship/references/method-phases.md tests/test_canon_sync.py
+# return code: 0 (пустой вывод — три носителя неизменены относительно базы юнита 6c53d4e)
+
+$ git diff --name-only 6c53d4e..HEAD
+docs/plans/README.md
+docs/plans/invariant-marker-sources.md
+docs/plans/orchestrator-rework-sessions.md
+docs/plans/orchestrator-role.md
+docs/plans/orchestrator-supervision.md
+docs/reference/dsh-session-probe.md
+issues/43-unit-worktree.md
+issues/44-criteria-validator-red-on-base-scope.md
+issues/README.md
+skills/orchestrator/SKILL.md
+tests/test_skill_orchestrator.py
+tickets/orchestrator-rework-sessions/00-consilium/authority.md
+tickets/orchestrator-rework-sessions/00-consilium/chairman.md
+tickets/orchestrator-rework-sessions/00-consilium/coverage.md
+tickets/orchestrator-rework-sessions/00-consilium/dependencies.md
+tickets/orchestrator-rework-sessions/00-consilium/environment.md
+tickets/orchestrator-rework-sessions/00-consilium/evidence.md
+tickets/orchestrator-rework-sessions/00-consilium/failures.md
+tickets/orchestrator-rework-sessions/00-consilium/first-pass.md
+tickets/orchestrator-rework-sessions/00-consilium/terms.md
+tickets/orchestrator-rework-sessions/00-consilium/timing.md
+tickets/orchestrator-rework-sessions/00-logic-report.md
+tickets/orchestrator-rework-sessions/00-logic-spec.md
+tickets/orchestrator-rework-sessions/00-obligations.md
+tickets/orchestrator-rework-sessions/00-projection-report.md
+tickets/orchestrator-rework-sessions/01-evidence/base-red.log
+tickets/orchestrator-rework-sessions/01-evidence/g1-session-tests.log
+tickets/orchestrator-rework-sessions/01-evidence/g2-packet-tests.log
+tickets/orchestrator-rework-sessions/01-evidence/g2-restart-tests.log
+tickets/orchestrator-rework-sessions/01-evidence/g5-closed-specs-revision.log
+tickets/orchestrator-rework-sessions/01-evidence/g5-pytest.log
+tickets/orchestrator-rework-sessions/01-evidence/kb-planformat.log
+tickets/orchestrator-rework-sessions/01-evidence/orchestrator-all-tests.log
+tickets/orchestrator-rework-sessions/01-session-per-round-packet.md
+tickets/orchestrator-rework-sessions/02-evidence/base-red.log
+tickets/orchestrator-rework-sessions/02-evidence/g3-batch-tests.log
+tickets/orchestrator-rework-sessions/02-evidence/g3-mutations.log
+tickets/orchestrator-rework-sessions/02-evidence/g3-outcomes-tests.log
+tickets/orchestrator-rework-sessions/02-evidence/g3-p3-round-tests.log
+tickets/orchestrator-rework-sessions/02-evidence/g5-gates.log
+tickets/orchestrator-rework-sessions/02-evidence/g5-pytest.log
+tickets/orchestrator-rework-sessions/02-panel-batches-p3-outcomes.md
+tickets/orchestrator-rework-sessions/03-evidence/base-red.log
+tickets/orchestrator-rework-sessions/03-evidence/g4-demo-path.log
+tickets/orchestrator-rework-sessions/03-evidence/g4-limits-tests.log
+tickets/orchestrator-rework-sessions/03-evidence/g4-review-tests.log
+tickets/orchestrator-rework-sessions/03-evidence/g4-self-check.log
+tickets/orchestrator-rework-sessions/03-evidence/g5-full-gates.log
+tickets/orchestrator-rework-sessions/03-evidence/g5-sync-and-ref-check.log
+tickets/orchestrator-rework-sessions/03-review-refusal-loop-gates.md
+tickets/orchestrator-rework-sessions/04-live-probe-version-record.md
+# return code: 0
+
+$ sed -n '30,40p' docs/reference/dsh-session-probe.md
+идёт на своем хосте с копией профиля.
+
+1. Скопируйте `DSH_HOME` выборочно: `profiles/`, `.credentials.yaml`,
+   корневой `cordis.patch.yml`, `.anonymous-user-id` и
+   `ontoship/layouts.yaml` (без файла раскладок `spawn_role` на копии
+   отказывает). Каталог `ontoship/` целиком не копируйте. Не копируйте
+   также `sessions/`, `attachments/`, `storages/`, `state/`. Хост
+   одноразовый: чужие сессии и планировщик ему не нужны.
+2. В копии `profiles/<профиль>/package.json` снимите строки контуров,
+   которых проба не должна нести: deps и `dsh.profile.bundles`. Удалите
+   их симлинки из `node_modules` и каталоги профиля контуров.
+34:   `ontoship/layouts.yaml` (без файла раскладок `spawn_role` на копии
+36:   также `sessions/`, `attachments/`, `storages/`, `state/`. Хост
+129:- Файлы журнала: `$DSH_HOME/sessions/<projectKey(cwd)>/<sessionId>/session.v4.jsonl.zstd`
+
+$ git diff 6c53d4e..HEAD -- docs/reference/dsh-session-probe.md
+diff --git a/docs/reference/dsh-session-probe.md b/docs/reference/dsh-session-probe.md
+index 8665b61..2a79deb 100644
+--- a/docs/reference/dsh-session-probe.md
++++ b/docs/reference/dsh-session-probe.md
+@@ -30,9 +30,11 @@ deliver/03 (`tickets/deliver/03-evidence/README.md`). Знание durable: пр
+ идёт на своем хосте с копией профиля.
+ 
+ 1. Скопируйте `DSH_HOME` выборочно: `profiles/`, `.credentials.yaml`,
+-   корневой `cordis.patch.yml`, `.anonymous-user-id`. Не копируйте
+-   `sessions/`, `attachments/`, `storages/`, `state/` — хост одноразовый,
+-   чужие сессии и планировщик не нужны.
++   корневой `cordis.patch.yml`, `.anonymous-user-id` и
++   `ontoship/layouts.yaml` (без файла раскладок `spawn_role` на копии
++   отказывает). Каталог `ontoship/` целиком не копируйте. Не копируйте
++   также `sessions/`, `attachments/`, `storages/`, `state/`. Хост
++   одноразовый: чужие сессии и планировщик ему не нужны.
+ 2. В копии `profiles/<профиль>/package.json` снимите строки контуров,
+    которых проба не должна нести: deps и `dsh.profile.bundles`. Удалите
+    их симлинки из `node_modules` и каталоги профиля контуров.
+# diff return code: 0
+$ git diff cea92575c4f1f0109371bd1137330aca7f6c66ed..HEAD -- docs/reference/dsh-session-probe.md
+# diff от базы тикета return code: 0 (пусто — тикет 03 файл не правил, правка уже в базе юнита)
+
+$ python3 -m pytest tests/test_canon_sync.py::test_manual_gates_and_closed_specs_contract tests/test_skill_orchestrator.py::test_review_stop_and_modes_contract -v
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-rework-sessions-03
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collecting ... collected 2 items
+
+tests/test_canon_sync.py::test_manual_gates_and_closed_specs_contract PASSED [ 50%]
+tests/test_skill_orchestrator.py::test_review_stop_and_modes_contract PASSED [100%]
+
+============================== 2 passed in 0.09s ===============================
+# return code: 0
