@@ -1,0 +1,58 @@
+# К3.1: новые тесты К3.2 и К3.3 на неизменённом скилле базы.
+#
+# Метод:
+# 1. git archive cea92575c4f1f0109371bd1137330aca7f6c66ed | tar -x -C /tmp/ors03-basecheck
+# 2. cp tests/test_skill_orchestrator.py /tmp/ors03-basecheck/tests/test_skill_orchestrator.py
+#    (SKILL.md базы не изменён)
+# 3. cd /tmp/ors03-basecheck
+# 4. Запуск двух новых тестов (команда ниже).
+#
+# Базовый коммит <base>: cea92575c4f1f0109371bd1137330aca7f6c66ed
+# sha256 финального tests/test_skill_orchestrator.py: b8c3c2d915efdccff63237402ca0cd362a783180bbe4f7d2603dbe4c3870bdf0
+# sha256 skills/orchestrator/SKILL.md базы: b052512e4742f7ff6bf4b9b5d817dd41f500ac225e8e19e3c51cf13fa4de0f3f
+$ python3 -m pytest tests/test_skill_orchestrator.py::test_review_refusal_new_session_loop tests/test_skill_orchestrator.py::test_separate_limits_scopes_and_sum -q
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____________________ test_review_refusal_new_session_loop _____________________
+
+    def test_review_refusal_new_session_loop() -> None:
+        """spec: docs/plans/orchestrator-rework-sessions.md#Г4 — К3.2: ответ
+        «нет» на «вливать?» запускает новую сессию воркера через `spawn_role`
+        в новой пачке спавна с общим стартовым пакетом и замечаниями
+        оператора частью 3; ветка, worktree и ссылки обзора сохраняются;
+        раунд вне счётчика трёх и число раундов задают ответы оператора;
+        путь `RN` через нового воркера, проверки и автоприёмку без повторной
+        панели возвращает к `RQ`; дословное предложение канона и остановка
+        ручного `ship` вопросом оператору сохранены."""
+        text = SKILL.read_text("utf-8")
+>       assert _review_refusal_errors(text) == []
+E       AssertionError: assert ['В режиме ор...аняются', ...] == []
+E         
+E         Left contains 18 more items, first extra item: 'В режиме оркестратора с воркером ответ «нет» запускает новую сессию воркера'
+E         Use -v to get more diff
+
+tests/test_skill_orchestrator.py:1766: AssertionError
+_____________________ test_separate_limits_scopes_and_sum ______________________
+
+    def test_separate_limits_scopes_and_sum() -> None:
+        """spec: docs/plans/orchestrator-rework-sessions.md#Г4 — К3.3: четыре
+        отдельных предела с их областями — три доработки на тикет с тремя
+        причинами канона и сбросом новым запуском, один отдельный P3-раунд на
+        тикет за запуск, один перезапуск после отклонения на запуск, две
+        короткие поправки `send_message` на запуск; общего потолка сессий нет;
+        расчёт до шести сессий воркера на тикет за запуск без отказов ревью с
+        оговоркой о повторной попытке после падения роли; отчёт называет
+        новые счётчики."""
+        text = SKILL.read_text("utf-8")
+>       assert _limit_scope_errors(text) == []
+E       AssertionError: assert ['Перезапуск ...водится', ...] == []
+E         
+E         Left contains 10 more items, first extra item: 'Перезапуск после отклонения идёт не больше одного на запуск оркестратора'
+E         Use -v to get more diff
+
+tests/test_skill_orchestrator.py:1845: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_orchestrator.py::test_review_refusal_new_session_loop
+FAILED tests/test_skill_orchestrator.py::test_separate_limits_scopes_and_sum
+2 failed in 0.08s
+# return code: 1
