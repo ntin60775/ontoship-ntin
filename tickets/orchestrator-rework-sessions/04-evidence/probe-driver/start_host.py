@@ -25,11 +25,13 @@ def main() -> None:
     log_path = WORK / 'host.log'
     if log_path.exists():
         raise SystemExit('host.log уже существует')
+    os.chmod(WORK, 0o700)
     env = os.environ.copy()
     env['DSH_HOME'] = str(ROOT)
     env['PATH'] = '/home/prog7/.local/share/node-lts/bin:' + env.get('PATH', '')
     cmd = [NODE, '--import', 'tsx/esm', 'apps/cli/src/bin.ts', 'web', '--no-open', '--port', str(port)]
-    with open(log_path, 'wb') as logf:
+    fd = os.open(str(log_path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, 'wb') as logf:
         proc = subprocess.Popen(cmd, cwd=str(HARNESS), env=env, stdin=subprocess.DEVNULL,
                                 stdout=logf, stderr=subprocess.STDOUT, start_new_session=True)
     (WORK / 'host.pid').write_text(str(proc.pid) + '\n')

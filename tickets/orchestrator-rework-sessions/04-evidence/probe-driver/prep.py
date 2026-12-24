@@ -104,12 +104,7 @@ def main() -> None:
                 low = line.lower()
                 if ('1c-contour' in low or 'ingvarconsulting' in low or 'unica' in low) and not line.strip().startswith('#'):
                     refs.append(f'{name}:{i}')
-    removed_profile_dirs = []
-    for candidate in ('dsh-1c-contour', 'unica', '@ingvarconsulting'):
-        t = prof / candidate
-        if t.exists() and candidate != 'unica':
-            # профильные каталоги контуров не найдены; ничего не удаляем наугад
-            pass
+    removed_profile_dirs = []  # каталогов контуров верхнего уровня в профиле web не было
 
     # Перевязка внешних симлинков
     relinked = []

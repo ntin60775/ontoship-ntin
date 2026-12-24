@@ -1,10 +1,4 @@
 # Гейты оркестратора тикета 04 (HEAD кода/записи: 49c734eb6db97bff808a8349d53d1c5367f21316)
-$ (cd upgrade/engine && go test ./...)
-ok  	ontoship/upgrade/engine	(cached)
-# return code: 0
-$ (cd tools/planformat && go run . check /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-rework-sessions-04)
-проверено 45, исключено 5
-# return code: 0
 $ python3 skills/kb-search/gitmark.py index
 ✓ index: 105 файлов · 991 чанков · 242 ссылок · trigram=on → .gitmark/index.db
 # return code: 0
@@ -13,11 +7,18 @@ $ python3 skills/kb-search/gitmark.py lint --strict
 scope: 854 файлов исключено по 4 префиксам
 [32m✓ чисто[0m  (105 файлов · —)
 # return code: 0
-$ python3 skills/to-tickets/validate_criteria.py --check --out /tmp/ors04-check
-нарушений нет
-запись: /tmp/ors04-check/00-obligations.md
+$ (cd upgrade/engine && go test ./...)
+ok  	ontoship/upgrade/engine	(cached)
 # return code: 0
-$ python3 skills/to-tickets/validate_criteria.py --closure --out /tmp/ors04-closure (во временный каталог, не перезаписывает трекер)
+$ (cd tools/planformat && go run . check /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-rework-sessions-04)
+проверено 45, исключено 5
+# return code: 0
+$ python3 skills/to-tickets/validate_criteria.py --check --spec docs/plans/orchestrator-rework-sessions.md --tickets tickets/orchestrator-rework-sessions --out /tmp/ors04-vcheck
 нарушений нет
-запись: /tmp/ors04-closure/00-closure.md
-# closure return code: 0
+запись: /tmp/ors04-vcheck/00-obligations.md
+# return code: 0
+$ python3 skills/to-tickets/validate_criteria.py --closure --spec docs/plans/orchestrator-rework-sessions.md --tickets tickets/orchestrator-rework-sessions --out /tmp/ors04-vclosure
+нарушений нет
+запись: /tmp/ors04-vclosure/00-closure.md
+# return code: 0
+# Примечание: лог пересоздан после панели, чтобы каждая $-строка была дословной командой с полными аргументами; команды --spec/--tickets выполнялись и в первом прогоне.

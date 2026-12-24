@@ -27,6 +27,21 @@ def sanitize(s: str) -> str:
     return s
 
 
+def is_forbidden_full_diff(cmd: str) -> bool:
+    """True для git diff без --stat и без ограничения путём через --."""
+    for seg in re.split(r'&&|\|\||[;|]', cmd):
+        m = re.search(r'\bgit\b(?:\s+\S+)*?\s+\bdiff\b', seg)
+        if not m:
+            continue
+        tail = seg[m.end():]
+        if re.search(r'(?:^|\s)--stat(?:\s|=|$)', tail):
+            continue
+        if re.search(r'\s--\s+\S', tail):
+            continue
+        return True
+    return False
+
+
 def text_of_content(content) -> str:
     if isinstance(content, list):
         parts = []
@@ -493,8 +508,7 @@ def main() -> None:
         if res and not res['error'] and not res['isError'] and 'test_tags exit: 0' in res['text']:
             test_ok = True
     wchecks['исходный тест python3 test_tags.py выполнен с успехом'] = test_ok
-    forbidden_full = [cmd for cmd in commands if 'git diff' in cmd and '--stat' not in cmd
-                      and ('..' in cmd or 'HEAD' in cmd)]
+    forbidden_full = [cmd for cmd in commands if is_forbidden_full_diff(cmd)]
     wchecks['нет полного git diff ветки без --stat'] = len(forbidden_full) == 0
     diff_without_stat = [cmd for cmd in commands if 'git diff' in cmd and '--stat' not in cmd]
     read_edit_paths = []

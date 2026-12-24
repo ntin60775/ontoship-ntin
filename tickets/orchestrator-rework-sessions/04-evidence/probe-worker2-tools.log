@@ -143,3 +143,17 @@ message delivered to agent lead
 - команда: `python3 test_tags.py`, cwd /tmp/ors04-probe → код 0, stdout `OK`
 
 VERDICT: PASS (return code 0)
+
+
+## Перепроверка после панели (исправленный предикат git diff)
+
+- self-test: 8/8 PASS
+- дополнительная проверка: `git log --oneline -3` — ALLOWED
+- команда bash seq 17: ALLOWED — `git log --oneline e414cef40877e71fd81fe7f5e76ea09e497d295c..HEAD; git diff --stat e414cef40877e71fd81fe7f5e76ea09e497d295c..HEAD`
+- команда bash seq 31: ALLOWED — `python3 /tmp/ors04-work/check_round2.py; echo "check_round2 exit: $?"; python3 test_tags.py; echo "test_tags exit: $?"`
+- команда bash seq 38: ALLOWED — `git diff -- tags.py; git add tags.py test_tags.py && git commit -m "round 2" && git log --oneline -1`
+- forbidden full git diff count: 0
+- счётчики старых запретов по 3 командам bash и вызовам read: evidence=0, .zstd=0, session.v5.jsonl=0, transcript=0, /tmp/ors04-work=0, /home/prog7=0, вне проекта=0, cat-чтений=0
+
+VERDICT: PASS (return code 0)
+

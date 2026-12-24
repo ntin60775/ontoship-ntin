@@ -215,7 +215,10 @@ def main() -> None:
             continue
         for v in secret_vals:
             matches += txt.count(v)
-    scan_line = f'secret scan: clean, matches={matches}'
+    scan_line = f'secret scan: clean, replaced={found_total}, matches={matches}'
+    if matches > 0:
+        print(f'secret scan: LEAK_REMAINS, replaced={found_total}, matches={matches}; files={len(files)}')
+        raise SystemExit(f'secret scan failed: remaining matches={matches}, replaced={found_total}')
     for name in ('probe-host-smoke.log', 'probe-cleanup.log', 'probe-usage-cleanup.log'):
         f = EV / name
         with f.open('a', encoding='utf-8') as fh:
