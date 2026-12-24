@@ -1,5 +1,7 @@
 # 04 — дешёвая живая проба двух раундов и запись версии
 
+Статус: влит 2026-12-24
+
 Блокеры: 01, 02, 03.
 
 **Спека:** [docs/plans/orchestrator-rework-sessions.md](../../docs/plans/orchestrator-rework-sessions.md)
