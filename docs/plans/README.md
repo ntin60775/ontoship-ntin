@@ -31,6 +31,7 @@ links:
 - [formal-convergence.md](formal-convergence.md)
 - [harness-agnostic.md](harness-agnostic.md)
 - [install-dry-run.md](install-dry-run.md)
+- [invariant-marker-sources.md](invariant-marker-sources.md)
 - [kb-scope.md](kb-scope.md)
 - [layouts-panel-creation.md](layouts-panel-creation.md)
 - [norm-fixes.md](norm-fixes.md)

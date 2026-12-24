@@ -1,0 +1,71 @@
+# 01 — живые адреса invariant-маркеров и закрытие ишью 40
+
+Блокеры: нет.
+**Спека:** [docs/plans/invariant-marker-sources.md](../../docs/plans/invariant-marker-sources.md)
+
+**Зачем:** 22 маркера `invariant:` в девяти файлах тестов ссылаются на
+вытесненные спеки `harness-agnostic.md` и `core-team-boundaries.md`.
+Сами нормы живут в других документах. Срез переводит адреса маркеров на
+живые разделы с тем же правилом, не меняя проверки и скиллы, и закрывает
+ишью 40.
+
+## Что построить
+
+Один вертикальный срез. Исполнитель снимает инвентарь маркеров на базе,
+составляет таблицу 22 соответствий с цитатой нормы и проверкой заголовка
+раздела для каждого нового адреса. Затем меняет только адресную часть
+маркеров `invariant:` в девяти файлах из «Рамок» спеки, закрывает ишью 40
+в файле ишью и в индексе, прогоняет точечные и полный тесты и пересобирает
+индекс базы знаний перед линтером. После прогона исполнитель заполняет
+evidence критериев и раздел «Разбор расхождений». Метку `unit: done` и
+`00-closure.md` исполняет основная сессия после финишной приёмки
+оператора.
+
+## Демо-путь
+
+Показываем в этом репозитории:
+
+```console
+$ grep -rn --include="*.py" -e "invariant:.*harness-agnostic" -e "invariant:.*core-team-boundaries" tests/ | wc -l
+$ python3 -m pytest tests/test_install.py tests/test_skill_critic.py tests/test_skill_grilling.py tests/test_skill_init.py tests/test_skill_onto_doc.py tests/test_skill_pack.py tests/test_skill_ship.py tests/test_skill_testing.py tests/test_skill_to_tickets.py tests/test_traceability.py -q
+$ python3 -m pytest -q
+$ python3 .agents/skills/kb-search/gitmark.py index && python3 .agents/skills/kb-search/gitmark.py lint --strict
+```
+
+Ожидание после тикета: первая команда печатает `0` (до правки — `22`);
+все тесты зелёные; линтер чистый. Таблица в evidence показывает для каждого
+из 22 маркеров цитату того же правила в новом живом разделе. Ишью 40 и его
+строка в индексе имеют статус `closed`.
+
+## Критерии приёмки
+
+| ID | проверяет | артефакт | проверка | ожидание |
+|---|---|---|---|---|
+| К1.1 | Г1 | `tickets/invariant-marker-sources/01-evidence/g1-inventory-base.log` | `probe tickets/invariant-marker-sources/01-evidence/g1-inventory-base.log` | Лог команды инвентаря `grep -rn --include="*.py" -E "invariant:.*docs/plans/" tests/`, снятой на базовом коммите до правок. Зафиксировано 22 маркера на `docs/plans/harness-agnostic.md` (20) и `docs/plans/core-team-boundaries.md` (2) в девяти файлах рамок и отсутствие `invariant:` на иные полностью вытесненные спеки. Старый адрес на базе есть — условие нуля старых адресов на базе падает |
+| К1.2 | Г1 | `tickets/invariant-marker-sources/01-evidence/g1-mapping-table.md` | `probe tickets/invariant-marker-sources/01-evidence/g1-mapping-table.md` | Таблица всех 22 соответствий: файл, тест или модуль, старый адрес (путь и якорь), живой адрес, цитата нормы из нового раздела. Каждый живой адрес — из носителей Г1 (секции канона, `docs/reference/`, `docs/ops/`, секции закрытых спек с `unit: done`), в форме `docs/<путь>#<якорь>` строчными через дефис, без пробелов и без пунктов `#Г<n>`. Записан результат проверки, что заголовок якоря существует в носителе и раздел содержит процитированное правило. Адресов на скиллы, тесты или `tickets/` нет. При отсутствии правила в живом носителе записан стоп и решение оператора |
+| К1.3 | Г1, Г3 | `tickets/invariant-marker-sources/01-evidence/g1-diff-and-guard.log` | `probe tickets/invariant-marker-sources/01-evidence/g1-diff-and-guard.log` | В логе `git diff -U0` и проверка изменённых строк: в девяти файлах тестов меняются только строки с `invariant:` и только адресная часть до тире; текст после тире, assertions и маркеры `spec:` не изменены. `python3 -m pytest tests/test_traceability.py -q` даёт код 0. Источник инварианта: `invariant: docs/decisions/ontoship-core.md#одно правило качества` — проверки тестов и страж трассировки не ослаблены; на базе страж зелёный, способность краснеть подтверждается тестом `test_traceability_guard_can_fail` |
+| К1.4 | Г1 | `tickets/invariant-marker-sources/01-evidence/g1-grep-after.log` | `probe tickets/invariant-marker-sources/01-evidence/g1-grep-after.log` | Лог команды `grep -rn --include="*.py" -e "invariant:.*harness-agnostic" -e "invariant:.*core-team-boundaries" tests/` после правки: пустой вывод и код выхода 1. На базе та же команда даёт 22 строки и код 0. Непро-маркерные упоминания имён спек и `spec:`-маркеры не правились |
+| К1.5 | Г2 | `tickets/invariant-marker-sources/01-evidence/g2-critic.log` | `probe tickets/invariant-marker-sources/01-evidence/g2-critic.log` | Лог содержит вывод `python3 -m pytest tests/test_skill_critic.py -q` с кодом 0 и пустой вывод `git diff --name-only -- skills/ scripts/`. Маркер `invariant:` из `tests/test_skill_critic.py` переведён и входит в таблицу К1.2; текст скилла `critic` и проверки тестов не менялись. Источник инварианта: `invariant: docs/decisions/ontoship-core.md#одно правило качества` — поведение теста и скилла сохранено без модельного прогона |
+| К1.6 | Г3 | `tickets/invariant-marker-sources/01-evidence/g3-pytest.log` | `probe tickets/invariant-marker-sources/01-evidence/g3-pytest.log` | В логе команды, коды выхода и сводные строки: точечный `python3 -m pytest` по девяти файлам — код 0 и 0 failed; полный `python3 -m pytest` — код 0 и 0 failed; `python3 -m pytest tests/test_plan_format.py tests/test_no_session_state.py -q` — код 0. Логи прочитаны; расхождения ожидания и факта разобраны в разделе «Разбор расхождений» по `docs/reference/testing.md` |
+| К1.7 | Г3 | `tickets/invariant-marker-sources/01-evidence/g3-kb-lint.log` | `probe tickets/invariant-marker-sources/01-evidence/g3-kb-lint.log` | Лог содержит `python3 .agents/skills/kb-search/gitmark.py index` после последней правки документов и `python3 .agents/skills/kb-search/gitmark.py lint --strict` с кодом 0 и отметкой о чистоте. Производный индекс `.gitmark/` не включён в коммит — правило `AGENTS.md` «База знаний (OntoShip)» |
+| К1.8 | Г4 | `tickets/invariant-marker-sources/01-evidence/g4-issue-closed.log` | `probe tickets/invariant-marker-sources/01-evidence/g4-issue-closed.log` | В логе проверка содержимого: `issues/40-invariant-markers-stale-specs.md` несёт строку `Статус: closed`, строка ишью 40 в `issues/README.md` несёт `— closed; метки:`, `docs/plans/README.md` содержит строку `- [invariant-marker-sources.md](invariant-marker-sources.md)`. Поле `upgrade:` спеки остаётся `none`, файлов версии и пакетов перехода в diff нет. К моменту сдачи тикета валидатор `--check` даёт код 0, все артефакты строк таблицы существуют и непусты, готовность к `--closure` подтверждена |
+
+## Что не входит
+
+Маркер `invariant:` в `tests/test_skill_to_tickets.py` на секцию
+`docs/plans/evidence-verification.md#критерии-готовности`: её баннер
+«Заменено.» называет заменённый фрагмент (чек-лист фазовых переходов), а
+сама спека остаётся в корпусе закрытых контрактов — это частичный съём.
+Маркеры `spec:` (включая 21 маркер на эти две вытесненные спеки и 5 на
+`dsh-adaptation.md`), упоминания имён вытесненных спек внутри текста кода и
+docstring вне позиции маркера, assertions и тексты тестов, скиллы и
+`scripts/`, справочники и канон, вытесненные спеки, исторические тикеты и
+их evidence, другие ишью, запись версии, живые модельные прогоны критика,
+возврат двух черновиков будущих юнитов в `docs/plans/` и старт следующего
+юнита до `unit: done` этой спеки.
+
+## Разбор расхождений
+
+Заполняется исполнителем по фактам прогонов до автоприёмки. Каждое
+расхождение ожидания и факта закрывается причиной и итогом по правилу
+`docs/reference/testing.md`.
