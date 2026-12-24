@@ -1,4 +1,4 @@
-# HEAD: 49c734eb6db97bff808a8349d53d1c5367f21316
+# HEAD: bd2141b8e23c8d625f228eaa9b3a0f3a278f52c1
 $ python3 -m pytest
 ============================= test session starts ==============================
 platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
@@ -73,5 +73,5 @@ tests/test_utr_core.py ...                                               [ 99%]
 tests/test_utr_release.py .                                              [ 99%]
 tests/test_versioning.py .....                                           [100%]
 
-============================ 1285 passed in 33.94s =============================
+============================ 1285 passed in 32.88s =============================
 # return code: 0
