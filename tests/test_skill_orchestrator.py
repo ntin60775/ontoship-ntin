@@ -1199,6 +1199,11 @@ PACKET_PHRASES = (
     "транскрипты прошлых раундов",
     "Проверять правку точечной командой теста или гейта из пачки находок",
     "Коммитить код и тесты в ветку worktree после каждой правки",
+    "При наличии P3 в пачке находок воркер возвращает по каждому P3 один "
+    "исход",
+    "Используйте литералы `исправлено` или `не правим`",
+    "Назовите причину: `не проблема` либо `вне рамок тикета`",
+    "Не склонять литералы исходов",
     "Стартовый пакет не содержит полного `git diff`, полных отчётов "
     "панели, старых evidence и транскриптов",
 )
@@ -1238,6 +1243,12 @@ def test_starter_packet_contract() -> None:
     no_operator_form = _mutate_text(
         text, "пункты той же строковой формы", "пункты")
     assert _starter_packet_errors(no_operator_form) != []
+    no_p3_outcomes = _mutate_text(
+        text,
+        "При наличии P3 в пачке находок воркер возвращает по каждому P3 "
+        "один исход",
+        "Воркер возвращает исходы без правил")
+    assert _starter_packet_errors(no_p3_outcomes) != []
 
 
 RETRY_PHRASES = (
@@ -1403,7 +1414,9 @@ def test_p3_outcomes_and_orchestrator_verification() -> None:
     assert _p3_outcome_errors(text) == []
 
     dropped = _mutate_text(
-        text, "`исправлено` или `не правим`", "`исправлено`")
+        text,
+        "ровно один исход — `исправлено` или `не правим`",
+        "ровно один исход — `исправлено`")
     assert _p3_outcome_errors(dropped) != []
 
 
@@ -1421,8 +1434,10 @@ PANEL_P3_ROUND_PHRASES = (
     "Отдельный P3-раунд идёт не больше одного на тикет за запуск "
     "оркестратора",
     "не входит в счётчик доработок: он вне счётчика трёх",
-    "После него идут проверки и автоприёмка без повторной панели и без "
-    "второго отдельного P3-раунда",
+    "После завершения отдельного P3-раунда оркестратор ведёт наблюдение за "
+    "воркером, затем идут механик и обычные проверки",
+    "Далее проход идёт на автоприёмку без повторной панели и без второго "
+    "отдельного P3-раунда",
     "P3 автоприёмку не блокируют",
     "Признак проведённого отдельного P3-раунда живёт в сессии "
     "оркестратора",
@@ -1454,6 +1469,7 @@ def _p3_round_diagram_errors(text: str) -> list[str]:
     labels = _diagram_labels(main)
     edges = [match.groups() for match in EDGE_RE.finditer(main)]
     plain = re.findall(r"\b([A-Za-z_]\w*)\s*-->\s*([A-Za-z_]\w*)", main)
+    pairs = [(source, target) for source, _edge, target in edges] + plain
     errors: list[str] = []
     findings = {node for node, label in labels.items()
                 if "Находки P1/P2" in label}
@@ -1468,6 +1484,12 @@ def _p3_round_diagram_errors(text: str) -> list[str]:
                    if "Панель уже была?" in label}
     acceptance = {node for node, label in labels.items()
                   if "Автоприёмка" in label}
+    watch = {node for node, label in labels.items()
+             if "наблюдение за воркером" in label.lower()}
+    mechanics = {node for node, label in labels.items()
+                 if "Механик" in label}
+    reports = {node for node, label in labels.items()
+               if "Я разобрал отчёт" in label}
     if not findings:
         errors.append("the main diagram lost the panel findings decision")
     if not p3_rounds:
@@ -1486,16 +1508,29 @@ def _p3_round_diagram_errors(text: str) -> list[str]:
                and target in acceptance
                for source, edge, target in edges):
         errors.append("the findings decision lacks the no-P3 branch")
-    if not any(source in p3_rounds and target in gates
-               for source, target in plain):
-        errors.append("the separate P3 round does not continue to checks")
+    if not watch:
+        errors.append("the main diagram lost the worker observation node")
+    if not any(source in p3_rounds and target in watch
+               for source, target in pairs):
+        errors.append("the separate P3 round does not continue to worker "
+                      "observation")
+    if any(source in p3_rounds and target in gates
+           for source, target in pairs):
+        errors.append("the separate P3 round bypasses observation and goes "
+                      "straight to checks")
     if any(source in p3_rounds and target in panels
-           for source, _edge, target in edges):
+           for source, target in pairs):
         errors.append("the separate P3 round returns to the panel")
     if any(source in p3_rounds and target in findings
-           for source, _edge, target in edges):
+           for source, target in pairs):
         errors.append("the separate P3 round returns to the findings "
                       "decision")
+    if not any(source in watch and target in mechanics
+               for source, target in pairs):
+        errors.append("the observation no longer reaches the mechanic")
+    if not any(source in mechanics and target in reports
+               for source, target in pairs):
+        errors.append("the mechanic no longer reaches the report review")
     if not any(source in gates and "чисто" in edge and target in panels_done
                for source, edge, target in edges):
         errors.append("the checks no longer continue to the panel-done check")
@@ -1503,6 +1538,20 @@ def _p3_round_diagram_errors(text: str) -> list[str]:
                and target in acceptance
                for source, edge, target in edges):
         errors.append("the panel-done check no longer reaches acceptance")
+    allowed = watch | mechanics | reports | gates | panels_done | acceptance
+    seen = set(p3_rounds)
+    frontier = set(p3_rounds)
+    while frontier:
+        following = {target for source, target in pairs
+                     if source in frontier and target in allowed
+                     and target not in seen}
+        if not following:
+            break
+        seen |= following
+        frontier = following
+    if not (seen & acceptance):
+        errors.append("the separate P3 round lacks a path to acceptance "
+                      "through observation, mechanic and checks")
     for node in p3_rounds:
         label = labels[node]
         if "вне счётчика трёх" not in label or "P3" not in label:
@@ -1528,8 +1577,10 @@ def test_p3_only_round_once_outside_counter() -> None:
         text, "H -- нет P1/P2, есть P3, P3-раунд не был --> B3",
         "H -- нет --> B3")
     assert _p3_round_diagram_errors(no_branch) != []
-    back_to_panel = _mutate_text(text, "    B3 --> G\n", "    B3 --> P\n")
+    back_to_panel = _mutate_text(text, "    B3 --> L\n", "    B3 --> P\n")
     assert _p3_round_diagram_errors(back_to_panel) != []
+    bypass_watch = _mutate_text(text, "    B3 --> L\n", "    B3 --> G\n")
+    assert _p3_round_diagram_errors(bypass_watch) != []
 
 
 def test_p3_and_panel_mutations_redden() -> None:
@@ -1540,6 +1591,7 @@ def test_p3_and_panel_mutations_redden() -> None:
     text = SKILL.read_text("utf-8")
     assert _panel_rule_errors(text) == []
     assert _p3_round_errors(text) == []
+    assert _p3_round_diagram_errors(text) == []
 
     lost_p3 = _mutate_text(
         text,
@@ -1559,3 +1611,7 @@ def test_p3_and_panel_mutations_redden() -> None:
         text, "панель не перезапускается", "панель перезапускается")
     assert restarted_panel != text
     assert _panel_rule_errors(restarted_panel) != []
+
+    bypass_watch = _mutate_text(text, "    B3 --> L\n", "    B3 --> G\n")
+    assert bypass_watch != text
+    assert _p3_round_diagram_errors(bypass_watch) != []
