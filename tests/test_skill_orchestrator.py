@@ -617,7 +617,8 @@ def test_worker_watch_contract() -> None:
         "", 1)
     assert _watch_errors(no_correction) != []
     no_restart = text.replace(
-        '    L -- поправка не помогла --> RS["Перезапуск воркера"]\n',
+        '    L -- повторное отклонение --> RS["Перезапуск воркера: новая '
+        'сессия, общий пакет"]\n',
         "", 1)
     assert _watch_errors(no_restart) != []
 
@@ -1047,7 +1048,9 @@ SESSION_ROLE_PHRASES = (
     "проверкой `list_agents` после окна",
     "новый спавн запрещён",
     "`git status --porcelain` в worktree",
-    "кроме разрешённого evidence",
+    "Исключение — только незакоммиченные файлы доказательств в "
+    "`tickets/<slug>/` текущего тикета",
+    "Кода и тестов среди них нет",
     "Незакоммиченные правки после обычного завершения",
     "не сбрасываются",
     "стоп и вопрос оператору",
@@ -1055,6 +1058,8 @@ SESSION_ROLE_PHRASES = (
     "Короткая поправка остаётся `send_message` в ту же сессию только "
     "внутри текущего наблюдения",
     "не больше двух на запуск",
+    "Неудачная поправка или повторное отклонение запускает перезапуск",
+    "сброс к последнему чистому коммиту",
     "Она идёт новой сессией с новым именем и тем же пакетом раунда",
     "не расходует счётчик доработок, признак отдельного P3-раунда и "
     "лимит перезапуска после отклонения",
@@ -1084,15 +1089,26 @@ def _session_round_diagram_errors(text: str) -> list[str]:
         errors.append("the rework branch does not lead to a new worker")
     corrections = {node for node, label in labels.items()
                    if "Поправка: send_message" in label}
-    if not any(source in corrections and "не помогла" in edge.lower()
-               and "новая сессия" in labels.get(target, "").lower()
-               for source, edge, target in edges):
-        errors.append("the failed correction does not lead to a new session")
     restarts = {node for node, label in labels.items()
                 if "Перезапуск воркера" in label}
-    if not any(source in restarts and "пакет" in edge.lower()
-               for source, edge, _target in edges):
-        errors.append("the restart branch does not use the common packet")
+    if not any(source in corrections and "не помогла" in edge.lower()
+               and target in restarts
+               for source, edge, target in edges):
+        errors.append("the failed correction does not lead to a restart")
+    if any(source in corrections and target not in restarts
+           and "новая сессия" in labels.get(target, "").lower()
+           for source, _edge, target in edges):
+        errors.append("the failed correction bypasses the restart")
+    if not any("новая сессия" in label.lower() and "пакет" in label.lower()
+               for label in (labels.get(node, "") for node in restarts)):
+        errors.append("the restart branch does not name the new session and "
+                      "common packet")
+    plain_edge = re.compile(r"\b([A-Za-z_]\w*)\s*-->\s*([A-Za-z_]\w*)")
+    plain_edges = [match.groups() for match in plain_edge.finditer(main)]
+    if not any(source in restarts
+               and "воркер" in labels.get(target, "").lower()
+               for source, target in plain_edges):
+        errors.append("the restart branch does not continue to the worker")
     return errors
 
 
@@ -1113,9 +1129,14 @@ def test_session_per_round_contract() -> None:
     dropped = _mutate_text(
         text, "через `spawn_role` в новой пачке", "через старую пачку")
     assert _missing(_section(dropped, "Роли"), SESSION_ROLE_PHRASES) != []
-    no_correction = text.replace("    F -- не помогла --> B\n", "", 1)
+    no_correction = text.replace("    F -- не помогла --> RS\n", "", 1)
     assert no_correction != text
     assert _session_round_diagram_errors(no_correction) != []
+    bypass = text.replace(
+        "    F -- не помогла --> RS\n",
+        "    F -- не помогла --> B\n", 1)
+    assert bypass != text
+    assert _session_round_diagram_errors(bypass) != []
     no_new_session = text.replace(
         "C -- да --> B[Воркер: новая сессия с пакетом пачки]",
         "C -- да --> W", 1)
@@ -1146,6 +1167,7 @@ PACKET_PHRASES = (
     "имя гейта или шага, команда, фактический и ожидаемый `expect_exit` "
     "коды выхода, короткий хвост ошибки и путь к логу",
     "замечания оператора при отказе ревью",
+    "пункты той же строковой формы",
     "Путь к отчёту панели или полному логу даётся только как справка при "
     "споре",
     "по умолчанию его не читают",
@@ -1206,9 +1228,14 @@ def test_starter_packet_contract() -> None:
         text, "Стартовый пакет не содержит полного `git diff`",
         "Стартовый пакет содержит полный `git diff`")
     assert _starter_packet_errors(packet_diff) != []
+    no_operator_form = _mutate_text(
+        text, "пункты той же строковой формы", "пункты")
+    assert _starter_packet_errors(no_operator_form) != []
 
 
 RETRY_PHRASES = (
+    "Воркер или механик завершил работу ошибкой или вернул пустой или "
+    "битый отчёт",
     "Она идёт новой сессией с новым именем и тем же пакетом раунда",
     "Для начального раунда часть 3 называет «начальная реализация тикета "
     "по указателям части 1»",
@@ -1220,6 +1247,11 @@ RETRY_PHRASES = (
 )
 RESTART_PACKET_PHRASES = (
     "Вход нового воркера — общий «Стартовый пакет воркера»",
+    "Одно окно `wait_agent` до 300000 мс",
+    "`list_agents` проверяется после окна",
+    "Статус остался `running` или `interrupt_agent` недоступен и не "
+    "подтвердил остановку",
+    "без сброса и без нового спавна",
     "Перед сбросом снимите в evidence голову ветки, дифф, список "
     "неотслеживаемых файлов и историю отклонений",
     "сбросьте ветку и рабочее дерево к последнему чистому коммиту",
@@ -1274,3 +1306,6 @@ def test_restart_and_retry_common_packet() -> None:
         roles, "сохраняют ветку и коммиты тикета",
         "не сохраняют коммиты тикета")
     assert _missing(no_keep, RETRY_PHRASES) != []
+    no_report = _mutate_text(
+        roles, "вернул пустой или битый отчёт", "вернул пустой отчёт")
+    assert _missing(no_report, RETRY_PHRASES) != []

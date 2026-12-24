@@ -4,7 +4,7 @@ title: orchestrator-supervision — наблюдение за воркером �
 service: _platform
 status: active
 unit: done
-updated: 2026-12-23
+updated: 2026-12-24
 upgrade: record
 tags: [plan, orchestrator, skill, subagents, supervision]
 links:
