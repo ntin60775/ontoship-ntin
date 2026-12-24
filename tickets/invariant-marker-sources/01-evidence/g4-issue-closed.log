@@ -1,0 +1,47 @@
+$ grep -n '^Статус:' issues/40-invariant-markers-stale-specs.md
+stdout:
+3:Статус: closed
+stderr:
+exit_code=0
+
+$ grep -n '40-invariant-markers-stale-specs.md' issues/README.md
+stdout:
+60:- [40 — invariant-маркеры тестов ведут на вытесненные спеки](40-invariant-markers-stale-specs.md) — closed; метки: documentation, tests
+stderr:
+exit_code=0
+
+$ grep -nF -- '- [invariant-marker-sources.md](invariant-marker-sources.md)' docs/plans/README.md
+stdout:
+34:- [invariant-marker-sources.md](invariant-marker-sources.md)
+stderr:
+exit_code=0
+
+$ grep -nE '^(unit|upgrade):' docs/plans/invariant-marker-sources.md
+stdout:
+6:unit: open
+8:upgrade: none
+stderr:
+exit_code=0
+
+$ git diff --name-only -- VERSION CHANGELOG.md docs/reference/versioning.md
+stdout:
+stderr:
+exit_code=0
+
+$ python3 skills/to-tickets/validate_criteria.py --check --spec docs/plans/invariant-marker-sources.md --tickets tickets/invariant-marker-sources --root .
+stdout:
+нарушений нет
+запись: tickets/invariant-marker-sources/00-obligations.md
+stderr:
+exit_code=0
+
+closure_readiness_check (validate closure=True): violations=0, deferred=0
+  К1.1: artifact tickets/invariant-marker-sources/01-evidence/g1-inventory-base.log exists_non_empty=True
+  К1.2: artifact tickets/invariant-marker-sources/01-evidence/g1-mapping-table.md exists_non_empty=True
+  К1.3: artifact tickets/invariant-marker-sources/01-evidence/g1-diff-and-guard.log exists_non_empty=True
+  К1.4: artifact tickets/invariant-marker-sources/01-evidence/g1-grep-after.log exists_non_empty=True
+  К1.5: artifact tickets/invariant-marker-sources/01-evidence/g2-critic.log exists_non_empty=True
+  К1.6: artifact tickets/invariant-marker-sources/01-evidence/g3-pytest.log exists_non_empty=True
+  К1.7: artifact tickets/invariant-marker-sources/01-evidence/g3-kb-lint.log exists_non_empty=True
+  К1.8: artifact tickets/invariant-marker-sources/01-evidence/g4-issue-closed.log exists_non_empty=True
+Все 8 артефактов существуют и непусты, --closure готов к запуску после финишной приёмки и unit: done.

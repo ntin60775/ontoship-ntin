@@ -28,7 +28,7 @@ spec: docs/plans/layouts-panel-creation.md#Г4 — отказ «раскладк
       останавливает init на шаге покрытия и не создаёт индекс ишью
 invariant: docs/plans/workflow-skills.md#ограничения — no registry, provenance,
       Reel or acceptance chord
-invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness root named
+invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — no harness root named
 """
 from __future__ import annotations
 
@@ -993,7 +993,7 @@ def test_role_count_contract_can_fail():
 
 
 def test_repo_managed_block_matches_the_init_block():
-    """invariant: docs/plans/harness-agnostic.md#критерии-готовности (п. 6) — собственный
+    """invariant: docs/plans/continue-removal.md#критерии-готовности — собственный
     блок репозитория равен DSH-шаблону init."""
     agents = (REPO / "AGENTS.md").read_text("utf-8")
     match = re.search(

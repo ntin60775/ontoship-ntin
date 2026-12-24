@@ -42,7 +42,7 @@ spec: docs/plans/critic-canon.md#Г3 — Г3: шаг 1 проверяет не �
 стоп вопросом; «принять риск» при «задеты» снятием не является; литерал
 вердикта — в кросс-паритете с critic/SKILL.md; поведение нарезки
 контрактным тестам не приписывается
-invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
+invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — skill texts name no harness root
 """
 from __future__ import annotations
 
@@ -763,7 +763,7 @@ def test_every_retired_handoff_phrase_is_banned(phrase: str) -> None:
 
 @pytest.mark.parametrize("root", (".dsh", ".zcode", ".qoder"))
 def test_skill_names_no_harness_root(root: str):
-    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific skill root in skill texts."""
+    """invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — no harness-specific skill root in skill texts."""
     text = SKILL.read_text("utf-8")
     assert root not in text
     leaked = text + f"\nInstall into {root}/skills instead.\n"

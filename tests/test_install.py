@@ -25,7 +25,7 @@ spec: docs/plans/core-team-boundaries.md#Г1 — «Готово» 1, триаж 
 spec: docs/plans/core-team-boundaries.md#Г3 — «Готово» 3, триаж G10/S3:
       chain выведен из ядра (SKILLS без chain, skills/chain снят); --check
       находит выведенный бандл по образцу legacy_warnings и не удаляет его
-invariant: docs/plans/harness-agnostic.md#критерии-готовности — install writes <project>/.agents/skills and clears legacy entries (symlinks removed, real copies archived and removed); symlinked roots pointing elsewhere are never followed; --check is read-only and deletes nothing
+invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — install writes <project>/.agents/skills and clears legacy entries (symlinks removed, real copies archived and removed); symlinked roots pointing elsewhere are never followed; --check is read-only and deletes nothing
 """
 from __future__ import annotations
 
@@ -359,7 +359,7 @@ def test_bundle_count_is_derived_from_skills() -> None:
 
 
 def test_derived_count_check_can_fail(tmp_path: Path) -> None:
-    """invariant: docs/plans/core-team-boundaries.md#готово — «Готово» 1,
+    """invariant: docs/plans/standards-autoship.md#рамки — «Готово» 1,
     критерий 4: the count check reddens on a hardcoded counter in a seeded
     carrier and on a lost carrier; the probe starts from the sound repo and
     mutates seeded files, so a real carrier reddens the test above."""
@@ -648,7 +648,7 @@ def test_copy_install_removes_legacy_symlinks(project: Path) -> None:
 
 
 def test_pack_install_does_not_touch_legacy_roots(project: Path) -> None:
-    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — --pack-установка
+    """invariant: docs/plans/norm-fixes.md#ограничения — --pack-установка
     legacy-корни не трогает."""
     dsh = project / ".dsh" / "skills"
     dsh.mkdir(parents=True)
@@ -910,7 +910,7 @@ def test_check_names_a_retired_bundle_in_legacy_roots(project: Path) -> None:
 
 
 def test_install_does_not_touch_a_retired_entry(project: Path, tmp_path: Path) -> None:
-    """invariant: docs/plans/core-team-boundaries.md#готово — «Готово» 3,
+    """invariant: docs/plans/norm-fixes.md#ограничения — «Готово» 3,
     триаж G10: delete-пути нет — установка не трогает выведенный бандл.
     Link-часть краснеет на базе по существу: база считает chain живым и
     перепривязывает чужой симлинк к своему источнику. Copy-часть — инвариант
@@ -1012,7 +1012,7 @@ def test_second_copy_run_is_idempotent_and_detects_drift(tmp_path: Path) -> None
 
 
 def test_copy_install_refuses_to_overwrite_a_drifted_copy(tmp_path: Path) -> None:
-    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — a drifted copy is never overwritten and no half install happens."""
+    """invariant: docs/plans/install-dry-run.md#критерии-готовности — a drifted copy is never overwritten and no half install happens."""
     project = tmp_path / "copied"
     project.mkdir()
     first = run(project, "--copy")
@@ -1030,7 +1030,7 @@ def test_copy_install_refuses_to_overwrite_a_drifted_copy(tmp_path: Path) -> Non
 
 
 def test_install_refuses_to_clobber_a_real_directory(project: Path) -> None:
-    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — a detached copy is never replaced by a link, and no half install happens."""
+    """invariant: docs/plans/install-dry-run.md#критерии-готовности — a detached copy is never replaced by a link, and no half install happens."""
     occupied = project / ".agents" / "skills" / "kb-search"
     occupied.mkdir(parents=True)
     sentinel = occupied / "SKILL.md"

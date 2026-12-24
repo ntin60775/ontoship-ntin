@@ -1,0 +1,79 @@
+base_commit=6461154ebe444c5f35e893261644f2aefceac2aa
+tracked_diff_vs_base=none
+=== inventory: grep -rn --include="*.py" -E "invariant:.*docs/plans/" tests/ ===
+tests/test_upgrade_operator_text.py:91:    """invariant: docs/plans/operator-text.md#ограничения — связанный скилл
+tests/test_skill_kb_search.py:10:invariant: docs/plans/core-kb.md#рамки — the skill reports only what the engine returns
+tests/test_skill_kb_search.py:115:    """invariant: docs/plans/core-kb.md#ограничения — unquoted ': ' in the description drops the skill from the DSH catalog."""
+tests/test_skill_kb_search.py:152:    """invariant: docs/plans/core-kb.md#рамки — the skill reports only what the engine returns."""
+tests/test_skill_grilling.py:30:invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
+tests/test_skill_grilling.py:495:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific skill root in skill texts."""
+tests/test_skill_ship.py:62:invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
+tests/test_skill_ship.py:916:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific skill root in skill texts."""
+tests/test_skill_ship.py:1317:    """invariant: docs/plans/review-output.md#критерии-готовности — вердикт остаётся
+tests/test_scope.py:105:    """invariant: docs/plans/kb-scope.md#критерии-готовности-2 — the corpus does not depend on
+tests/test_scope.py:348:    """invariant: docs/plans/kb-scope.md#критерии-готовности-5 — без путей пар строк нет."""
+tests/test_scope.py:355:    """invariant: docs/plans/kb-scope.md#критерии-готовности-5 — выборка не сужает корпус."""
+tests/test_scope.py:383:    """invariant: docs/plans/kb-scope.md#критерии-готовности-7 — машинный контракт не исчезает."""
+tests/test_scope.py:657:    """invariant: docs/plans/kb-scope.md#критерии-готовности-7 — the package corpus carries
+tests/test_skill_pack.py:14:invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
+tests/test_skill_pack.py:15:invariant: docs/plans/bundle-references.md#критерии-готовности — guard phrase in every
+tests/test_skill_pack.py:137:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no
+tests/test_skill_pack.py:138:    harness root; invariant: docs/plans/bundle-references.md#критерии-готовности — retired
+tests/test_skill_init.py:29:invariant: docs/plans/workflow-skills.md#ограничения — no registry, provenance,
+tests/test_skill_init.py:31:invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness root named
+tests/test_skill_init.py:939:    """invariant: docs/plans/review-loose-ends.md#критерии-готовности — the old review
+tests/test_skill_init.py:956:    """invariant: docs/plans/review-loose-ends.md#цель — формулировки ролей
+tests/test_skill_init.py:996:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности (п. 6) — собственный
+tests/test_skill_critic.py:20:invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no
+tests/test_skill_critic.py:1078:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific
+tests/test_role_registry.py:234:    """invariant: docs/plans/role-registry.md#критерии-готовности-1 — PANEL_ROLES ⊆
+tests/test_install.py:28:invariant: docs/plans/harness-agnostic.md#критерии-готовности — install writes <project>/.agents/skills and clears legacy entries (symlinks removed, real copies archived and removed); symlinked roots pointing elsewhere are never followed; --check is read-only and deletes nothing
+tests/test_install.py:244:    """invariant: docs/plans/review-loose-ends.md#критерии-готовности — the parity check
+tests/test_install.py:362:    """invariant: docs/plans/core-team-boundaries.md#готово — «Готово» 1,
+tests/test_install.py:651:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — --pack-установка
+tests/test_install.py:761:    """invariant: docs/plans/install-dry-run.md#критерии-готовности — dry-run не пишет;
+tests/test_install.py:779:    """invariant: docs/plans/install-dry-run.md#критерии-готовности — dry-run не пишет;
+tests/test_install.py:913:    """invariant: docs/plans/core-team-boundaries.md#готово — «Готово» 3,
+tests/test_install.py:1015:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — a drifted copy is never overwritten and no half install happens."""
+tests/test_install.py:1033:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — a detached copy is never replaced by a link, and no half install happens."""
+tests/test_review_roles.py:473:    """invariant: docs/plans/review-loose-ends.md#цель — счётчики-срезы не
+tests/test_skill_testing.py:18:invariant: docs/plans/workflow-skills.md#ограничения — the skill stays
+tests/test_skill_testing.py:22:invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
+tests/test_skill_testing.py:174:    """invariant: docs/plans/workflow-skills.md#ограничения — the model loads
+tests/test_skill_testing.py:292:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific
+tests/test_pack_gates.py:25:invariant: docs/plans/core-kb.md#критерии-готовности — движки метода только stdlib
+tests/test_pack_gates.py:318:    """invariant: docs/plans/core-kb.md#критерии-готовности — недоверенный текст на
+tests/test_skill_onto_doc.py:22:invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
+tests/test_skill_onto_doc.py:826:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific
+tests/test_skill_to_tickets.py:45:invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
+tests/test_skill_to_tickets.py:503:    """invariant: docs/plans/evidence-verification.md#критерии-готовности — losing the artifact requirement or a section fails the contract."""
+tests/test_skill_to_tickets.py:766:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific skill root in skill texts."""
+grep_exit=0
+lines_total=47
+=== stale: grep -e harness-agnostic -e core-team-boundaries ===
+tests/test_skill_grilling.py:30:invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
+tests/test_skill_grilling.py:495:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific skill root in skill texts."""
+tests/test_skill_ship.py:62:invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
+tests/test_skill_ship.py:916:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific skill root in skill texts."""
+tests/test_skill_pack.py:14:invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
+tests/test_skill_pack.py:137:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no
+tests/test_skill_init.py:31:invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness root named
+tests/test_skill_init.py:996:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности (п. 6) — собственный
+tests/test_skill_critic.py:20:invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no
+tests/test_skill_critic.py:1078:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific
+tests/test_install.py:28:invariant: docs/plans/harness-agnostic.md#критерии-готовности — install writes <project>/.agents/skills and clears legacy entries (symlinks removed, real copies archived and removed); symlinked roots pointing elsewhere are never followed; --check is read-only and deletes nothing
+tests/test_install.py:362:    """invariant: docs/plans/core-team-boundaries.md#готово — «Готово» 1,
+tests/test_install.py:651:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — --pack-установка
+tests/test_install.py:913:    """invariant: docs/plans/core-team-boundaries.md#готово — «Готово» 3,
+tests/test_install.py:1015:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — a drifted copy is never overwritten and no half install happens."""
+tests/test_install.py:1033:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — a detached copy is never replaced by a link, and no half install happens."""
+tests/test_skill_testing.py:22:invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
+tests/test_skill_testing.py:292:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific
+tests/test_skill_onto_doc.py:22:invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
+tests/test_skill_onto_doc.py:826:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific
+tests/test_skill_to_tickets.py:45:invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
+tests/test_skill_to_tickets.py:766:    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific skill root in skill texts."""
+stale_lines=22
+harness_agnostic_lines=20
+core_team_boundaries_lines=2
+files_count=9

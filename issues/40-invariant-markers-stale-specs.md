@@ -1,6 +1,6 @@
 # Ишью 40 — invariant-маркеры тестов ведут на вытесненные спеки
 
-Статус: open
+Статус: closed
 Метки: documentation, tests
 Источник: гейт проекций юнита post-merge-review
 Проекция: —
