@@ -1,0 +1,95 @@
+$ python3 -m pytest tests/test_skill_orchestrator.py tests/test_canon_sync.py tests/test_plan_format.py tests/test_no_session_state.py tests/test_traceability.py
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-rework-sessions-01
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 224 items
+
+tests/test_skill_orchestrator.py .....................                   [  9%]
+tests/test_canon_sync.py ............................................... [ 30%]
+........................................................................ [ 62%]
+............................................................             [ 89%]
+tests/test_plan_format.py ........                                       [ 92%]
+tests/test_no_session_state.py ...........                               [ 97%]
+tests/test_traceability.py .....                                         [100%]
+
+============================= 224 passed in 2.22s ==============================
+# return code: 0
+
+$ python3 -m pytest
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-rework-sessions-01
+configfile: pytest.ini
+testpaths: tests
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1279 items
+
+tests/test_assertion_diff.py ..........                                  [  0%]
+tests/test_baseline_standards.py ....................                    [  2%]
+tests/test_bundle_references.py ...............                          [  3%]
+tests/test_canon_sync.py ............................................... [  7%]
+........................................................................ [ 12%]
+............................................................             [ 17%]
+tests/test_cli_utf8.py ..............                                    [ 18%]
+tests/test_delegation_roles.py ...                                       [ 18%]
+tests/test_engine.py ................................................... [ 22%]
+.....                                                                    [ 23%]
+tests/test_install.py .................................................. [ 27%]
+..                                                                       [ 27%]
+tests/test_kb_flow.py .....                                              [ 27%]
+tests/test_lint_paths.py ............................                    [ 29%]
+tests/test_no_session_state.py ...........                               [ 30%]
+tests/test_operator_text_rule.py ....                                    [ 31%]
+tests/test_pack_channel.py ................                              [ 32%]
+tests/test_pack_gates.py ........................                        [ 34%]
+tests/test_pack_validator.py ........................................... [ 37%]
+..                                                                       [ 37%]
+tests/test_plan_format.py ........                                       [ 38%]
+tests/test_post_merge_release.py .                                       [ 38%]
+tests/test_pytest_corpus.py .                                            [ 38%]
+tests/test_redact.py ................................................... [ 42%]
+                                                                         [ 42%]
+tests/test_retired_skills.py ..                                          [ 42%]
+tests/test_review_roles.py ..................                            [ 44%]
+tests/test_role_registry.py .................                            [ 45%]
+tests/test_sa08_unfreeze.py ..                                           [ 45%]
+tests/test_scope.py ...................................................  [ 49%]
+tests/test_skill_critic.py ............................................. [ 53%]
+........................................................................ [ 58%]
+........................................................................ [ 64%]
+.............................................                            [ 67%]
+tests/test_skill_deliver.py ......                                       [ 68%]
+tests/test_skill_grilling.py ............................                [ 70%]
+tests/test_skill_init.py ..............................                  [ 72%]
+tests/test_skill_kb_curate.py ............                               [ 73%]
+tests/test_skill_kb_search.py ..........................                 [ 75%]
+tests/test_skill_onto_doc.py ........................................... [ 79%]
+......                                                                   [ 79%]
+tests/test_skill_orchestrator.py .....................                   [ 81%]
+tests/test_skill_pack.py ........                                        [ 81%]
+tests/test_skill_ship.py ............................................... [ 85%]
+........                                                                 [ 86%]
+tests/test_skill_testing.py ................                             [ 87%]
+tests/test_skill_to_tickets.py ......................................... [ 90%]
+.......................                                                  [ 92%]
+tests/test_ticket_criteria.py ..............................             [ 94%]
+tests/test_traceability.py .....                                         [ 95%]
+tests/test_upgrade_cli.py .....                                          [ 95%]
+tests/test_upgrade_continue_state.py ...                                 [ 95%]
+tests/test_upgrade_decision.py ........                                  [ 96%]
+tests/test_upgrade_kb_dry_contract.py .......                            [ 96%]
+tests/test_upgrade_kb_plan_format.py ......                              [ 97%]
+tests/test_upgrade_ledger.py ..                                          [ 97%]
+tests/test_upgrade_operator_text.py ...                                  [ 97%]
+tests/test_upgrade_roles_layout.py ...........                           [ 98%]
+tests/test_utr_ask.py ...                                                [ 98%]
+tests/test_utr_carriers.py ...                                           [ 99%]
+tests/test_utr_contracts.py ..                                           [ 99%]
+tests/test_utr_core.py ...                                               [ 99%]
+tests/test_utr_release.py .                                              [ 99%]
+tests/test_versioning.py .....                                           [100%]
+
+============================ 1279 passed in 33.51s =============================
+# return code: 0

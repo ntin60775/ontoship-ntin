@@ -1,0 +1,35 @@
+# command
+python3 -m pytest tests/test_skill_orchestrator.py -v
+# output
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/orchestrator-rework-sessions-01
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collecting ... collected 21 items
+
+tests/test_skill_orchestrator.py::test_skill_bundle_is_registered PASSED [  4%]
+tests/test_skill_orchestrator.py::test_start_command_is_named PASSED     [  9%]
+tests/test_skill_orchestrator.py::test_start_reads_state_and_stops PASSED [ 14%]
+tests/test_skill_orchestrator.py::test_expected_roles_and_hard_stops PASSED [ 19%]
+tests/test_skill_orchestrator.py::test_roles_and_delegation_contract PASSED [ 23%]
+tests/test_skill_orchestrator.py::test_worktree_isolation_and_merge_contract PASSED [ 28%]
+tests/test_skill_orchestrator.py::test_loop_limit_panel_autoacceptance_and_report PASSED [ 33%]
+tests/test_skill_orchestrator.py::test_two_diagrams_and_no_acceptance_edge PASSED [ 38%]
+tests/test_skill_orchestrator.py::test_worker_watch_contract PASSED      [ 42%]
+tests/test_skill_orchestrator.py::test_deviation_and_correction_contract PASSED [ 47%]
+tests/test_skill_orchestrator.py::test_worker_restart_contract PASSED    [ 52%]
+tests/test_skill_orchestrator.py::test_supervision_stops_and_tools_contract PASSED [ 57%]
+tests/test_skill_orchestrator.py::test_supervision_revises_old_contract PASSED [ 61%]
+tests/test_skill_orchestrator.py::test_supervision_evals_fields_contract PASSED [ 66%]
+tests/test_skill_orchestrator.py::test_report_rule_hides_internal_metrics PASSED [ 71%]
+tests/test_skill_orchestrator.py::test_orchestrator_post_merge_and_rollback_contract PASSED [ 76%]
+tests/test_skill_orchestrator.py::test_post_merge_red_gate_refinement_limit PASSED [ 80%]
+tests/test_skill_orchestrator.py::test_review_stop_and_modes_contract PASSED [ 85%]
+tests/test_skill_orchestrator.py::test_session_per_round_contract PASSED [ 90%]
+tests/test_skill_orchestrator.py::test_starter_packet_contract PASSED    [ 95%]
+tests/test_skill_orchestrator.py::test_restart_and_retry_common_packet PASSED [100%]
+
+============================== 21 passed in 0.22s ==============================
+# return code: 0
