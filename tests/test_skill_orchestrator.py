@@ -1370,8 +1370,7 @@ P3_OUTCOME_PHRASES = (
     "исход `не проблема` — с «Рамками» и «Ограничениями»",
     "снимает без записи в реестр зацепок",
     "оформляет отдельным ишью",
-    "ссылкой на него в реестре зацепок по канону "
-    "`docs/decisions/ontoship-core.md`",
+    "со ссылкой на него в реестре зацепок по канону",
     "Изменение вне «Рамок» — отклонение по правилам наблюдения",
     "Молчаливого снятия нет",
     "при споре об исходе — правка в рамках, ишью либо вопрос оператору",
@@ -1385,6 +1384,8 @@ def _p3_outcome_errors(text: str) -> list[str]:
     panel = _section(text, "Панель и проверки")
     errors = [] if panel.strip() else ["no «Панель и проверки» section"]
     errors.extend(_missing(panel, P3_OUTCOME_PHRASES))
+    if "docs/decisions/ontoship-core.md" in _flat(panel):
+        errors.append("the P3 outcome rule names the project canon path")
     if WORKER_REPORT_RULE not in _flat(text):
         errors.append("the worker report is not proof rule is missing")
     return errors
@@ -1396,7 +1397,8 @@ def test_p3_outcomes_and_orchestrator_verification() -> None:
     тикета` без склонения, проверка исходов оркестратором по коммитам,
     диффу, «Рамкам» и «Ограничениям», снятие `не проблема` без реестра
     зацепок, `вне рамок тикета` в ишью и реестр зацепок, запрет
-    молчаливого снятия и отклонение при правках вне рамок."""
+    молчаливого снятия и отклонение при правках вне рамок; правило
+    исходов P3 не ссылается на проектный путь канона."""
     text = SKILL.read_text("utf-8")
     assert _p3_outcome_errors(text) == []
 
