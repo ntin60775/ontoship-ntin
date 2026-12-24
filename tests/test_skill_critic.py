@@ -17,7 +17,7 @@ spec: docs/plans/delegation-presets.md#Г2 —
       мёртвый маршрут выбивает проекцию, кворум двух живых проекций
 invariant: docs/decisions/ontoship-core.md#одно правило качества —
       the contract check can fail
-invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — skill texts name no
+invariant: docs/plans/review-config.md#ограничения — skill texts name no
       harness root
 """
 from __future__ import annotations
@@ -1075,7 +1075,7 @@ def test_every_scoped_phrase_has_a_failing_probe(label: str, heading: str,
 
 
 def test_no_forbidden_harness_root():
-    """invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — no harness-specific
+    """invariant: docs/plans/review-config.md#ограничения — no harness-specific
     skill root in skill texts."""
     text = SKILL.read_text("utf-8")
     for root in (".dsh", ".zcode", ".qoder"):

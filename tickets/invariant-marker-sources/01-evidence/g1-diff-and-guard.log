@@ -1,4 +1,4 @@
-=== git diff -U0 -- tests/ ===
+=== git diff 6461154 -U0 -- tests/ ===
 diff --git a/tests/test_install.py b/tests/test_install.py
 index f0e777a..123c1df 100644
 --- a/tests/test_install.py
@@ -22,86 +22,86 @@ index f0e777a..123c1df 100644
 -    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — a detached copy is never replaced by a link, and no half install happens."""
 +    """invariant: docs/plans/install-dry-run.md#критерии-готовности — a detached copy is never replaced by a link, and no half install happens."""
 diff --git a/tests/test_skill_critic.py b/tests/test_skill_critic.py
-index ca5cb08..db10f74 100644
+index ca5cb08..f577c98 100644
 --- a/tests/test_skill_critic.py
 +++ b/tests/test_skill_critic.py
 @@ -20 +20 @@ invariant: docs/decisions/ontoship-core.md#одно правило качест
 -invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no
-+invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — skill texts name no
++invariant: docs/plans/review-config.md#ограничения — skill texts name no
 @@ -1078 +1078 @@ def test_no_forbidden_harness_root():
 -    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific
-+    """invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — no harness-specific
++    """invariant: docs/plans/review-config.md#ограничения — no harness-specific
 diff --git a/tests/test_skill_grilling.py b/tests/test_skill_grilling.py
-index fa26680..6a0f942 100644
+index fa26680..3f1cbcf 100644
 --- a/tests/test_skill_grilling.py
 +++ b/tests/test_skill_grilling.py
 @@ -30 +30 @@ invariant: docs/decisions/ontoship-core.md#три фазы — the agent never a
 -invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
-+invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — skill texts name no harness root
++invariant: docs/plans/review-config.md#ограничения — skill texts name no harness root
 @@ -495 +495 @@ def test_skill_names_no_harness_root(root: str):
 -    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific skill root in skill texts."""
-+    """invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — no harness-specific skill root in skill texts."""
++    """invariant: docs/plans/review-config.md#ограничения — no harness-specific skill root in skill texts."""
 diff --git a/tests/test_skill_init.py b/tests/test_skill_init.py
-index 91b9740..f1078d6 100644
+index 91b9740..49b5ce5 100644
 --- a/tests/test_skill_init.py
 +++ b/tests/test_skill_init.py
 @@ -31 +31 @@ invariant: docs/plans/workflow-skills.md#ограничения — no registry,
 -invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness root named
-+invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — no harness root named
++invariant: docs/plans/review-config.md#ограничения — no harness root named
 @@ -996 +996 @@ def test_repo_managed_block_matches_the_init_block():
 -    """invariant: docs/plans/harness-agnostic.md#критерии-готовности (п. 6) — собственный
 +    """invariant: docs/plans/continue-removal.md#критерии-готовности — собственный
 diff --git a/tests/test_skill_onto_doc.py b/tests/test_skill_onto_doc.py
-index ea1791f..c9554ee 100644
+index ea1791f..606d821 100644
 --- a/tests/test_skill_onto_doc.py
 +++ b/tests/test_skill_onto_doc.py
 @@ -22 +22 @@ spec: docs/plans/onto-doc.md#Г2 — перевод не пересказ: ша
 -invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
-+invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — skill texts name no harness root
++invariant: docs/plans/review-config.md#ограничения — skill texts name no harness root
 @@ -826 +826 @@ def test_no_forbidden_harness_root():
 -    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific
-+    """invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — no harness-specific
++    """invariant: docs/plans/review-config.md#ограничения — no harness-specific
 diff --git a/tests/test_skill_pack.py b/tests/test_skill_pack.py
-index d7f3f59..60e56e0 100644
+index d7f3f59..ca63904 100644
 --- a/tests/test_skill_pack.py
 +++ b/tests/test_skill_pack.py
 @@ -14 +14 @@ spec: docs/plans/standards-autoship.md#Г1 — бандл pack: скилл,
 -invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
-+invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — skill texts name no harness root
++invariant: docs/plans/review-config.md#ограничения — skill texts name no harness root
 @@ -137 +137 @@ def test_skill_names_no_harness_root_or_retired_carrier() -> None:
 -    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no
-+    """invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — skill texts name no
++    """invariant: docs/plans/review-config.md#ограничения — skill texts name no
 diff --git a/tests/test_skill_ship.py b/tests/test_skill_ship.py
-index 6ec170b..b10633a 100644
+index 6ec170b..2204155 100644
 --- a/tests/test_skill_ship.py
 +++ b/tests/test_skill_ship.py
 @@ -62 +62 @@ invariant: docs/decisions/ontoship-core.md#три фазы — one review pass,
 -invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
-+invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — skill texts name no harness root
++invariant: docs/plans/review-config.md#ограничения — skill texts name no harness root
 @@ -916 +916 @@ def test_skill_names_no_harness_root(root: str):
 -    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific skill root in skill texts."""
-+    """invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — no harness-specific skill root in skill texts."""
++    """invariant: docs/plans/review-config.md#ограничения — no harness-specific skill root in skill texts."""
 diff --git a/tests/test_skill_testing.py b/tests/test_skill_testing.py
-index b3d8ae2..c4e5286 100644
+index b3d8ae2..8f81569 100644
 --- a/tests/test_skill_testing.py
 +++ b/tests/test_skill_testing.py
 @@ -22 +22 @@ to-tickets-agent)
 -invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
-+invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — skill texts name no harness root
++invariant: docs/plans/review-config.md#ограничения — skill texts name no harness root
 @@ -292 +292 @@ def test_skill_names_no_harness_root(root: str):
 -    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific
-+    """invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — no harness-specific
++    """invariant: docs/plans/review-config.md#ограничения — no harness-specific
 diff --git a/tests/test_skill_to_tickets.py b/tests/test_skill_to_tickets.py
-index 546922d..fe790b1 100644
+index 546922d..d78602a 100644
 --- a/tests/test_skill_to_tickets.py
 +++ b/tests/test_skill_to_tickets.py
 @@ -45 +45 @@ spec: docs/plans/critic-canon.md#Г3 — Г3: шаг 1 проверяет не 
 -invariant: docs/plans/harness-agnostic.md#критерии-готовности — skill texts name no harness root
-+invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — skill texts name no harness root
++invariant: docs/plans/review-config.md#ограничения — skill texts name no harness root
 @@ -766 +766 @@ def test_skill_names_no_harness_root(root: str):
 -    """invariant: docs/plans/harness-agnostic.md#критерии-готовности — no harness-specific skill root in skill texts."""
-+    """invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — no harness-specific skill root in skill texts."""
-=== line-by-line diff verification vs HEAD ===
++    """invariant: docs/plans/review-config.md#ограничения — no harness-specific skill root in skill texts."""
+=== line-by-line diff verification vs base 6461154 ===
 changed_test_files: 9
   tests/test_install.py
   tests/test_skill_critic.py
@@ -117,5 +117,5 @@ lines_changed_outside_invariant_address: 0
 DIFF_CHECK_OK
 === pytest tests/test_traceability.py -q ===
 .....                                                                    [100%]
-5 passed in 0.14s
+5 passed in 0.10s
 exit_code=0

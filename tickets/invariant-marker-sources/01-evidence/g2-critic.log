@@ -3,15 +3,7 @@ $ python3 -m pytest tests/test_skill_critic.py -q
 ........................................................................ [ 61%]
 ........................................................................ [ 92%]
 ..................                                                       [100%]
-234 passed in 1.23s
+234 passed in 1.02s
 pytest_exit=0
-$ git diff --name-only -- skills/ scripts/
+$ git diff 6461154 --name-only -- skills/ scripts/
 diff_skills_scripts_exit=0 (пустой вывод выше)
-invariant markers in test_skill_critic.py now:
-18:invariant: docs/decisions/ontoship-core.md#одно правило качества —
-20:invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — skill texts name no
-989:    """invariant: docs/decisions/ontoship-core.md#одно правило качества —
-1014:    """invariant: docs/decisions/ontoship-core.md#одно правило качества —
-1045:    """invariant: docs/decisions/ontoship-core.md#одно правило качества —
-1067:    """invariant: docs/decisions/ontoship-core.md#одно правило качества —
-1078:    """invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — no harness-specific

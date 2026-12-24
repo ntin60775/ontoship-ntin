@@ -6,5 +6,3 @@ $ python3 .agents/skills/kb-search/gitmark.py lint --strict
 scope: 830 файлов исключено по 4 префиксам
 [32m✓ чисто[0m  (104 файлов · —)
 lint_exit=0
-git check-ignore .gitmark/index.db:
-.gitignore:2:.gitmark/	.gitmark/index.db

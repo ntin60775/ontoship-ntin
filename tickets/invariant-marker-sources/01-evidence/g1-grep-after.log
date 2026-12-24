@@ -1,3 +1,4 @@
 $ grep -rn --include="*.py" -e "invariant:.*harness-agnostic" -e "invariant:.*core-team-boundaries" tests/
+
 exit_code=1
 lines_count=0

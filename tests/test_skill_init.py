@@ -28,7 +28,7 @@ spec: docs/plans/layouts-panel-creation.md#Г4 — отказ «раскладк
       останавливает init на шаге покрытия и не создаёт индекс ишью
 invariant: docs/plans/workflow-skills.md#ограничения — no registry, provenance,
       Reel or acceptance chord
-invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — no harness root named
+invariant: docs/plans/review-config.md#ограничения — no harness root named
 """
 from __future__ import annotations
 

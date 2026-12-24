@@ -23,7 +23,7 @@ stdout:
 stderr:
 exit_code=0
 
-$ git diff --name-only -- VERSION CHANGELOG.md docs/reference/versioning.md
+$ git diff 6461154 --name-only -- docs/plans/harness-agnostic.md docs/plans/core-team-boundaries.md skills/ scripts/
 stdout:
 stderr:
 exit_code=0
@@ -44,4 +44,3 @@ closure_readiness_check (validate closure=True): violations=0, deferred=0
   К1.6: artifact tickets/invariant-marker-sources/01-evidence/g3-pytest.log exists_non_empty=True
   К1.7: artifact tickets/invariant-marker-sources/01-evidence/g3-kb-lint.log exists_non_empty=True
   К1.8: artifact tickets/invariant-marker-sources/01-evidence/g4-issue-closed.log exists_non_empty=True
-Все 8 артефактов существуют и непусты, --closure готов к запуску после финишной приёмки и unit: done.

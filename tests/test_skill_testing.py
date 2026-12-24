@@ -19,7 +19,7 @@ invariant: docs/plans/workflow-skills.md#ограничения — the skill st
 model-invocable; ship is model-inaccessible (источник решения — историческая
 спека; живые носители флагов — скиллы, to-tickets выбыл из класса,
 to-tickets-agent)
-invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — skill texts name no harness root
+invariant: docs/plans/review-config.md#ограничения — skill texts name no harness root
 """
 from __future__ import annotations
 
@@ -289,7 +289,7 @@ def test_skill_anchors_to_the_bundle_section():
 
 @pytest.mark.parametrize("root", (".dsh", ".zcode", ".qoder"))
 def test_skill_names_no_harness_root(root: str):
-    """invariant: docs/reference/harnesses.md#что-это-значит-для-проекта — no harness-specific
+    """invariant: docs/plans/review-config.md#ограничения — no harness-specific
     skill root in skill texts."""
     text = SKILL.read_text("utf-8")
     assert root not in text
