@@ -703,6 +703,13 @@ def test_boundary_sections_and_ui_scenario(tmp_path: Path):
     assert "| граница |" in report
     assert "Граница" in report
 
+    heading_tail = _unit(tmp_path / "heading-tail")
+    _edit(heading_tail["tickets"] / "01-alpha.md",
+          "## Граница", "## Граница лишняя")
+    result = _run(_args(heading_tail, "--check"))
+    assert result.returncode == 1, result.stdout
+    assert "нет раздела «Граница»" in _report(heading_tail, "--check")
+
     interface = _interface_unit(tmp_path / "interface")
     result = _run(_args(interface, "--check"))
     assert result.returncode == 1, result.stdout
@@ -742,3 +749,56 @@ def test_boundary_sections_and_ui_scenario(tmp_path: Path):
     report = _report(unexpected, "--check")
     assert "| граница |" in report
     assert "неинтерфейсного" in report
+
+    fields = _unit(tmp_path / "fields")
+    _edit(fields["tickets"] / "01-alpha.md",
+          "| ID | проверяет | вид | артефакт | проверка | ожидание |\n"
+          "|---|---|---|---|---|---|",
+          "| ID | проверяет | артефакт | проверка | ожидание |\n"
+          "|---|---|---|---|---|")
+    _edit(fields["tickets"] / "01-alpha.md", "| Г1 | `spec` |", "| Г1 |")
+    result = _run(_args(fields, "--check"))
+    assert result.returncode == 1, result.stdout
+    report = _report(fields, "--check")
+    assert "| форма |" in report
+    assert "ячеек 5, ожидается 6" in report
+
+    kind = _unit(tmp_path / "kind")
+    _edit(kind["tickets"] / "01-alpha.md",
+          "| К1.1 | Г1 | `spec` |", "| К1.1 | Г1 | `unknown` |")
+    result = _run(_args(kind, "--check"))
+    assert result.returncode == 1, result.stdout
+    report = _report(kind, "--check")
+    assert "| вид |" in report
+    assert "неизвестный вид" in report
+
+    form = _unit(tmp_path / "form")
+    _edit(form["tickets"] / "01-alpha.md",
+          "`pytest tests/test_unit.py::test_alpha`", "`run`")
+    result = _run(_args(form, "--check"))
+    assert result.returncode == 1, result.stdout
+    assert "| форма |" in _report(form, "--check")
+
+
+@pytest.mark.parametrize("value", (
+    "нет.", "нет. Продукт без интерфейса.", "Нет", "НЕТ",
+))
+def test_surfaces_absent_forms(validator, value: str):
+    """spec: docs/plans/specialist-roles-flow.md#Г1 — значение «нет»
+    с хвостом-комментарием и в любом регистре означает отсутствие
+    поверхностей."""
+    assert validator._surfaces_absent(value)
+
+
+def test_interface_surfaces_is_anchored_and_case_insensitive(validator):
+    """spec: docs/plans/specialist-roles-flow.md#Г1 — поле «Интерфейсные
+    поверхности» — строка с необязательным буллитом; текстовое упоминание
+    в середине строки полем не считается."""
+    for line in (
+        "- Интерфейсные поверхности: `POST /api/run`",
+        "* интерфейсные поверхности: нет.",
+        "ИНТЕРФЕЙСНЫЕ ПОВЕРХНОСТИ: нет.",
+    ):
+        assert validator._interface_surfaces(line) is not None, line
+    assert validator._interface_surfaces(
+        "Примечание: Интерфейсные поверхности: нет.") is None

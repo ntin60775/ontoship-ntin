@@ -75,7 +75,7 @@ def _section(text: str, title: str) -> str | None:
         if line.startswith("## "):
             if inside:
                 break
-            if line.startswith(title):
+            if line.strip() == title:
                 found = inside = True
             continue
         if inside:
