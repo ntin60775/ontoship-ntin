@@ -1,0 +1,52 @@
+# К1.3 — ship: контракт архитектора
+## Базовый коммит f46705e2d77da713c3b1bf3f03bf6b1d31edf891 (чистая база, поверх неё только файлы тестов текущего тикета)
+команда: cd /tmp/srf-base-01 && python3 -m pytest tests/test_skill_ship.py::test_architect_contract
+--- вывод ---
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /tmp/srf-base-01
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_skill_ship.py F                                               [100%]
+
+=================================== FAILURES ===================================
+___________________________ test_architect_contract ____________________________
+
+    def test_architect_contract():
+        """spec: docs/plans/specialist-roles-flow.md#Г3 — ship проверяет
+        маршрут `architect` на старте прохода, вызывает роль при споре о
+        границе, сомнении ревью и выходе правки за границу, передаёт тикет,
+        диапазон diff и исходные границы, останавливается без маршрута,
+        раздела «Граница» или решения; на обычном тикете вызова нет.
+        Мутации потери условий, входа и остановок краснят контракт."""
+        text = SKILL.read_text("utf-8")
+>       assert _architect_errors(text) == []
+E       assert ['архитектор:...тикета'", ...] == []
+E         
+E         Left contains 12 more items, first extra item: 'архитектор: section is missing'
+E         Use -v to get more diff
+
+tests/test_skill_ship.py:2073: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_ship.py::test_architect_contract - assert ['архитекто...
+============================== 1 failed in 0.22s ===============================
+--- [exit code: 1] ---
+ожидаемо: красный по причине отсутствия функциональности на базе.
+## После правок (коммит HEAD a8facce)
+команда: cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/specialist-roles-flow-01 && python3 -m pytest tests/test_skill_ship.py::test_architect_contract
+--- вывод ---
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/specialist-roles-flow-01
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_skill_ship.py .                                               [100%]
+
+============================== 1 passed in 0.04s ===============================
+--- [exit code: 0] ---
+
+Причина красноты на базе: в skills/ship/SKILL.md нет раздела «Архитектор» и маршрута роли

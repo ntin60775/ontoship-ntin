@@ -1,0 +1,56 @@
+# К1.9 — паритет CORE_ROLES и PANEL_ROLES (skills/init/roles.py не меняются)
+## Базовый коммит f46705e: зелёный
+команда: cd /tmp/srf-base-01 && python3 -m pytest tests/test_role_registry.py -q
+.................                                                        [100%]
+17 passed in 0.06s
+--- [exit code: 0] ---
+## Мутационная проба: в носителе tests/test_skill_init.py в CORE_ROLES добавлена роль auditor
+команда: cd /tmp/srf-base-01 && python3 -m pytest tests/test_role_registry.py -q
+..F.F............                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_registry_holds_two_way_parity_now ____________________
+
+    def test_registry_holds_two_way_parity_now() -> None:
+        """spec: docs/plans/role-registry.md#Г2 — on the aligned tree every
+        carrier agrees with the registry in both directions: no misses, no
+        phantoms, no duplicates."""
+>       assert _registry_errors(REPO) == []
+E       AssertionError: assert ['parity: the...auditor role'] == []
+E         
+E         Left contains one more item: 'parity: the CORE_ROLES tuple of tests/test_skill_init.py carries a phantom auditor role'
+E         Use -v to get more diff
+
+tests/test_role_registry.py:245: AssertionError
+____ test_a_mutated_carrier_is_named_by_the_probe[skill-init-tuple-phantom] ____
+
+tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-395/test_a_mutated_carrier_is_name1')
+probe = 'skill-init-tuple-phantom', rel = 'tests/test_skill_init.py'
+old = '              "chairman", "curator", "worker", "mechanic", "scout")'
+new = '              "chairman", "curator", "worker", "mechanic", "scout", "auditor")'
+needle = 'carries a phantom auditor role'
+
+    @pytest.mark.parametrize(("probe", "rel", "old", "new", "needle"), PROBES,
+                             ids=[p[0] for p in PROBES])
+    def test_a_mutated_carrier_is_named_by_the_probe(
+            tmp_path: Path, probe: str, rel: str, old: str, new: str,
+            needle: str) -> None:
+        """spec: docs/plans/role-registry.md#Г2 — each mutation, ordered
+        by the plan: a dropped role, a phantom and a duplicate is caught and
+        named, not just met with a non-empty error list."""
+        source = (REPO / rel).read_text("utf-8")
+>       assert old in source, f"the probe {probe} no longer matches its carrier"
+E       AssertionError: the probe skill-init-tuple-phantom no longer matches its carrier
+E       assert '              "chairman", "curator", "worker", "mechanic", "scout")' in '"""Contract for the init skill and the managed block it writes.\n\nThe skill is prose: its "code" is the text an agen...n        assert any("coverage: missing" in error\n                   for error in _contract_errors(mutated)), needle\n'
+
+tests/test_role_registry.py:257: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_role_registry.py::test_registry_holds_two_way_parity_now - ...
+FAILED tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe[skill-init-tuple-phantom]
+2 failed, 15 passed in 0.20s
+--- [exit code: 1] — ожидаемо красный: носитель разошёлся с реестром ---
+мутация откатана: git -C /tmp/srf-base-01 checkout -- tests/test_skill_init.py
+## После правок (коммит HEAD a8facce): паритет зелёный
+команда: cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/specialist-roles-flow-01 && python3 -m pytest tests/test_role_registry.py -q
+.................                                                        [100%]
+17 passed in 0.07s
+--- [exit code: 0] ---

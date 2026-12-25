@@ -1,0 +1,51 @@
+# К1.11 — пакет перехода
+## Базовый коммит f46705e2d77da713c3b1bf3f03bf6b1d31edf891 (чистая база, поверх неё только файлы тестов текущего тикета)
+команда: cd /tmp/srf-base-01 && python3 -m pytest tests/test_upgrade_specialist_roles_flow.py::test_package_transition
+--- вывод ---
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /tmp/srf-base-01
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_upgrade_specialist_roles_flow.py F                            [100%]
+
+=================================== FAILURES ===================================
+___________________________ test_package_transition ____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-397/test_package_transition0')
+
+    def test_package_transition(tmp_path: Path) -> None:
+        """spec: docs/plans/specialist-roles-flow.md#Г8 — пакет находит старый
+        активный юнит, тикет без границы и интерфейсный тикет без сценария,
+        печатает пути и даёт код 1; исправленный юнит даёт 0; закрытый юнит не
+        проверяется; спеки, тикеты и сценарии не изменены."""
+>       assert PACKAGE.is_dir(), "пакет specialist-roles-flow отсутствует"
+E       AssertionError: пакет specialist-roles-flow отсутствует
+E       assert False
+E        +  where False = is_dir()
+E        +    where is_dir = PosixPath('/tmp/srf-base-01/upgrade/packages/specialist-roles-flow').is_dir
+
+tests/test_upgrade_specialist_roles_flow.py:189: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_upgrade_specialist_roles_flow.py::test_package_transition
+============================== 1 failed in 0.04s ===============================
+--- [exit code: 1] ---
+ожидаемо: красный по причине отсутствия функциональности на базе.
+## После правок (коммит HEAD a8facce)
+команда: cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/specialist-roles-flow-01 && python3 -m pytest tests/test_upgrade_specialist_roles_flow.py::test_package_transition
+--- вывод ---
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/specialist-roles-flow-01
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_upgrade_specialist_roles_flow.py .                            [100%]
+
+============================== 1 passed in 0.05s ===============================
+--- [exit code: 0] ---
+
+Причина красноты на базе: пакета upgrade/packages/specialist-roles-flow нет

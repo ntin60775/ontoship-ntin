@@ -1,0 +1,51 @@
+# К1.7 — справочник ролей потока и проверка ролей init
+## Базовый коммит f46705e2d77da713c3b1bf3f03bf6b1d31edf891 (чистая база, поверх неё только файлы тестов текущего тикета)
+команда: cd /tmp/srf-base-01 && python3 -m pytest tests/test_flow_roles.py::test_role_reference_and_init_check
+--- вывод ---
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /tmp/srf-base-01
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_flow_roles.py F                                               [100%]
+
+=================================== FAILURES ===================================
+______________________ test_role_reference_and_init_check ______________________
+
+    def test_role_reference_and_init_check() -> None:
+        """spec: docs/plans/specialist-roles-flow.md#Г6 — бандл-справочник и
+        KB-зеркало описывают роли `architect` и `ui-tester`, их вход, выход,
+        остановки, границы полномочий, термин «протокол UI-прохода» и различие
+        роли метода и архитектора проекта; KB-страница связана из индекса и
+        называет бандл первоисточником; `init` проверяет роли ядра и паков, а
+        роли потока проверяют оркестратор и ship."""
+>       assert BUNDLE.is_file(), "the flow-roles bundle reference is missing"
+E       AssertionError: the flow-roles bundle reference is missing
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/tmp/srf-base-01/skills/ship/references/flow-roles.md').is_file
+
+tests/test_flow_roles.py:93: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_flow_roles.py::test_role_reference_and_init_check - Asserti...
+============================== 1 failed in 0.03s ===============================
+--- [exit code: 1] ---
+ожидаемо: красный по причине отсутствия функциональности на базе.
+## После правок (коммит HEAD a8facce)
+команда: cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/specialist-roles-flow-01 && python3 -m pytest tests/test_flow_roles.py::test_role_reference_and_init_check
+--- вывод ---
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/specialist-roles-flow-01
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_flow_roles.py .                                               [100%]
+
+============================== 1 passed in 0.02s ===============================
+--- [exit code: 0] ---
+
+Причина красноты на базе: файлов skills/ship/references/flow-roles.md и docs/reference/flow-roles.md нет; init не различает роли потока

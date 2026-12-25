@@ -1,0 +1,65 @@
+# К1.2 — валидатор: разделы границ и UI-сценарий
+## Базовый коммит f46705e2d77da713c3b1bf3f03bf6b1d31edf891 (чистая база, поверх неё только файлы тестов текущего тикета)
+команда: cd /tmp/srf-base-01 && python3 -m pytest tests/test_ticket_criteria.py::test_boundary_sections_and_ui_scenario
+--- вывод ---
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /tmp/srf-base-01
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_ticket_criteria.py F                                          [100%]
+
+=================================== FAILURES ===================================
+____________________ test_boundary_sections_and_ui_scenario ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-396/test_boundary_sections_and_ui_0')
+
+    def test_boundary_sections_and_ui_scenario(tmp_path: Path):
+        """spec: docs/plans/specialist-roles-flow.md#Г1 — валидатор требует
+        разделы «Архитектурные границы» и «Интерфейсные поверхности» в спеке
+        и раздел «Граница» в тикете; при непустых интерфейсных поверхностях
+        требует `NN-ui-scenario.md` с разделами «Окружение», «Пункты» и
+        «Принятые расхождения» и колонками «Пункт», «Шаги», «Ожидание»,
+        «Недопустимо»; при значении «нет» сценарий не требуется и не
+        допускается; `NN-ui-scenario.md` не считается тикетом и не даёт дубль
+        номера; шесть полей, вид и формы проверок сохранены."""
+        clean = _unit(tmp_path / "clean")
+        result = _run(_args(clean, "--check"))
+        assert result.returncode == 0, _report(clean, "--check")
+        assert "нарушений нет" in _report(clean, "--check")
+    
+        missing_architecture = _unit(tmp_path / "missing-architecture")
+        _edit(missing_architecture["spec"],
+              "### Архитектурные границы", "### Границы")
+        result = _run(_args(missing_architecture, "--check"))
+>       assert result.returncode == 1, result.stdout
+E       AssertionError: нарушений нет
+E         запись: /tmp/pytest-of-prog7/pytest-396/test_boundary_sections_and_ui_0/missing-architecture/tickets/unit/00-obligations.md
+E         
+E       assert 0 == 1
+E        +  where 0 = CompletedProcess(args=['/usr/bin/python3', '/tmp/srf-base-01/skills/to-tickets/validate_criteria.py', '--check', '--sp...-of-prog7/pytest-396/test_boundary_sections_and_ui_0/missing-architecture/tickets/unit/00-obligations.md\n', stderr='').returncode
+
+tests/test_ticket_criteria.py:683: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_ticket_criteria.py::test_boundary_sections_and_ui_scenario
+============================== 1 failed in 0.13s ===============================
+--- [exit code: 1] ---
+ожидаемо: красный по причине отсутствия функциональности на базе.
+## После правок (коммит HEAD a8facce)
+команда: cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/specialist-roles-flow-01 && python3 -m pytest tests/test_ticket_criteria.py::test_boundary_sections_and_ui_scenario
+--- вывод ---
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/specialist-roles-flow-01
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_ticket_criteria.py .                                          [100%]
+
+============================== 1 passed in 0.46s ===============================
+--- [exit code: 0] ---
+
+Причина красноты на базе: валидатор не проверяет разделы границ в спеке и тикете и не требует UI-сценарий

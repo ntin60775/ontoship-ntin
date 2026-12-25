@@ -1,0 +1,28 @@
+# К1.13 — гейт выпуска до тега
+## Базовый коммит f46705e: гейт зелёный
+команда: cd /tmp/srf-base-01 && /tmp/upgrade-srf-final verify --release --consumer /tmp/srf-base-01
+verify: ok
+--- [exit code: 0] ---
+## После правок: запись v5.0.0 в upgrade/ledger.yaml
+команда: grep -n -A3 'version: v5.0.0' upgrade/ledger.yaml
+66:  - version: v5.0.0
+67-    tag: v5.0.0
+68-    packages: [specialist-roles-flow]
+69-    reason: "MAJOR: архитектор и UI-тестер в потоке, обязательные разделы границ в спеке и тикете и отдельный UI-сценарий; порядок оркестратора и ship приведён к канону; пакет перехода останавливает активные юниты потребителя без новых разделов"
+--- [exit code: 0] ---
+## go test ./... в upgrade/engine/
+команда: cd upgrade/engine && go test ./...
+ok  	ontoship/upgrade/engine	(cached)
+--- [exit code: 0] ---
+## Сборка бинаря
+команда: cd upgrade/engine && go build -o /tmp/upgrade-srf-final .
+--- [exit code: 0] ---
+## Гейт до тега: собранный бинарь
+команда: /tmp/upgrade-srf-final verify --release --consumer .
+upgrade: verify: запись v5.0.0: тега v5.0.0 нет в git
+--- [exit code: 2] — ожидаемо 2: тега v5.0.0 нет в git ---
+## На базовом коммите записи v5.0.0 нет
+команда: git show f46705e2d77da713c3b1bf3f03bf6b1d31edf891:upgrade/ledger.yaml | grep -c 'version: v5.0.0'
+0
+--- [0 совпадений: записи v5.0.0 на базе нет] ---
+

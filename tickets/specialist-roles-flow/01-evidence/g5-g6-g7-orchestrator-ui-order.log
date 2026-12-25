@@ -1,0 +1,54 @@
+# К1.6 — orchestrator: UI-тестер и порядок панели
+## Базовый коммит f46705e2d77da713c3b1bf3f03bf6b1d31edf891 (чистая база, поверх неё только файлы тестов текущего тикета)
+команда: cd /tmp/srf-base-01 && python3 -m pytest tests/test_skill_orchestrator.py::test_ui_tester_and_order_contract
+--- вывод ---
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /tmp/srf-base-01
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_skill_orchestrator.py F                                       [100%]
+
+=================================== FAILURES ===================================
+______________________ test_ui_tester_and_order_contract _______________________
+
+    def test_ui_tester_and_order_contract() -> None:
+        """spec: docs/plans/specialist-roles-flow.md#Г5 — UI-тикет без
+        протокола не принимается, дефект входит в источник «проверки
+        оркестратора» и считается красным гейтом, UI-проход идёт после
+        базового прогона тестов и до панели, панель — до проверок dev/prod и
+        механических гейтов; правка после панели запускает перепроверку
+        пункта UI-сценария до merge. Маршрут `ui-tester` проверяется только
+        при наличии сценария; `NN-ui-scenario.md` не считается тикетом;
+        журнал вызовов сверяется по `routes.log` и журналу сессии."""
+        text = SKILL.read_text("utf-8")
+>       assert _ui_tester_errors(text) == []
+E       AssertionError: assert ['no «UI-тест...tester`', ...] == []
+E         
+E         Left contains 27 more items, first extra item: 'no «UI-тестер» section'
+E         Use -v to get more diff
+
+tests/test_skill_orchestrator.py:2069: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_orchestrator.py::test_ui_tester_and_order_contract - ...
+============================== 1 failed in 0.06s ===============================
+--- [exit code: 1] ---
+ожидаемо: красный по причине отсутствия функциональности на базе.
+## После правок (коммит HEAD a8facce)
+команда: cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/specialist-roles-flow-01 && python3 -m pytest tests/test_skill_orchestrator.py::test_ui_tester_and_order_contract
+--- вывод ---
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/specialist-roles-flow-01
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_skill_orchestrator.py .                                       [100%]
+
+============================== 1 passed in 0.04s ===============================
+--- [exit code: 0] ---
+
+Причина красноты на базе: в skills/orchestrator/SKILL.md нет раздела «UI-тестер», порядок панели и проверок старый

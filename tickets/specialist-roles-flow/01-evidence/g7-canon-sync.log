@@ -1,0 +1,69 @@
+# К1.8 — синхронизация носителей ролей и порядка
+## Базовый коммит f46705e2d77da713c3b1bf3f03bf6b1d31edf891 (чистая база, поверх неё только файлы тестов текущего тикета)
+команда: cd /tmp/srf-base-01 && python3 -m pytest tests/test_canon_sync.py::test_specialist_roles_carriers
+--- вывод ---
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /tmp/srf-base-01
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_canon_sync.py F                                               [100%]
+
+=================================== FAILURES ===================================
+________________________ test_specialist_roles_carriers ________________________
+
+    def test_specialist_roles_carriers() -> None:
+        """spec: docs/plans/specialist-roles-flow.md#Г7 — канон, методная
+        секция, grilling, to-tickets, ship, orchestrator, init, справочники
+        ролей и доказательств и закрытые спеки описывают один порядок:
+        границы спеки и тикета, роли потока вне CORE_ROLES, маршруты,
+        UI-проход после базового прогона тестов и до панели, панель до
+        проверок dev/prod и механических гейтов, протокол UI-прохода и
+        перепроверка пункта после панели. Ревизия закрытых спек на месте;
+        история решений не переписана."""
+        errors = []
+        errors.extend(_specialist_errors(
+            SPECIALIST_ROLE_ANCHORS, SPECIALIST_ROLE_CARRIERS))
+        errors.extend(_specialist_errors(
+            BOUNDARY_SPEC_ANCHORS, BOUNDARY_SPEC_CARRIERS))
+        errors.extend(_specialist_errors(
+            BOUNDARY_TICKET_ANCHORS, BOUNDARY_TICKET_CARRIERS))
+        errors.extend(_specialist_errors(ORDER_ANCHORS, ORDER_CARRIERS))
+        errors.extend(_specialist_errors(
+            INIT_FLOW_ANCHORS, (REPO / "skills/init/SKILL.md",)))
+        for path in CLOSED_ORDER_CARRIERS:
+            name = _carrier_name(path)
+            missing = [anchor for anchor in CLOSED_REVISION_ANCHORS[name]
+                       if _flat(anchor) not in _flat(path.read_text("utf-8"))]
+            if missing:
+                errors.append(f"closed spec {name} misses: {missing}")
+>       assert errors == []
+E       AssertionError: assert ['carriers mi...KILL.md', ...] == []
+E         
+E         Left contains 9 more items, first extra item: 'carriers missing: skills/ship/references/flow-roles.md, docs/reference/flow-roles.md'
+E         Use -v to get more diff
+
+tests/test_canon_sync.py:1157: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_canon_sync.py::test_specialist_roles_carriers - AssertionEr...
+============================== 1 failed in 0.06s ===============================
+--- [exit code: 1] ---
+ожидаемо: красный по причине отсутствия функциональности на базе.
+## После правок (коммит HEAD a8facce)
+команда: cd /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/specialist-roles-flow-01 && python3 -m pytest tests/test_canon_sync.py::test_specialist_roles_carriers
+--- вывод ---
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/specialist-roles-flow-01
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_canon_sync.py .                                               [100%]
+
+============================== 1 passed in 0.11s ===============================
+--- [exit code: 0] ---
+
+Причина красноты на базе: носители не несут требуемые фразы и ревизия закрытых спек не выполнена
