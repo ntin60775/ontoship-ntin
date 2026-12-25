@@ -53,7 +53,7 @@ links:
 - [role-registry.md](role-registry.md)
 - [roles-layout-live-source.md](roles-layout-live-source.md)
 - [ship-isolation.md](ship-isolation.md)
-- [spawn-fresh-layout.md](spawn-fresh-layout.md) — свежее чтение `layouts.yaml` в `spawn_role` и снятие пачек
+- [spawn-fresh-layout.md](spawn-fresh-layout.md)
 - [specialist-roles-flow.md](specialist-roles-flow.md)
 - [standards-autoship.md](standards-autoship.md)
 - [to-tickets-agent.md](to-tickets-agent.md)
