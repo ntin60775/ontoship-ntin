@@ -3,7 +3,7 @@ node_type: index
 title: Планы
 service: _platform
 status: active
-updated: 2026-12-18
+updated: 2026-12-25
 links:
   part_of: [../README.md]
 ---
@@ -53,6 +53,7 @@ links:
 - [role-registry.md](role-registry.md)
 - [roles-layout-live-source.md](roles-layout-live-source.md)
 - [ship-isolation.md](ship-isolation.md)
+- [specialist-roles-flow.md](specialist-roles-flow.md)
 - [standards-autoship.md](standards-autoship.md)
 - [to-tickets-agent.md](to-tickets-agent.md)
 - [understanding-check.md](understanding-check.md)
