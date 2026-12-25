@@ -1,5 +1,7 @@
 # 01 — архитектор, UI-тестер и выпуск
 
+Статус: влит 2026-12-25
+
 Блокеры: нет.
 
 **Спека:** [docs/plans/specialist-roles-flow.md](../../docs/plans/specialist-roles-flow.md)
