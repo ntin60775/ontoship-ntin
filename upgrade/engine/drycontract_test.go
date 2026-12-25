@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -301,6 +302,8 @@ func ledgerTarget(t *testing.T, root string) string {
 // status и verify зелёные, план на целевом состоянии — skip, повтор — no-op.
 // spec: docs/plans/criteria-class-and-runner.md#Г5 — запись v4.0.0 с
 // пакетом criteria-class-runner входит в цепочку пакетов реестра.
+// spec: docs/plans/specialist-roles-flow.md#Г8 — пакет v5.0.0 останавливает
+// цепочку на старом активном юните снимка до ручного перехода оператора.
 func TestProbeChainReachesTheTargetAndRepeatsAsNoop(t *testing.T) {
 	producer := repoRoot(t)
 	consumer := buildProbe(t)
@@ -308,8 +311,13 @@ func TestProbeChainReachesTheTargetAndRepeatsAsNoop(t *testing.T) {
 
 	code, briefs, stdout, stderr := sessionApply(t, producer, consumer,
 		probeSession(t, consumer))
+	if code != exitStop || !strings.Contains(stderr, "specialist-roles-flow") {
+		t.Fatalf("пакет specialist-roles-flow не остановил цепочку: %d, %s, %s", code, stdout, stderr)
+	}
+	executeSpecialistRolesFlowManual(t, consumer)
+	code, stdout, stderr = applyConsumer(t, producer, consumer, "--resume")
 	if code != exitOK {
-		t.Fatalf("прогон = %d, stdout = %s, stderr = %s", code, stdout, stderr)
+		t.Fatalf("прогон после ручного перехода = %d, stdout = %s, stderr = %s", code, stdout, stderr)
 	}
 	want := []string{"supply", "continue-state", "kb-dry-contract"}
 	if strings.Join(briefs, ",") != strings.Join(want, ",") {
@@ -330,7 +338,7 @@ func TestProbeChainReachesTheTargetAndRepeatsAsNoop(t *testing.T) {
 		}
 		applied = append(applied, pkg.ID)
 	}
-	if strings.Join(applied, ",") != "continue-state,roles-layout,kb-dry-contract,kb-plan-format,operator-text-rule,criteria-class-runner" {
+	if strings.Join(applied, ",") != "continue-state,roles-layout,kb-dry-contract,kb-plan-format,operator-text-rule,criteria-class-runner,specialist-roles-flow" {
 		t.Fatalf("журнал: пакеты %#v", applied)
 	}
 
@@ -369,7 +377,7 @@ func TestProbeChainReachesTheTargetAndRepeatsAsNoop(t *testing.T) {
 	}
 	for _, id := range []string{"continue-state", "roles-layout",
 		"kb-dry-contract", "kb-plan-format", "operator-text-rule",
-		"criteria-class-runner"} {
+		"criteria-class-runner", "specialist-roles-flow"} {
 		if !strings.Contains(planOut, "skip: "+id) {
 			t.Fatalf("plan на целевом состоянии не назвал skip: %s\n%s", id, planOut)
 		}
@@ -389,5 +397,100 @@ func TestProbeChainReachesTheTargetAndRepeatsAsNoop(t *testing.T) {
 	}
 	if headBefore != headAfter {
 		t.Fatalf("no-op сделал коммит: %s -> %s", headBefore, headAfter)
+	}
+}
+
+// executeSpecialistRolesFlowManual — ручной шаг оператора по спеке юнита:
+// добавить разделы границ в открытые спеки, «Границу» в тикеты открытых
+// юнитов и закоммитить правки до upgrade apply --resume.
+func executeSpecialistRolesFlowManual(t *testing.T, consumer string) {
+	t.Helper()
+	plansDir := filepath.Join(consumer, "docs", "plans")
+	plans, err := os.ReadDir(plansDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const specBlock = "### Архитектурные границы\n\n" +
+		"Группы изменений: формат. Владельцы ответственности: автор юнита. " +
+		"Разрешённые связи: только тесты. Общие части: нет.\n\n" +
+		"### Интерфейсные поверхности\n\nнет.\n"
+	const ticketBlock = "\n\n## Граница\n\n" +
+		"- Ответственность: правка формата тикета.\n" +
+		"- Разрешённые связи: только файлы тикета.\n" +
+		"- Общие части: нет.\n" +
+		"- Интерфейсные поверхности: нет.\n"
+
+	for _, entry := range plans {
+		if !strings.HasSuffix(entry.Name(), ".md") {
+			continue
+		}
+		path := filepath.Join(plansDir, entry.Name())
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		text := string(raw)
+		parts := strings.SplitN(text, "---", 3)
+		if len(parts) != 3 || !strings.Contains("\n"+parts[1]+"\n", "\nunit: open\n") {
+			continue
+		}
+		if !strings.Contains(text, "### Архитектурные границы") {
+			lines := strings.Split(text, "\n")
+			out := make([]string, 0, len(lines)+6)
+			inserted := false
+			for _, line := range lines {
+				out = append(out, line)
+				if !inserted && strings.TrimSpace(line) == "## Рамки" {
+					out = append(out, "", specBlock)
+					inserted = true
+				}
+			}
+			if !inserted {
+				out = append(out, "", "## Рамки", "", specBlock)
+			}
+			text = strings.Join(out, "\n")
+		}
+		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+
+		slug := strings.TrimSuffix(entry.Name(), ".md")
+		ticketsDir := filepath.Join(consumer, "tickets", slug)
+		tickets, err := os.ReadDir(ticketsDir)
+		if err != nil {
+			if os.IsNotExist(err) {
+				continue
+			}
+			t.Fatal(err)
+		}
+		for _, tk := range tickets {
+			name := tk.Name()
+			if !strings.HasSuffix(name, ".md") || strings.HasSuffix(name, "-ui-scenario.md") {
+				continue
+			}
+			prefix := strings.SplitN(name, "-", 2)[0]
+			number, convErr := strconv.Atoi(prefix)
+			if convErr != nil || number < 1 {
+				continue
+			}
+			tpath := filepath.Join(ticketsDir, name)
+			traw, err := os.ReadFile(tpath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(string(traw), "## Граница") {
+				continue
+			}
+			if err := os.WriteFile(tpath, []byte(strings.TrimRight(string(traw), "\n")+"\n"+ticketBlock), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+
+	if _, err := git(consumer, "add", "-A"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := git(consumer, "commit", "-qm", "probe: ручной переход specialist-roles-flow"); err != nil {
+		t.Fatal(err)
 	}
 }
