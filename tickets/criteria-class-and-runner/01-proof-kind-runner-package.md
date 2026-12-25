@@ -1,5 +1,7 @@
 # 01 — вид доказательства, форма run и пакет перехода
 
+Статус: влит 2026-12-25
+
 Блокеры: нет.
 
 **Спека:** [docs/plans/criteria-class-and-runner.md](../../docs/plans/criteria-class-and-runner.md)
