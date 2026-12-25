@@ -19,6 +19,7 @@ links:
 - [core-kb.md](core-kb.md)
 - [core-roles-count.md](core-roles-count.md)
 - [core-team-boundaries.md](core-team-boundaries.md)
+- [criteria-class-and-runner.md](criteria-class-and-runner.md)
 - [critic-canon.md](critic-canon.md)
 - [critic-consilium.md](critic-consilium.md)
 - [delegation-presets.md](delegation-presets.md)
