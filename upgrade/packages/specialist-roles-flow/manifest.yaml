@@ -1,0 +1,14 @@
+id: specialist-roles-flow
+kind: migrate
+# Переход MAJOR v5.0.0: обязательные разделы границ в спеке и тикете и
+# отдельный UI-сценарий интерфейсного тикета. Разделы и сценарий требуют
+# содержательного выбора автора, поэтому пакет их не переписывает.
+# Шаг check находит активные юниты потребителя со старым форматом и
+# останавливает обновление после поставки ядра до ручного перевода.
+applies_when: []
+on_inapplicable: stop
+steps:
+  - type: check
+    check: bash "$UPGRADE_PRODUCER/upgrade/packages/specialist-roles-flow/apply.sh" check "$UPGRADE_CONSUMER"
+    expect: "активных юнитов потребителя без разделов «Архитектурные границы» и «Интерфейсные поверхности», без раздела «Граница» или без NN-ui-scenario.md у интерфейсного тикета нет"
+    evidence: upgrade/packages/specialist-roles-flow/apply.sh
