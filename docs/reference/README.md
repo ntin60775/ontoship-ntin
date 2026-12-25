@@ -3,7 +3,7 @@ node_type: index
 title: Справочники
 service: _platform
 status: active
-updated: 2026-12-15
+updated: 2026-12-25
 tags: [reference]
 links:
   part_of: [../README.md]

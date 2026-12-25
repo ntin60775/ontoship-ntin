@@ -4,7 +4,7 @@ title: delegation-roles — рабочие роли делегирования
 service: _platform
 status: active
 unit: done
-updated: 2026-12-17
+updated: 2026-12-25
 tags: [plan, roles, delegation, layout, plugin, worker, scout]
 links:
   part_of: [README.md]

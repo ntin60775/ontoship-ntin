@@ -4,7 +4,7 @@ title: orchestrator-rework-sessions — новая сессия воркера �
 service: _platform
 status: draft
 unit: done
-updated: 2026-12-24
+updated: 2026-12-25
 upgrade: record
 tags: [plan, orchestrator, worker, sessions, context, rework]
 links:
