@@ -71,3 +71,14 @@
 - Реальный продукт вместо служебной страницы; проба доказывает роль и
   протокол, а не качество интерфейса продукта.
 - Git-тег, push и закрытие юнита: это шаг закрытия после слияния.
+
+## Панель
+
+Панель: reviewer-spec → minimax-high (minimax-deepseek/DeepSeek-Flash), high; reviewer-tests → minimax-high (minimax-deepseek/DeepSeek-Flash), high; reviewer-code → minimax-high (minimax-deepseek/DeepSeek-Flash), high; reviewer-kb — пропуск (пустая область, документы KB и индексы папок не менялись).
+
+### Агрегат панели (один прогон)
+
+Пачка панели `fresh-minimax@db0cc55ccb5a#84` открыта `spawn_batch_begin`, три роли стартовали одним сообщением, пачка закрыта `spawn_batch_end`. `roles_check` перед запуском: `gaps: none`. Пропуск панели один: `reviewer-kb` (пустая область по контракту). Рассрочки и повторных прогонов панели не было. P1 и P2 нет, P3 — две уникальные находки после дедупликации.
+
+- P3 — `tickets/specialist-roles-flow/02-evidence/frames.log:5` — в тексте указано «6 текстовых фикстур/протоколов», фактически в `02-evidence/` 7 текстовых файлов (reviewer-spec, reviewer-tests).
+- P3 — `tickets/specialist-roles-flow/02-evidence/service-ui-scenario.md:8` и `probe-steps.log` раздел 6 — ожидание окна в служебном сценарии изменено с первоначальных 1280×900 на фактические 1280×720, а раздел истории попытки 1 в `probe-steps.log` это изменение ожидания фикстуры прямо не описывает (reviewer-tests).
