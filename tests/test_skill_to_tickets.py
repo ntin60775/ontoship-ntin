@@ -910,14 +910,19 @@ def test_reference_guard_can_fail():
 
 def test_criteria_table_shape() -> None:
     """spec: docs/plans/formal-convergence.md#Г3 — Г3: таблица
-    «Критерии приёмки» с пятью полями, самопроверка валидатором и
-    логическим гейтом, стоп без `logika`."""
-    body = _parse(SKILL.read_text("utf-8"))[1]
+    «Критерии приёмки» с шестью полями, самопроверка валидатором и
+    логическим гейтом, стоп без `logika`;
+    spec: docs/plans/criteria-class-and-runner.md#Г3 — Г3: поле `вид`,
+    форма `run` и фраза описания о проверке на базе и мутациях по виду."""
+    fields, body = _parse(SKILL.read_text("utf-8"))
     for needle in ("Критерии\n  приёмки", "`К<n>.<m>`", "`проверяет`",
-                   "`артефакт`", "`проверка`", "`ожидание`",
-                   "`validate_criteria.py --check`", "`00-obligations.md`",
-                   "`00-logic-report.md`", "`logika`"):
+                   "`вид`", "`артефакт`", "`проверка`", "`ожидание`",
+                   "`spec`", "`invariant`", "`target`", "`strengthen`",
+                   "`run <команда>`", "`validate_criteria.py --check`",
+                   "`00-obligations.md`", "`00-logic-report.md`", "`logika`"):
         assert needle in body, f"missing {needle}"
+    description = _unquote(fields.get("description", ""))
+    assert "критериями с проверкой на базе и мутациями по виду" in description
 
 
 def test_runbook_checklist_lines() -> None:

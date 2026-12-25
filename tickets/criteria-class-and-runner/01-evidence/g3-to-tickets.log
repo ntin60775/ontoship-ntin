@@ -1,0 +1,37 @@
+# К1.3 — таблица критериев в навыке нарезки: красный на базе, зелёный после правки
+
+## База e0b3c5a
+Новый tests/test_skill_to_tickets.py наложен на базовое дерево; текст навыка базы пятипольный.
+$ python3 -m pytest -q tests/test_skill_to_tickets.py::test_criteria_table_shape
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________________ test_criteria_table_shape ___________________________
+
+    def test_criteria_table_shape() -> None:
+        """spec: docs/plans/formal-convergence.md#Г3 — Г3: таблица
+        «Критерии приёмки» с шестью полями, самопроверка валидатором и
+        логическим гейтом, стоп без `logika`;
+        spec: docs/plans/criteria-class-and-runner.md#Г3 — Г3: поле `вид`,
+        форма `run` и фраза описания о проверке на базе и мутациях по виду."""
+        fields, body = _parse(SKILL.read_text("utf-8"))
+        for needle in ("Критерии\n  приёмки", "`К<n>.<m>`", "`проверяет`",
+                       "`вид`", "`артефакт`", "`проверка`", "`ожидание`",
+                       "`spec`", "`invariant`", "`target`", "`strengthen`",
+                       "`run <команда>`", "`validate_criteria.py --check`",
+                       "`00-obligations.md`", "`00-logic-report.md`", "`logika`"):
+>           assert needle in body, f"missing {needle}"
+E           AssertionError: missing `вид`
+E           assert '`вид`' in '\n# Skill: to-tickets\n# Нарезка спеки на тикеты\n\nФаза 2 метода OntoShip. Методные фазы —\n`../ship/references/meth... проекта.\n- Пробел (нет данных, нет окружения) называется пробелом.\n- Что не вошло в срезы, скажите оператору прямо.'
+
+tests/test_skill_to_tickets.py:923: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_to_tickets.py::test_criteria_table_shape - AssertionE...
+1 failed in 0.04s
+[exit: 1]
+
+## После правки (ветка criteria-class-and-runner-01)
+$ python3 -m pytest -q tests/test_skill_to_tickets.py::test_criteria_table_shape
+.                                                                        [100%]
+1 passed in 0.02s
+[exit: 0]
+

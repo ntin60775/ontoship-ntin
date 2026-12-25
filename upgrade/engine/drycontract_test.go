@@ -299,6 +299,8 @@ func ledgerTarget(t *testing.T, root string) string {
 // spec: docs/plans/upgrade-engine.md#Г7 — цепочка пакетов на снимке
 // до цели реестра: три брифа (init и по одному на пакет с agent-шагом),
 // status и verify зелёные, план на целевом состоянии — skip, повтор — no-op.
+// spec: docs/plans/criteria-class-and-runner.md#Г5 — запись v4.0.0 с
+// пакетом criteria-class-runner входит в цепочку пакетов реестра.
 func TestProbeChainReachesTheTargetAndRepeatsAsNoop(t *testing.T) {
 	producer := repoRoot(t)
 	consumer := buildProbe(t)
@@ -328,7 +330,7 @@ func TestProbeChainReachesTheTargetAndRepeatsAsNoop(t *testing.T) {
 		}
 		applied = append(applied, pkg.ID)
 	}
-	if strings.Join(applied, ",") != "continue-state,roles-layout,kb-dry-contract,kb-plan-format,operator-text-rule" {
+	if strings.Join(applied, ",") != "continue-state,roles-layout,kb-dry-contract,kb-plan-format,operator-text-rule,criteria-class-runner" {
 		t.Fatalf("журнал: пакеты %#v", applied)
 	}
 
@@ -366,7 +368,8 @@ func TestProbeChainReachesTheTargetAndRepeatsAsNoop(t *testing.T) {
 		t.Fatalf("plan exit = %d, stderr = %s", code, stderr)
 	}
 	for _, id := range []string{"continue-state", "roles-layout",
-		"kb-dry-contract", "kb-plan-format", "operator-text-rule"} {
+		"kb-dry-contract", "kb-plan-format", "operator-text-rule",
+		"criteria-class-runner"} {
 		if !strings.Contains(planOut, "skip: "+id) {
 			t.Fatalf("plan на целевом состоянии не назвал skip: %s\n%s", id, planOut)
 		}

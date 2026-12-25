@@ -1,0 +1,59 @@
+# К1.2 — вид доказательства и согласованность ожидания: красный на базе, зелёный после правки
+
+## База e0b3c5a
+Новый tests/test_ticket_criteria.py наложен на базовое дерево; валидатор базы не знает шести полей и вида.
+$ python3 -m pytest -q tests/test_ticket_criteria.py::test_proof_kind_and_expectation_consistency
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_proof_kind_and_expectation_consistency __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-311/test_proof_kind_and_expectatio0')
+validator = <module 'validate_criteria' from '/tmp/criteria-base-01/skills/to-tickets/validate_criteria.py'>
+
+    def test_proof_kind_and_expectation_consistency(tmp_path: Path, validator):
+        """spec: docs/plans/criteria-class-and-runner.md#Г2 — шесть полей,
+        четыре вида, пустой и неизвестный вид, фразы ожидания, регистр и
+        пробелы, invariant без мутационной пробы и старый формат."""
+        unit = _unit(tmp_path)
+        result = _run(_args(unit, "--check"))
+>       assert result.returncode == 0, _report(unit, "--check")
+E       AssertionError: # 00-obligations — валидатор критериев (--check)
+E         
+E         спека: /tmp/pytest-of-prog7/pytest-311/test_proof_kind_and_expectatio0/spec.md
+E         тикеты: /tmp/pytest-of-prog7/pytest-311/test_proof_kind_and_expectatio0/tickets/unit
+E         
+E         ## Нарушения
+E         
+E         | категория | место | утверждение |
+E         |---|---|---|
+E         | форма | К1.1 | ячеек 6, ожидается 5 |
+E         | форма | К2.1 | ячеек 6, ожидается 5 |
+E         | покрытие | Г1 | пункт не покрыт ни одним критерием |
+E         | покрытие | Г2 | пункт не покрыт ни одним критерием |
+E         
+E         ## Отложенные тест-иды
+E         
+E         отложенных нет
+E         
+E         ## Покрытие
+E         
+E         | пункт | критерии |
+E         |---|---|
+E         | Г1 | — |
+E         | Г2 | — |
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/bin/python3', '/tmp/criteria-base-01/skills/to-tickets/validate_criteria.py', '--check', ...| пункт не покрыт ни одним критерием\n✗ покрытие | Г2 | пункт не покрыт ни одним критерием\nнарушений: 4\n', stderr='').returncode
+
+tests/test_ticket_criteria.py:237: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_ticket_criteria.py::test_proof_kind_and_expectation_consistency
+1 failed in 0.06s
+[exit: 1]
+
+## После правки (ветка criteria-class-and-runner-01)
+$ python3 -m pytest -q tests/test_ticket_criteria.py::test_proof_kind_and_expectation_consistency
+.                                                                        [100%]
+1 passed in 0.31s
+[exit: 0]
+

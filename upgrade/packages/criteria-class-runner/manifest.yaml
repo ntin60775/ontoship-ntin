@@ -1,0 +1,15 @@
+id: criteria-class-runner
+kind: migrate
+# Переход MAJOR v4.0.0: критерии приёмки тикета получают поле «вид».
+# Таблица критериев получает шесть полей.
+# Вид и фразы ожидания требуют содержательного выбора автора тикета.
+# Поэтому пакет тикеты не переписывает.
+# Шаг check находит активные тикеты потребителя со старым пятипольным
+# форматом и останавливает обновление до ручного перевода.
+applies_when: []
+on_inapplicable: stop
+steps:
+  - type: check
+    check: bash "$UPGRADE_PRODUCER/upgrade/packages/criteria-class-runner/apply.sh" check "$UPGRADE_CONSUMER"
+    expect: "активных тикетов потребителя с пятипольной таблицей критериев нет: все критерии на шести полях с видом"
+    evidence: upgrade/packages/criteria-class-runner/apply.sh

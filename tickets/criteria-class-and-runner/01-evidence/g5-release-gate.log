@@ -1,0 +1,59 @@
+# К1.8 — реестр версий v4.0.0 и гейт выпуска до тега
+
+## База e0b3c5a
+Красный индикатор базы: записи v4.0.0 в upgrade/ledger.yaml нет.
+$ git rev-parse e0b3c5a
+e0b3c5a09cb088018c031991c4d25a7b72744535
+[exit: 0]
+
+$ git show e0b3c5a:upgrade/ledger.yaml | grep -c "version: v4.0.0"
+0
+[exit: 1]
+
+$ git show e0b3c5a:upgrade/ledger.yaml | tail -4
+  - version: v3.6.0
+    tag: v3.6.0
+    packages: []
+    reason: "оркестратор запускает новую сессию воркера на раунд с единым стартовым пакетом, полными пачками находок и исходами P3, веткой отказа ревью и отдельными пределами; обязательного перехода потребителей нет"
+[exit: 0]
+
+## После правок (ветка criteria-class-and-runner-01)
+$ git diff e0b3c5a -- upgrade/ledger.yaml
+diff --git a/upgrade/ledger.yaml b/upgrade/ledger.yaml
+index 8ea3af2..b58929e 100644
+--- a/upgrade/ledger.yaml
++++ b/upgrade/ledger.yaml
+@@ -59,3 +59,7 @@ versions:
+     tag: v3.6.0
+     packages: []
+     reason: "оркестратор запускает новую сессию воркера на раунд с единым стартовым пакетом, полными пачками находок и исходами P3, веткой отказа ревью и отдельными пределами; обязательного перехода потребителей нет"
++  - version: v4.0.0
++    tag: v4.0.0
++    packages: [criteria-class-runner]
++    reason: "MAJOR: таблица критериев приёмки получает поле «вид» и шесть полей, форма проверки — run; пакет критериев останавливает активные тикеты потребителя с пятипольным форматом до ручного перевода"
+[exit: 0]
+
+$ go version
+go version go1.27.1 linux/amd64
+[exit: 0]
+
+$ cd upgrade/engine && go test -count=1 ./...
+ok  	ontoship/upgrade/engine	4.896s
+[exit: 0]
+
+$ cd upgrade/engine && go build -o /tmp/criteria-class-runner-upgrade .
+
+[exit: 0]
+
+$ /tmp/criteria-class-runner-upgrade verify --release --consumer .
+upgrade: verify: запись v4.0.0: тега v4.0.0 нет в git
+[exit: 2]
+
+$ git tag -l v4.0.0
+
+[exit: 0]
+
+$ cd upgrade/engine && go run . verify --package criteria-class-runner
+verify: ok
+[exit: 0]
+

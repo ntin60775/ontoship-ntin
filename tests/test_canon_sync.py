@@ -979,3 +979,45 @@ def test_manual_gates_and_closed_specs_contract() -> None:
         old = _mutate(text, FOUR_MANUAL_GATES,
                       "план-гейт, нарезка и финишная приёмка", count=0)
         assert _closed_contract_errors(old) != [], _carrier_name(carrier)
+
+
+def test_criteria_kind_rule_and_closed_spec() -> None:
+    """spec: docs/plans/criteria-class-and-runner.md#Г3 — Г3: канон и
+    зеркало методов называют требования видов, чек-лист ревью несёт
+    фразу о красноте, а `formal-convergence` получает шесть полей."""
+    canon = (REPO / "docs/decisions/ontoship-core.md").read_text("utf-8")
+    phases = (REPO / "skills/ship/references/method-phases.md").read_text(
+        "utf-8")
+    for name, text in (("канон", canon), ("фазы методов", phases)):
+        flat = _flat(text)
+        for anchor in (
+                "критерий нового поведения и `target` падают на базовом "
+                "коммите",
+                "`invariant` зелёный на базе и падает на мутационной пробе",
+                "`strengthen` зелёный на базе и падает на мутации ожидания",
+                "вид доказательства не подменяет цель теста"):
+            assert _flat(anchor) in flat, (name, anchor)
+
+    for path in (REPO / "skills/ship/references/review-panel.md",
+                 REPO / "docs/reference/review-roles.md"):
+        flat = _flat(path.read_text("utf-8"))
+        assert _flat(
+            "обещанная краснота на базе показана для критериев нового "
+            "поведения и target-тестов; инвариантные и укрепляющие тесты "
+            "показывают падение на мутационной пробе") in flat, path
+        assert _flat(
+            "для `strengthen` мутационная проба означает мутацию ожидания"
+        ) in flat, path
+        assert _flat(
+            "обещанная краснота на базовом коммите показана, тест умеет "
+            "падать") not in flat, path
+
+    formal = _flat(
+        (REPO / "docs/plans/formal-convergence.md").read_text("utf-8"))
+    assert _flat(
+        "полями `ID`, `проверяет`, `вид`, `артефакт`, `проверка`, "
+        "`ожидание`") in formal
+    assert _flat(
+        "поле `вид` имеет значения `spec`, `invariant`, `target`, "
+        "`strengthen`") in formal
+    assert _flat("`run <команда>`") in formal

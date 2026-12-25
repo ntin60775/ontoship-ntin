@@ -1,0 +1,41 @@
+# К1.4 — норма видов в каноне и зеркалах: красный на базе, зелёный после правки
+
+## База e0b3c5a
+Новый tests/test_canon_sync.py наложен на базовое дерево; канон и закрытая спека базы не несут норму видов.
+$ python3 -m pytest -q tests/test_canon_sync.py::test_criteria_kind_rule_and_closed_spec
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_criteria_kind_rule_and_closed_spec ____________________
+
+    def test_criteria_kind_rule_and_closed_spec() -> None:
+        """spec: docs/plans/criteria-class-and-runner.md#Г3 — Г3: канон и
+        зеркало методов называют требования видов, чек-лист ревью несёт
+        фразу о красноте, а `formal-convergence` получает шесть полей."""
+        canon = (REPO / "docs/decisions/ontoship-core.md").read_text("utf-8")
+        phases = (REPO / "skills/ship/references/method-phases.md").read_text(
+            "utf-8")
+        for name, text in (("канон", canon), ("фазы методов", phases)):
+            flat = _flat(text)
+            for anchor in (
+                    "критерий нового поведения и `target` падают на базовом "
+                    "коммите",
+                    "`invariant` зелёный на базе и падает на мутационной пробе",
+                    "`strengthen` зелёный на базе и падает на мутации ожидания",
+                    "вид доказательства не подменяет цель теста"):
+>               assert _flat(anchor) in flat, (name, anchor)
+E               AssertionError: ('канон', 'критерий нового поведения и `target` падают на базовом коммите')
+E               assert 'критерий нового поведения и `target` падают на базовом коммите' in '--- node_type: decision title: ontoship core — канон service: _platform status: active updated: 2026-12-23 tags: [can...igin`, пушит неотправленные коммиты целевой ветки и называет догон в отчёте. если нужен автор — возврат не состоялся. '
+E                +  where 'критерий нового поведения и `target` падают на базовом коммите' = _flat('критерий нового поведения и `target` падают на базовом коммите')
+
+tests/test_canon_sync.py:999: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_canon_sync.py::test_criteria_kind_rule_and_closed_spec - As...
+1 failed in 0.04s
+[exit: 1]
+
+## После правки (ветка criteria-class-and-runner-01)
+$ python3 -m pytest -q tests/test_canon_sync.py::test_criteria_kind_rule_and_closed_spec
+.                                                                        [100%]
+1 passed in 0.03s
+[exit: 0]
+

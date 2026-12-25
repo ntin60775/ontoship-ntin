@@ -1,0 +1,63 @@
+# К1.7 — пакет criteria-class-runner находит активные старые тикеты: красный на базе, зелёный после правки
+
+## База e0b3c5a
+Новый tests/test_upgrade_criteria_class_runner.py наложен на базовое дерево; пакета и его манифеста в базе нет.
+$ python3 -m pytest -q tests/test_upgrade_criteria_class_runner.py::test_package_detects_active_old_tickets
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_package_detects_active_old_tickets ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-313/test_package_detects_active_ol0')
+
+    def test_package_detects_active_old_tickets(tmp_path: Path) -> None:
+        """spec: docs/plans/criteria-class-and-runner.md#Г5 — Г5: активный
+        пятипольный тикет даёт код 1 и путь, новый тикет — код 0, закрытый юнит
+        не проверяется, а тикет пакет не переписывает."""
+        consumer = tmp_path / "consumer"
+        _consumer(consumer)
+        old = consumer / "tickets" / "alpha" / "01-old.md"
+        old_text = old.read_text("utf-8")
+>       manifest = MANIFEST.read_text("utf-8")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_upgrade_criteria_class_runner.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.13/pathlib/_local.py:548: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/criteria-base-01/upgrade/packages/criteria-class-runner/manifest.yaml')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/criteria-base-01/upgrade/packages/criteria-class-runner/manifest.yaml'
+
+/usr/lib/python3.13/pathlib/_local.py:539: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_upgrade_criteria_class_runner.py::test_package_detects_active_old_tickets
+1 failed in 0.04s
+[exit: 1]
+
+## После правки (ветка criteria-class-and-runner-01)
+$ python3 -m pytest -q tests/test_upgrade_criteria_class_runner.py::test_package_detects_active_old_tickets
+.                                                                        [100%]
+1 passed in 0.03s
+[exit: 0]
+
+$ bash upgrade/packages/criteria-class-runner/apply.sh check .
+criteria-class-runner: ok — активных тикетов с пятипольными критериями нет
+[exit: 0]
+

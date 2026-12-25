@@ -62,9 +62,9 @@ TICKET_01 = """# Тикет 01 — альфа
 
 ## Критерии приёмки
 
-| ID | проверяет | артефакт | проверка | ожидание |
-|---|---|---|---|---|
-| К1.1 | Г1 | `tickets/unit/01-evidence/a.txt` | `pytest tests/test_unit.py::test_alpha` | exit 0 |
+| ID | проверяет | вид | артефакт | проверка | ожидание |
+|---|---|---|---|---|---|
+| К1.1 | Г1 | `spec` | `tickets/unit/01-evidence/a.txt` | `pytest tests/test_unit.py::test_alpha` | падает на базовом коммите; exit 0 |
 """
 
 TICKET_02 = """# Тикет 02 — бета
@@ -77,9 +77,9 @@ TICKET_02 = """# Тикет 02 — бета
 
 ## Критерии приёмки
 
-| ID | проверяет | артефакт | проверка | ожидание |
-|---|---|---|---|---|
-| К2.1 | Г2 | `tickets/unit/02-evidence/b.txt` | `probe tickets/unit/02-evidence/b.txt` | файл непуст |
+| ID | проверяет | вид | артефакт | проверка | ожидание |
+|---|---|---|---|---|---|
+| К2.1 | Г2 | `spec` | `tickets/unit/02-evidence/b.txt` | `probe tickets/unit/02-evidence/b.txt` | падает на базовом коммите; файл непуст |
 """
 
 
@@ -157,7 +157,7 @@ def _mut_orphan(unit: dict) -> None:
 
 def _mut_form(unit: dict) -> None:
     _edit(unit["tickets"] / "01-alpha.md",
-          "`pytest tests/test_unit.py::test_alpha`", "`run tests/test_unit.py`")
+          "`pytest tests/test_unit.py::test_alpha`", "`run`")
 
 
 def _mut_cycle(unit: dict) -> None:
@@ -169,7 +169,8 @@ def _mut_blocker(unit: dict) -> None:
 
 
 def _mut_expect(unit: dict) -> None:
-    _edit(unit["tickets"] / "01-alpha.md", "| exit 0 |", "|  |")
+    _edit(unit["tickets"] / "01-alpha.md",
+          "падает на базовом коммите; exit 0", "")
 
 
 def _mut_artifact(unit: dict) -> None:
@@ -191,6 +192,120 @@ def _mut_closure_artifact(unit: dict) -> None:
 
 def _mut_closure_node(unit: dict) -> None:
     (unit["root"] / "tests" / "test_unit.py").unlink()
+
+
+def test_run_form_in_check_and_closure(tmp_path: Path):
+    """spec: docs/plans/criteria-class-and-runner.md#Г1 — форма run
+    принимается на --check и --closure, не требует тест-узел, пустая
+    команда и отсутствующий артефакт дают свои категории."""
+    unit = _unit(tmp_path)
+    command = "`run bash run_e2e.sh main tests/e2e/test_x.py`"
+    _edit(unit["tickets"] / "01-alpha.md",
+          "`pytest tests/test_unit.py::test_alpha`", command)
+    result = _run(_args(unit, "--check"))
+    assert result.returncode == 0, _report(unit, "--check")
+    assert "нарушений нет" in _report(unit, "--check")
+
+    for rel in ("tickets/unit/01-evidence/a.txt",
+                "tickets/unit/02-evidence/b.txt"):
+        path = unit["root"] / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("доказательство\n", "utf-8")
+    result = _run(_args(unit, "--closure"))
+    assert result.returncode == 0, _report(unit, "--closure")
+    assert "| тест-ид |" not in _report(unit, "--closure")
+
+    (unit["root"] / "tickets/unit/01-evidence/a.txt").unlink()
+    result = _run(_args(unit, "--closure"))
+    assert result.returncode == 1
+    report = _report(unit, "--closure")
+    assert "| закрытие |" in report
+    assert "| тест-ид |" not in report
+
+    _edit(unit["tickets"] / "01-alpha.md", command, "`run`")
+    result = _run(_args(unit, "--check"))
+    assert result.returncode == 1
+    assert "| форма |" in _report(unit, "--check")
+
+
+def test_proof_kind_and_expectation_consistency(tmp_path: Path, validator):
+    """spec: docs/plans/criteria-class-and-runner.md#Г2 — шесть полей,
+    четыре вида, пустой и неизвестный вид, фразы ожидания, регистр и
+    пробелы, invariant без мутационной пробы и старый формат."""
+    unit = _unit(tmp_path)
+    result = _run(_args(unit, "--check"))
+    assert result.returncode == 0, _report(unit, "--check")
+
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    unit = _unit(empty)
+    _edit(unit["tickets"] / "01-alpha.md",
+          "| К1.1 | Г1 | `spec` |", "| К1.1 | Г1 |  |")
+    assert _run(_args(unit, "--check")).returncode == 1
+    assert "| вид |" in _report(unit, "--check")
+
+    unknown = tmp_path / "unknown"
+    unknown.mkdir()
+    unit = _unit(unknown)
+    _edit(unit["tickets"] / "01-alpha.md",
+          "| К1.1 | Г1 | `spec` |", "| К1.1 | Г1 | `unknown` |")
+    assert _run(_args(unit, "--check")).returncode == 1
+    assert "неизвестный вид" in _report(unit, "--check")
+
+    for name, kind, expectation in (
+            ("target", "target", "падает на базовом коммите; exit 0"),
+            ("invariant", "invariant",
+             "зелёный на базе; падает на мутационной пробе"),
+            ("strengthen", "strengthen",
+             "зелёный регресс; падает на мутации ожидания")):
+        root = tmp_path / name
+        root.mkdir()
+        unit = _unit(root)
+        ticket = unit["tickets"] / "01-alpha.md"
+        _edit(ticket, "| Г1 | `spec` |", f"| Г1 | `{kind}` |")
+        _edit(ticket, "падает на базовом коммите; exit 0", expectation)
+        result = _run(_args(unit, "--check"))
+        assert result.returncode == 0, name + "\n" + _report(unit, "--check")
+
+    no_mutation = tmp_path / "no-mutation"
+    no_mutation.mkdir()
+    unit = _unit(no_mutation)
+    ticket = unit["tickets"] / "01-alpha.md"
+    _edit(ticket, "| Г1 | `spec` |", "| Г1 | `invariant` |")
+    _edit(ticket, "падает на базовом коммите; exit 0",
+          "зелёный на базе; exit 0")
+    result = _run(_args(unit, "--check"))
+    assert result.returncode == 1
+    report = _report(unit, "--check")
+    assert "| вид |" in report
+    assert "падает на мутационной пробе" in report
+
+    case = tmp_path / "case"
+    case.mkdir()
+    unit = _unit(case)
+    _edit(unit["tickets"] / "01-alpha.md",
+          "падает на базовом коммите; exit 0",
+          "ПАДАЕТ   НА БАЗОВОМ КОММИТЕ; exit 0")
+    result = _run(_args(unit, "--check"))
+    assert result.returncode == 0, _report(unit, "--check")
+    assert validator._norm_text("ПАДАЕТ\nНА   БАЗОВОМ") \
+        == "падает на базовом"
+
+    old = tmp_path / "old"
+    old.mkdir()
+    unit = _unit(old)
+    ticket = unit["tickets"] / "01-alpha.md"
+    old_text = TICKET_01.replace(
+        "| ID | проверяет | вид | артефакт | проверка | ожидание |\n"
+        "|---|---|---|---|---|---|",
+        "| ID | проверяет | артефакт | проверка | ожидание |\n"
+        "|---|---|---|---|---|").replace("| Г1 | `spec` |", "| Г1 |")
+    ticket.write_text(old_text, "utf-8")
+    result = _run(_args(unit, "--check"))
+    assert result.returncode == 1
+    report = _report(unit, "--check")
+    assert "| форма |" in report
+    assert "ячеек 5, ожидается 6" in report
 
 
 def test_validator_is_a_stdlib_bundle_file():

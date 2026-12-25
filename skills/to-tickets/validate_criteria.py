@@ -34,11 +34,18 @@ from pathlib import Path
 CRITERION_ID_RE = re.compile(r"К\d+\.\d+")
 PYTEST_RE = re.compile(r"pytest\s+(\S+)::(\w+)")
 PROBE_RE = re.compile(r"probe\s+(\S+)")
+RUN_RE = re.compile(r"run\s+\S.*")
 EVIDENCE_RE = re.compile(r"^(.+)/(\d{2})-evidence/.+")
 LEAD_ID_RE = re.compile(r"^\s*[-*]\s+\*{0,2}Г(\d+)")
 ISO_DATE_RE = re.compile(r"\b20\d{2}-\d{2}-\d{2}\b")
 PAREN_RE = re.compile(r"\([^)]*\)")
 QUOTED_RE = re.compile(r"«[^»]*»")
+PROOF_KINDS = {
+    "spec": ("падает на базовом коммите",),
+    "invariant": ("зелёный на базе", "падает на мутационной пробе"),
+    "target": ("падает на базовом коммите",),
+    "strengthen": ("зелёный регресс", "падает на мутации ожидания"),
+}
 PROCESS_STATE_RE = re.compile(
     r"\bпринят[аоы]?\b"
     r"|исполнение (?:впереди|в работе)"
@@ -176,6 +183,11 @@ def _is_path(artifact: str) -> bool:
     return "/" in artifact or artifact.endswith((".txt", ".md", ".log", ".json"))
 
 
+def _norm_text(text: str) -> str:
+    """Сверка фраз ожидания: регистр и переносы строк не значимы."""
+    return re.sub(r"\s+", " ", text).casefold()
+
+
 def _criteria_rows(table: str) -> list[list[str]]:
     """Строки таблицы, чья первая ячейка — ID критерия; кавычки сняты."""
     rows = []
@@ -287,11 +299,11 @@ def validate(spec_text: str, tickets_dir: Path, root: Path,
             if cid in seen_ids:
                 violations.append(("форма", cid, "дубль ID критерия в юните"))
             seen_ids.add(cid)
-            if len(cells) != 5:
+            if len(cells) != 6:
                 violations.append(("форма", cid,
-                                   f"ячеек {len(cells)}, ожидается 5"))
+                                   f"ячеек {len(cells)}, ожидается 6"))
                 continue
-            _, checks, artifact, check, expect = cells
+            _, checks, kind, artifact, check, expect = cells
             refs = [token.strip() for token in checks.split(",")]
             if not checks or any(not re.fullmatch(r"Г\d+", t) for t in refs):
                 violations.append(("форма", cid,
@@ -316,11 +328,25 @@ def validate(spec_text: str, tickets_dir: Path, root: Path,
             artifacts[cid] = artifact
             if not expect:
                 violations.append(("ожидание", cid, "поле «ожидание» пусто"))
+            if kind not in PROOF_KINDS:
+                why = "вид доказательства пуст" if not kind else \
+                    f"неизвестный вид доказательства: {kind}"
+                violations.append(("вид", cid, why))
+            else:
+                text = _norm_text(expect)
+                for phrase in PROOF_KINDS[kind]:
+                    if phrase not in text:
+                        violations.append(
+                            ("вид", cid,
+                             f"вид {kind}: ожидание не содержит «{phrase}»"))
             pytest_match = PYTEST_RE.fullmatch(check)
-            if not pytest_match and not PROBE_RE.fullmatch(check):
+            run_match = RUN_RE.fullmatch(check)
+            if not pytest_match and not PROBE_RE.fullmatch(check) \
+                    and not run_match:
                 violations.append(("форма", cid,
                                    "проверка не формы pytest <путь>::<тест> "
-                                   f"или probe <путь>: {check}"))
+                                   f"либо probe <путь> или run <команда>: "
+                                   f"{check}"))
             elif pytest_match:
                 test_path, test_name = pytest_match.groups()
                 if not _node_exists(root / test_path, test_name):

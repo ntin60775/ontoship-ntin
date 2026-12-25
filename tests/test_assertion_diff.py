@@ -6,8 +6,8 @@
 сравнивает (К5.1), сеяные пробы — потеря краснеет, переформулировка без
 потери проходит (К5.2), строка выведения убирает клаузу из базиса, а
 неприменимая строка — отказ контракта. Плюс нулевой скан хроники по
-корпусу партий A и B (К5.5, К6.2) с сеяной негативной пробой, и
-сохранность пометок вытеснения партии B (К6.4).
+корпусу вычищаемых спек (К5.5, К6.2) с сеяной негативной пробой, и
+сохранность пометок вытесненных спек (К6.4).
 """
 from __future__ import annotations
 
@@ -39,48 +39,10 @@ _G5 = _validator()
 PROCESS_STATE_RE = _G5.PROCESS_STATE_RE
 QUOTED_RE = _G5.QUOTED_RE
 
-# Партия A вычистки dry-contract (Г7): спеки с приписками.
-BATCH_A = (
-    "review-output",
-    "deliver",
-    "review-config",
-    "standards-autoship",
-    "formal-convergence",
-    "evidence-verification",
-    "critic-canon",
-    "continue-removal",
-    "review-loose-ends",
-)
-
-# Партия B вычистки dry-contract (Г7): оставшиеся закрытые спеки без приписок.
-BATCH_B = (
-    "bundle-references",
-    "canon-section-in-bundles",
-    "core-kb",
-    "core-team-boundaries",
-    "critic-consilium",
-    "install-dry-run",
-    "kb-scope",
-    "onto-doc",
-    "plan-gate-ask",
-    "registry-source",
-    "role-registry",
-    "ship-isolation",
-    "to-tickets-agent",
-    "understanding-check",
-    "workflow-skills",
-)
-
 # Вытесненные/архивные спеки: не переписываются, пометка сохраняется,
 # в корпус нулевого скана не входят (Г7).
 DISPLACED = ("entry-and-continuity", "review-slices", "dsh-adaptation",
              "harness-agnostic")
-# Спека самого юнита: закрывается вместе с юнитом и с этого момента входит
-# в корпус нулевого скана — иначе закрытая спека жила бы вне правила Г7.
-SELF_UNIT = "dry-contract"
-# Юниты, закрытые после партий A и B: их спеки входят в корпус
-# нулевого скана тем же правилом.
-LATER_CLOSED = ("delegation-presets", "delegation-roles", "core-roles-count", "pytest-corpus", "chairman-role", "upgrade-engine", "worker-route-high", "ask-question-readability", "plan-format", "upgrade-package-kinds", "orchestrator-role", "operator-text", "roles-layout-live-source", "cli-utf8", "norm-fixes", "layouts-panel-creation", "orchestrator-supervision", "utr-adoption", "post-merge-review", "invariant-marker-sources")
 DISPLACEMENT_MARKS = ("> **Заменено.**", "> Superseded:")
 
 BEFORE = """---
@@ -332,16 +294,6 @@ def _gotovo(body: str) -> str:
     return match.group(1) if match else ""
 
 
-def test_batch_a_has_no_chronicle():
-    """spec: docs/plans/dry-contract.md#Г7 (К5.5) — нулевой скан хроники по
-    партии A: ни дат в прозе, ни разделов «Ревизия»/«Тикеты», ни процессных
-    состояний в «Готово»; предикат — один на оба скана."""
-    for slug in BATCH_A:
-        text = (REPO / "docs" / "plans" / f"{slug}.md").read_text("utf-8")
-        problems = _chronicle_violations(text)
-        assert problems == [], f"{slug}: {problems}"
-
-
 def _chronicle_violations(text: str) -> list[str]:
     """Нарушения жанра спеки: даты в прозе, разделы «Ревизия»/«Тикеты»,
     процессные состояния в «Готово»."""
@@ -383,12 +335,13 @@ def _cleanable_specs(root: Path) -> list[str]:
 
 def test_cleanable_specs_have_no_chronicle():
     """spec: docs/plans/dry-contract.md#Г7 (К6.2) — общий нулевой скан по
-    ВСЕМ вычищаемым спекам (партии A и B); вытесненные/архивные в корпус не
-    входят и своим текстом скан не краснят."""
+    ВСЕМ вычищаемым спекам; вытесненные/архивные в корпус не входят и своим
+    текстом скан не краснят.
+    spec: docs/plans/criteria-class-and-runner.md#Г4 — Г4: ручной список
+    юнитов удалён, корпус — все `unit: done` без вытесненных, и он не пуст
+    (пустой корпус не доказывал бы нулевой скан)."""
     corpus = _cleanable_specs(REPO)
-    # Корпус — ровно обе партии плюс спека закрытого юнита: вытесненные в
-    # него не попадают по build.
-    assert set(corpus) == set(BATCH_A) | set(BATCH_B) | {SELF_UNIT} | set(LATER_CLOSED), corpus
+    assert corpus, "корпус вычищаемых спек пуст: скан ничего не проверяет"
     bad = {slug: _chronicle_violations(
                (REPO / "docs" / "plans" / f"{slug}.md").read_text("utf-8"))
            for slug in corpus}

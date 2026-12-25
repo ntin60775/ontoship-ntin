@@ -1,0 +1,66 @@
+# К1.1 — форма run в поле «проверка»: красный на базе, зелёный после правки
+
+## База e0b3c5a
+Новый tests/test_ticket_criteria.py наложен на базовое дерево; валидатор и остальной код базы не менялись.
+$ python3 -m pytest -q tests/test_ticket_criteria.py::test_run_form_in_check_and_closure
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________________ test_run_form_in_check_and_closure ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-309/test_run_form_in_check_and_clo0')
+
+    def test_run_form_in_check_and_closure(tmp_path: Path):
+        """spec: docs/plans/criteria-class-and-runner.md#Г1 — форма run
+        принимается на --check и --closure, не требует тест-узел, пустая
+        команда и отсутствующий артефакт дают свои категории."""
+        unit = _unit(tmp_path)
+        command = "`run bash run_e2e.sh main tests/e2e/test_x.py`"
+        _edit(unit["tickets"] / "01-alpha.md",
+              "`pytest tests/test_unit.py::test_alpha`", command)
+        result = _run(_args(unit, "--check"))
+>       assert result.returncode == 0, _report(unit, "--check")
+E       AssertionError: # 00-obligations — валидатор критериев (--check)
+E         
+E         спека: /tmp/pytest-of-prog7/pytest-309/test_run_form_in_check_and_clo0/spec.md
+E         тикеты: /tmp/pytest-of-prog7/pytest-309/test_run_form_in_check_and_clo0/tickets/unit
+E         
+E         ## Нарушения
+E         
+E         | категория | место | утверждение |
+E         |---|---|---|
+E         | форма | К1.1 | ячеек 6, ожидается 5 |
+E         | форма | К2.1 | ячеек 6, ожидается 5 |
+E         | покрытие | Г1 | пункт не покрыт ни одним критерием |
+E         | покрытие | Г2 | пункт не покрыт ни одним критерием |
+E         
+E         ## Отложенные тест-иды
+E         
+E         отложенных нет
+E         
+E         ## Покрытие
+E         
+E         | пункт | критерии |
+E         |---|---|
+E         | Г1 | — |
+E         | Г2 | — |
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/bin/python3', '/tmp/criteria-base-01/skills/to-tickets/validate_criteria.py', '--check', ...| пункт не покрыт ни одним критерием\n✗ покрытие | Г2 | пункт не покрыт ни одним критерием\nнарушений: 4\n', stderr='').returncode
+
+tests/test_ticket_criteria.py:206: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_ticket_criteria.py::test_run_form_in_check_and_closure - As...
+1 failed in 0.07s
+[exit: 1]
+
+## После правки (ветка criteria-class-and-runner-01)
+$ python3 -m pytest -q tests/test_ticket_criteria.py::test_run_form_in_check_and_closure
+.                                                                        [100%]
+1 passed in 0.23s
+[exit: 0]
+
+$ python3 skills/to-tickets/validate_criteria.py --check --spec docs/plans/criteria-class-and-runner.md --tickets tickets/criteria-class-and-runner --root .
+нарушений нет
+запись: tickets/criteria-class-and-runner/00-obligations.md
+[exit: 0]
+
