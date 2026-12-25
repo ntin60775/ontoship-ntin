@@ -54,3 +54,9 @@ FAILED tests/test_role_registry.py::test_a_mutated_carrier_is_named_by_the_probe
 .................                                                        [100%]
 17 passed in 0.07s
 --- [exit code: 0] ---
+
+## Дополнение оркестратора: явная неизменность skills/init/roles.py
+команда: git diff f46705e2d77da713c3b1bf3f03bf6b1d31edf891..HEAD -- skills/init/roles.py
+--- [exit code: 0] — вывод пустой, файл не изменён ---
+команда: cmp <(git show f46705e2d77da713c3b1bf3f03bf6b1d31edf891:skills/init/roles.py) skills/init/roles.py
+--- [exit code: 0] — файлы побайтово равны ---

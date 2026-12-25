@@ -134,3 +134,31 @@ MAJOR с пакетом перехода. Живые пробы ролей ид�
 Панель и её маршруты назначит активная раскладка на момент прохода.
 Перед запуском проверьте `roles_check`; протокол панели и строка `Панель:`
 пишутся в файл тикета. Роль без маршрута — остановка прохода.
+
+Панель: reviewer-spec → minimax-high (minimax-deepseek/DeepSeek-Flash), high; reviewer-tests → minimax-high (minimax-deepseek/DeepSeek-Flash), high; reviewer-code → minimax-high (minimax-deepseek/DeepSeek-Flash), high; reviewer-kb → minimax-high (minimax-deepseek/DeepSeek-Flash), high.
+
+### Агрегат панели (один прогон)
+
+Названных пропусков нет: области всех четырёх ролей непустые, рассрочки не было.
+
+- P1 — `upgrade/packages/specialist-roles-flow/apply.sh:88` — шаблон `^[0-9]+-.*\.md$` захватывает записи гейтов `00-*.md` и даёт ложный код 1 на активном юните (reviewer-code, reviewer-spec).
+- P1 — `skills/init/SKILL.md:179` — фраза «каждую роль метода» противоречит следующему абзацу об исключении ролей потока (reviewer-kb).
+- P1 — `docs/reference/review-roles.md:86` — «каждая роль метода — ядро и роли установленных паков» смешивает роли потока с ядром и паками (reviewer-kb).
+- P1 — `skills/orchestrator/SKILL.md:118` — перечень работ оркестратора ставит проверки и гейты раньше панели (reviewer-kb).
+- P2 — `upgrade/packages/specialist-roles-flow/apply.sh:64` — поиск поля «Интерфейсные поверхности» подстрокой без флага регистра расходится с валидатором (reviewer-code).
+- P2 — `upgrade/packages/specialist-roles-flow/apply.sh:76` — нечитаемый файл плана молча пропускается как неактивный (reviewer-code).
+- P2 — `upgrade/packages/specialist-roles-flow/apply.sh:100` — приведение регистра `${surfaces,,}` зависит от локали (reviewer-code).
+- P2 — `docs/plans/orchestrator-role.md:35` — абзац «Цели» хранит прежний порядок проверок и панели (reviewer-kb).
+- P2 — `docs/plans/orchestrator-role.md:293` — ожидаемый набор ролей в «Ограничениях» не называет `architect` (reviewer-kb).
+- P2 — `skills/ship/SKILL.md:54` — вход архитектора не называет вопрос/находку ревью и путь worktree (решение 12) (reviewer-kb).
+- P2 — `skills/orchestrator/SKILL.md:162` — вход архитектора не называет вопрос/находку ревью и путь worktree (решение 12) (reviewer-kb).
+- P2 — `tests/test_upgrade_specialist_roles_flow.py:141` — фикстура активного тикета без `00-*` не ловит дефект масок (reviewer-spec).
+- P2 — `tests/test_upgrade_specialist_roles_flow.py:198` — повторный прогон по исправленному потребителю не сверяет неизменность UI-сценария (reviewer-tests).
+- P2 — `tickets/specialist-roles-flow/01-architect-ui-flow.md:132` — нет записи о разборе расхождений ожидание/факт (reviewer-tests); закрывает оркестратор.
+- P3 — `skills/to-tickets/validate_criteria.py:76` — `_section` принимает заголовок с хвостом, пакет требует точный (reviewer-code).
+- P3 — `tests/test_skill_orchestrator.py:1887` — проверка фразы маршрута не привязана к разделу INIT (reviewer-tests).
+- P3 — `tests/test_ticket_criteria.py:673` — docstring обещает проверку шести полей, вида и форм, тест её не делает (reviewer-tests).
+- P3 — `docs/plans/orchestrator-role.md:364` — решение 4 в исторической таблице решений хранит прежний порядок (reviewer-kb).
+- P3 — `docs/plans/orchestrator-role.md:374` — решение 14 в исторической таблице решений без `architect` (reviewer-kb).
+- P3 — `docs/reference/README.md:6`, `docs/plans/delegation-roles.md:7`, `docs/plans/orchestrator-rework-sessions.md:7` — поле `updated` не обновлено (reviewer-kb).
+- P3 — `tickets/specialist-roles-flow/01-evidence/g6-role-lists.log:52` — лог не показывает пустой дифф `roles.py` (reviewer-tests); закрывает оркестратор.
