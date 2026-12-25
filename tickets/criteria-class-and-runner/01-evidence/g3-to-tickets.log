@@ -12,7 +12,8 @@ __________________________ test_criteria_table_shape ___________________________
         «Критерии приёмки» с шестью полями, самопроверка валидатором и
         логическим гейтом, стоп без `logika`;
         spec: docs/plans/criteria-class-and-runner.md#Г3 — Г3: поле `вид`,
-        форма `run` и фраза описания о проверке на базе и мутациях по виду."""
+        формы `pytest`, `probe`, `run`, фразы требований по виду и фраза
+        описания о проверке на базе и мутациях по виду."""
         fields, body = _parse(SKILL.read_text("utf-8"))
         for needle in ("Критерии\n  приёмки", "`К<n>.<m>`", "`проверяет`",
                        "`вид`", "`артефакт`", "`проверка`", "`ожидание`",
@@ -23,15 +24,14 @@ __________________________ test_criteria_table_shape ___________________________
 E           AssertionError: missing `вид`
 E           assert '`вид`' in '\n# Skill: to-tickets\n# Нарезка спеки на тикеты\n\nФаза 2 метода OntoShip. Методные фазы —\n`../ship/references/meth... проекта.\n- Пробел (нет данных, нет окружения) называется пробелом.\n- Что не вошло в срезы, скажите оператору прямо.'
 
-tests/test_skill_to_tickets.py:923: AssertionError
+tests/test_skill_to_tickets.py:924: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_skill_to_tickets.py::test_criteria_table_shape - AssertionE...
-1 failed in 0.04s
+1 failed in 0.20s
 [exit: 1]
 
 ## После правки (ветка criteria-class-and-runner-01)
 $ python3 -m pytest -q tests/test_skill_to_tickets.py::test_criteria_table_shape
 .                                                                        [100%]
-1 passed in 0.02s
+1 passed in 0.06s
 [exit: 0]
-

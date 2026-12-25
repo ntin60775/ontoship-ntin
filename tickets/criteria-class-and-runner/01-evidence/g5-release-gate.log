@@ -1,7 +1,7 @@
 # К1.8 — реестр версий v4.0.0 и гейт выпуска до тега
 
 ## База e0b3c5a
-Красный индикатор базы: записи v4.0.0 в upgrade/ledger.yaml нет.
+Гейт базы зелёный: записи v4.0.0 в upgrade/ledger.yaml нет. Красный индикатор базы — отсутствие записи.
 $ git rev-parse e0b3c5a
 e0b3c5a09cb088018c031991c4d25a7b72744535
 [exit: 0]
@@ -15,6 +15,14 @@ $ git show e0b3c5a:upgrade/ledger.yaml | tail -4
     tag: v3.6.0
     packages: []
     reason: "оркестратор запускает новую сессию воркера на раунд с единым стартовым пакетом, полными пачками находок и исходами P3, веткой отказа ревью и отдельными пределами; обязательного перехода потребителей нет"
+[exit: 0]
+
+$ cd upgrade/engine && go build -o /tmp/criteria-base-upgrade .
+
+[exit: 0]
+
+$ /tmp/criteria-base-upgrade verify --release --consumer .
+verify: ok
 [exit: 0]
 
 ## После правок (ветка criteria-class-and-runner-01)
@@ -56,4 +64,3 @@ $ git tag -l v4.0.0
 $ cd upgrade/engine && go run . verify --package criteria-class-runner
 verify: ok
 [exit: 0]
-

@@ -26,8 +26,8 @@ consumer=$(CDPATH= cd -- "$consumer" && pwd -P)
 active_unit() {
   awk '
     { line = $0; sub(/\r$/, "", line) }
-    /^---$/ { fences++; if (fences == 2) exit; next }
-    fences == 1 && /^unit:[[:space:]]*open[[:space:]]*$/ { found = 1 }
+    line == "---" { fences++; if (fences == 2) exit; next }
+    fences == 1 && line ~ /^unit:[[:space:]]*open[[:space:]]*$/ { found = 1 }
     END { exit(found ? 0 : 1) }
   ' "$1"
 }
@@ -38,7 +38,7 @@ old_table() {
   awk '
     function trim(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
     { line = $0; sub(/\r$/, "", line) }
-    /^## / {
+    line ~ /^## / {
       section = (line == "## Критерии приёмки")
       next
     }

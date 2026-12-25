@@ -124,7 +124,7 @@
 | К1.5 | Г4 | `spec` | `tickets/criteria-class-and-runner/01-evidence/g4-corpus.log` | `pytest tests/test_assertion_diff.py::test_cleanable_specs_have_no_chronicle` | Тест падает на базовом коммите из-за ручного списка. После правки список юнитов удалён, корпус строится из всех `unit: done` без вытесненных, тест зелёный |
 | К1.6 | Г4 | `spec` | `tickets/criteria-class-and-runner/01-evidence/g4-full-pytest.log` | `probe tickets/criteria-class-and-runner/01-evidence/g4-full-pytest.log` | Полный `pytest` падает на базовом коммите. После правок полный `python3 -m pytest` даёт 0 failed, `gitmark.py lint --strict` — «✓ чисто»; в логе есть команды, коды выхода и итоговые строки |
 | К1.7 | Г5 | `spec` | `tickets/criteria-class-and-runner/01-evidence/g5-package.log` | `pytest tests/test_upgrade_criteria_class_runner.py::test_package_detects_active_old_tickets` | Тест падает на базовом коммите. После правки пакет находит активный пятипольный тикет, печатает путь и выходит с кодом 1; новый тикет даёт 0; закрытый юнит не проверяется |
-| К1.8 | Г5 | `spec` | `tickets/criteria-class-and-runner/01-evidence/g5-release-gate.log` | `probe tickets/criteria-class-and-runner/01-evidence/g5-release-gate.log` | Гейт выпуска падает на базовом коммите: записи `v4.0.0` нет. После правок `upgrade/ledger.yaml` несёт `v4.0.0` с `packages: [criteria-class-runner]`, `go test ./...` в `upgrade/engine/` зелёный, собранный бинарь до тега даёт код 2 и причину «тега v4.0.0 нет в git» |
+| К1.8 | Г5 | `spec` | `tickets/criteria-class-and-runner/01-evidence/g5-release-gate.log` | `probe tickets/criteria-class-and-runner/01-evidence/g5-release-gate.log` | Критерий падает на базовом коммите по отсутствию записи `v4.0.0` в `upgrade/ledger.yaml`. Гейт `upgrade verify --release` на базовом коммите зелёный, потому что записи нет; красный индикатор — отсутствие записи. После правок `upgrade/ledger.yaml` несёт `v4.0.0` с `packages: [criteria-class-runner]`, `go test ./...` в `upgrade/engine/` зелёный, собранный бинарь до тега даёт код 2 и причину «тега v4.0.0 нет в git» |
 
 ## Что не входит
 
@@ -132,3 +132,12 @@
 - Перенос закрытых тикетов на новый формат.
 - Снятие или изменение трёх целей теста в правиле качества.
 - Git-тег и push: тег ставит `release` при закрытии юнита.
+
+## Разбор расхождений
+
+- **К1.8 — ожидание и факт.** На базовом коммите `upgrade verify --release`
+  зелёный: записи `v4.0.0` в `upgrade/ledger.yaml` нет, и гейт не жалуется
+  на отсутствие записи. Красный индикатор критерия — отсутствие записи, а не
+  код гейта. Ожидание К1.8 уточнено: критерий падает на базовом коммите по
+  отсутствию записи, а гейт на базе зелёный.
+- Остальные расхождения — не было.

@@ -30,7 +30,7 @@ E                +  where 'критерий нового поведения и `
 tests/test_canon_sync.py:999: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_canon_sync.py::test_criteria_kind_rule_and_closed_spec - As...
-1 failed in 0.04s
+1 failed in 0.07s
 [exit: 1]
 
 ## После правки (ветка criteria-class-and-runner-01)
@@ -38,4 +38,3 @@ $ python3 -m pytest -q tests/test_canon_sync.py::test_criteria_kind_rule_and_clo
 .                                                                        [100%]
 1 passed in 0.03s
 [exit: 0]
-

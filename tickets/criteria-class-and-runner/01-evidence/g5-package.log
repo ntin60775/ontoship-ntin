@@ -2,17 +2,17 @@
 
 ## База e0b3c5a
 Новый tests/test_upgrade_criteria_class_runner.py наложен на базовое дерево; пакета и его манифеста в базе нет.
-$ python3 -m pytest -q tests/test_upgrade_criteria_class_runner.py::test_package_detects_active_old_tickets
-F                                                                        [100%]
+$ python3 -m pytest -q tests/test_upgrade_criteria_class_runner.py
+FF                                                                       [100%]
 =================================== FAILURES ===================================
 ___________________ test_package_detects_active_old_tickets ____________________
 
-tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-313/test_package_detects_active_ol0')
+tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-336/test_package_detects_active_ol0')
 
     def test_package_detects_active_old_tickets(tmp_path: Path) -> None:
         """spec: docs/plans/criteria-class-and-runner.md#Г5 — Г5: активный
-        пятипольный тикет даёт код 1 и путь, новый тикет — код 0, закрытый юнит
-        не проверяется, а тикет пакет не переписывает."""
+        пятипольный тикет даёт код 1 и путь. Новый тикет даёт код 0. Закрытый
+        юнит не проверяется. Тикет пакет не переписывает."""
         consumer = tmp_path / "consumer"
         _consumer(consumer)
         old = consumer / "tickets" / "alpha" / "01-old.md"
@@ -20,15 +20,15 @@ tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-313/test_package_detects_activ
 >       manifest = MANIFEST.read_text("utf-8")
                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_upgrade_criteria_class_runner.py:101: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_upgrade_criteria_class_runner.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 /usr/lib/python3.13/pathlib/_local.py:548: in read_text
     return PathBase.read_text(self, encoding, errors, newline)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 /usr/lib/python3.13/pathlib/_abc.py:632: in read_text
     with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 self = PosixPath('/tmp/criteria-base-01/upgrade/packages/criteria-class-runner/manifest.yaml')
 mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
@@ -46,18 +46,44 @@ mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
 E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/criteria-base-01/upgrade/packages/criteria-class-runner/manifest.yaml'
 
 /usr/lib/python3.13/pathlib/_local.py:539: FileNotFoundError
+___________________ test_package_detects_crlf_active_ticket ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-336/test_package_detects_crlf_acti0')
+
+    def test_package_detects_crlf_active_ticket(tmp_path: Path) -> None:
+        """spec: docs/plans/criteria-class-and-runner.md#Г5 — Г5: активный
+        тикет с CRLF даёт код 1 и путь, а CR во frontmatter не скрывает
+        `unit: open`."""
+        consumer = tmp_path / "consumer"
+        plans = consumer / "docs" / "plans"
+        plans.mkdir(parents=True)
+        (plans / "alpha.md").write_bytes(
+            UNIT_OPEN.replace("\n", "\r\n").encode("utf-8"))
+        tickets = consumer / "tickets" / "alpha"
+        tickets.mkdir(parents=True)
+        (tickets / "01-old.md").write_bytes(
+            OLD_TICKET.replace("\n", "\r\n").encode("utf-8"))
+
+        result = _run(consumer)
+>       assert result.returncode == 1, result.stdout + result.stderr
+E       AssertionError: bash: /tmp/criteria-base-01/upgrade/packages/criteria-class-runner/apply.sh: Нет такого файла или каталога
+E
+E       assert 127 == 1
+E        +  where 127 = CompletedProcess(args=['bash', '/tmp/criteria-base-01/upgrade/packages/criteria-class-runner/apply.sh', 'check', '/tmp... stderr='bash: /tmp/criteria-base-01/upgrade/packages/criteria-class-runner/apply.sh: Нет такого файла или каталога\n').returncode
+
+tests/test_upgrade_criteria_class_runner.py:136: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_upgrade_criteria_class_runner.py::test_package_detects_active_old_tickets
-1 failed in 0.04s
+FAILED tests/test_upgrade_criteria_class_runner.py::test_package_detects_crlf_active_ticket
+2 failed in 0.23s
 [exit: 1]
 
 ## После правки (ветка criteria-class-and-runner-01)
-$ python3 -m pytest -q tests/test_upgrade_criteria_class_runner.py::test_package_detects_active_old_tickets
-.                                                                        [100%]
-1 passed in 0.03s
+$ python3 -m pytest -q tests/test_upgrade_criteria_class_runner.py
+..                                                                       [100%]
+2 passed in 0.09s
 [exit: 0]
 
 $ bash upgrade/packages/criteria-class-runner/apply.sh check .
 criteria-class-runner: ok — активных тикетов с пятипольными критериями нет
 [exit: 0]
-

@@ -25,16 +25,15 @@ E         Use -v to get more diff
 tests/test_assertion_diff.py:391: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_assertion_diff.py::test_cleanable_specs_have_no_chronicle
-1 failed in 0.03s
+1 failed in 0.06s
 [exit: 1]
 
 ## После правки (ветка criteria-class-and-runner-01)
-$ python3 -m pytest -q tests/test_assertion_diff.py::test_cleanable_specs_have_no_chronicle
-.                                                                        [100%]
-1 passed in 0.06s
+$ python3 -m pytest -q tests/test_assertion_diff.py::test_cleanable_specs_have_no_chronicle tests/test_assertion_diff.py::test_cleanable_specs_selection
+..                                                                       [100%]
+2 passed in 0.09s
 [exit: 0]
 
 $ git grep -n 'BATCH_A\|BATCH_B\|SELF_UNIT\|LATER_CLOSED' -- tests/test_assertion_diff.py
 
 [exit: 1]
-

@@ -116,3 +116,22 @@ def test_package_detects_active_old_tickets(tmp_path: Path) -> None:
     result = _run(consumer)
     assert result.returncode == 0, result.stdout + result.stderr
     assert "tickets/alpha/01-old.md" not in result.stdout
+
+
+def test_package_detects_crlf_active_ticket(tmp_path: Path) -> None:
+    """spec: docs/plans/criteria-class-and-runner.md#Г5 — Г5: активный
+    тикет с CRLF даёт код 1 и путь, а CR во frontmatter не скрывает
+    `unit: open`."""
+    consumer = tmp_path / "consumer"
+    plans = consumer / "docs" / "plans"
+    plans.mkdir(parents=True)
+    (plans / "alpha.md").write_bytes(
+        UNIT_OPEN.replace("\n", "\r\n").encode("utf-8"))
+    tickets = consumer / "tickets" / "alpha"
+    tickets.mkdir(parents=True)
+    (tickets / "01-old.md").write_bytes(
+        OLD_TICKET.replace("\n", "\r\n").encode("utf-8"))
+
+    result = _run(consumer)
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "tickets/alpha/01-old.md" in result.stdout

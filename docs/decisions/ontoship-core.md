@@ -3,7 +3,7 @@ node_type: decision
 title: OntoShip core — канон
 service: _platform
 status: active
-updated: 2026-12-23
+updated: 2026-12-25
 tags: [canon, method, kb, spec, genre, grilling, tickets, ship, testing, packs, projections, boundaries]
 links:
   relates_to: [../README.md, ../reference/sources.md]

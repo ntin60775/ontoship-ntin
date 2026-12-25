@@ -913,7 +913,8 @@ def test_criteria_table_shape() -> None:
     «Критерии приёмки» с шестью полями, самопроверка валидатором и
     логическим гейтом, стоп без `logika`;
     spec: docs/plans/criteria-class-and-runner.md#Г3 — Г3: поле `вид`,
-    форма `run` и фраза описания о проверке на базе и мутациях по виду."""
+    формы `pytest`, `probe`, `run`, фразы требований по виду и фраза
+    описания о проверке на базе и мутациях по виду."""
     fields, body = _parse(SKILL.read_text("utf-8"))
     for needle in ("Критерии\n  приёмки", "`К<n>.<m>`", "`проверяет`",
                    "`вид`", "`артефакт`", "`проверка`", "`ожидание`",
@@ -921,6 +922,17 @@ def test_criteria_table_shape() -> None:
                    "`run <команда>`", "`validate_criteria.py --check`",
                    "`00-obligations.md`", "`00-logic-report.md`", "`logika`"):
         assert needle in body, f"missing {needle}"
+    flat = re.sub(r"\s+", " ", body)
+    for needle in ("`pytest <путь>::<тест>`", "`probe <путь>`",
+                   "`run <команда>`"):
+        assert needle in flat, f"missing form {needle}"
+    for phrase in (
+            "`spec` и `target` требуют `падает на базовом коммите`",
+            "`invariant` требует `зелёный на базе` и `падает на "
+            "мутационной пробе`",
+            "`strengthen` требует `зелёный регресс` и `падает на "
+            "мутации ожидания`"):
+        assert phrase in flat, f"missing expectation phrase {phrase}"
     description = _unquote(fields.get("description", ""))
     assert "критериями с проверкой на базе и мутациями по виду" in description
 

@@ -349,6 +349,25 @@ def test_cleanable_specs_have_no_chronicle():
     assert bad == {}, bad
 
 
+def test_cleanable_specs_selection(tmp_path):
+    """spec: docs/plans/criteria-class-and-runner.md#Г4 — Г4: отбор
+    `_cleanable_specs` на временных фикстурах: закрытая спека входит,
+    открытая, архивная и вытесненная не входят."""
+    plans = tmp_path / "docs" / "plans"
+    plans.mkdir(parents=True)
+
+    def spec(name: str, front: str) -> None:
+        (plans / f"{name}.md").write_text(
+            f"---\n{front}\n---\n\n# {name}\n", "utf-8")
+
+    spec("closed", "unit: done")
+    spec("open", "unit: open")
+    spec("archived", "unit: done\nstatus: archived")
+    spec(DISPLACED[0], "unit: done")
+
+    assert _cleanable_specs(tmp_path) == ["closed"]
+
+
 def test_chronicle_scan_reddens_on_seeded_prose(tmp_path):
     """spec: docs/plans/dry-contract.md#Г7 (К6.2) — негативная проба скана:
     посев даты, раздела «Ревизия» и процессного состояния в «Готово» краснит
