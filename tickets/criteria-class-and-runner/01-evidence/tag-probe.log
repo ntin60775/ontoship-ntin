@@ -1,0 +1,63 @@
+# Проба с дерева тега v4.0.0
+
+$ git clone --branch v4.0.0 --single-branch /home/prog7/home/dev/contrib/forks/ontoship-ntin /tmp/criteria-v400-tag/clone
+$ git -C /tmp/criteria-v400-tag/clone describe --tags --exact-match
+v4.0.0
+
+$ /tmp/criteria-v400-tag/clone/scripts/install.sh --copy /tmp/criteria-v400-tag/consumer
+copied kb-search -> /tmp/criteria-v400-tag/consumer/.agents/skills/kb-search
+copied kb-curate -> /tmp/criteria-v400-tag/consumer/.agents/skills/kb-curate
+copied init -> /tmp/criteria-v400-tag/consumer/.agents/skills/init
+copied grilling -> /tmp/criteria-v400-tag/consumer/.agents/skills/grilling
+copied to-tickets -> /tmp/criteria-v400-tag/consumer/.agents/skills/to-tickets
+copied ship -> /tmp/criteria-v400-tag/consumer/.agents/skills/ship
+copied orchestrator -> /tmp/criteria-v400-tag/consumer/.agents/skills/orchestrator
+copied testing -> /tmp/criteria-v400-tag/consumer/.agents/skills/testing
+copied critic -> /tmp/criteria-v400-tag/consumer/.agents/skills/critic
+copied onto-doc -> /tmp/criteria-v400-tag/consumer/.agents/skills/onto-doc
+copied pack -> /tmp/criteria-v400-tag/consumer/.agents/skills/pack
+copied deliver -> /tmp/criteria-v400-tag/consumer/.agents/skills/deliver
+copied simplified-technical-russian -> /tmp/criteria-v400-tag/consumer/.agents/skills/simplified-technical-russian
+stamped /tmp/criteria-v400-tag/consumer/.agents/ontoship.json (v4.0.0)
+install_copy_exit=0
+
+$ /tmp/criteria-v400-tag/clone/scripts/install.sh --check /tmp/criteria-v400-tag/consumer
+ok kb-search (copy)
+ok kb-curate (copy)
+ok init (copy)
+ok grilling (copy)
+ok to-tickets (copy)
+ok ship (copy)
+ok orchestrator (copy)
+ok testing (copy)
+ok critic (copy)
+ok onto-doc (copy)
+ok pack (copy)
+ok deliver (copy)
+ok simplified-technical-russian (copy)
+check: ok
+install_check_exit=0
+
+$ (в /tmp/criteria-v400-tag/clone) python3 -m pytest tests/ -q
+1290 passed in 31.88s
+pytest_exit=0
+
+$ (в /tmp/criteria-v400-tag/clone) python3 skills/kb-search/gitmark.py index
+✓ index: 106 файлов · 1000 чанков · 243 ссылок · trigram=on → .gitmark/index.db
+index_exit=0
+$ (в /tmp/criteria-v400-tag/clone) python3 skills/kb-search/gitmark.py lint --strict
+✓ чисто
+lint_exit=0
+
+$ (в /tmp/criteria-v400-tag/clone/tools/planformat) go run . check /tmp/criteria-v400-tag/clone
+проверено 46, исключено 5
+planformat_exit=0
+
+$ (в /tmp/criteria-v400-tag/clone) python3 skills/to-tickets/validate_criteria.py --check --spec docs/plans/criteria-class-and-runner.md --tickets tickets/criteria-class-and-runner --root .
+нарушений нет
+validator_check_exit=0
+$ (в /tmp/criteria-v400-tag/clone) python3 skills/to-tickets/validate_criteria.py --closure --spec docs/plans/criteria-class-and-runner.md --tickets tickets/criteria-class-and-runner --root . --out /tmp/criteria-v400-tag/closure
+нарушений нет
+validator_closure_exit=0
+
+tag_probe_overall_exit=0

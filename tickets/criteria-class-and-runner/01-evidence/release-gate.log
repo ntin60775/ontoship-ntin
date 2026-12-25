@@ -1,0 +1,27 @@
+# Гейт и выпуск v4.0.0
+
+## Тег и коммит
+
+$ git rev-parse v4.0.0
+a46edf1c1e226b44f223f1f8e431c2b2e71f1347
+$ git rev-parse v4.0.0^{commit}
+495258c3b9010bb76d2cfa28e773fcaf0e2ca830
+$ git cat-file -t v4.0.0
+tag
+$ git rev-parse HEAD
+495258c3b9010bb76d2cfa28e773fcaf0e2ca830
+
+## Гейт выпуска
+
+$ cd upgrade/engine && go build -o /tmp/ontoship-upgrade-v400 .
+$ /tmp/ontoship-upgrade-v400 verify --release --consumer .
+verify: ok
+gate_exit=0
+
+## Сверка пуша
+
+$ git ls-remote origin refs/heads/main refs/tags/v4.0.0
+495258c3b9010bb76d2cfa28e773fcaf0e2ca830	refs/heads/main
+a46edf1c1e226b44f223f1f8e431c2b2e71f1347	refs/tags/v4.0.0
+
+Тег не двигался. Временное дерево пробы снесено.

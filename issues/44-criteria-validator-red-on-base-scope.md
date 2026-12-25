@@ -1,6 +1,6 @@
 # Ишью 44 — validate_criteria и норма нарезки сводят проверку к red→green на базе вне target-тестов
 
-Статус: open
+Статус: closed
 Метки: bug, tests
 Источник: erp-mini, юнит site-integration-p3, тикет 03 (24.12.2026)
 Проекция: —

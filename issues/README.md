@@ -61,4 +61,4 @@
 - [41 — Архитектор и границы ответственности в OntoShip](41-architecture-owner.md) — open; метки: enhancement, roles
 - [42 — Оркестратор: новая сессия воркера на пачку доработок и регламент стартового контекста](42-orchestrator-rework-fresh-session.md) — closed; метки: enhancement, orchestrator, roles
 - [43 — Worktree на юнит вместо worktree на каждый тикет: пересмотр модели изоляции](43-unit-worktree.md) — open; метки: enhancement, orchestrator
-- [44 — validate_criteria и норма нарезки сводят проверку к red→green на базе вне target-тестов](44-criteria-validator-red-on-base-scope.md) — open; метки: bug, tests
+- [44 — validate_criteria и норма нарезки сводят проверку к red→green на базе вне target-тестов](44-criteria-validator-red-on-base-scope.md) — closed; метки: bug, tests

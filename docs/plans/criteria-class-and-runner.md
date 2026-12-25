@@ -3,7 +3,7 @@ node_type: plan
 title: criteria-class-and-runner — вид доказательства и проектная команда проверки в критериях приёмки
 service: _platform
 status: active
-unit: open
+unit: done
 updated: 2026-12-25
 upgrade: package
 tags: [plan, tests, validator, criteria, delivery]
