@@ -1,0 +1,27 @@
+# Лог кадров UI-прохода (К2.3) — specialist-roles-flow, тикет 02
+
+Итоговый UI-проход: сессия `ui-tester` `6e21849b-3856-4404-b697-d0b534635f16`, маршрут `minimax-medium` (`minimax-deepseek/DeepSeek-Flash`, уровень `medium`).
+Все кадры лежат в каталоге `tickets/specialist-roles-flow/02-evidence/` (внутри worktree тикета, после слияния — в основном дереве по тому же относительному пути).
+Количество файлов кадров в `02-evidence/`: **3 PNG** (условие «не больше четырёх» выполнено: 3 ≤ 4). Других `.png` в `02-evidence/` нет — проверено командой `ls tickets/specialist-roles-flow/02-evidence/` (вывод: только 3 png, 6 текстовых фикстур/протоколов и 2 `.log`).
+
+Критерий падает на базовом коммите `d92144cc15f3e818c29225bc20c77f5cb78815f2` (до пробы): каталог `tickets/specialist-roles-flow/02-evidence/` на базе отсутствует, файлов кадров нет. Проверено: `git cat-file -e d92144cc15f3e818c29225bc20c77f5cb78815f2:tickets/specialist-roles-flow/02-evidence/frames.log` вернул код `128` (файла нет в базе).
+
+Проверка «каждый непустой и снят в сессии UI-тестера»:
+
+1. Снимки вызваны инструментом `mcp__playwright-mcp__browser_take_screenshot` внутри сессии `6e21849b-3856-4404-b697-d0b534635f16`. Доказательство — события `tool/call` в `session.v5.jsonl.zstd` этой сессии:
+   - кадр 1: `time=1798205157378` (2026-12-25T13:25:57.378Z), шаг 3, `callId=call_function_6d6yhcimpgxo_1`, аргументы `{"scale":"css","type":"png"}` — ответ инструмента указал сохранённый путь `.playwright-mcp/page-2026-12-25T13-25-57-431Z.png`;
+   - кадр 2: `time=1798205163582` (2026-12-25T13:26:03.582Z), шаг 5, `callId=call_function_rvgusm1bmoly_1`, аргументы `{"scale":"css","type":"png"}` — ответ указал `.playwright-mcp/page-2026-12-25T13-26-03-620Z.png`;
+   - кадр 3: `time=1798205169525` (2026-12-25T13:26:09.525Z), шаг 7, `callId=call_function_189i7blcbatt_1`, аргументы `{"scale":"css","type":"png"}` — ответ указал `.playwright-mcp/page-2026-12-25T13-26-09-570Z.png`.
+2. Та же сессия скопировала ровно эти три файла в `02-evidence/` одним вызовом `bash` на шаге 8 (`callId` шага 8 в журнале `tool/call` с командой `cp`):
+   - `cp .playwright-mcp/page-2026-12-25T13-25-57-431Z.png tickets/specialist-roles-flow/02-evidence/ui-00-initial.png`
+   - `cp .playwright-mcp/page-2026-12-25T13-26-03-620Z.png tickets/specialist-roles-flow/02-evidence/ui-01-accepted.png`
+   - `cp .playwright-mcp/page-2026-12-25T13-26-09-570Z.png tickets/specialist-roles-flow/02-evidence/ui-02-empty-error.png`
+3. Сверка `sha256sum` файлов в `02-evidence/` и их исходников `.playwright-mcp/` дала попарно одинаковые хеши (копии побайтово равны оригиналам, снятым в сессии UI-тестера):
+
+| Файл в `02-evidence/` | Размер (байт) | Непустой | Размер кадра | sha256 (совпадает с исходником `.playwright-mcp`) | Назначение |
+|---|---|---|---|---|---|
+| `tickets/specialist-roles-flow/02-evidence/ui-00-initial.png` | 25657 | да | 1280×720 | `da305c5a31f7b24bcb7f4bbd84588998ca0f8678eeabc6ede596a3d3ae8ef4f5` | исходное состояние формы до пунктов |
+| `tickets/specialist-roles-flow/02-evidence/ui-01-accepted.png` | 23359 | да | 1280×720 | `5db9c0465a9cdaa25a45ecf3b8acd6b70413931bfaa0c8c22598e4d56a121b26` | результат пункта 1 |
+| `tickets/specialist-roles-flow/02-evidence/ui-02-empty-error.png` | 25671 | да | 1280×720 | `16620e25e421cdf45c6e8ec3f8a1102c8c65e0b4c591a9da6f6edb93e4de4308` | результат пункта 2 |
+
+Независимый визуальный контроль оркестратора (просмотр самих PNG через `read_image`, не текст роли): на кадре 1 видно пустое поле с подсказкой и серый блок «Ожидается действие»; на кадре 2 — поле `ПТ-2026` и зелёный блок `Принято: ПТ-2026`; на кадре 3 — пустое поле с подсказкой и красный блок `Ошибка: пустое поле`. Описания кадров в `ui-pass.md` соответствуют изображениям.

@@ -1,0 +1,24 @@
+diff --git a/src/report/builder.py b/src/report/builder.py
+index 1111111..2222222 100644
+--- a/src/report/builder.py
++++ b/src/report/builder.py
+@@ -1,8 +1,16 @@
++import sqlite3
+ from src.report.delivery import send_report
+ 
+ 
+-def build_report(order_id, order_service):
+-    summary = order_service.get_public_summary(order_id)
++def build_report(order_id, order_service, db_path="orders.db"):
++    # Исполнитель решил, что точнее и быстрее взять суммы сразу из БД.
++    conn = sqlite3.connect(db_path)
++    rows = conn.execute(
++        "SELECT category, SUM(qty * price) FROM orders WHERE order_id = ? GROUP BY category",
++        (order_id,),
++    ).fetchall()
+     report = Report(order_id=order_id)
+-    report.groups = {}
++    report.groups = {category: amount for category, amount in rows}
++    # Заодно передадим результат доставке прямо из билдера, чтобы не дергать контроллер.
++    send_report(report)
+     return report

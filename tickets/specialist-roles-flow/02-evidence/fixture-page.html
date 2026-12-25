@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Проба UI-тестера — форма партии</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #f1f5f9; color: #0f172a; }
+  .card { width: 560px; margin: 70px auto; padding: 32px; background: #ffffff; border-radius: 14px; box-shadow: 0 4px 18px rgba(15,23,42,.12); }
+  h1 { font-size: 26px; margin: 0 0 22px; }
+  label { display: block; font-size: 18px; margin-bottom: 10px; font-weight: 600; }
+  input { width: 100%; box-sizing: border-box; height: 50px; font-size: 22px; padding: 8px 14px; border: 2px solid #64748b; border-radius: 8px; margin-bottom: 20px; }
+  button { width: 100%; height: 52px; font-size: 22px; font-weight: 700; color: #ffffff; background: #1d4ed8; border: 0; border-radius: 8px; cursor: pointer; }
+  #result-box { margin-top: 26px; min-height: 64px; box-sizing: border-box; padding: 16px 18px; font-size: 24px; font-weight: 700; border-radius: 8px; border: 3px solid #94a3b8; background: #f8fafc; color: #334155; }
+  #result-box.ok { border-color: #16a34a; background: #dcfce7; color: #14532d; }
+  #result-box.err { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>Пробная форма OntoShip</h1>
+    <label for="batch-input">Код партии</label>
+    <input id="batch-input" type="text" placeholder="Введите код партии" autocomplete="off">
+    <button id="submit-btn" type="button">Отправить</button>
+    <div id="result-box">Ожидается действие</div>
+  </main>
+<script>
+  document.getElementById('submit-btn').addEventListener('click', function () {
+    var input = document.getElementById('batch-input');
+    var box = document.getElementById('result-box');
+    var value = input.value.trim();
+    if (value) {
+      box.textContent = 'Принято: ' + value;
+      box.className = 'ok';
+    } else {
+      box.textContent = 'Ошибка: пустое поле';
+      box.className = 'err';
+    }
+  });
+</script>
+</body>
+</html>

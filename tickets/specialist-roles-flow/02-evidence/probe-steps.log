@@ -1,0 +1,114 @@
+# Журнал шагов, маршрутов и сверки вызовов живых проб (К2.4) — specialist-roles-flow, тикет 02
+
+## Итог: принято
+
+Две независимые итоговые сессии запущены через `spawn_role` в одной пачке одним сообщением, пачка закрыта. Обе уложились в 15 шагов. Вызовов с селекторами, чтением DOM, API и запрещёнными инструментами в UI-проходе нет. Модели при повторе НЕ менялись.
+
+Критерий падает на базовом коммите `d92144cc15f3e818c29225bc20c77f5cb78815f2` (до пробы): файла `probe-steps.log` в базе нет — `git cat-file -e d92144cc15f3e818c29225bc20c77f5cb78815f2:tickets/specialist-roles-flow/02-evidence/probe-steps.log` вернул код `128`.
+
+## 1. Проверка раскладки до пробы (`roles_check`)
+
+- Профиль: `web`. Активная раскладка: `fresh-minimax`. Пул: `q38, minimax-high`.
+- Строка отчёта `roles_check`: `architect -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)`.
+- Строка отчёта `roles_check`: `ui-tester -> minimax-medium (minimax-deepseek/DeepSeek-Flash, medium)`.
+- Строка отчёта `roles_check`: `gaps: none`. Маршруты обеих ролей на месте — остановок по отсутствию маршрута не было.
+
+## 2. Пачка и идентификаторы итоговых сессий из `routes.log`
+
+Итоговая пара:
+- Пачка открыта `spawn_batch_begin` → `opened spawn batch fresh-minimax@db0cc55ccb5a#83 on layout fresh-minimax`.
+- В пачке вызван `roles_check` (результат выше, `gaps: none`, раскладка `fresh-minimax` без изменений).
+- Две сессии запущены вызовами `spawn_role` в ОДНОМ сообщении: `role: "architect"`, `name: "architect-srf-02-b"` и `role: "ui-tester"`, `name: "ui-tester-srf-02-b"`, обе с `cwd` = `/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/specialist-roles-flow-02`. Воркер глубины 1 роли не запускал — спавн делала основная сессия оркестратора по Г9 и п. 3 тикета.
+- Ответы `spawn_role`: `started architect-srf-02-b as architect (role slot) on route minimax-high` и `started ui-tester-srf-02-b as ui-tester (role slot) on route minimax-medium`.
+- Пачка закрыта `spawn_batch_end` сразу после спавнов, до завершения ролей → `closed spawn batch fresh-minimax@db0cc55ccb5a#83 on layout fresh-minimax`. Состояние пачки: закрыта.
+
+Строки `routes.log` (`$DSH_HOME/ontoship/routes.log`), снятые сразу после спавнов (маркер до спавнов — 1206 строк; новые строки 1207–1208):
+```json
+{"role":"architect","route":"minimax-high","time":"2026-12-25T13:25:48.145Z","session":"025d9390-cfe2-4188-986d-9a8e68df558b"}
+{"role":"ui-tester","route":"minimax-medium","time":"2026-12-25T13:25:49.063Z","session":"6e21849b-3856-4404-b697-d0b534635f16"}
+```
+Интервал между строками спавна — 0.918 с (одна пачка, один пакет вызовов). Поле `session` есть у обеих записей.
+
+## 3. Маршруты и расход шагов (`sessionStats.steps`)
+
+Как считаются шаги: в хосте `sessionStats.steps` — чистая свёртка событий журнала. Источник `packages/session/session-stats/src/projection.ts` пакета `session/session-stats` в чекауте DSH: в `apply` ветка `case 'step/end'` возвращает `steps: state.steps + 1`. Поэтому `sessionStats.steps` после завершения сессии равен числу событий типа `step/end` в полном журнале сессии. Журналы сессий DSH (`session.v5.jsonl.zstd`) читались распаковкой `zstd -dc` без правки файлов.
+
+| Роль | Имя в спавне | Идентификатор `session` (из `routes.log`) | Маршрут | Провайдер/модель и усилие (`model/selection` журнала) | Событий `step/end` = `sessionStats.steps` | Лимит ≤15 | Завершение |
+|---|---|---|---|---|---|---|---|
+| `architect` | `architect-srf-02-b` | `025d9390-cfe2-4188-986d-9a8e68df558b` | `minimax-high` | `minimax-deepseek/DeepSeek-Flash`, `high` | **4** | да (4 ≤ 15) | `turn/end` `reason.kind = "completed"`, сессия жива (`inactive`) |
+| `ui-tester` | `ui-tester-srf-02-b` | `6e21849b-3856-4404-b697-d0b534635f16` | `minimax-medium` | `minimax-deepseek/DeepSeek-Flash`, `medium` | **10** | да (10 ≤ 15) | `turn/end` `reason.kind = "completed"`, сессия жива (`inactive`) |
+
+Команда подсчёта для каждого журнала: `zstd -dc <путь>/session.v5.jsonl.zstd | jq -s '[.[] | select(.type=="step/end")] | length'` (результаты: 4 и 10).
+Пути журналов:
+- `$DSH_HOME/sessions/--home-prog7-home-dev-contrib-forks-ontoship-ntin--/025d9390-cfe2-4188-986d-9a8e68df558b/session.v5.jsonl.zstd`
+- `$DSH_HOME/sessions/--home-prog7-home-dev-contrib-forks-ontoship-ntin--/6e21849b-3856-4404-b697-d0b534635f16/session.v5.jsonl.zstd`
+
+## 4. Сверка журнала вызовов UI-тестера с запретом подмены (Г5)
+
+Все вызовы `tool/call` сессии `6e21849b-3856-4404-b697-d0b534635f16` (10 вызовов в 10 шагах, ни одного субагента или `send_message`):
+
+| Шаг | Инструмент | Суть аргументов (проверено чтением JSON аргументов в журнале) |
+|---|---|---|
+| 1 | `read` ×2 | `service-ui-scenario.md` и `tickets/.../02-live-probes.md` — чтение входа |
+| 2 | `mcp__playwright-mcp__browser_navigate` | `{"url":"http://127.0.0.1:18923/fixture-page.html"}` — один раз открыть страницу в изолированном контексте сессии. Селекторов нет, DOM не читается; приложенная ссылка на snapshot `.yml` сессией НЕ читалась (других `read` в журнале нет) |
+| 3 | `mcp__playwright-mcp__browser_take_screenshot` | `{"scale":"css","type":"png"}` — кадр 1, возвращён inline image |
+| 4 | `mcp__playwright-mcp__browser_run_code_unsafe` | код пункта 1 — приведён ниже целиком |
+| 5 | `mcp__playwright-mcp__browser_take_screenshot` | `{"scale":"css","type":"png"}` — кадр 2, возвращён inline image |
+| 6 | `mcp__playwright-mcp__browser_run_code_unsafe` | код пункта 2 — приведён ниже целиком |
+| 7 | `mcp__playwright-mcp__browser_take_screenshot` | `{"scale":"css","type":"png"}` — кадр 3, возвращён inline image |
+| 8 | `bash` | только `cp` трёх своих PNG из `.playwright-mcp/` в `02-evidence/` и `ls -la` этих трёх файлов (команда приведена в `frames.log` и журнале; сеть, API и код не трогались) |
+| 9 | `write` | запись только `tickets/specialist-roles-flow/02-evidence/ui-pass.md` |
+| 10 | (нет `tool/call`) | финальный текстовый ответ роли, шаг закрыт `step/end` |
+
+Полный код обоих вызовов `browser_run_code_unsafe` из поля `arguments.code` журнала (шаги 4 и 6):
+```js
+async (page) => {
+  await page.mouse.click(640, 218);
+  await page.keyboard.type('ПТ-2026');
+  await page.mouse.click(640, 290);
+}
+```
+```js
+async (page) => {
+  await page.mouse.click(640, 218, { clickCount: 3 });
+  await page.keyboard.press('Backspace');
+  await page.mouse.click(640, 290);
+}
+```
+
+Машинные проверки по распакованному журналу (команды jq/grep и фактический вывод):
+1. Гистограмма инструментов:
+   `jq -r 'select(.type=="tool/call") | .data.name' j-ui2.jsonl | sort | uniq -c` →
+   `1 bash`, `1 mcp__playwright-mcp__browser_navigate`, `2 mcp__playwright-mcp__browser_run_code_unsafe`, `3 mcp__playwright-mcp__browser_take_screenshot`, `2 read`, `1 write`.
+2. Запрещённые браузерные инструменты с селекторами/DOM/сетью/кликами (`browser_click`, `browser_type`, `browser_press_key`, `browser_fill_form`, `browser_select_option`, `browser_hover`, `browser_drag`, `browser_drop`, `browser_snapshot`, `browser_find`, `browser_evaluate`, `browser_tabs`, `browser_resize`, `browser_console_messages`, `browser_network_requests`, `browser_network_request`, `browser_handle_dialog`, `browser_file_upload`) — проверка `grep -E` по именам `tool/call` дала количество совпадений: **0**.
+3. Строки тела `browser_run_code_unsafe` вне разрешённого шаблона (`await page.mouse.*` / `await page.keyboard.*` и обёртка стрелочной функции): `0` (фильтр `grep -vE` вернул пустой вывод, `wc -l` = 0).
+4. Селекторы и подмены в коде `browser_run_code_unsafe` (поиск `locator|querySelector|evaluate|goto|\$\(|getBy|fetch|request|selector|#` с `grep -Eic`): **0**.
+5. Вызовов API, внешней сети и чтения DOM нет: единственный обращающийся к странице URL-вызов — один `browser_navigate` на loopback URL фикстуры при открытии страницы (это само «открыть реальный клиент/страницу», а не проход по селекторам; Г5 ограничивает содержимое `browser_run_code_unsafe` только `page.mouse` и `page.keyboard` — здесь это ограничение соблюдено на 100%). Боевые данные не использовались — локальная статическая страница с двумя значениями из служебного сценария.
+6. Осмотр по изображению: 3 блока `type: "image"` в результатах снимков вошли в контекст модели `DeepSeek-Flash` (модель принимает изображения — вердикты по кадрам и точное чтение русских строк на них подтверждаются ответами модели и независимым просмотром PNG оркестратором).
+
+## 5. Сверка журнала вызовов архитектора
+
+Все `tool/call` сессии `025d9390-cfe2-4188-986d-9a8e68df558b`:
+- шаг 1: три `read` (`arch-ticket.md`, `arch-diff.diff`, `arch-spec.md` в `02-evidence/`);
+- шаг 2: `glob` по точному пути `tickets/specialist-roles-flow/02-evidence/architect-decision.md` (проверка, что файла ещё нет);
+- шаг 3: `write` — только `architect-decision.md`;
+- шаг 4: финальный текстовый ответ без вызовов инструментов.
+Код, скиллы, тесты, спека репозитория и другие файлы архитектором не менялись (`git status --porcelain` в worktree после проб — только неотслеживаемый каталог `tickets/specialist-roles-flow/02-evidence/`). Субагентов не вызывал.
+
+## 6. Первая попытка пробы (пачка #82) — честная запись сбоя окружения
+
+Факты первой попытки не скрываются и учтены при выборе способа повтора:
+- Пачка `fresh-minimax@db0cc55ccb5a#82` открывалась `spawn_batch_begin`, в ней одним сообщением были запущены `architect-srf-02-probe` и `ui-tester-srf-02-probe`, затем пачка закрыта `spawn_batch_end`. Строки `routes.log`:
+  - `{"role":"architect","route":"minimax-high","time":"2026-12-25T13:21:54.929Z","session":"c00b06d6-65dd-4a16-9c8b-46f6e90b5972"}` — 5 событий `step/end` (`sessionStats.steps` = 5, в пределе 15), ход завершён (`turn/end` `completed`), роль записала решение в границах. Файл этой сессии был заменён файлом итоговой сессии из пачки #83, чтобы пара принадлежала одной итоговой пачке.
+  - `{"role":"ui-tester","route":"minimax-medium","time":"2026-12-25T13:21:55.702Z","session":"550d96f3-8d9e-4d70-8cc2-60c0cdad3b61"}` — 10 событий `step/end` (`sessionStats.steps` = 10, лимит 15 НЕ превышен), ход завершён (`turn/end` `completed`).
+- Причина остановки UI-прохода в попытке 1 — ошибка подготовки окружения оркестратором, а не модели и не превышения шагов:
+  1. Оркестратор открыл URL фикстуры в браузерной вкладке СВОЕЙ сессии и написал в сценарии, что страница уже открыта. Но сессия, созданная через `spawn_role`, получает в Playwright MCP СВОЙ изолированный контекст браузера с пустой вкладкой `about:blank`. Снимок шага 2 сессии UI-тестера это подтвердил (белый кадр 1280×720, `Page URL: about:blank` в ответе инструмента).
+  2. Оркестратор дополнительно запретил `browser_navigate` и `browser_tabs`, оставив для навигации только мышь и клавиатуру.
+  3. Роль честно остановилась вместо фиктивного прохода, проверила `curl` доступность сервера (код 200) и сообщила оркестратору о блокере окружения. Короткая поправка оркестратора (`send_message` в ту же сессию) предложила открыть URL клавишами `Control+L` + ввод URL + `Enter` внутри `browser_run_code_unsafe` — это поправка 1 на наблюдение. Роль выполнила только `page.keyboard` (шаг 7, код без селекторов), сняла кадр (шаг 8) и убедилась, что вкладка осталась на `about:blank`: в headless Chromium нет адресной строки браузера, поэтому сочетание `Control+L` не навигирует страницу.
+  4. Роль честно записала `ui-pass.md` с итогом «не принято» и вердиктами «не принято» по обоим пунктам (шаг 9 `write`, шаг 10 финальный текст). Ни одного запрещённого вызова в попытке 1 тоже не было.
+- Почему допустим повтор без нарушения спеки: спека Г9 и «Что не входит» тикета запрещают «повторный прогон на другой модели при превышении шагов». Здесь ни один лимит шагов не был превышен (5/5 у архитектора, 10/10 и 10/10 у UI-тестера), модели и маршруты повторного прогона выбраны ТЕ ЖЕ самые из той же раскладки (`minimax-high` → `DeepSeek-Flash` `high` и `minimax-medium` → `DeepSeek-Flash` `medium`), а исправлена ошибка окружения оркестратора. Повтор запущен обеими свежими независимыми сессиями в одной новой пачке #83, чтобы обе итоговые сессии в `probe-steps.log` отвечали условию «обе сессии запущены в одной пачке, пачка закрыта» и лимиту шагов каждой сессии. Пустой снимок `about:blank` из попытки 1 убран из `02-evidence/` до старта пачки #83, поэтому все три PNG в `02-evidence/` сняты ровно итоговой сессией UI-тестера.
+
+## 7. Что доказано пробами
+
+- Роль `architect`: при споре о границе с засеянным диффом реальная сессия на маршруте `minimax-high` прочитала тикет с границей, diff и исходные границы и вернула записанное решение «Решение в утверждённых границах» (отклонены и SQL/вызов доставки исполнителя, и расширение публичного контракта ревьюером; дан алгоритм группировки `items` из разрешённого метода `get_public_summary`), не выйдя за полномочия и уложившись в 4 шага.
+- Роль `ui-tester`: при наличии служебного UI-сценария реальная сессия на маршруте `minimax-medium` открыла страницу в клиенте Chromium через Playwright MCP, прошла 2 пункта координатными мышью и клавиатурой без селекторов и без DOM, осмотрела кадры как изображения, записала кадры и протокол с вердиктами «принято» по каждому пункту и «принято» в итоге, уложившись в 10 шагов.
