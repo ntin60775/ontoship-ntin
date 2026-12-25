@@ -2,7 +2,7 @@
 
 Итоговый UI-проход: сессия `ui-tester` `6e21849b-3856-4404-b697-d0b534635f16`, маршрут `minimax-medium` (`minimax-deepseek/DeepSeek-Flash`, уровень `medium`).
 Все кадры лежат в каталоге `tickets/specialist-roles-flow/02-evidence/` (внутри worktree тикета, после слияния — в основном дереве по тому же относительному пути).
-Количество файлов кадров в `02-evidence/`: **3 PNG** (условие «не больше четырёх» выполнено: 3 ≤ 4). Других `.png` в `02-evidence/` нет — проверено командой `ls tickets/specialist-roles-flow/02-evidence/` (вывод: только 3 png, 6 текстовых фикстур/протоколов и 2 `.log`).
+Количество файлов кадров в `02-evidence/`: **3 PNG** (условие «не больше четырёх» выполнено: 3 ≤ 4). Других `.png` в `02-evidence/` нет — проверено командой `ls tickets/specialist-roles-flow/02-evidence/` (вывод: 3 PNG-кадра, 7 текстовых файлов — четыре файла фикстур архитектора и диффа `arch-spec.md`, `arch-ticket.md`, `arch-diff.diff`, `fixture-page.html`, служебный сценарий `service-ui-scenario.md` и два протокола `architect-decision.md`, `ui-pass.md` — и 2 файла `.log`: `frames.log` и `probe-steps.log`).
 
 Критерий падает на базовом коммите `d92144cc15f3e818c29225bc20c77f5cb78815f2` (до пробы): каталог `tickets/specialist-roles-flow/02-evidence/` на базе отсутствует, файлов кадров нет. Проверено: `git cat-file -e d92144cc15f3e818c29225bc20c77f5cb78815f2:tickets/specialist-roles-flow/02-evidence/frames.log` вернул код `128` (файла нет в базе).
 
