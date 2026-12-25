@@ -49,12 +49,26 @@ SPEC = """# Спека игрушечного юнита
 
 ## Рамки
 
-- не пункт готово
+### Архитектурные границы
+
+Группы изменений: одна. Владельцы ответственности: контракт юнита.
+Разрешённые связи: только тесты. Общие части: нет.
+
+### Интерфейсные поверхности
+
+нет.
 """
 
 TICKET_01 = """# Тикет 01 — альфа
 
 Блокеры: нет.
+
+## Граница
+
+- Ответственность: альфа.
+- Разрешённые связи: только тесты.
+- Общие части: нет.
+- Интерфейсные поверхности: нет.
 
 ## Демо-путь
 
@@ -70,6 +84,13 @@ TICKET_01 = """# Тикет 01 — альфа
 TICKET_02 = """# Тикет 02 — бета
 
 Блокеры: 01.
+
+## Граница
+
+- Ответственность: бета.
+- Разрешённые связи: только тесты.
+- Общие части: нет.
+- Интерфейсные поверхности: нет.
 
 ## Демо-путь
 
@@ -107,6 +128,7 @@ def validator():
 
 def _unit(tmp_path: Path) -> dict:
     """Чистый юнит: спека с Г1/Г2, два тикета, критерии покрывают оба."""
+    tmp_path.mkdir(parents=True, exist_ok=True)
     spec = tmp_path / "spec.md"
     spec.write_text(SPEC, "utf-8")
     tickets = tmp_path / "tickets" / "unit"
@@ -606,3 +628,117 @@ def test_duplicate_ticket_numbers_are_refused(tmp_path: Path):
     assert "дубль номера тикета" in report
     assert "001-alpha.md" in report
     assert "01-alpha.md" in report
+
+
+# --- ticket boundary and separate UI scenario (specialist-roles-flow 01) ---
+
+UI_SCENARIO = """\
+# UI-сценарий тикета 01 — альфа
+
+## Окружение
+
+Локальная страница.
+
+## Пункты
+
+| Пункт | Шаги | Ожидание | Недопустимо |
+|---|---|---|---|
+| 1 | Нажать кнопку | Ответ показан | Пустая страница |
+
+## Принятые расхождения
+
+нет.
+"""
+
+
+def _interface_unit(tmp_path: Path) -> dict:
+    """A unit whose ticket names an interface surface."""
+    unit = _unit(tmp_path)
+    _edit(unit["spec"], "### Интерфейсные поверхности\n\nнет.",
+          "### Интерфейсные поверхности\n\n- `POST /api/run`.")
+    _edit(unit["tickets"] / "01-alpha.md",
+          "- Интерфейсные поверхности: нет.",
+          "- Интерфейсные поверхности: `POST /api/run`.")
+    return unit
+
+
+def test_boundary_sections_and_ui_scenario(tmp_path: Path):
+    """spec: docs/plans/specialist-roles-flow.md#Г1 — валидатор требует
+    разделы «Архитектурные границы» и «Интерфейсные поверхности» в спеке
+    и раздел «Граница» в тикете; при непустых интерфейсных поверхностях
+    требует `NN-ui-scenario.md` с разделами «Окружение», «Пункты» и
+    «Принятые расхождения» и колонками «Пункт», «Шаги», «Ожидание»,
+    «Недопустимо»; при значении «нет» сценарий не требуется и не
+    допускается; `NN-ui-scenario.md` не считается тикетом и не даёт дубль
+    номера; шесть полей, вид и формы проверок сохранены."""
+    clean = _unit(tmp_path / "clean")
+    result = _run(_args(clean, "--check"))
+    assert result.returncode == 0, _report(clean, "--check")
+    assert "нарушений нет" in _report(clean, "--check")
+
+    missing_architecture = _unit(tmp_path / "missing-architecture")
+    _edit(missing_architecture["spec"],
+          "### Архитектурные границы", "### Границы")
+    result = _run(_args(missing_architecture, "--check"))
+    assert result.returncode == 1, result.stdout
+    report = _report(missing_architecture, "--check")
+    assert "| граница |" in report
+    assert "Архитектурные границы" in report
+
+    missing_surfaces = _unit(tmp_path / "missing-surfaces")
+    _edit(missing_surfaces["spec"],
+          "### Интерфейсные поверхности\n\nнет.", "")
+    result = _run(_args(missing_surfaces, "--check"))
+    assert result.returncode == 1, result.stdout
+    report = _report(missing_surfaces, "--check")
+    assert "| граница |" in report
+    assert "Интерфейсные поверхности" in report
+
+    missing_boundary = _unit(tmp_path / "missing-boundary")
+    _edit(missing_boundary["tickets"] / "01-alpha.md",
+          "## Граница", "## Рамки")
+    result = _run(_args(missing_boundary, "--check"))
+    assert result.returncode == 1, result.stdout
+    report = _report(missing_boundary, "--check")
+    assert "| граница |" in report
+    assert "Граница" in report
+
+    interface = _interface_unit(tmp_path / "interface")
+    result = _run(_args(interface, "--check"))
+    assert result.returncode == 1, result.stdout
+    report = _report(interface, "--check")
+    assert "| граница |" in report
+    assert "01-ui-scenario.md" in report
+
+    scenario = interface["tickets"] / "01-ui-scenario.md"
+    scenario.write_text(UI_SCENARIO, "utf-8")
+    result = _run(_args(interface, "--check"))
+    assert result.returncode == 0, _report(interface, "--check")
+    report = _report(interface, "--check")
+    assert "нарушений нет" in report
+    assert "дубль номера тикета" not in report
+
+    for heading in ("## Окружение", "## Пункты", "## Принятые расхождения"):
+        scenario.write_text(UI_SCENARIO.replace(heading, "## Заголовок"),
+                            "utf-8")
+        result = _run(_args(interface, "--check"))
+        assert result.returncode == 1, (heading, result.stdout)
+        assert heading[3:] in _report(interface, "--check")
+
+    for column in ("Пункт", "Шаги", "Ожидание", "Недопустимо"):
+        scenario.write_text(
+            UI_SCENARIO.replace(f"| {column} |", "| Колонка |", 1), "utf-8")
+        result = _run(_args(interface, "--check"))
+        assert result.returncode == 1, (column, result.stdout)
+        assert column in _report(interface, "--check")
+
+    scenario.write_text(UI_SCENARIO, "utf-8")
+
+    unexpected = _unit(tmp_path / "unexpected")
+    (unexpected["tickets"] / "01-ui-scenario.md").write_text(
+        UI_SCENARIO, "utf-8")
+    result = _run(_args(unexpected, "--check"))
+    assert result.returncode == 1, result.stdout
+    report = _report(unexpected, "--check")
+    assert "| граница |" in report
+    assert "неинтерфейсного" in report

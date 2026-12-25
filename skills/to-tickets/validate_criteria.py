@@ -54,6 +54,9 @@ PROCESS_STATE_RE = re.compile(
     r"|нарезка (?:пройдена|впереди|позади)"
     r"|гейт пройден",
     re.IGNORECASE)
+UI_SCENARIO_FILE_RE = re.compile(r"^\d+-ui-scenario\.md$")
+UI_SCENARIO_HEADINGS = ("Окружение", "Пункты", "Принятые расхождения")
+UI_SCENARIO_COLUMNS = ("Пункт", "Шаги", "Ожидание", "Недопустимо")
 
 
 def force_utf8_output() -> None:
@@ -78,6 +81,55 @@ def _section(text: str, title: str) -> str | None:
         if inside:
             body.append(line)
     return "\n".join(body) if found else None
+
+
+def _has_heading(text: str, title: str, level: int) -> bool:
+    """Есть заголовок `#* <title>` ровно этого уровня."""
+    pattern = rf"^{'#' * level}\s+{re.escape(title)}\s*$"
+    return re.search(pattern, text, re.MULTILINE) is not None
+
+
+def _interface_surfaces(boundary: str) -> str | None:
+    """Значение поля «Интерфейсные поверхности» раздела «Граница»."""
+    for line in boundary.splitlines():
+        match = re.match(
+            r"\s*[-*]?\s*Интерфейсные поверхности\s*:\s*(.*)$",
+            line, re.IGNORECASE)
+        if match:
+            return match.group(1).strip()
+    return None
+
+
+def _surfaces_absent(value: str) -> bool:
+    """Значение «нет» с хвостом-комментарием означает отсутствие поверхностей."""
+    return re.match(r"нет(?![0-9A-Za-zА-Яа-яЁё])", value.strip(),
+                    re.IGNORECASE) is not None
+
+
+def _table_columns(section: str) -> list[str]:
+    """Ячейки первой строки таблицы раздела; пусто — таблицы нет."""
+    for line in section.splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("|"):
+            continue
+        cells = [cell.strip().replace("`", "")
+                 for cell in stripped.strip("|").split("|")]
+        return cells
+    return []
+
+
+def _ui_scenario_problems(text: str) -> list[str]:
+    """Форма UI-сценария: разделы и колонки таблицы «Пункты»."""
+    problems: list[str] = []
+    for heading in UI_SCENARIO_HEADINGS:
+        body = _section(text, f"## {heading}")
+        if body is None or not body.strip():
+            problems.append(f"нет раздела «{heading}»")
+    columns = _table_columns(_section(text, "## Пункты") or "")
+    for column in UI_SCENARIO_COLUMNS:
+        if column not in columns:
+            problems.append(f"в таблице «Пункты» нет колонки «{column}»")
+    return problems
 
 
 CRITERIA_HEADINGS = ("## Критерии готовности", "## Готово")
@@ -220,6 +272,12 @@ def validate(spec_text: str, tickets_dir: Path, root: Path,
         violations.append(("форма", "спека",
                            f"пункт «Критерии готовности» без ID Г<n>: {item}"))
     violations.extend(_gotovo_hygiene(spec_text))
+    ramki = _section(spec_text, "## Рамки") or ""
+    for title in ("Архитектурные границы", "Интерфейсные поверхности"):
+        if not _has_heading(ramki, title, 3):
+            violations.append((
+                "граница", "спека",
+                f"нет вложенного раздела «{title}» в «Рамках»"))
     spec_set = set(spec_ids)
     try:
         prefix = tickets_dir.resolve().relative_to(root.resolve()).as_posix()
@@ -230,6 +288,10 @@ def validate(spec_text: str, tickets_dir: Path, root: Path,
 
     tickets = []
     for path in sorted(tickets_dir.glob("*.md")):
+        if UI_SCENARIO_FILE_RE.fullmatch(path.name):
+            # UI-сценарий — отдельный артефакт тикета, не тикет: иначе
+            # одинаковый номер даёт дубль тикета.
+            continue
         match = re.match(r"(\d+)", path.name)
         # Gate records (00-*) are not tickets: ticket numbers start at 01.
         if match and int(match.group(1)) > 0:
@@ -258,6 +320,39 @@ def validate(spec_text: str, tickets_dir: Path, root: Path,
             violations.append(("форма", place, f"тикет не читается: {e}"))
             ticket_blockers[number] = []
             continue
+        boundary = _section(text, "## Граница")
+        if boundary is None or not boundary.strip():
+            violations.append(("граница", place, "нет раздела «Граница»"))
+        else:
+            surfaces = _interface_surfaces(boundary)
+            number_prefix = re.match(r"(\d+)", path.name).group(1)
+            scenario_path = tickets_dir / f"{number_prefix}-ui-scenario.md"
+            if surfaces is None:
+                violations.append((
+                    "граница", place,
+                    "раздел «Граница» не называет «Интерфейсные поверхности»"))
+            elif _surfaces_absent(surfaces):
+                if scenario_path.exists():
+                    violations.append((
+                        "граница", place,
+                        f"UI-сценарий у неинтерфейсного тикета: "
+                        f"{scenario_path.name}"))
+            elif not scenario_path.is_file():
+                violations.append((
+                    "граница", place,
+                    f"интерфейсный тикет без UI-сценария: "
+                    f"{scenario_path.name}"))
+            else:
+                try:
+                    scenario_text = scenario_path.read_text("utf-8")
+                except (OSError, UnicodeDecodeError) as e:
+                    violations.append((
+                        "граница", scenario_path.name,
+                        f"UI-сценарий не читается: {e}"))
+                else:
+                    for problem in _ui_scenario_problems(scenario_text):
+                        violations.append((
+                            "граница", scenario_path.name, problem))
         blockers: list[int] = []
         line_match = re.search(r"^Блокеры:[ \t]*(.*)$", text, re.MULTILINE)
         if line_match:

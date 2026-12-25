@@ -1021,3 +1021,142 @@ def test_criteria_kind_rule_and_closed_spec() -> None:
         "поле `вид` имеет значения `spec`, `invariant`, `target`, "
         "`strengthen`") in formal
     assert _flat("`run <команда>`") in formal
+
+
+# --- flow roles and phase order (specialist-roles-flow 01) ---
+
+FLOW_ROLES_BUNDLE = REPO / "skills/ship/references/flow-roles.md"
+FLOW_ROLES_KB = REPO / "docs/reference/flow-roles.md"
+SPECIALIST_ROLE_CARRIERS = (
+    *METHOD_CARRIERS,
+    FLOW_ROLES_BUNDLE,
+    FLOW_ROLES_KB,
+)
+SPECIALIST_ROLE_ANCHORS = (
+    "списки `CORE_ROLES` и `PANEL_ROLES` не меняются",
+    "роль `architect` — роль метода, не архитектор проекта из пака",
+    "маршрут `architect` обязателен на старте юнита",
+    "маршрут `ui-tester` проверяется только при наличии `NN-ui-scenario.md`",
+)
+BOUNDARY_SPEC_CARRIERS = (
+    *METHOD_CARRIERS,
+    REPO / "skills/grilling/SKILL.md",
+    FLOW_ROLES_BUNDLE,
+    FLOW_ROLES_KB,
+)
+BOUNDARY_SPEC_ANCHORS = (
+    "«Архитектурные границы» называет группы изменений",
+    "владельцев ответственности",
+    "разрешённые связи",
+    "общие части",
+    "раздел «Интерфейсные поверхности» называет поверхности или прямо "
+    "фиксирует их отсутствие",
+)
+BOUNDARY_TICKET_CARRIERS = (
+    *METHOD_CARRIERS,
+    REPO / "skills/to-tickets/SKILL.md",
+    FLOW_ROLES_BUNDLE,
+    FLOW_ROLES_KB,
+)
+BOUNDARY_TICKET_ANCHORS = (
+    "раздел «Граница» называет ответственность, разрешённые связи, общие "
+    "части и интерфейсные поверхности",
+    "UI-сценарий создаётся только для тикета с непустыми интерфейсными "
+    "поверхностями",
+)
+ORDER_CARRIERS = (
+    *METHOD_CARRIERS,
+    REPO / "skills/ship/SKILL.md",
+    REPO / "skills/orchestrator/SKILL.md",
+    REPO / "docs/reference/review-roles.md",
+    REPO / "docs/reference/testing.md",
+    FLOW_ROLES_BUNDLE,
+    FLOW_ROLES_KB,
+)
+ORDER_ANCHORS = (
+    "UI-проход идёт после базового прогона тестов и до панели ревью",
+    "панель ревью идёт до проверок dev/prod и механических гейтов",
+    "протокол UI-прохода — `NN-evidence/ui-pass.md`",
+    "без протокола UI-прохода UI-тикет не принимается",
+    "правка после панели, меняющая пункт UI-сценария, запускает "
+    "перепроверку этого пункта до merge",
+)
+INIT_FLOW_ANCHORS = (
+    "роли ядра и роли паков",
+    "роли потока `architect` и `ui-tester`",
+    "проверяют оркестратор при старте юнита и `ship` при старте прохода",
+)
+CLOSED_ORDER_CARRIERS = (
+    REPO / "docs/plans/orchestrator-role.md",
+    REPO / "docs/plans/delegation-roles.md",
+    REPO / "docs/plans/orchestrator-rework-sessions.md",
+)
+CLOSED_REVISION_ANCHORS = {
+    "docs/plans/orchestrator-role.md": (
+        "панель ревью идёт до проверок dev/prod и механических гейтов",
+        "UI-проход идёт после базового прогона тестов и до панели ревью",
+        "маршрут `architect`",
+        "`ui-tester`",
+        "`NN-ui-scenario.md`",
+        "`NN-evidence/ui-pass.md`",
+    ),
+    "docs/plans/delegation-roles.md": (
+        "роли потока `architect` и `ui-tester`",
+        "не входят в `CORE_ROLES` и `PANEL_ROLES`",
+        "маршрут `architect` обязателен на старте юнита",
+        "маршрут `ui-tester` проверяется только при наличии `NN-ui-scenario.md`",
+    ),
+    "docs/plans/orchestrator-rework-sessions.md": (
+        "дефект UI-прохода входит в источник «проверки оркестратора»",
+        "в записи пачки вместо `expect_exit` — пункт протокола",
+        "в счётчике — красный гейт",
+    ),
+}
+
+
+def _specialist_errors(anchors: tuple[str, ...],
+                       carriers: tuple[Path, ...]) -> list[str]:
+    absent = [_carrier_name(carrier) for carrier in carriers
+              if not carrier.is_file()]
+    if absent:
+        return [f"carriers missing: {', '.join(absent)}"]
+    errors: list[str] = []
+    for anchor in anchors:
+        missing = _missing_carriers(anchor, carriers)
+        if missing:
+            errors.append(
+                f"anchor «{anchor}» missing from: {', '.join(missing)}")
+    return errors
+
+
+def test_specialist_roles_carriers() -> None:
+    """spec: docs/plans/specialist-roles-flow.md#Г7 — канон, методная
+    секция, grilling, to-tickets, ship, orchestrator, init, справочники
+    ролей и доказательств и закрытые спеки описывают один порядок:
+    границы спеки и тикета, роли потока вне CORE_ROLES, маршруты,
+    UI-проход после базового прогона тестов и до панели, панель до
+    проверок dev/prod и механических гейтов, протокол UI-прохода и
+    перепроверка пункта после панели. Ревизия закрытых спек на месте;
+    история решений не переписана."""
+    errors = []
+    errors.extend(_specialist_errors(
+        SPECIALIST_ROLE_ANCHORS, SPECIALIST_ROLE_CARRIERS))
+    errors.extend(_specialist_errors(
+        BOUNDARY_SPEC_ANCHORS, BOUNDARY_SPEC_CARRIERS))
+    errors.extend(_specialist_errors(
+        BOUNDARY_TICKET_ANCHORS, BOUNDARY_TICKET_CARRIERS))
+    errors.extend(_specialist_errors(ORDER_ANCHORS, ORDER_CARRIERS))
+    errors.extend(_specialist_errors(
+        INIT_FLOW_ANCHORS, (REPO / "skills/init/SKILL.md",)))
+    for path in CLOSED_ORDER_CARRIERS:
+        name = _carrier_name(path)
+        missing = [anchor for anchor in CLOSED_REVISION_ANCHORS[name]
+                   if _flat(anchor) not in _flat(path.read_text("utf-8"))]
+        if missing:
+            errors.append(f"closed spec {name} misses: {missing}")
+    assert errors == []
+
+    old_order = _flat("воркер → механик → разбор отчёта → проверки и гейты → "
+                      "панель (один прогон)")
+    assert old_order not in _flat(
+        (REPO / "docs/plans/orchestrator-role.md").read_text("utf-8"))

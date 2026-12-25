@@ -7,7 +7,7 @@ updated: 2026-12-15
 tags: [reference]
 links:
   part_of: [../README.md]
-  relates_to: [harnesses.md, dsh-session-probe.md, review-roles.md, sources.md, testing.md, text-style.md, baseline-standards.md, pack-contract.md, model-comparison.md, spec-kit-comparison.md, versioning.md, ../decisions/ontoship-core.md]
+  relates_to: [harnesses.md, dsh-session-probe.md, review-roles.md, flow-roles.md, sources.md, testing.md, text-style.md, baseline-standards.md, pack-contract.md, model-comparison.md, spec-kit-comparison.md, versioning.md, ../decisions/ontoship-core.md]
 ---
 
 # Справочники
@@ -29,6 +29,8 @@ links:
   уборка). Код драйвера — evidence deliver/03.
 - [review-roles.md](review-roles.md) — контракты ревью-ролей базового набора,
   вход и выход роли, регламент паков контуров.
+- [flow-roles.md](flow-roles.md) — роли потока `architect` и `ui-tester`:
+  вход, выход, остановки, границы полномочий и протокол UI-прохода.
 - [pack-contract.md](pack-contract.md) — контракт паков стандартов API v1:
   манифест, стандарты, чек-листы ролей, гейты как данные; проектный
   носитель, валидация и исполнение гейтов ядром.

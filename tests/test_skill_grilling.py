@@ -852,3 +852,57 @@ def test_spec_items_carry_gotovo_ids() -> None:
     for needle in ("`Г<n>`", "00-logic-spec.md", "`logika`",
                    "скилла нет — стоп"):
         assert needle in body, f"missing {needle}"
+
+
+# --- architectural boundaries and interface surfaces (specialist-roles-flow 01) ---
+
+BOUNDARY_SECTION = "рамки спеки"
+BOUNDARY_PHRASES = (
+    "вложенные разделы «архитектурные границы» и «интерфейсные поверхности»",
+    "группы изменений",
+    "владельцев ответственности",
+    "разрешённые связи",
+    "общие части",
+    "перечисляет публичные поверхности",
+    "прямо фиксирует их отсутствие",
+    "публичный api и внешние контракты",
+    "архитектор решает технические споры внутри утверждённых границ",
+    "новую публичную границу, исключение из неё и смену инварианта "
+    "утверждает оператор",
+    "размер модуля не критерий",
+)
+
+
+def _boundary_errors(text: str) -> list[str]:
+    """The «Рамки спеки» section must name both nested sections and their
+    composition; empty means the skill carries the boundary contract."""
+    body = _parse(text)[1]
+    section = re.sub(r"\s+", " ", _section(body, BOUNDARY_SECTION).lower())
+    if not section:
+        return ["boundary: the «Рамки спеки» section is missing"]
+    return [f"boundary: missing phrase {phrase!r}"
+            for phrase in BOUNDARY_PHRASES if phrase not in section]
+
+
+def test_grilling_requires_boundary_and_interface_sections():
+    """spec: docs/plans/specialist-roles-flow.md#Г1 — grilling требует в
+    «Рамках» вложенные разделы «Архитектурные границы» (группы изменений,
+    владельцы, разрешённые связи, общие части) и «Интерфейсные поверхности»
+    (список или явное отсутствие); публичная граница — публичный API и
+    внешние контракты; архитектор решает споры внутри утверждённых границ,
+    оператор утверждает новую границу, исключение и смену инварианта;
+    модули и методы заранее не назначаются, размер модуля не критерий.
+    Мутации потери каждой фразы и возврата старого перечня краснят."""
+    text = SKILL.read_text("utf-8")
+    assert _boundary_errors(text) == []
+
+    for phrase in BOUNDARY_PHRASES:
+        mutated = _remove_phrase(text, phrase)
+        assert mutated != text, f"the needle {phrase!r} matched nothing"
+        assert _boundary_errors(mutated), \
+            f"removing {phrase!r} must redden the boundary check"
+
+    no_section = text.replace("## Рамки спеки", "## Рамки", 1)
+    assert no_section != text
+    assert _boundary_errors(no_section) == [
+        "boundary: the «Рамки спеки» section is missing"]

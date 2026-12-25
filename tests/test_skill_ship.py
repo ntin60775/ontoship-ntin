@@ -1994,3 +1994,123 @@ def test_cleanup_review_refs_contract():
     ):
         mutated = _body_mutated(canon, old, new, count=-1)
         assert _review_errors(mutated, CLEANUP_ANCHORS) != [], (old, new)
+
+
+# --- flow roles: architect and UI tester (specialist-roles-flow 01) ---
+
+ARCHITECT_PHRASES = (
+    "маршрут `architect`",
+    "на старте прохода проверьте маршрут `architect`",
+    "споре о границе",
+    "сомнении ревью о смешении ответственности",
+    "выходе правки за границу тикета",
+    "тикет, диапазон diff и исходные границы",
+    "решение в утверждённых границах или эскалацию оператору",
+    "архитектор не пишет код и не заменяет критика и ревью-панель",
+    "отсутствие маршрута роли, раздела «граница» у тикета или решения "
+    "архитектора по возникшему спору останавливает проход",
+    "на обычном тикете без спора архитектор не вызывается",
+    "`nn-evidence/architect-decision.md`",
+)
+UI_TESTER_PHRASES = (
+    "при наличии `nn-ui-scenario.md`",
+    "после базового прогона автоматических тестов",
+    "до панели ревью",
+    "без сценария ui-проход не создаётся",
+    "маршрут `ui-tester` проверяйте только при наличии `nn-ui-scenario.md`",
+    "отсутствие маршрута в этот момент останавливает ui-тикет",
+    "тикет, ui-сценарий, окружение, диапазон diff и каталог evidence",
+    "протокол ui-прохода `nn-evidence/ui-pass.md`",
+    "фактическими действиями, наблюдениями, расхождениями, артефактами и "
+    "вердиктом по каждому пункту",
+    "реальный клиент",
+    "координатными мышью и клавиатурой без селекторов",
+    "осмотр идёт по изображению экрана",
+    "`browser_run_code_unsafe` только с `page.mouse` и `page.keyboard`",
+    "`browser_take_screenshot`",
+    "запретом селекторов, api, сети и боевых данных",
+    "автоматическое прокликивание",
+    "вызовы api и чтение дерева элементов не засчитываются как ручной проход",
+    "`$dsh_home/ontoship/routes.log`",
+    "полем `session`",
+    "`session.v*.jsonl.zstd`",
+    "`docs/reference/dsh-session-probe.md`",
+    "без протокола ui-прохода ui-тикет не принимается",
+    "правка после панели, меняющая пункт ui-сценария, запускает перепроверку "
+    "этого пункта до merge",
+    "ui-тестер не заменяет автотесты",
+)
+
+
+def _role_section_errors(text: str, heading: str,
+                         phrases: tuple[str, ...]) -> list[str]:
+    """A role section must carry every contract phrase; empty means sound."""
+    body = _parse(text)[1]
+    lowered = _normalized_lower(body)
+    section = _section(lowered, heading)
+    errors = [] if section else [f"{heading}: section is missing"]
+    errors.extend(f"{heading}: missing phrase {phrase!r}"
+                  for phrase in phrases if phrase not in section)
+    return errors
+
+
+def _architect_errors(text: str) -> list[str]:
+    return _role_section_errors(text, "архитектор", ARCHITECT_PHRASES)
+
+
+def _ui_tester_errors(text: str) -> list[str]:
+    return _role_section_errors(text, "ui-тестер", UI_TESTER_PHRASES)
+
+
+def test_architect_contract():
+    """spec: docs/plans/specialist-roles-flow.md#Г3 — ship проверяет
+    маршрут `architect` на старте прохода, вызывает роль при споре о
+    границе, сомнении ревью и выходе правки за границу, передаёт тикет,
+    диапазон diff и исходные границы, останавливается без маршрута,
+    раздела «Граница» или решения; на обычном тикете вызова нет.
+    Мутации потери условий, входа и остановок краснят контракт."""
+    text = SKILL.read_text("utf-8")
+    assert _architect_errors(text) == []
+
+    for old, new in (
+        ("маршрут `architect`", "маршрут роли"),
+        ("тикет, диапазон diff и исходные границы", "тикет и дифф"),
+        ("споре о границе", "любом тикете"),
+        ("На обычном тикете без спора архитектор не вызывается",
+         "Архитектор вызывается на каждом тикете"),
+        ("решение в утверждённых границах или эскалацию оператору",
+         "решение на усмотрение архитектора"),
+    ):
+        mutated = _body_mutated(text, old, new)
+        assert _architect_errors(mutated), (old, _architect_errors(mutated))
+
+
+def test_ui_tester_contract():
+    """spec: docs/plans/specialist-roles-flow.md#Г5 — ship запускает
+    `ui-tester` при наличии UI-сценария после базового прогона тестов и
+    до панели, требует протокол `NN-evidence/ui-pass.md`, проверяет
+    маршрут только при сценарии, сверяет журнал вызовов по `routes.log`
+    и журналу сессии, останавливает UI-тикет без протокола и
+    перепроверяет затронутый пункт после панели; без сценария проход не
+    создаётся. Мутации потери порядка, запрета подмены и протокола
+    краснят контракт."""
+    text = SKILL.read_text("utf-8")
+    assert _ui_tester_errors(text) == []
+
+    for old, new in (
+        ("после базового прогона автоматических тестов",
+         "после панели ревью"),
+        ("Без протокола UI-прохода UI-тикет не принимается",
+         "UI-тикет принимается и без протокола"),
+        ("координатными мышью и клавиатурой без селекторов",
+         "селекторами и деревом элементов"),
+        ("`browser_run_code_unsafe` только с `page.mouse` и `page.keyboard`",
+         "`browser_run_code_unsafe` с любым API"),
+        ("Без сценария UI-проход не создаётся",
+         "UI-проход создаётся для каждого тикета"),
+        ("Правка после панели, меняющая пункт UI-сценария, запускает "
+         "перепроверку этого пункта до merge",
+         "Правка после панели не требует перепроверки"),
+    ):
+        mutated = _body_mutated(text, old, new)
+        assert _ui_tester_errors(mutated), (old, _ui_tester_errors(mutated))

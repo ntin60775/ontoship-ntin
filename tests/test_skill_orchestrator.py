@@ -1505,9 +1505,9 @@ def _p3_round_diagram_errors(text: str) -> list[str]:
                for source, edge, target in edges):
         errors.append("the findings decision lost the rework branch")
     if not any(source in findings and "нет p3" in edge.lower()
-               and target in acceptance
+               and target in gates
                for source, edge, target in edges):
-        errors.append("the findings decision lacks the no-P3 branch")
+        errors.append("the findings decision lacks the no-P3 branch to checks")
     if not watch:
         errors.append("the main diagram lost the worker observation node")
     if not any(source in p3_rounds and target in watch
@@ -1531,13 +1531,14 @@ def _p3_round_diagram_errors(text: str) -> list[str]:
     if not any(source in mechanics and target in reports
                for source, target in pairs):
         errors.append("the mechanic no longer reaches the report review")
-    if not any(source in gates and "чисто" in edge and target in panels_done
-               for source, edge, target in edges):
-        errors.append("the checks no longer continue to the panel-done check")
     if not any(source in panels_done and "да" in edge
+               and target in gates
+               for source, edge, target in edges):
+        errors.append("the panel-done check no longer reaches the checks")
+    if not any(source in gates and "чисто" in edge
                and target in acceptance
                for source, edge, target in edges):
-        errors.append("the panel-done check no longer reaches acceptance")
+        errors.append("the checks no longer reach acceptance")
     allowed = watch | mechanics | reports | gates | panels_done | acceptance
     seen = set(p3_rounds)
     frontier = set(p3_rounds)
@@ -1712,12 +1713,12 @@ def _review_refusal_diagram_errors(text: str) -> list[str]:
     if not any(source in workers and target in observations
                for source, target in pairs):
         errors.append("the new worker session does not go to observation")
-    if not any(source in gates and "чисто" in edge and target in panel_done
+    if not any(source in panel_done and "да" in edge and target in gates
                for source, edge, target in edges):
-        errors.append("the checks no longer continue to the panel-done check")
-    if not any(source in panel_done and "да" in edge and target in acceptance
+        errors.append("the panel-done check no longer reaches the checks")
+    if not any(source in gates and "чисто" in edge and target in acceptance
                for source, edge, target in edges):
-        errors.append("the panel-done check no longer reaches acceptance")
+        errors.append("the checks no longer reach acceptance")
     if not any(source in acceptance and "да" in edge and target in reviews
                for source, edge, target in edges):
         errors.append("auto-acceptance no longer reaches the review gate")
@@ -1879,3 +1880,204 @@ def test_separate_limits_scopes_and_sum() -> None:
         "число доработок")
     assert no_report != text
     assert _limit_scope_errors(no_report) != []
+
+
+# --- flow roles: architect, UI tester and the canon order (specialist-roles-flow 01) ---
+
+ORCHESTRATOR_ARCHITECT_PHRASES = (
+    "маршрут `architect`",
+    "споре о границе",
+    "сомнении ревью о смешении ответственности",
+    "выходе правки за границу тикета",
+    "тикет, диапазон diff и исходные границы",
+    "решение в утверждённых границах или эскалацию оператору",
+    "архитектор не пишет код и не заменяет критика и ревью-панель",
+    "отсутствие маршрута роли, раздела «граница» у тикета или решения "
+    "архитектора по возникшему спору останавливает проход",
+    "на обычном тикете без спора архитектор не вызывается",
+    "`nn-evidence/architect-decision.md`",
+)
+ORCHESTRATOR_UI_PHRASES = (
+    "запускайте роль `ui-tester`",
+    "при наличии `nn-ui-scenario.md`",
+    "после базового прогона тестов и до панели ревью",
+    "без сценария ui-проход не создаётся",
+    "маршрут `ui-tester`",
+    "только при наличии `nn-ui-scenario.md`",
+    "отсутствие маршрута в этот момент останавливает ui-тикет",
+    "протокол ui-прохода `nn-evidence/ui-pass.md`",
+    "фактическими действиями, наблюдениями, расхождениями, артефактами и "
+    "вердиктом по каждому пункту",
+    "реальный клиент",
+    "координатными мышью и клавиатурой без селекторов",
+    "осмотр идёт по изображению экрана",
+    "`browser_run_code_unsafe` только с `page.mouse` и `page.keyboard`",
+    "`browser_take_screenshot`",
+    "запретом селекторов, api, сети и боевых данных",
+    "автоматическое прокликивание",
+    "вызовы api и чтение дерева элементов не засчитываются как ручной проход",
+    "`$dsh_home/ontoship/routes.log`",
+    "полем `session`",
+    "`session.v*.jsonl.zstd`",
+    "`docs/reference/dsh-session-probe.md`",
+    "без протокола ui-прохода ui-тикет не принимается",
+    "правка после панели, меняющая пункт ui-сценария, запускает перепроверку "
+    "этого пункта до merge",
+)
+ORCHESTRATOR_ORDER_PHRASES = (
+    "панель ревью идёт до проверок dev/prod и механических гейтов",
+    "дефект ui-прохода входит в источник «проверки оркестратора»",
+    "в записи пачки вместо `expect_exit`",
+    "пункт протокола",
+    "в счётчике считается красным гейтом",
+)
+
+
+def _architect_errors(text: str) -> list[str]:
+    section = _section(text, "Архитектор")
+    errors = [] if section.strip() else ["no «Архитектор» section"]
+    errors.extend(_missing(section.lower(),
+                           tuple(phrase.lower()
+                                 for phrase in ORCHESTRATOR_ARCHITECT_PHRASES)))
+    init = _section(text, "INIT")
+    flat_init = _flat(init).lower()
+    errors.extend(phrase for phrase in (
+        "`architect`",
+        "маршрут `architect`",
+        "панель раскладок",
+    ) if phrase not in flat_init)
+    return errors
+
+
+def _ui_tester_errors(text: str) -> list[str]:
+    section = _section(text, "UI-тестер")
+    errors = [] if section.strip() else ["no «UI-тестер» section"]
+    errors.extend(_missing(section.lower(),
+                           tuple(phrase.lower()
+                                 for phrase in ORCHESTRATOR_UI_PHRASES)))
+    init = _section(text, "INIT")
+    flat_init = _flat(init).lower()
+    for phrase in ("`ui-tester`", "`nn-ui-scenario.md`",
+                   "`nn-ui-scenario.md` — сценарий, не тикет"):
+        if phrase not in flat_init:
+            errors.append(f"init: missing {phrase!r}")
+    return errors
+
+
+def _order_errors(text: str) -> list[str]:
+    errors: list[str] = []
+    panel = _flat(_section(text, "Панель и проверки")).lower()
+    for phrase in ORCHESTRATOR_ORDER_PHRASES:
+        if phrase not in panel:
+            errors.append(f"panel: missing order phrase {phrase!r}")
+    acceptance = _flat(_section(text, "Автоприёмка")).lower()
+    if "без протокола ui-прохода ui-тикет не принимается" not in acceptance:
+        errors.append("autoship: the UI protocol stop is missing")
+    if "протокол ui-прохода" not in acceptance:
+        errors.append("autoship: the UI protocol is not in the green contour")
+    limits = _flat(_section(text, "Лимиты доработок")).lower()
+    if "дефект ui-прохода" not in limits:
+        errors.append("limits: the UI defect is not a red gate")
+
+    diagrams = MERMAID_RE.findall(text)
+    if not diagrams:
+        return errors + ["no main mermaid diagram"]
+    main = diagrams[0]
+    labels = _diagram_labels(main)
+    edges = [match.groups() for match in EDGE_RE.finditer(main)]
+    plain = re.findall(r"\b([A-Za-z_]\w*)\s*-->\s*([A-Za-z_]\w*)", main)
+    pairs = [(source, target) for source, _edge, target in edges] + plain
+    panels = {node for node, label in labels.items()
+              if "панель, один прогон" in label.lower()}
+    gates = {node for node, label in labels.items()
+             if "проверки и гейты" in label.lower()}
+    ui = {node for node, label in labels.items()
+          if "ui-тестер" in label.lower() and "ui-сценари" in label.lower()}
+    panel_done = {node for node, label in labels.items()
+                  if "Панель уже была?" in label}
+    mechanics = {node for node, label in labels.items()
+                 if "Механик" in label}
+    findings = {node for node, label in labels.items()
+                if "Находки P1/P2" in label}
+    acceptance = {node for node, label in labels.items()
+                  if "Автоприёмка" in label}
+    if not ui:
+        errors.append("the main diagram lost the UI pass node")
+    if not panels:
+        errors.append("the main diagram lost the panel node")
+    if not gates:
+        errors.append("the main diagram lost the checks node")
+    if not any(source in ui and target in panels for source, target in pairs):
+        errors.append("the UI pass does not continue to the panel")
+    if not any(source in panel_done and "да" in edge and target in gates
+               for source, edge, target in edges):
+        errors.append("the panel-done check no longer continues to checks")
+    if not any(source in panel_done and "нет" in edge and target in ui
+               for source, edge, target in edges):
+        errors.append("the panel-done check no longer starts the UI pass")
+    def reaches(starts: set[str], goals: set[str]) -> bool:
+        seen = set(starts)
+        frontier = set(starts)
+        while frontier:
+            following = {target for source, target in pairs
+                         if source in frontier and target not in seen}
+            if following & goals:
+                return True
+            seen |= following
+            frontier = following
+        return bool(starts & goals)
+
+    if not reaches(mechanics, ui):
+        errors.append("the base test run no longer reaches the UI pass")
+    if not any(source in findings and target in gates for source, target in pairs):
+        errors.append("the panel findings no longer reach the checks")
+    if not any(source in gates and "чисто" in edge and target in acceptance
+               for source, edge, target in edges):
+        errors.append("the checks no longer reach auto-acceptance")
+    if any(source in gates and target in (ui | panels)
+           for source, target in pairs):
+        errors.append("the checks bypass the panel and reach the UI pass or panel")
+    return errors
+
+
+def test_architect_contract() -> None:
+    """spec: docs/plans/specialist-roles-flow.md#Г3 — оркестратор проверяет
+    маршрут `architect` на старте юнита, передаёт архитектору тикет,
+    диапазон diff и исходные границы при споре, сомнении ревью и выходе
+    за границу, останавливается без маршрута, «Границы» или решения и не
+    вызывает роль на обычном тикете."""
+    text = SKILL.read_text("utf-8")
+    assert _architect_errors(text) == []
+    mutated = _mutate_text(
+        text, "маршрут `architect`", "маршрут роли")
+    assert _architect_errors(mutated) != []
+    mutated = _mutate_text(
+        text, "тикет, диапазон diff и исходные границы", "тикет и дифф")
+    assert _architect_errors(mutated) != []
+
+
+def test_ui_tester_and_order_contract() -> None:
+    """spec: docs/plans/specialist-roles-flow.md#Г5 — UI-тикет без
+    протокола не принимается, дефект входит в источник «проверки
+    оркестратора» и считается красным гейтом, UI-проход идёт после
+    базового прогона тестов и до панели, панель — до проверок dev/prod и
+    механических гейтов; правка после панели запускает перепроверку
+    пункта UI-сценария до merge. Маршрут `ui-tester` проверяется только
+    при наличии сценария; `NN-ui-scenario.md` не считается тикетом;
+    журнал вызовов сверяется по `routes.log` и журналу сессии."""
+    text = SKILL.read_text("utf-8")
+    assert _ui_tester_errors(text) == []
+    assert _order_errors(text) == []
+
+    mutated = _mutate_text(
+        text, "панель ревью идёт до проверок dev/prod и механических гейтов",
+        "проверки dev/prod и механические гейты идут до панели ревью")
+    assert _order_errors(mutated) != []
+    mutated = _mutate_text(
+        text, "`nn-ui-scenario.md` — сценарий, не тикет",
+        "`nn-ui-scenario.md` — обычный тикет")
+    assert _ui_tester_errors(mutated) != []
+    mutated = _mutate_text(
+        text, "без протокола ui-прохода ui-тикет не принимается",
+        "ui-тикет принимается и без протокола")
+    assert _ui_tester_errors(mutated) != []

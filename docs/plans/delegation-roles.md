@@ -34,6 +34,12 @@ links:
 сессия проекта, где прошёл `init`, — в управляемом блоке `AGENTS.md`,
 а не только читатель скилла `ship`.
 
+Роли потока `architect` и `ui-tester` — отдельные роли метода: они не
+входят в `CORE_ROLES` и `PANEL_ROLES`. Маршрут `architect` обязателен на
+старте юнита в оркестраторе и на старте прохода `ship`. Маршрут
+`ui-tester` проверяется только при наличии `NN-ui-scenario.md`. Контракт
+ролей — [specialist-roles-flow.md](specialist-roles-flow.md).
+
 ## Критерии готовности
 
 - **Г1 — Реестр ролей.** `skills/init/roles.py`: `CORE_ROLES` — девять
