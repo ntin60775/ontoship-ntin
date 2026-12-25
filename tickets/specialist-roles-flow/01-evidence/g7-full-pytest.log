@@ -67,3 +67,17 @@ FAILED tests/test_skill_grilling.py::test_grilling_requires_boundary_and_interfa
 scope: 893 файлов исключено по 4 префиксам
 [32m✓ чисто[0m  (109 файлов · —)
 --- [exit code: 0] ---
+
+## Финальный прогон после доработки панели и перестановки записи v5.0.0 (HEAD 62c9cf6)
+команда: python3 -m pytest
+tests/test_utr_core.py ...                                               [ 99%]
+tests/test_utr_release.py .                                              [ 99%]
+tests/test_versioning.py .....                                           [100%]
+
+============================ 1313 passed in 31.33s =============================
+--- [exit code: 0] ---
+команда: NO_COLOR=1 python3 .agents/skills/kb-search/gitmark.py lint --strict
+
+scope: 893 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (109 файлов · —)
+--- [exit code: 0] ---

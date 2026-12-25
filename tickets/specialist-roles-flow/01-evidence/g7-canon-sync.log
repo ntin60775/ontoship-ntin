@@ -67,3 +67,17 @@ tests/test_canon_sync.py .                                               [100%]
 --- [exit code: 0] ---
 
 Причина красноты на базе: носители не несут требуемые фразы и ревизия закрытых спек не выполнена
+
+## Финальный прогон после доработки панели (HEAD 62c9cf6)
+команда: python3 -m pytest tests/test_canon_sync.py::test_specialist_roles_carriers
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/specialist-roles-flow-01
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_canon_sync.py .                                               [100%]
+
+============================== 1 passed in 0.12s ===============================
+--- [exit code: 0] ---

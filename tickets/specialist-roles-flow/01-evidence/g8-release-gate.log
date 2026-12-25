@@ -26,3 +26,26 @@ upgrade: verify: запись v5.0.0: тега v5.0.0 нет в git
 0
 --- [0 совпадений: записи v5.0.0 на базе нет] ---
 
+
+## Финальный прогон после доработки панели (HEAD 62c9cf6): запись v5.0.0 переставлена последним коммитом
+команда: cd upgrade/engine && go test ./...
+--- FAIL: TestProbeChainReachesTheTargetAndRepeatsAsNoop (0.60s)
+    drycontract_test.go:312: прогон = 2, stdout = корпус: закрытых спек 2
+        planformat: /tmp/ontoship-kb-plan-format-3283811245/planformat
+        изменено 3, оставлено ручных 0
+        проверено 3, исключено 0
+        AGENTS.md: управляемый блок обновлён
+        message-form.md: отсутствует
+        operator-text-rule: ok — блок AGENTS.md равен шаблону init, message-form.md отсутствует
+        criteria-class-runner: ok — активных тикетов с пятипольными критериями нет
+        docs/plans/open-unit.md
+        , stderr = upgrade: шаг specialist-roles-flow:1 (check) не выполнен: exit status 1: specialist-roles-flow: добавьте разделы и NN-ui-scenario.md вручную, закоммитьте правки и повторите upgrade apply --resume; без коммита --resume отвергает ручные правки, после коммита --abort прогон не откатывает
+FAIL
+FAIL	ontoship/upgrade/engine	5.267s
+FAIL
+--- [exit code: 1] ---
+команда: cd upgrade/engine && go build -o /tmp/upgrade-srf-final2 .
+--- [exit code: 0] ---
+команда: /tmp/upgrade-srf-final2 verify --release --consumer .
+upgrade: verify: запись v5.0.0: тега v5.0.0 нет в git
+--- [exit code: 2] — ожидаемо 2: только причина «тега v5.0.0 нет в git» ---

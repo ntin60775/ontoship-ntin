@@ -52,3 +52,17 @@ tests/test_skill_grilling.py .                                           [100%]
 --- [exit code: 0] ---
 
 Причина красноты на базе: в skills/grilling/SKILL.md нет раздела «Рамки спеки» с требованиями вложенных разделов
+
+## Финальный прогон после доработки панели (HEAD 62c9cf6)
+команда: python3 -m pytest tests/test_skill_grilling.py::test_grilling_requires_boundary_and_interface_sections
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/specialist-roles-flow-01
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_skill_grilling.py .                                           [100%]
+
+============================== 1 passed in 0.02s ===============================
+--- [exit code: 0] ---
