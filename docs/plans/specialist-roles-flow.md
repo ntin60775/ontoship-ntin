@@ -4,7 +4,7 @@ title: specialist-roles-flow — архитектор и UI-тестер в по
 service: _platform
 status: active
 updated: 2026-12-25
-unit: open
+unit: done
 upgrade: package
 tags: [plan, roles, architect, ui, ship, grilling, tickets]
 links:

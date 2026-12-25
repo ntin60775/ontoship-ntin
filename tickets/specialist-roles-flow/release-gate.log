@@ -1,0 +1,10 @@
+# Гейт выпуска после постановки и пуша тега v5.0.0
+$ git -C clone describe --tags --exact-match
+v5.0.0
+exit=0
+$ ./upgrade-v500 verify --release --consumer clone
+verify: ok
+exit=0
+$ git ls-remote origin refs/tags/v5.0.0 refs/tags/v5.0.0^{}
+808358df829367652f162d79656018733a1a04ec	refs/tags/v5.0.0
+15d9efe2b8f01a0fa56d5eec15484bc5b8490c7e	refs/tags/v5.0.0^{}

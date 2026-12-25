@@ -1,6 +1,6 @@
 # Ишью 41 — Архитектор и границы ответственности в OntoShip
 
-Статус: open
+Статус: closed
 Метки: enhancement, roles
 Источник: сессия оператора, 2026-12-23
 Проекция: —
@@ -89,3 +89,12 @@
 
 Сокращённый черновик сохранён под git:
 [issues/39-41-specialist-roles-flow/specialist-roles-flow-draft.md](39-41-specialist-roles-flow/specialist-roles-flow-draft.md).
+
+## Закрытие
+
+Владелец границ ответственности, разделы «Архитектурные границы» и «Граница»,
+решение архитектора при споре внутри утверждённых границ введены юнитом
+`specialist-roles-flow` ([спека](../docs/plans/specialist-roles-flow.md),
+тикеты 01 и 02 влиты). Размер модуля критерием не стал. Выпуск — MAJOR `v5.0.0`
+с пакетом перехода. Решение живой пробы — `tickets/specialist-roles-flow/02-evidence/architect-decision.md`,
+закрытие юнита — `tickets/specialist-roles-flow/00-closure.md`.

@@ -1,6 +1,6 @@
 # Ишью 39 — Роль UI-тестера в ship-флоу: сценарии на этапе тикета и ручной проход
 
-Статус: open
+Статус: closed
 Метки: enhancement, roles, tests
 Источник: оркестратор юнита site-integration (erp-mini), 2026-12-21
 Проекция: —
@@ -67,3 +67,12 @@ README юнита: отдельный воркер составляет чек-�
 Сокращённый черновик сохранён под git:
 [issues/39-41-specialist-roles-flow/specialist-roles-flow-draft.md](39-41-specialist-roles-flow/specialist-roles-flow-draft.md).
 Прежняя копия в `/tmp/ontoship-backlog-drafts/` неактуальна.
+
+## Закрытие
+
+Роль UI-тестера, отдельный UI-сценарий `NN-ui-scenario.md`, протокол UI-прохода
+`NN-evidence/ui-pass.md` и координатный проход введены юнитом
+`specialist-roles-flow` ([спека](../docs/plans/specialist-roles-flow.md),
+тикеты 01 и 02 влиты). Выпуск — MAJOR `v5.0.0` с пакетом перехода. Доказательства
+живой пробы — `tickets/specialist-roles-flow/02-evidence/`, закрытие юнита —
+`tickets/specialist-roles-flow/00-closure.md`.

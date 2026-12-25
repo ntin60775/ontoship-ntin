@@ -56,9 +56,9 @@
 - [36 — Post-merge проверка и точка обзора кода: хук, base/tip refs, режимы оркестратора](36-post-merge-check-review-point.md) — closed; метки: enhancement
 - [37 — Переход на УТР: проверка проектов-потребителей и миграция языковых правил](37-utr-consumer-rule-migration.md) — closed; метки: documentation, migration
 - [38 — 1С: post-merge обновление основной тестовой ИБ в контракте ship и проверка в приёмке](38-post-merge-main-ib-update.md) — closed; метки: enhancement
-- [39 — Роль UI-тестера в ship-флоу: сценарии на этапе тикета и ручной проход](39-ui-tester-ship-flow.md) — open; метки: enhancement, roles, tests
+- [39 — Роль UI-тестера в ship-флоу: сценарии на этапе тикета и ручной проход](39-ui-tester-ship-flow.md) — closed; метки: enhancement, roles, tests
 - [40 — invariant-маркеры тестов ведут на вытесненные спеки](40-invariant-markers-stale-specs.md) — closed; метки: documentation, tests
-- [41 — Архитектор и границы ответственности в OntoShip](41-architecture-owner.md) — open; метки: enhancement, roles
+- [41 — Архитектор и границы ответственности в OntoShip](41-architecture-owner.md) — closed; метки: enhancement, roles
 - [42 — Оркестратор: новая сессия воркера на пачку доработок и регламент стартового контекста](42-orchestrator-rework-fresh-session.md) — closed; метки: enhancement, orchestrator, roles
 - [43 — Worktree на юнит вместо worktree на каждый тикет: пересмотр модели изоляции](43-unit-worktree.md) — open; метки: enhancement, orchestrator
 - [44 — validate_criteria и норма нарезки сводят проверку к red→green на базе вне target-тестов](44-criteria-validator-red-on-base-scope.md) — closed; метки: bug, tests
