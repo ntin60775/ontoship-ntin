@@ -147,6 +147,10 @@ def _consumer(root: Path, *, with_scenario: bool = False) -> Path:
     tickets.mkdir(parents=True)
     (tickets / "01-old.md").write_text(TICKET_OLD, "utf-8")
     (tickets / "02-ui.md").write_text(TICKET_UI, "utf-8")
+    (tickets / "00-projection-report.md").write_text(
+        "# Запись гейта проекций\n", "utf-8")
+    (tickets / "00-logic-report.md").write_text(
+        "# Запись гейта логики\n", "utf-8")
     closed = root / "tickets" / "beta"
     closed.mkdir(parents=True)
     (closed / "01-closed.md").write_text(TICKET_OLD, "utf-8")
@@ -203,6 +207,8 @@ def test_package_transition(tmp_path: Path) -> None:
     assert "docs/plans/alpha.md" in result.stdout
     assert "tickets/alpha/01-old.md" in result.stdout
     assert "tickets/alpha/02-ui.md" in result.stdout
+    assert "00-projection-report.md" not in result.stdout
+    assert "00-logic-report.md" not in result.stdout
     assert "beta" not in result.stdout
     for phrase in ("ручные правки", "закоммитьте", "upgrade apply --resume",
                    "--abort"):
@@ -213,14 +219,79 @@ def test_package_transition(tmp_path: Path) -> None:
 
     fixed = _consumer(tmp_path / "fixed", with_scenario=True)
     _fix(fixed)
+    before_fixed = {path: path.read_bytes()
+                    for path in fixed.rglob("*") if path.is_file()}
     result = _run(fixed)
     assert result.returncode == 0, result.stdout + result.stderr
     assert "docs/plans/alpha.md" not in result.stdout
+    assert "00-" not in result.stdout
+    after_fixed = {path: path.read_bytes()
+                   for path in fixed.rglob("*") if path.is_file()}
+    assert after_fixed == before_fixed
+    assert (fixed / "tickets" / "alpha" / "02-ui-scenario.md").is_file()
 
     closed = tmp_path / "closed"
     _consumer(closed)
     (closed / "docs" / "plans" / "alpha.md").unlink()
     result = _run(closed)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_unreadable_plan_is_reported(tmp_path: Path) -> None:
+    """spec: docs/plans/specialist-roles-flow.md#Г8 — нечитаемый файл
+    плана не пропускается как неактивный: путь в выводе и код 1."""
+    if not hasattr(os, "geteuid") or os.geteuid() == 0:
+        pytest.skip("root читает файл без прав доступа")
+    consumer = _consumer(tmp_path / "consumer")
+    plan = consumer / "docs" / "plans" / "alpha.md"
+    plan.chmod(0)
+    try:
+        result = _run(consumer)
+    finally:
+        plan.chmod(0o644)
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "docs/plans/alpha.md" in result.stdout
+
+
+@pytest.mark.parametrize("label", (
+    "- Интерфейсные поверхности",
+    "* интерфейсные поверхности",
+    "ИНТЕРФЕЙСНЫЕ ПОВЕРХНОСТИ",
+))
+def test_interface_field_bullet_and_case(tmp_path: Path, label: str) -> None:
+    """spec: docs/plans/specialist-roles-flow.md#Г8 — поле «Интерфейсные
+    поверхности» ищется как строка с необязательным буллитом и без учёта
+    регистра, как в валидаторе критериев."""
+    consumer = _consumer(tmp_path / "consumer", with_scenario=True)
+    _fix(consumer)
+    ticket = consumer / "tickets" / "alpha" / "01-old.md"
+    text = ticket.read_text("utf-8")
+    old = "- Интерфейсные поверхности: нет."
+    assert old in text
+    ticket.write_text(text.replace(old, f"{label}: нет."), "utf-8")
+    result = _run(consumer)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("value", (
+    "нет.",
+    "нет. Продукт без интерфейса.",
+    "Нет",
+    "НЕТ",
+))
+def test_absent_surfaces_forms(tmp_path: Path, value: str) -> None:
+    """spec: docs/plans/specialist-roles-flow.md#Г8 — значение «нет» с
+    хвостом и в любом регистре означает отсутствие поверхностей, как в
+    `_surfaces_absent` валидатора."""
+    consumer = _consumer(tmp_path / "consumer", with_scenario=True)
+    _fix(consumer)
+    ticket = consumer / "tickets" / "alpha" / "01-old.md"
+    text = ticket.read_text("utf-8")
+    old = "- Интерфейсные поверхности: нет."
+    assert old in text
+    ticket.write_text(
+        text.replace(old, f"- Интерфейсные поверхности: {value}"), "utf-8")
+    result = _run(consumer)
     assert result.returncode == 0, result.stdout + result.stderr
 
 
