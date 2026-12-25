@@ -133,6 +133,56 @@
 - Снятие или изменение трёх целей теста в правиле качества.
 - Git-тег и push: тег ставит `release` при закрытии юнита.
 
+## Ревью-панель
+
+Панель: reviewer-spec → cash-plan-high (`qwen-token-plan-deepseek/deepseek-v4.1-flash-1214`), high; reviewer-tests → cash-plan-high (`qwen-token-plan-deepseek/deepseek-v4.1-flash-1214`), high; reviewer-code → cash-plan-high (`qwen-token-plan-deepseek/deepseek-v4.1-flash-1214`), high; reviewer-kb → cash-plan-high (`qwen-token-plan-deepseek/deepseek-v4.1-flash-1214`), high.
+
+Профиль `web`, раскладка `qwen-day` (пачка
+`qwen-day@5d27e03b540c#53`, `roles_check` без пробелов). Все четыре роли
+стартовали в одном сообщении, пустых областей и пропусков нет. Паков нет:
+ролей паков нет. Панель закрыта через `spawn_batch_end`.
+
+Вердикты ролей: `reviewer-spec` — принять с находками (1 P2, 2 P3);
+`reviewer-tests` — принять с находками (2 P2, 1 P3); `reviewer-code` —
+принять с находками (1 P2); `reviewer-kb` — принять с находками (4 P2, 2 P3).
+
+Агрегат находок (дедуплицирован, P1 нет):
+
+1. P2 (`reviewer-code`): `upgrade/packages/criteria-class-runner/apply.sh:29`
+   — CRLF-проверка идёт по `$0`, а не по очищенной строке `line`.
+2. P2 (`reviewer-spec`, `reviewer-tests`):
+   `tests/test_skill_to_tickets.py:918` — тест не проверяет формы
+   `pytest`/`probe` и фразы ожидания по виду.
+3. P2 (`reviewer-kb`): `docs/decisions/ontoship-core.md:6` и
+   `docs/reference/review-roles.md:6` — `updated` не обновлён.
+4. P2 (`reviewer-kb`): `docs/reference/review-roles.md:123` — длинная
+   строка чек-листа; P3 (`reviewer-spec`, `reviewer-kb`):
+   `skills/ship/references/review-panel.md:93` — та же ширина.
+5. P2 (`reviewer-kb`): `docs/plans/formal-convergence.md:161` — не назван
+   вид для каждой фразы ожидания.
+6. P2 (`reviewer-tests`): `tickets/criteria-class-and-runner/01-proof-kind-runner-package.md:129`
+   — нет раздела «Разбор расхождений».
+7. P3 (`reviewer-kb`): `docs/plans/formal-convergence.md:171` — оговорка
+   артефакта `probe` в evidence потеряна.
+8. P3 (`reviewer-tests`): `tests/test_assertion_diff.py:343` — отбор
+   корпуса не проверяет полноту и исключение вытесненных.
+
+Триаж: все находки подтверждены и исправлены в коммите `79d8306` тем же
+проходом. Доработка внесена воркером `w01-r2-panel`:
+переведены проверки пакета на очищенную строку, добавлен CRLF-случай;
+дополнены проверки форм и фраз ожидания; обновлены `updated`; строки
+чек-листа разбиты; в `formal-convergence` названы виды и возвращена
+оговорка артефакта; добавлен раздел «Разбор расхождений» и уточнено
+ожидание K1.8; добавлен тест отбора корпуса. Логи
+`g3-to-tickets.log`, `g3-canon.log`, `g4-corpus.log`,
+`g4-full-pytest.log`, `g5-package.log` и `g5-release-gate.log`
+обновлены. Открытых P1/P2 нет; открытых ишью из панели нет.
+
+После доработки: точечные тесты — 288 passed, полный `pytest` — 1290
+passed, `gitmark.py lint --strict` — «✓ чисто», `go test -count=1 ./...`
+в `upgrade/engine` — ok, `validate_criteria.py --check` — «нарушений нет».
+Панель повторно не запускалась.
+
 ## Разбор расхождений
 
 - **К1.8 — ожидание и факт.** На базовом коммите `upgrade verify --release`
