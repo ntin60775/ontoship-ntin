@@ -129,7 +129,7 @@ def test_spawn_fresh_package_check(tmp_path: Path) -> None:
                if line.strip().startswith("- type:")) == 1
     assert "- type: check" in manifest
 
-    # Скрипт: шебанг, строгий режим, права 0755, нет обращения к layouts.yaml.
+    # Скрипт: шебанг, строгий режим, исполняемость, нет обращения к layouts.yaml.
     script = SCRIPT.read_text("utf-8")
     assert script.startswith("#!/usr/bin/env bash\n")
     assert "set -euo pipefail" in script
@@ -137,9 +137,25 @@ def test_spawn_fresh_package_check(tmp_path: Path) -> None:
     assert "spawn_batch_begin" in script
     assert "spawn_batch_end" in script
     assert os.access(SCRIPT, os.X_OK)
-    assert stat.S_IMODE(SCRIPT.stat().st_mode) == 0o755, (
-        f"права apply.sh: {oct(stat.S_IMODE(SCRIPT.stat().st_mode))}, ждали 0o755"
+    # git хранит только бит исполняемости: групповые и прочие права рабочей
+    # копии зависят от umask (0002 даёт 0o775, 0077 даёт 0o700). Проверяем
+    # бит исполняемости владельца, а git-режим 100755 читаем из индекса.
+    mode = stat.S_IMODE(SCRIPT.stat().st_mode)
+    assert mode & stat.S_IXUSR, (
+        f"права apply.sh: {oct(mode)}, нет бита исполняемости владельца"
     )
+    if (REPO / ".git").exists():
+        git = subprocess.run(
+            ["git", "ls-files", "-s", "--",
+             "upgrade/packages/spawn-fresh-layout/apply.sh"],
+            cwd=REPO, capture_output=True, text=True, encoding="utf-8",
+        )
+        assert git.returncode == 0, git.stderr
+        entries = git.stdout.split()
+        assert entries, "apply.sh не найден в индексе git"
+        assert entries[0] == "100755", (
+            f"git-режим apply.sh: {entries[0]}, ждали 100755"
+        )
 
     # 1. Чистый активный юнит даёт код 0 и строку успеха.
     clean = tmp_path / "clean"
