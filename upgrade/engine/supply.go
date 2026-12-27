@@ -14,13 +14,17 @@ const supplyPackage = "supply"
 
 // initBrief is the agent step of the delivery. The calling session executes
 // the init skill, so the plugin gate and the role coverage check stay with the
-// session that has the layout plugin (spec decision 2); the brief names both
-// checks and the named reason of a refusal, so a refusal is never silence.
+// session that has the layout plugin (spec decision 2). The brief demands the
+// exact pair of plugin tools and a plugin reload before roles_check, and names
+// the reason of a refusal, so a refusal is never silence (spawn-fresh-layout
+// Г5).
 const initBrief = `init: исполни скилл init в вызывающей сессии и продолжи прогон.
-1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin,
-spawn_batch_end и roles_check. Нет хотя бы одного — стоп с названной
-причиной «плагин dsh-ontoship не установлен в профиль <профиль>»; бандл
-плагина лежит в чекауте продюсера: plugins/dsh-ontoship.
+1) Плагин раскладок: из инструментов плагина в сессии есть только spawn_role
+и roles_check, других инструментов плагина нет. Нет их или есть другие
+инструменты плагина — стоп: плагин старой версии, не перезагружен или не
+установлен в профиль <профиль>. Поставь бандл плагина в профиль и перезагрузи
+плагин в профиле или перезапусти процесс DSH, затем повтори проверку до
+roles_check и продолжи upgrade apply --consumer <путь> --resume.
 2) Покрытие ролей: вызови roles_check. Отказ «раскладка не настроена»
 — стоп с этой причиной и указанием создать раскладку в панели. Пробел
 покрытия или отказ ROLES_GAPS — стоп с названной причиной «непокрытые
