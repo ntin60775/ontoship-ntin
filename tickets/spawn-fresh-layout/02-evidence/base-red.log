@@ -1,0 +1,447 @@
+=== COMMAND ===
+git rev-parse --short HEAD
+=== OUTPUT ===
+c74208f
+=== EXIT CODE: 0 ===
+
+=== COMMAND ===
+python3 -m pytest -q tests/test_skill_init.py::test_init_requires_exact_plugin_tools_and_reload tests/test_skill_deliver.py::test_deliver_requires_two_tools_and_plugin_reload
+=== OUTPUT ===
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_______________ test_init_requires_exact_plugin_tools_and_reload _______________
+
+    def test_init_requires_exact_plugin_tools_and_reload():
+        """spec: docs/plans/spawn-fresh-layout.md#Г5 — K2.1: init требует ровно
+        два инструмента плагина `spawn_role` и `roles_check` до вызова
+        `roles_check`, называет причину старого или неперезагруженного плагина,
+        доставку через `dsh plugin` и `node --import tsx/esm` без `dsh` в `PATH`
+        и перезагрузку плагина или процесса DSH до `roles_check`; снятых имён
+        инструментов в тексте нет."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...сс DSH'", ...] == []
+E         
+E         Left contains 7 more items, first extra item: "plugin: missing 'он ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_init.py:715: AssertionError
+______________ test_deliver_requires_two_tools_and_plugin_reload _______________
+
+    def test_deliver_requires_two_tools_and_plugin_reload():
+        """spec: docs/plans/spawn-fresh-layout.md#Г5 — K2.2: в шагах 6 и 8
+        deliver требует ровно два инструмента плагина `spawn_role` и
+        `roles_check` до `roles_check`, перезагрузку плагина или профиля до
+        `roles_check`, установку через `node --import tsx/esm` без `dsh` в
+        `PATH` и продолжение `upgrade apply --consumer <путь> --resume` после
+        перезапуска процесса; снятых имён инструментов в тексте нет."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...ерезагрузка'"] == []
+E         
+E         Left contains 6 more items, first extra item: "plugin: missing 'ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_deliver.py:326: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_init.py::test_init_requires_exact_plugin_tools_and_reload
+FAILED tests/test_skill_deliver.py::test_deliver_requires_two_tools_and_plugin_reload
+2 failed in 0.15s
+=== EXIT CODE: 1 ===
+
+=== COMMAND ===
+python3 -m pytest -q tests/test_skill_init.py tests/test_skill_deliver.py
+=== OUTPUT ===
+F...FF..FFFFFFF.FF.F.FFFF...F.FFFF.FF.                                   [100%]
+=================================== FAILURES ===================================
+________________ test_skill_is_a_discoverable_directory_bundle _________________
+
+    def test_skill_is_a_discoverable_directory_bundle():
+        """spec: docs/plans/core-kb.md#Г5 — skills/init/SKILL.md."""
+        assert SKILL.is_file(), "the init skill is missing"
+        assert SKILL.parent.name == "init", "bundle directory must match the skill name"
+        text = SKILL.read_text("utf-8")
+        fields, _ = _parse_skill(text)
+        assert fields["name"] == "init"
+        assert 3 <= len(_unquote(fields["description"])) <= 500
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...сс DSH'", ...] == []
+E         
+E         Left contains 7 more items, first extra item: "plugin: missing 'он ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_init.py:577: AssertionError
+___________ test_entry_section_rules_are_pinned_and_mutation_reddens ___________
+
+    def test_entry_section_rules_are_pinned_and_mutation_reddens():
+        """spec: docs/plans/entry-and-continuity.md#Г1 — секция «Вход в работу».
+        spec: docs/plans/delegation-roles.md#Г5 — правило делегирования в блоке,
+        подмена «маршрут выбираешь сам» краснит контракт."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...сс DSH'", ...] == []
+E         
+E         Left contains 7 more items, first extra item: "plugin: missing 'он ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_init.py:619: AssertionError
+____________________ test_block_carries_no_chain_vocabulary ____________________
+
+    def test_block_carries_no_chain_vocabulary():
+        """spec: docs/plans/core-team-boundaries.md#Г3 — словарь ведения снят."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...сс DSH'", ...] == []
+E         
+E         Left contains 7 more items, first extra item: "plugin: missing 'он ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_init.py:645: AssertionError
+_____________________ test_init_refuses_without_the_plugin _____________________
+
+    def test_init_refuses_without_the_plugin():
+        """spec: docs/plans/delegation-presets.md#Г7 — K4.2: init без
+        установленного плагина или с другим набором инструментов отказывает
+        громко, до любых записей; реестр не пишется, подмены нет. Мутация:
+        снятие отказа краснит контракт."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...сс DSH'", ...] == []
+E         
+E         Left contains 7 more items, first extra item: "plugin: missing 'он ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_init.py:693: AssertionError
+_______________ test_init_requires_exact_plugin_tools_and_reload _______________
+
+    def test_init_requires_exact_plugin_tools_and_reload():
+        """spec: docs/plans/spawn-fresh-layout.md#Г5 — K2.1: init требует ровно
+        два инструмента плагина `spawn_role` и `roles_check` до вызова
+        `roles_check`, называет причину старого или неперезагруженного плагина,
+        доставку через `dsh plugin` и `node --import tsx/esm` без `dsh` в `PATH`
+        и перезагрузку плагина или процесса DSH до `roles_check`; снятых имён
+        инструментов в тексте нет."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...сс DSH'", ...] == []
+E         
+E         Left contains 7 more items, first extra item: "plugin: missing 'он ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_init.py:715: AssertionError
+_________________ test_init_checks_the_active_layout_coverage __________________
+
+    def test_init_checks_the_active_layout_coverage():
+        """spec: docs/plans/delegation-presets.md#Г7 — K4.2: init вызывает
+        `roles_check` и отказывает на непокрытой роли ядра или пака; молчания и
+        дописывания нет.
+        spec: docs/reference/review-roles.md#матрица-поставки — каждая роль
+        покрыта маршрутом активной раскладки, непокрытая — отказ.
+        invariant: docs/reference/review-roles.md#матрица-поставки — непокрытая
+        роль — отказ, не молчание."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...сс DSH'", ...] == []
+E         
+E         Left contains 7 more items, first extra item: "plugin: missing 'он ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_init.py:749: AssertionError
+_________________________ test_init_writes_no_registry _________________________
+
+    def test_init_writes_no_registry():
+        """spec: docs/plans/delegation-presets.md#Г7 — K4.1, K4.4: `.agents/config.toml`,
+        `sync_config.py`, `ROLE_ROUTES` и `POOL_ROUTES` сняты; init реестр не
+        пишет, а покрытие называет «реестр ролей init не пишет»."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...сс DSH'", ...] == []
+E         
+E         Left contains 7 more items, first extra item: "plugin: missing 'он ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_init.py:769: AssertionError
+_________ test_delivery_table_is_named_and_routes_come_from_spawn_role _________
+
+    def test_delivery_table_is_named_and_routes_come_from_spawn_role():
+        """spec: docs/plans/delegation-presets.md#Г8 — K4.4: таблица init —
+        таблица поставки, а не раскладка; маршрут отдаёт `spawn_role`, таблица —
+        рекомендация первого выбора, не реестр проекта."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...сс DSH'", ...] == []
+E         
+E         Left contains 7 more items, first extra item: "plugin: missing 'он ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_init.py:789: AssertionError
+____________________ test_delivery_table_contract_can_fail _____________________
+
+    def test_delivery_table_contract_can_fail():
+        """invariant: docs/decisions/ontoship-core.md#одно правило качества —
+        the delivery table rejects a lost table, a drifted route, a drifted level
+        and a lost recommendation clause."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...сс DSH'", ...] == []
+E         
+E         Left contains 7 more items, first extra item: "plugin: missing 'он ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_init.py:813: AssertionError
+______________________ test_init_owns_exactly_three_files ______________________
+
+    def test_init_owns_exactly_three_files():
+        """spec: docs/plans/continue-removal.md#Г5 — владение сжато до трёх
+        файлов; реестр ролей — не файл init."""
+        assert len(OWNED_FILES) == 3
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...сс DSH'", ...] == []
+E         
+E         Left contains 7 more items, first extra item: "plugin: missing 'он ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_init.py:838: AssertionError
+__________________________ test_init_has_no_skeleton ___________________________
+
+    def test_init_has_no_skeleton():
+        """spec: docs/plans/continue-removal.md#Г5 — шаг скелета снят."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...сс DSH'", ...] == []
+E         
+E         Left contains 7 more items, first extra item: "plugin: missing 'он ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_init.py:882: AssertionError
+______________ test_insertion_separator_is_named_not_contradicted ______________
+
+    def test_insertion_separator_is_named_not_contradicted():
+        """spec: docs/plans/entry-and-continuity.md#Г1 — case 2 of the marker
+        table inserts one separator blank line before the block."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...сс DSH'", ...] == []
+E         
+E         Left contains 7 more items, first extra item: "plugin: missing 'он ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_init.py:896: AssertionError
+___________________ test_model_distinctness_is_not_required ____________________
+
+    def test_model_distinctness_is_not_required():
+        """spec: docs/plans/review-config.md#Г3 — обязательного отличия от
+        сессионной модели нет, старое требование не возвращается."""
+        text = SKILL.read_text("utf-8")
+        flat = re.sub(r"\s+", " ", text.lower())
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...сс DSH'", ...] == []
+E         
+E         Left contains 7 more items, first extra item: "plugin: missing 'он ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_init.py:926: AssertionError
+_______________________ test_bootstrap_contract_can_fail _______________________
+
+    def test_bootstrap_contract_can_fail():
+        """invariant: docs/decisions/ontoship-core.md#одно правило качества — the
+        bootstrap contract rejects a lost core role, a lost plugin tool and a lost
+        gap rule."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...сс DSH'", ...] == []
+E         
+E         Left contains 7 more items, first extra item: "plugin: missing 'он ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_init.py:947: AssertionError
+______________________ test_zcode_purge_contract_can_fail ______________________
+
+    def test_zcode_purge_contract_can_fail():
+        """invariant: docs/reference/harnesses.md#dsh — the contract rejects a
+        returned ZCode root, host tool, generator or plan-mode parenthetical."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...сс DSH'", ...] == []
+E         
+E         Left contains 7 more items, first extra item: "plugin: missing 'он ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_init.py:967: AssertionError
+___________________ test_registry_wording_contract_can_fail ____________________
+
+    def test_registry_wording_contract_can_fail():
+        """invariant: docs/plans/review-loose-ends.md#критерии-готовности — the old review
+        registry phrase does not return, even across a line break."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...сс DSH'", ...] == []
+E         
+E         Left contains 7 more items, first extra item: "plugin: missing 'он ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_init.py:980: AssertionError
+______________________ test_role_count_contract_can_fail _______________________
+
+    def test_role_count_contract_can_fail():
+        """invariant: docs/plans/review-loose-ends.md#цель — формулировки ролей
+        нейтральны к росту их числа."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...сс DSH'", ...] == []
+E         
+E         Left contains 7 more items, first extra item: "plugin: missing 'он ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_init.py:997: AssertionError
+__________ test_new_file_newline_rule_is_pinned_and_mutation_reddens ___________
+
+    def test_new_file_newline_rule_is_pinned_and_mutation_reddens():
+        """spec: docs/plans/entry-and-continuity.md#Г2 — новый файл байт-в-байт
+        по шаблону, включая завершающий перевод строки."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...сс DSH'", ...] == []
+E         
+E         Left contains 7 more items, first extra item: "plugin: missing 'он ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_init.py:1098: AssertionError
+_________ test_init_stops_on_not_configured_layout_before_issue_index __________
+
+    def test_init_stops_on_not_configured_layout_before_issue_index():
+        """spec: docs/plans/layouts-panel-creation.md#Г4 — при отсутствии живого
+        файла init останавливается на шаге покрытия, называет причину и панель;
+        AGENTS.md и .gitignore могли обновиться, индекс ишью не создаётся."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...сс DSH'", ...] == []
+E         
+E         Left contains 7 more items, first extra item: "plugin: missing 'он ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_init.py:1200: AssertionError
+____________ test_bundle_carries_the_protocol_and_the_act_contract _____________
+
+    def test_bundle_carries_the_protocol_and_the_act_contract():
+        """spec: docs/plans/deliver.md#Г1 — «Готово» 1, решения 1, 7:
+        skills/deliver/SKILL.md существует и несёт протокол из спеки, текст
+        коннектора и контракт акта; на базе падает — файла нет."""
+        assert SKILL.is_file(), "the deliver bundle is missing"
+        assert SKILL.parent.name == "deliver", "bundle directory must match the skill name"
+>       assert _contract_errors(SKILL.read_text("utf-8")) == []
+E       assert ["plugin: mis...ерезагрузка'"] == []
+E         
+E         Left contains 6 more items, first extra item: "plugin: missing 'ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_deliver.py:295: AssertionError
+_____________ test_deliver_checks_the_plugin_and_names_the_profile _____________
+
+    def test_deliver_checks_the_plugin_and_names_the_profile():
+        """spec: docs/plans/delegation-presets.md#Г7 — K4.3: на акте поставки
+        deliver проверяет плагин раскладок и покрытие ролей активной раскладкой,
+        называет активный профиль и раскладку в акте; пробел останавливает
+        поставку до записи акта. Мутация каждого носителя краснит контракт."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...ерезагрузка'"] == []
+E         
+E         Left contains 6 more items, first extra item: "plugin: missing 'ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_deliver.py:304: AssertionError
+______________ test_deliver_requires_two_tools_and_plugin_reload _______________
+
+    def test_deliver_requires_two_tools_and_plugin_reload():
+        """spec: docs/plans/spawn-fresh-layout.md#Г5 — K2.2: в шагах 6 и 8
+        deliver требует ровно два инструмента плагина `spawn_role` и
+        `roles_check` до `roles_check`, перезагрузку плагина или профиля до
+        `roles_check`, установку через `node --import tsx/esm` без `dsh` в
+        `PATH` и продолжение `upgrade apply --consumer <путь> --resume` после
+        перезапуска процесса; снятых имён инструментов в тексте нет."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...ерезагрузка'"] == []
+E         
+E         Left contains 6 more items, first extra item: "plugin: missing 'ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_deliver.py:326: AssertionError
+_______________________ test_deliver_update_calls_engine _______________________
+
+    def test_deliver_update_calls_engine():
+        """spec: docs/plans/upgrade-engine.md#Г8 — К9.1/К9.2: обновление зовёт
+        движок (`upgrade apply`) и исполняет его брифы и ask'и; свежая раскатка
+        остаётся прежней; шаги пакетов и действие `update` в тексте отсутствуют."""
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == []
+E       assert ["plugin: mis...ерезагрузка'"] == []
+E         
+E         Left contains 6 more items, first extra item: "plugin: missing 'ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_deliver.py:381: AssertionError
+____________________________ test_contract_can_fail ____________________________
+
+    def test_contract_can_fail():
+        """invariant: docs/decisions/ontoship-core.md#одно правило качества —
+        the contract reddens on a lost protocol norm, a lost act-contract
+        clause, a seeded project fact, unquoted YAML and on the missing
+        bundle (the base commit state); every needle names its own error."""
+        # The base commit carries no bundle: the empty carrier reddens the
+        # frontmatter and every protocol clause, not a vacuous pass. Checked
+        # before the file read, so the branch runs on the base state too.
+        errors = _contract_errors("")
+        assert any("name is not deliver" in error for error in errors)
+        assert any(error.startswith("protocol:") for error in errors)
+        assert any(error.startswith("act contract:") for error in errors)
+    
+        text = SKILL.read_text("utf-8")
+>       assert _contract_errors(text) == [], "the unmutated carrier must be clean"
+E       AssertionError: the unmutated carrier must be clean
+E       assert ["plugin: mis...ерезагрузка'"] == []
+E         
+E         Left contains 6 more items, first extra item: "plugin: missing 'ровно из двух'"
+E         Use -v to get more diff
+
+tests/test_skill_deliver.py:450: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_init.py::test_skill_is_a_discoverable_directory_bundle
+FAILED tests/test_skill_init.py::test_entry_section_rules_are_pinned_and_mutation_reddens
+FAILED tests/test_skill_init.py::test_block_carries_no_chain_vocabulary - ass...
+FAILED tests/test_skill_init.py::test_init_refuses_without_the_plugin - asser...
+FAILED tests/test_skill_init.py::test_init_requires_exact_plugin_tools_and_reload
+FAILED tests/test_skill_init.py::test_init_checks_the_active_layout_coverage
+FAILED tests/test_skill_init.py::test_init_writes_no_registry - assert ["plug...
+FAILED tests/test_skill_init.py::test_delivery_table_is_named_and_routes_come_from_spawn_role
+FAILED tests/test_skill_init.py::test_delivery_table_contract_can_fail - asse...
+FAILED tests/test_skill_init.py::test_init_owns_exactly_three_files - assert ...
+FAILED tests/test_skill_init.py::test_init_has_no_skeleton - assert ["plugin:...
+FAILED tests/test_skill_init.py::test_insertion_separator_is_named_not_contradicted
+FAILED tests/test_skill_init.py::test_model_distinctness_is_not_required - as...
+FAILED tests/test_skill_init.py::test_bootstrap_contract_can_fail - assert ["...
+FAILED tests/test_skill_init.py::test_zcode_purge_contract_can_fail - assert ...
+FAILED tests/test_skill_init.py::test_registry_wording_contract_can_fail - as...
+FAILED tests/test_skill_init.py::test_role_count_contract_can_fail - assert [...
+FAILED tests/test_skill_init.py::test_new_file_newline_rule_is_pinned_and_mutation_reddens
+FAILED tests/test_skill_init.py::test_init_stops_on_not_configured_layout_before_issue_index
+FAILED tests/test_skill_deliver.py::test_bundle_carries_the_protocol_and_the_act_contract
+FAILED tests/test_skill_deliver.py::test_deliver_checks_the_plugin_and_names_the_profile
+FAILED tests/test_skill_deliver.py::test_deliver_requires_two_tools_and_plugin_reload
+FAILED tests/test_skill_deliver.py::test_deliver_update_calls_engine - assert...
+FAILED tests/test_skill_deliver.py::test_contract_can_fail - AssertionError: ...
+24 failed, 14 passed in 0.83s
+=== EXIT CODE: 1 ===
+
+=== COMMAND ===
+(cd upgrade/engine && go test ./...)
+=== OUTPUT ===
+--- FAIL: TestInitBriefRequiresTwoToolsAndReload (0.00s)
+    supply_test.go:81: init brief item 1 = "init: исполни скилл init в вызывающей сессии и продолжи прогон. 1) Плагин раскладок: в сессии есть spawn_role, spawn_batch_begin, spawn_batch_end и roles_check. Нет хотя бы одного — стоп с названной причиной «плагин dsh-ontoship не установлен в профиль <профиль>»; бандл плагина лежит в чекауте продюсера: plugins/dsh-ontoship. 2) Покрытие ролей: вызови roles_check. Отказ «раскладка не настроена» — стоп с этой причиной и указанием создать раскладку в панели. Пробел покрытия или отказ ROLES_GAPS — стоп с названной причиной «непокрытые роли: <роли>, профиль <профиль>, раскладка <раскладка>». 3) init: блок ontoship в AGENTS.md, пять строк .gitignore, issues/README.md. 4) Поле layout печати .agents/ontoship.json — активная раскладка из roles_check. Затем: upgrade apply --resume --profile <профиль> --roles-check <результат roles_check>.", want "1) Плагин раскладок: из инструментов плагина в сессии есть только spawn_role и roles_check, других инструментов плагина нет. Нет их или есть другие инструменты плагина — стоп: плагин старой версии, не перезагружен или не установлен в профиль <профиль>. Поставь бандл плагина в профиль и перезагрузи плагин в профиле или перезапусти процесс DSH, затем повтори проверку до roles_check и продолжи upgrade apply --consumer <путь> --resume."
+FAIL
+FAIL	ontoship/upgrade/engine	5.197s
+FAIL
+=== EXIT CODE: 1 ===
+

@@ -1,0 +1,15 @@
+=== COMMAND ===
+(cd upgrade/engine && go test -v -run TestInitBrief ./...)
+=== OUTPUT ===
+=== RUN   TestInitBriefRequiresTwoToolsAndReload
+--- PASS: TestInitBriefRequiresTwoToolsAndReload (0.00s)
+PASS
+ok  	ontoship/upgrade/engine	0.007s
+=== EXIT CODE: 0 ===
+
+=== COMMAND ===
+(cd upgrade/engine && go test ./...)
+=== OUTPUT ===
+ok  	ontoship/upgrade/engine	(cached)
+=== EXIT CODE: 0 ===
+
