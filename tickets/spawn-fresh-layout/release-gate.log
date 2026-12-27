@@ -1,0 +1,26 @@
+# Предтеговый гейт выпуска тикета 04
+
+Проверка выполнена на чистом дереве до постановки git-тега v6.0.0.
+
+$ git status --porcelain
+(пусто)
+$ git tag -l v6.0.0
+(пусто)
+
+## Проверка через go run
+
+$ go run ./upgrade/engine verify --release --consumer .
+upgrade: verify: запись v6.0.0: тега v6.0.0 нет в git
+exit status 2
+
+Код выхода команды оболочки: 1
+Код выхода движка verify (строка `exit status 2` от go run): 2
+
+## Контрольная проверка собранным бинарником
+
+$ go build -o /tmp/upgrade-engine-gate04 ./upgrade/engine
+(вывод пуст)
+$ /tmp/upgrade-engine-gate04 verify --release --consumer .
+upgrade: verify: запись v6.0.0: тега v6.0.0 нет в git
+
+Код выхода процесса: 2
