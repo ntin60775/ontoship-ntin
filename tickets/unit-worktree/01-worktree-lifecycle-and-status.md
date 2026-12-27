@@ -2,6 +2,8 @@
 
 Блокеры: нет
 
+Статус: принят 2026-12-27
+
 **Спека:** [docs/plans/unit-worktree.md](../../docs/plans/unit-worktree.md)
 
 **Зачем:** сейчас `ship` и `orchestrator` создают отдельный worktree и ветку
