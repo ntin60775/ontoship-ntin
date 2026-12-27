@@ -1,0 +1,76 @@
+# Red run on base (1a595e75b3e50a4eb91473f0a81b971ef1c4ed21), carriers unchanged
+
+$ python3 -m pytest tests/test_unit_worktree_paths.py::test_symlink_entries_clean_and_removal
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_unit_worktree_paths.py F                                      [100%]
+
+=================================== FAILURES ===================================
+____________________ test_symlink_entries_clean_and_removal ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-576/test_symlink_entries_clean_and0')
+
+    def test_symlink_entries_clean_and_removal(tmp_path: Path) -> None:
+        """spec: docs/plans/unit-worktree.md#Г1 — один worktree юнита, ссылки
+        записей и уборка только с замком и без --force.
+        spec: docs/plans/unit-worktree.md#Г5 — обычные каталоги .agents/skills
+        и .agents/packs, идемпотентное восстановление ссылок записей.
+    
+        The carriers must describe the entry links, not a directory symlink.
+        Then the script replays both main-checkout shapes on a temporary repo.
+        """
+        for carrier in SKILLS:
+            text = carrier.read_text("utf-8")
+>           assert _entry_link_errors(text) == [], carrier
+E           AssertionError: PosixPath('/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree/skills/ship/SKILL.md')
+E           assert ['обычные кат...я на битость'] == []
+E             
+E             Left contains 5 more items, first extra item: 'обычные каталоги `.agents/skills` и `.agents/packs`'
+E             Use -v to get more diff
+
+tests/test_unit_worktree_paths.py:109: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_unit_worktree_paths.py::test_symlink_entries_clean_and_removal
+============================== 1 failed in 0.11s ===============================
+
+exit code: 1
+
+# Green run after implementation
+
+$ python3 -m pytest tests/test_unit_worktree_paths.py::test_symlink_entries_clean_and_removal
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_unit_worktree_paths.py .                                      [100%]
+
+============================== 1 passed in 0.17s ===============================
+
+exit code: 0
+
+# Green run on ticket commit 71e913f
+
+$ python3 -m pytest tests/test_unit_worktree_paths.py::test_symlink_entries_clean_and_removal
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_unit_worktree_paths.py .                                      [100%]
+
+============================== 1 passed in 0.16s ===============================
+
+exit code: 0

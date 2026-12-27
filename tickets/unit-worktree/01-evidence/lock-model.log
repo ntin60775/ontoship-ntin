@@ -1,0 +1,71 @@
+# Red run on base (1a595e75b3e50a4eb91473f0a81b971ef1c4ed21), carriers unchanged
+
+$ python3 -m pytest tests/test_skill_orchestrator.py::test_unit_worktree_lock_contract
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_skill_orchestrator.py F                                       [100%]
+
+=================================== FAILURES ===================================
+_______________________ test_unit_worktree_lock_contract _______________________
+
+    def test_unit_worktree_lock_contract() -> None:
+        """spec: docs/plans/unit-worktree.md#Г6 — замок git с причиной
+        `ontoship-unit:<slug>` держится непрерывно до уборки юнита, различает
+        отсутствие замка, наш и чужой замок, `unlock` стоит только перед
+        `remove`, дочерние роли проходами не считаются.
+        """
+        for carrier in UNIT_STATUS_CARRIERS:
+            text = carrier.read_text("utf-8")
+>           assert _lock_errors(text) == [], (carrier, _lock_errors(text))
+E           AssertionError: (PosixPath('/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree/skills/ship/SKILL.md'), [... хостом при архивации сессий'", "unit worktree lock rule lost 'поле `locked` в `git worktree list --porcelain`'", ...])
+E           assert ["unit worktr...elain`'", ...] == []
+E             
+E             Left contains 11 more items, first extra item: "unit worktree lock rule lost 'проход — одна основная сессия оркестратора или один запуск ручного `/ship`'"
+E             Use -v to get more diff
+
+tests/test_skill_orchestrator.py:2229: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_orchestrator.py::test_unit_worktree_lock_contract - A...
+============================== 1 failed in 0.06s ===============================
+
+exit code: 1
+
+# Green run after implementation
+
+$ python3 -m pytest tests/test_skill_orchestrator.py::test_unit_worktree_lock_contract
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_skill_orchestrator.py .                                       [100%]
+
+============================== 1 passed in 0.06s ===============================
+
+exit code: 0
+
+# Green run on ticket commit 71e913f
+
+$ python3 -m pytest tests/test_skill_orchestrator.py::test_unit_worktree_lock_contract
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_skill_orchestrator.py .                                       [100%]
+
+============================== 1 passed in 0.05s ===============================
+
+exit code: 0

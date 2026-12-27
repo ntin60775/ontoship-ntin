@@ -1,0 +1,75 @@
+# Red run on base (1a595e75b3e50a4eb91473f0a81b971ef1c4ed21), carriers unchanged
+
+$ python3 -m pytest tests/test_skill_ship.py::test_unit_worktree_lifecycle_contract
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_skill_ship.py F                                               [100%]
+
+=================================== FAILURES ===================================
+____________________ test_unit_worktree_lifecycle_contract _____________________
+
+    def test_unit_worktree_lifecycle_contract() -> None:
+        """spec: docs/plans/unit-worktree.md#Г1 — один worktree `.agents/worktrees/<slug>`
+        и одна ветка `slug` юнита на весь юнит; `main` в worktree не
+        выгружается; между тикетами каталог и ветка не удаляются; уборка только
+        при `unit: done` или `unit: cancelled` с их условиями; существующий
+        каталог при `unit: open` — штатное состояние.
+        spec: docs/plans/unit-worktree.md#Г5 — тот же жизненный цикл в обоих
+        скиллах.
+        """
+        for carrier in UNIT_WORKTREE_CARRIERS:
+            text = carrier.read_text("utf-8")
+>           assert _unit_lifecycle_errors(text) == [], (carrier,
+                                                        _unit_lifecycle_errors(text))
+E           AssertionError: (PosixPath('/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree/skills/ship/SKILL.md'), [...тся'", "unit worktree rule lost 'между тикетами каталог worktree и ветка юнита не удаляются и не переключаются'", ...])
+E           assert ["unit worktr...чаются'", ...] == []
+E             
+E             Left contains 15 more items, first extra item: "unit worktree rule lost 'один изолированный worktree юнита'"
+E             Use -v to get more diff
+
+tests/test_skill_ship.py:2170: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_ship.py::test_unit_worktree_lifecycle_contract - Asse...
+============================== 1 failed in 0.06s ===============================
+
+exit code: 1
+
+# Green run after implementation
+
+$ python3 -m pytest tests/test_skill_ship.py::test_unit_worktree_lifecycle_contract
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_skill_ship.py .                                               [100%]
+
+============================== 1 passed in 0.05s ===============================
+
+exit code: 0
+
+# Green run on ticket commit 71e913f
+
+$ python3 -m pytest tests/test_skill_ship.py::test_unit_worktree_lifecycle_contract
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_skill_ship.py .                                               [100%]
+
+============================== 1 passed in 0.04s ===============================
+
+exit code: 0

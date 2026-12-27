@@ -1,0 +1,72 @@
+# Red run on base (1a595e75b3e50a4eb91473f0a81b971ef1c4ed21), carriers unchanged
+
+$ python3 -m pytest tests/test_no_session_state.py::test_next_ticket_status_rule_sync
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_no_session_state.py F                                         [100%]
+
+=================================== FAILURES ===================================
+______________________ test_next_ticket_status_rule_sync _______________________
+
+    def test_next_ticket_status_rule_sync() -> None:
+        """spec: docs/plans/unit-worktree.md#Г9 — четыре закрытые спеки
+        переписаны под один worktree юнита и статус готовности, их «Решения»
+        ссылаются на unit-worktree, живые индексы трекера несут новый предикат
+        блокеров, сторож assertion_diff зелёный.
+        """
+        for name in UNIT_CLOSED_SPECS:
+            text = (REPO / "docs" / "plans" / name).read_text("utf-8")
+>           assert _closed_unit_spec_errors(text, name) == [], (
+                name, _closed_unit_spec_errors(text, name))
+E           AssertionError: ('ship-isolation.md', ["ship-isolation.md: readiness rule lost 'один worktree юнита'", "ship-isolation.md: readiness r...isolation.md: retired rule 'снос worktree' is back", 'ship-isolation.md: «Решения» has no unit-worktree revision row'])
+E           assert ["ship-isolat...revision row'] == []
+E             
+E             Left contains 6 more items, first extra item: "ship-isolation.md: readiness rule lost 'один worktree юнита'"
+E             Use -v to get more diff
+
+tests/test_no_session_state.py:548: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_no_session_state.py::test_next_ticket_status_rule_sync - As...
+============================== 1 failed in 0.03s ===============================
+
+exit code: 1
+
+# Green run after implementation
+
+$ python3 -m pytest tests/test_no_session_state.py::test_next_ticket_status_rule_sync
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_no_session_state.py .                                         [100%]
+
+============================== 1 passed in 0.88s ===============================
+
+exit code: 0
+
+# Green run on ticket commit 71e913f
+
+$ python3 -m pytest tests/test_no_session_state.py::test_next_ticket_status_rule_sync
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_no_session_state.py .                                         [100%]
+
+============================== 1 passed in 0.88s ===============================
+
+exit code: 0

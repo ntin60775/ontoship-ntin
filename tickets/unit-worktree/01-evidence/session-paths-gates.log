@@ -1,0 +1,72 @@
+# Red run on base (1a595e75b3e50a4eb91473f0a81b971ef1c4ed21), carriers unchanged
+
+$ python3 -m pytest tests/test_skill_ship.py::test_unit_worktree_session_and_gate_paths
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_skill_ship.py F                                               [100%]
+
+=================================== FAILURES ===================================
+__________________ test_unit_worktree_session_and_gate_paths ___________________
+
+    def test_unit_worktree_session_and_gate_paths() -> None:
+        """spec: docs/plans/unit-worktree.md#Г5 — сессия остаётся в основном
+        checkout; `enter_worktree` один раз с `from` и сразу `exit_worktree`
+        без удаления; повторный вход запрещён; команды с `workdir` worktree
+        юнита; роли с явным `cwd`; вызовы `pre-merge` и `post-merge` разведены
+        по `project`; ссылки записей и очистка в `harnesses.md` и
+        `text-style.md`.
+        """
+        for carrier in UNIT_WORKTREE_CARRIERS:
+>           assert _session_path_errors(carrier.read_text("utf-8")) == [], carrier
+E           AssertionError: PosixPath('/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree/skills/ship/SKILL.md')
+E           assert ["session pat... юнита'", ...] == []
+E             
+E             Left contains 10 more items, first extra item: "session path rule lost 'рабочий каталог сессии оркестратора и ручного `/ship` — основной checkout'"
+E             Use -v to get more diff
+
+tests/test_skill_ship.py:2268: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_ship.py::test_unit_worktree_session_and_gate_paths - ...
+============================== 1 failed in 0.06s ===============================
+
+exit code: 1
+
+# Green run after implementation
+
+$ python3 -m pytest tests/test_skill_ship.py::test_unit_worktree_session_and_gate_paths
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_skill_ship.py .                                               [100%]
+
+============================== 1 passed in 0.03s ===============================
+
+exit code: 0
+
+# Green run on ticket commit 71e913f
+
+$ python3 -m pytest tests/test_skill_ship.py::test_unit_worktree_session_and_gate_paths
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collected 1 item
+
+tests/test_skill_ship.py .                                               [100%]
+
+============================== 1 passed in 0.04s ===============================
+
+exit code: 0
