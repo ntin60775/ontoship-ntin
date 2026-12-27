@@ -1,0 +1,153 @@
+# Демо-путь тикета 04 (HEAD 3620bb338215f7d67b71fa810033014df98cb97f: запись реестра 3620bb3 после коммитов пакета; пакет 343f1f9, правки панели 4d568aa, подтверждение оператором 0b46ff3)
+
+## 1. Манифест пакета unit-worktree, права скрипта и валидация пакета
+
+$ ls -l upgrade/packages/unit-worktree/apply.sh
+-rwxr-xr-x 1 prog7 prog7 2219 дек 28 01:27 upgrade/packages/unit-worktree/apply.sh
+
+$ git ls-files -s -- upgrade/packages/unit-worktree/apply.sh
+100755 72205269e39ca4cd6cbf7091d13af29a731c289f 0	upgrade/packages/unit-worktree/apply.sh
+
+$ cat upgrade/packages/unit-worktree/manifest.yaml
+id: unit-worktree
+kind: migrate
+# Переход MAJOR: один worktree и ветка на юнит, один запуск post-merge на
+# юнит с пустой ONTOSHIP_TICKET и одно общее слияние юнита в main.
+# Перед обновлением оператор закрывает (unit: done) или отменяет
+# (unit: cancelled) открытый юнит на прежней версии метода. Пакет
+# останавливает обновление на unit: open и не правит файлы потребителя.
+applies_when: []
+on_inapplicable: stop
+steps:
+  - type: check
+    check: bash "$UPGRADE_PRODUCER/upgrade/packages/unit-worktree/apply.sh" check "$UPGRADE_CONSUMER"
+    expect: "открытых юнитов с unit: open в docs/plans потребителя нет"
+    evidence: upgrade/packages/unit-worktree/apply.sh
+
+$ /home/prog7/.cache/uw04-engine-CAhYI8/upgrade verify --package unit-worktree
+verify: ok
+exit code: 0
+
+## 2. Проверка пакета: открытый юнит и отсутствие открытого юнита
+
+Стенд с открытым юнитом: docs/plans/active.md с unit: open.
+
+$ bash upgrade/packages/unit-worktree/apply.sh check /home/prog7/.cache/uw04-demo-XhiSqK/open
+--- stdout ---
+docs/plans/active.md
+--- stderr ---
+unit-worktree: сначала закройте или отмените открытый юнит на прежней версии метода
+exit code: 1
+
+Стенд без открытого юнита: docs/plans/done.md с unit: done и docs/plans/old.md без поля unit:.
+
+$ bash upgrade/packages/unit-worktree/apply.sh check /home/prog7/.cache/uw04-demo-XhiSqK/closed
+--- stdout ---
+unit-worktree: ok — открытых юнитов с unit: open в docs/plans потребителя нет
+--- stderr ---
+exit code: 0
+
+$ python3 -m pytest tests/test_upgrade_unit_worktree.py::test_unit_worktree_package_gate_contract -q
+.                                                                        [100%]
+1 passed in 0.07s
+exit code: 0
+
+## 3. Запись MAJOR v7.0.0 в реестр и подтверждение номера
+
+$ git show HEAD:upgrade/ledger.yaml | tail -n 4
+  - version: v7.0.0
+    tag: v7.0.0
+    packages: [unit-worktree]
+    reason: "MAJOR: пакет unit-worktree переводит потребителя на общий worktree и общую ветку юнита, статус готовности тикета до общего слияния и одно общее слияние юнита в main; обновление останавливается при открытом unit: open — закройте unit: done или отмените unit: cancelled открытый юнит на прежней версии; шаг post-merge получает пустую строку ONTOSHIP_TICKET один раз на юнит после общего слияния, поэтому авторы паков с гейтами post-merge проверяют совместимость своих скриптов с пустым ONTOSHIP_TICKET; пакет не переписывает тикеты, спеки, ветки и worktree"
+
+$ cat tickets/unit-worktree/04-evidence/version-approval.json
+{
+  "question_id": "unit-worktree-04-version-confirm",
+  "version": "v7.0.0",
+  "selected_label": "Версия v7.0.0",
+  "operator_confirmed": true,
+  "previous_latest_tag": "v6.0.0"
+}
+
+$ git log --oneline -6
+3620bb3 unit-worktree 04: запись MAJOR v7.0.0 в реестр версий
+4d568aa unit-worktree 04: исправить проверку чтения пакета и переносимость тестов
+0b46ff3 unit-worktree 04: подтверждение оператором номера MAJOR v7.0.0
+d37eee7 unit-worktree 04: evidence этапа пакета до записи реестра версий
+343f1f9 unit-worktree 04: пакет перехода, тесты пакета и Go-тест манифеста
+444ff62 unit-worktree 03: статус готовности тикета 03 после автоприёмки
+
+$ git show --name-only --format= HEAD
+upgrade/ledger.yaml
+
+$ git diff --name-only HEAD~1 HEAD -- skills/
+exit code: 0
+(вывод пуст: коммит записи не меняет skills/)
+
+$ git merge-base --is-ancestor 0b46ff3ea593a94de0e79c4c1169b7f81ec584ca HEAD; echo "exit code: $?"
+exit code: 0
+
+$ python3 -m pytest tests/test_upgrade_unit_worktree.py::test_ledger_major_entry_for_unit_worktree -q
+.                                                                        [100%]
+1 passed in 0.16s
+exit code: 0
+
+## 4. Go-тесты движка, предтеговый гейт, planformat
+
+$ (cd upgrade/engine && env TMPDIR=/home/prog7/.cache/uw04-gotest-s1Odfi/tmp GOTMPDIR=/home/prog7/.cache/uw04-gotest-s1Odfi/tmp GOCACHE=/home/prog7/.cache/uw04-gotest-s1Odfi/gocache HOME=/home/prog7/.cache/uw04-gotest-s1Odfi/home GOWORK=off GOFLAGS=-mod=vendor GOPROXY=off GOTOOLCHAIN=local go test ./...)
+ok  	ontoship/upgrade/engine	5.625s
+exit code: 0
+
+$ /home/prog7/.cache/uw04-release-rCTDBl/upgrade verify --release
+--- stdout ---
+--- stderr ---
+upgrade: verify: запись v7.0.0: тега v7.0.0 нет в git
+exit code: 2
+
+Ожидаемый отказ предтегового гейта: exit 2, единственная причина — отсутствие тега v7.0.0.
+
+$ /home/prog7/.cache/uw04-release-rCTDBl/upgrade verify --release --json
+{
+  "ok": false,
+  "problems": [
+    "запись v7.0.0: тега v7.0.0 нет в git"
+  ]
+}
+exit code: 2
+problems list equals expected single missing-tag problem: YES
+
+$ /home/prog7/.cache/uw04-planformat-DdAgcZ/planformat check .
+проверено 49, исключено 5
+exit code: 0
+
+$ python3 -m pytest tests/test_plan_format.py::test_current_corpus_is_clean tests/test_plan_format.py -q
+........                                                                 [100%]
+8 passed in 0.58s
+exit code: 0
+
+## Проверка независимости проверки прав от umask
+
+Проверка прав apply.sh в tests/test_upgrade_unit_worktree.py проверяет бит исполняемости владельца (stat.S_IXUSR) в рабочей копии и git-режим 100755 из индекса (git ls-files -s с проверкой кода 0) по образцу tests/test_upgrade_spawn_fresh_layout.py. Групповые и прочие биты рабочей копии зависят от umask, поэтому их тест не проверяет.
+
+$ python3 -m pytest tests/test_upgrade_unit_worktree.py::test_unit_worktree_package_manifest_and_text -q
+.                                                                        [100%]
+1 passed in 3.76s
+exit code: 0
+
+## Итог после исправления зависимости теста от PyYAML
+
+$ git rev-parse HEAD
+112f67e5d94f79dd9fc044f586bcc996b057ec94
+
+$ python3 -m pytest tests/test_upgrade_unit_worktree.py -q
+...                                                                      [100%]
+3 passed in 3.97s
+exit code: 0
+
+$ python3 -m pytest -q
+1366 passed in 36.05s
+exit code: 0
+
+Предтеговая проверка: verify --release --json — exit code 2, problems = ["запись v7.0.0: тега v7.0.0 нет в git"], problems list equals expected single missing-tag problem: YES; test -e временного каталога сборки: exit code 1.
+
+HEAD=112f67e5d94f79dd9fc044f586bcc996b057ec94; tests/test_upgrade_unit_worktree.py: 3 passed, exit code 0; python3 -m pytest -q: 1366 passed, exit code 0; verify --release --json: exit code 2, problems = ["запись v7.0.0: тега v7.0.0 нет в git"], YES; test -e: exit code 1

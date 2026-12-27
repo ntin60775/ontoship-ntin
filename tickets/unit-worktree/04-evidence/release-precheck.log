@@ -1,0 +1,38 @@
+# Предтеговая проверка release на HEAD 112f67e5d94f79dd9fc044f586bcc996b057ec94
+
+# temp dir (ext4, вне /tmp): /home/prog7/.cache/uw04-release-I6iWNW
+
+$ (cd upgrade/engine && env TMPDIR=/home/prog7/.cache/uw04-release-I6iWNW/tmp GOTMPDIR=/home/prog7/.cache/uw04-release-I6iWNW/tmp GOCACHE=/home/prog7/.cache/uw04-release-I6iWNW/gocache HOME=/home/prog7/.cache/uw04-release-I6iWNW/home GOWORK=off GOFLAGS=-mod=vendor GOPROXY=off GOTOOLCHAIN=local go build -o /home/prog7/.cache/uw04-release-I6iWNW/upgrade .)
+exit code: 0
+
+$ git tag --list v7.0.0
+exit code: 0
+(вывод пуст: тега v7.0.0 нет)
+
+$ /home/prog7/.cache/uw04-release-I6iWNW/upgrade verify --release
+--- stdout ---
+--- stderr ---
+upgrade: verify: запись v7.0.0: тега v7.0.0 нет в git
+exit code: 2
+
+$ /home/prog7/.cache/uw04-release-I6iWNW/upgrade verify --release --json
+--- stdout ---
+{
+  "ok": false,
+  "problems": [
+    "запись v7.0.0: тега v7.0.0 нет в git"
+  ]
+}
+--- stderr ---
+exit code: 2
+
+--- проверка JSON problems ---
+ok: False
+problems count: 1
+problems: ["запись v7.0.0: тега v7.0.0 нет в git"]
+problems list equals expected single missing-tag problem: YES
+ok is false: YES
+
+$ rm -rf -- /home/prog7/.cache/uw04-release-I6iWNW
+$ test -e /home/prog7/.cache/uw04-release-I6iWNW; echo "exit code: $?"
+exit code: 1

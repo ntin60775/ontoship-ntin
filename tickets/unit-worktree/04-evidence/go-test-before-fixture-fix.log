@@ -1,0 +1,30 @@
+# go test of the update engine (ticket 04 package commit 343f1f9035c1c90064e315117e62923cf62aa477)
+
+# temp dir: /home/prog7/.cache/uw04-gotest-OetSDa
+
+$ env TMPDIR=/home/prog7/.cache/uw04-gotest-OetSDa/tmp GOTMPDIR=/home/prog7/.cache/uw04-gotest-OetSDa/tmp GOCACHE=/home/prog7/.cache/uw04-gotest-OetSDa/gocache HOME=/home/prog7/.cache/uw04-gotest-OetSDa/home GOWORK=off GOFLAGS=-mod=vendor GOPROXY=off GOTOOLCHAIN=local go test ./...
+
+ok  	ontoship/upgrade/engine	11.504s
+
+exit code: 0
+
+$ test -e /home/prog7/.cache/uw04-gotest-OetSDa; echo "exit code: $?"
+exit code: 1
+
+# post-ledger go test ./... (ledger commit 87f8eeab2bf811f9f1f6b1949ffae7bb60302203)
+
+# temp dir: /home/prog7/.cache/uw04-gotest-ledger-p6rRoijO
+
+$ env TMPDIR=/home/prog7/.cache/uw04-gotest-ledger-p6rRoijO/tmp GOTMPDIR=/home/prog7/.cache/uw04-gotest-ledger-p6rRoijO/tmp GOCACHE=/home/prog7/.cache/uw04-gotest-ledger-p6rRoijO/gocache HOME=/home/prog7/.cache/uw04-gotest-ledger-p6rRoijO/home GOWORK=off GOFLAGS=-mod=vendor GOPROXY=off GOTOOLCHAIN=local go test ./...
+--- FAIL: TestProbeChainReachesTheTargetAndRepeatsAsNoop (0.62s)
+    drycontract_test.go:322: прогон после ручного перехода = 2, stdout = specialist-roles-flow: ok — активных юнитов с новыми разделами и сценариями нет
+        spawn-fresh-layout: в активных тикетах открытых юнитов нет снятых инструментов пачек спавна
+        docs/plans/open-unit.md
+        , stderr = upgrade: шаг unit-worktree:1 (check) не выполнен: exit status 1: unit-worktree: сначала закройте или отмените открытый юнит на прежней версии метода
+FAIL
+FAIL	ontoship/upgrade/engine	5.447s
+FAIL
+exit code: 1
+
+$ test -e /home/prog7/.cache/uw04-gotest-ledger-p6rRoijO; echo "exit code: $?"
+exit code: 1

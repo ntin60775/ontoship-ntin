@@ -6,3 +6,35 @@ $ python3 -m pytest tests/test_plan_format.py::test_current_corpus_is_clean test
 8 passed in 0.77s
 
 exit code: 0
+
+# FINAL GREEN AFTER PANEL REWORK (HEAD 3620bb338215f7d67b71fa810033014df98cb97f)
+
+$ python3 -m pytest tests/test_plan_format.py::test_current_corpus_is_clean tests/test_plan_format.py -q
+
+........                                                                 [100%]
+8 passed in 0.58s
+
+exit code: 0
+
+# planformat check on the final HEAD (fresh binary outside the repo, ext4)
+
+# temp dir: /home/prog7/.cache/uw04-planformat-DdAgcZ
+
+$ (cd tools/planformat && env TMPDIR=/home/prog7/.cache/uw04-planformat-DdAgcZ/tmp GOTMPDIR=/home/prog7/.cache/uw04-planformat-DdAgcZ/tmp GOCACHE=/home/prog7/.cache/uw04-planformat-DdAgcZ/gocache HOME=/home/prog7/.cache/uw04-planformat-DdAgcZ/home GOWORK=off GOPROXY=off GOTOOLCHAIN=local go build -o /home/prog7/.cache/uw04-planformat-DdAgcZ/planformat .)
+exit code: 0
+
+$ /home/prog7/.cache/uw04-planformat-DdAgcZ/planformat check .
+проверено 49, исключено 5
+exit code: 0
+
+$ test -e /home/prog7/.cache/uw04-planformat-DdAgcZ; echo "exit code: $?"
+exit code: 1
+
+# FINAL GREEN AFTER STDLIB PARSE FIX (HEAD=112f67e5d94f79dd9fc044f586bcc996b057ec94)
+
+$ python3 -m pytest tests/test_plan_format.py::test_current_corpus_is_clean tests/test_plan_format.py -q
+
+........                                                                 [100%]
+8 passed in 0.61s
+
+exit code: 0

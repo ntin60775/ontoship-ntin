@@ -1,15 +1,15 @@
-# upgrade verify --package unit-worktree (ticket 04 package commit 343f1f9035c1c90064e315117e62923cf62aa477)
+# upgrade verify --package unit-worktree (HEAD 3620bb338215f7d67b71fa810033014df98cb97f; итоговый прогон после доработки панели тикета 04)
 
-# temp dir: /home/prog7/.cache/uw04-engine-3XF8lq
+# temp dir (ext4, вне /tmp): /home/prog7/.cache/uw04-engine-CAhYI8
 
-$ env TMPDIR=/home/prog7/.cache/uw04-engine-3XF8lq/tmp GOTMPDIR=/home/prog7/.cache/uw04-engine-3XF8lq/tmp GOCACHE=/home/prog7/.cache/uw04-engine-3XF8lq/gocache HOME=/home/prog7/.cache/uw04-engine-3XF8lq/home GOWORK=off GOFLAGS=-mod=vendor GOPROXY=off GOTOOLCHAIN=local go build -o /home/prog7/.cache/uw04-engine-3XF8lq/upgrade .
+$ (cd upgrade/engine && env TMPDIR=/home/prog7/.cache/uw04-engine-CAhYI8/tmp GOTMPDIR=/home/prog7/.cache/uw04-engine-CAhYI8/tmp GOCACHE=/home/prog7/.cache/uw04-engine-CAhYI8/gocache HOME=/home/prog7/.cache/uw04-engine-CAhYI8/home GOWORK=off GOFLAGS=-mod=vendor GOPROXY=off GOTOOLCHAIN=local go build -o /home/prog7/.cache/uw04-engine-CAhYI8/upgrade .)
 exit code: 0
 
-$ /home/prog7/.cache/uw04-engine-3XF8lq/upgrade verify --package unit-worktree
+$ /home/prog7/.cache/uw04-engine-CAhYI8/upgrade verify --package unit-worktree
 
 verify: ok
 
 exit code: 0
 
-$ test -e /home/prog7/.cache/uw04-engine-3XF8lq; echo "exit code: $?"
+$ test -e /home/prog7/.cache/uw04-engine-CAhYI8; echo "exit code: $?"
 exit code: 1

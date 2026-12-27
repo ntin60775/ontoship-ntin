@@ -111,3 +111,51 @@ FAILED tests/test_upgrade_unit_worktree.py::test_ledger_major_entry_for_unit_wor
 1 failed in 0.04s
 
 exit code: 1
+
+# FINAL GREEN AFTER PANEL REWORK (HEAD 3620bb338215f7d67b71fa810033014df98cb97f)
+
+$ python3 -m pytest tests/test_upgrade_unit_worktree.py::test_ledger_major_entry_for_unit_worktree -q
+
+.                                                                        [100%]
+1 passed in 0.16s
+
+exit code: 0
+
+$ git log --oneline -10
+3620bb3 unit-worktree 04: запись MAJOR v7.0.0 в реестр версий
+4d568aa unit-worktree 04: исправить проверку чтения пакета и переносимость тестов
+0b46ff3 unit-worktree 04: подтверждение оператором номера MAJOR v7.0.0
+d37eee7 unit-worktree 04: evidence этапа пакета до записи реестра версий
+343f1f9 unit-worktree 04: пакет перехода, тесты пакета и Go-тест манифеста
+444ff62 unit-worktree 03: статус готовности тикета 03 после автоприёмки
+7db422d unit-worktree 03: итог панели, проверки после панели и метрики приёмки
+f26be77 unit-worktree 03: усилена сверка evidence и устойчивость теста по панели
+65b33f3 unit-worktree 03: строка и агрегат одного прогона панели ревью
+0ddc394 unit-worktree 03: evidence живой пробы, протокол, метрики и тесты проверки
+
+$ git show --name-only --format=fuller HEAD
+commit 3620bb338215f7d67b71fa810033014df98cb97f
+Author:     1cprog7 <1cprog7@kbs39.ru>
+AuthorDate: Mon Dec 28 01:29:12 2026 +0200
+Commit:     1cprog7 <1cprog7@kbs39.ru>
+CommitDate: Mon Dec 28 01:29:12 2026 +0200
+
+    unit-worktree 04: запись MAJOR v7.0.0 в реестр версий
+
+upgrade/ledger.yaml
+
+$ git diff --name-only HEAD~1 HEAD -- skills/
+exit code: 0
+(вывод пуст: коммит записи не меняет skills/)
+
+$ git ls-files -s -- upgrade/packages/unit-worktree/apply.sh
+100755 72205269e39ca4cd6cbf7091d13af29a731c289f 0	upgrade/packages/unit-worktree/apply.sh
+
+# FINAL GREEN AFTER STDLIB PARSE FIX (HEAD=112f67e5d94f79dd9fc044f586bcc996b057ec94)
+
+$ python3 -m pytest tests/test_upgrade_unit_worktree.py::test_ledger_major_entry_for_unit_worktree -q
+
+.                                                                        [100%]
+1 passed in 0.07s
+
+exit code: 0

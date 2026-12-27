@@ -1,12 +1,12 @@
-# go test of the update engine (ticket 04 package commit 343f1f9035c1c90064e315117e62923cf62aa477)
+# Итоговый прогон go test после доработки панели ревью тикета 04; исторический прогон до исправления фикстуры: tickets/unit-worktree/04-evidence/go-test-before-fixture-fix.log
 
-# temp dir: /home/prog7/.cache/uw04-gotest-OetSDa
+# HEAD: 3620bb338215f7d67b71fa810033014df98cb97f
+# temp dir (ext4, вне /tmp): /home/prog7/.cache/uw04-gotest-s1Odfi
 
-$ env TMPDIR=/home/prog7/.cache/uw04-gotest-OetSDa/tmp GOTMPDIR=/home/prog7/.cache/uw04-gotest-OetSDa/tmp GOCACHE=/home/prog7/.cache/uw04-gotest-OetSDa/gocache HOME=/home/prog7/.cache/uw04-gotest-OetSDa/home GOWORK=off GOFLAGS=-mod=vendor GOPROXY=off GOTOOLCHAIN=local go test ./...
-
-ok  	ontoship/upgrade/engine	11.504s
+$ (cd upgrade/engine && env TMPDIR=/home/prog7/.cache/uw04-gotest-s1Odfi/tmp GOTMPDIR=/home/prog7/.cache/uw04-gotest-s1Odfi/tmp GOCACHE=/home/prog7/.cache/uw04-gotest-s1Odfi/gocache HOME=/home/prog7/.cache/uw04-gotest-s1Odfi/home GOWORK=off GOFLAGS=-mod=vendor GOPROXY=off GOTOOLCHAIN=local go test ./...)
+ok  	ontoship/upgrade/engine	5.625s
 
 exit code: 0
 
-$ test -e /home/prog7/.cache/uw04-gotest-OetSDa; echo "exit code: $?"
+$ test -e /home/prog7/.cache/uw04-gotest-s1Odfi; echo "exit code: $?"
 exit code: 1

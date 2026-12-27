@@ -1,0 +1,34 @@
+# upgrade verify --release before the v7.0.0 git tag (ledger commit 87f8eeab2bf811f9f1f6b1949ffae7bb60302203)
+
+tag v7.0.0 present before run: '' (empty means absent)
+
+$ upgrade verify --release
+--- stdout ---
+--- stderr ---
+upgrade: verify: запись v7.0.0: тега v7.0.0 нет в git
+exit code: 2
+
+$ upgrade verify --release --json
+--- stdout ---
+{
+  "ok": false,
+  "problems": [
+    "запись v7.0.0: тега v7.0.0 нет в git"
+  ]
+}
+--- stderr ---
+exit code: 2
+
+--- problems check ---
+ok: False
+problems count: 1
+problems: ["запись v7.0.0: тега v7.0.0 нет в git"]
+problems list equals expected single missing-tag problem: YES
+ok is false: YES
+
+--- cleanup ---
+$ rm -rf -- /home/prog7/.cache/uw04-release-bin-55gGWrzD   # ext4, not a symlink, prefix checked
+$ test -e /home/prog7/.cache/uw04-release-bin-55gGWrzD/upgrade; echo "exit code: $?"
+exit code: 1
+$ test -e /home/prog7/.cache/uw04-release-bin-55gGWrzD; echo "exit code: $?"
+exit code: 1

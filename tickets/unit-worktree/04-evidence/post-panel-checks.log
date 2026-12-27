@@ -1,0 +1,41 @@
+# Post-panel checks — ticket 04 unit-worktree (final tip after panel rework)
+
+## Mechanic mech-uw-04-r2 (route minimax-off, effort off)
+
+1) $ python3 -m pytest tests/test_upgrade_unit_worktree.py -q
+3 passed in 3.92s
+exit code: 0
+
+2) $ python3 -m pytest tests/test_upgrade_unit_worktree.py::test_unit_worktree_package_gate_contract tests/test_upgrade_unit_worktree.py::test_unit_worktree_package_manifest_and_text tests/test_plan_format.py::test_current_corpus_is_clean tests/test_upgrade_unit_worktree.py::test_ledger_major_entry_for_unit_worktree -q
+4 passed in 4.08s
+exit code: 0
+
+3) $ python3 -m pytest tests/test_plan_format.py tests/test_install.py tests/test_assertion_diff.py tests/test_no_session_state.py tests/test_traceability.py tests/test_upgrade_*.py -q
+148 passed in 11.91s
+exit code: 0
+
+4) $ python3 -m pytest -q
+1366 passed in 37.85s
+exit code: 0
+
+5) $ go test ./... (в upgrade/engine, изолированные TMPDIR/GOTMPDIR/GOCACHE на ext4 вне /tmp)
+ok  	ontoship/upgrade/engine	5.760s
+go test exit code: 0; cleanup test -e exit code: 1 (expected 1)
+составная команда exit code: 0
+
+## Pack gates
+
+Установленных паков в продюсере нет: `.agents/packs` пустой в основном checkout и worktree юнита.
+Итог шага механических гейтов продюсера: «паков нет» (0 паков, 0 гейтов).
+
+## Pre-merge release precheck (ticket package, without tag)
+
+См. `release-precheck.log` на итоговом коммите: свежий бинарь из `upgrade/engine`, прогон `upgrade verify --release` дал exit code 2, `upgrade verify --release --json` — `ok: false`, `problems` ровно `["запись v7.0.0: тега v7.0.0 нет в git"]` (одна ожидаемая причина отсутствия git-тега записи, без ошибок схемы, пакета, записи или поверхности). Временный бинарь и каталог удалены (`test -e` код 1). Тег `v7.0.0` не ставился.
+
+## Dev / prod and state checks
+
+Dev: все тесты pytest и `go test` зелёные; `planformat check .` — код 0 (`проверено 49, исключено 5`); манифест пакета валиден движком (`upgrade verify --package unit-worktree` -> `verify: ok`, код 0).
+Prod: отдельная prod-среда продюсера для среза пакета перехода и записи реестра до выпуска не объявлена — названный пробел отчёта (предтеговая проверка выполнена честно по регламенту без постановки тега).
+Проверка независимости от PyYAML: `grep -rn "import yaml" tests/` пусто, чтение YAML в тесте идёт через stdlib-парсеры модуля `test_upgrade_ledger`.
+`skills/**` в тикете 04 не менялись. `main` продюсера не менялся (`HEAD` = `1a595e75b3e50a4eb91473f0a81b971ef1c4ed21`, porcelain пуст). Синхронизация с `origin` продюсера — после общего слияния юнита по спеке Г2.
+Вспомогательная локальная ссылка резервной копии `refs/ontoship/review/unit-worktree/04/pre-rework-backup` удалена до записи статуса; штатные ссылки `04/base` и `04/tip` сохранены.
