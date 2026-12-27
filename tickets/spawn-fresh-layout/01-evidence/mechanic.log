@@ -1,0 +1,479 @@
+===== 1. Полный набор тестов плагина =====
+$ (cd plugins/dsh-ontoship && npm test)
+
+> dsh-ontoship@0.1.0 test
+> node test/run.ts
+
+✔ real one-line semicolon question is refused (2.992177ms)
+✔ a long question without a semicolon passes: length is not gated (1.216564ms)
+✔ a multiline list passes even when items end with a semicolon (0.378066ms)
+✔ a markdown table in the question is refused (0.674458ms)
+✔ option label longer than four words is refused (0.329268ms)
+✔ recommended option must be first (0.341758ms)
+✔ recognized recommendation markers do not count as label words (0.413683ms)
+✔ unknown recommendation tails are refused (0.608387ms)
+✔ option description must be one line (0.597997ms)
+✔ project detection uses the nearest .git root and the managed marker (1.960498ms)
+✔ the host gate refuses the real question in an OntoShip project before the card (4.150424ms)
+✔ the host gate lets a long valid question through (2.150936ms)
+✔ the host gate stays out of projects without the OntoShip block and non-ask tools (2.083151ms)
+✔ tools refuse with the named not-configured reason and spawn nothing (14.168587ms)
+✔ spawn_role picks fresh route and active layout from disk on each call (65.964562ms)
+ℹ agentOptions: M1={"provider":"provider-m1","model":"model-m1","reasoningEffort":"high"} M2={"provider":"provider-m2","model":"model-m2","reasoningEffort":"low"} M3={"provider":"provider-m3","model":"model-m3","reasoningEffort":"max"}
+✔ a missing live file refuses spawn_role with LAYOUTS_NOT_CONFIGURED and keeps the pool counter (60.756612ms)
+✔ a directory in place of the live file refuses with LAYOUTS_UNREADABLE and keeps the pool counter (27.782831ms)
+✔ a broken YAML live file refuses with LAYOUTS_YAML and keeps the pool counter (15.174957ms)
+✔ an invalid pool in the live file refuses with LAYOUTS_INVALID and keeps the pool counter (16.90505ms)
+✔ the plugin registers exactly roles_check and spawn_role (0.640555ms)
+✔ spawn_role starts a child without calling any other tool first (6.420738ms)
+✔ the spawn_role definition declares no isConcurrencySafe (0.647126ms)
+✔ a spawn record is one JSONL line with role, route, time and session (4.751393ms)
+✔ the journal is append-only across writes (0.705112ms)
+✔ a free layout name skips the names already taken (1.444602ms)
+✔ an added layout copies the active one and becomes active (1.32452ms)
+✔ a renamed layout keeps the flag, pool and roles (7.86393ms)
+✔ a taken layout name is refused (0.248717ms)
+✔ removing the active layout activates the first remaining one (0.336558ms)
+✔ removing an inactive layout keeps the active one (0.234036ms)
+✔ the last layout and unknown names are refused (0.198752ms)
+✔ the first layout of an empty not-configured document is empty, not a copy (1.801103ms)
+✔ a missing live file is the calm not-configured state: no file and no journal line (3.075936ms)
+✔ the live file is read when it exists (50.878336ms)
+✔ broken YAML is a loud refusal (3.168298ms)
+✔ zero active layouts is a loud refusal (22.767566ms)
+✔ two active layouts is a loud refusal (13.339927ms)
+✔ a deleted file returns to not configured and is not re-created (94.184345ms)
+✔ an external edit is picked up by the watcher (78.585886ms)
+✔ an edit that breaks the file leaves the loader in a loud failure state (65.01961ms)
+✔ a read refusal names the action and the reason (0.951277ms)
+✔ a save refusal names the edits, not the untouched file (0.171995ms)
+✔ every refusal the panel can meet has its own reason (0.34607ms)
+✔ an unknown failure stays a truthful headline (0.143739ms)
+✔ the per-violation sentences are read from the refusal details (3.37451ms)
+✔ an external edit is picked up by the watcher and appears in the panel snapshot (158.160996ms)
+✔ a broken external edit is a loud refusal, not the previous document (144.067462ms)
+✔ the panel peak row translates the document windows into the local belt (3.916293ms)
+✔ a panel write is re-read through the same observation point (88.32988ms)
+✔ a panel write replaces the whole file through a sibling temporary file (73.909841ms)
+✔ an invalid document is refused with named violations and writes no byte (4.773941ms)
+✔ a failure before the rename leaves the original file and removes the staging file (19.332782ms)
+✔ a stale expected hash is refused instead of overwriting an external edit (9.500704ms)
+✔ an external edit between validation and rename is refused, not clobbered (14.246595ms)
+✔ a panel write is visible to the next fresh loader read (17.339823ms)
+✔ a panel write round-trips every field of the validated document (5.252496ms)
+✔ the host channel reads, validates, writes and refuses on its own terms (25.549215ms)
+✔ a broken file reaches the panel as plain sentences, not a runtime dump (3.45599ms)
+✔ a file whose layouts differ in role sets is refused, then fixed by hand and read again (72.367801ms)
+✔ a write keeps top, route and layout comments and only edits the changed values (17.765735ms)
+✔ a layout purpose is written into the file and dropped when cleared (24.906154ms)
+✔ family is a required route field and the pool check sees its new value (13.141744ms)
+✔ the write holds the sibling lock from the hash check to the rename (13.504287ms)
+✔ a live lock refuses the write loudly and leaves the file untouched (2.87392ms)
+✔ a stale lock is removed by age and the write proceeds (11.101341ms)
+✔ pool and peak-target edits keep the inline and top comments (19.422728ms)
+✔ a route added and another removed through the panel land in the file with comments (19.475194ms)
+✔ a renamed route is still checked against its own last-read fields (0.121016ms)
+✔ a layout added and another removed through the panel land in the file (11.778281ms)
+✔ a renamed route and layout keep the comments inside their blocks (11.247403ms)
+✔ the save path refuses every invalid document and writes no byte (11.495165ms)
+✔ every accepted save leaves a file the same schema accepts (62.709382ms)
+✔ a missing file is a not-configured panel snapshot with profile and path (0.500803ms)
+✔ the first valid document creates layouts.yaml atomically under the lock (5.623381ms)
+✔ an invalid first document is refused with named problems and leaves no file (0.597366ms)
+✔ an invalid first document without the chairman role is refused and writes no file (0.633322ms)
+✔ a file that appeared before the first write is a conflict and is not overwritten (4.186562ms)
+✔ a first save refuses when the file already exists and no hash was supplied (1.676443ms)
+✔ the host channel creates the first layouts file and then writes with the hash (19.92137ms)
+✔ the observation picks up a layouts file created outside the panel (66.1652ms)
+✔ the live pool is dealt round-robin in the parent session (75.426097ms)
+✔ the pool index follows the new pool length after a shrink and an expansion in the live file (30.429287ms)
+✔ role slots leave the pool cursor alone (23.025489ms)
+✔ a refused startActivation leaves the pool cursor alone (16.702685ms)
+✔ a live-file refusal leaves the pool cursor alone (16.331569ms)
+✔ a journal refusal after a successful spawn does not roll the pool cursor back (14.74299ms)
+✔ two parent sessions keep independent pool cursors (37.41162ms)
+✔ the skill names the role and the slot, never a provider or a model (0.456999ms)
+✔ the peak boundaries of the Beijing windows are 08:59/09:00, 11:59/12:00, 13:59/14:00, 17:59/18:00 (13.893208ms)
+✔ a weekend outside the data windows is not peak (2.795286ms)
+✔ a window outside the price list is peak because the data says so (2.038303ms)
+✔ replacing the window data moves the peak, so windows are not a constant (0.70697ms)
+✔ a route without a twin keeps its base route through peak (0.790889ms)
+✔ a route with a twin switches to it inside the window and returns outside (1.306507ms)
+✔ a route with peak_windows flips only inside its own windows (1.074305ms)
+✔ wait refuses immediately with the window opening time and never sleeps (3.283409ms)
+✔ a wait route outside its window spawns on the base route (1.011444ms)
+✔ the peak windows do not cross the local midnight in Europe/Kaliningrad (4.300838ms)
+✔ the next peak window follows the data across the weekend (5.21556ms)
+✔ an undescribed role is refused (0.806237ms)
+✔ a role declared without a route is refused (0.764972ms)
+✔ a dead route is refused (1.149342ms)
+✔ the dead check applies to the effective peak twin (0.85747ms)
+✔ a document without an active layout is refused (0.850758ms)
+✔ a broken file refuses with its loader error (0.231217ms)
+✔ an added role carries the chosen route into every layout (2.699586ms)
+✔ an added role keeps the role set the same in every layout (0.481196ms)
+✔ adding without a route is refused and writes nothing (0.75169ms)
+✔ adding a route the file does not declare is refused (0.273837ms)
+✔ a role name must match [a-z0-9][a-z0-9-]* (0.521788ms)
+✔ an empty or taken role name is refused and writes nothing (0.431376ms)
+✔ a removed role is cleared in every layout (0.404118ms)
+✔ an absent role is a false, not a throw, and leaves the draft alone (0.193817ms)
+✔ a role only one layout declares is still cleared everywhere (0.912617ms)
+✔ removing a core role is not blocked: the schema refuses it later (0.655656ms)
+✔ the schema refuses a document after the panel removes a core role (27.879636ms)
+✔ the report names the profile, the active layout, the roles and their routes (22.98481ms)
+✔ a declared role without a route is reported as a gap (0.919481ms)
+✔ a clean report succeeds and a report with gaps fails while printing it (1.407789ms)
+✔ a broken layouts state refuses instead of printing a partial report (0.427535ms)
+✔ a free route name skips the names already taken (1.040374ms)
+✔ an added route is empty, normal in peak and uses a free name (0.998952ms)
+✔ a rename carries pools, roles and peak targets with it (0.531309ms)
+✔ a removed route leaves no reference behind (0.30541ms)
+✔ a removed chairman route is left uncovered for Save to refuse (0.350112ms)
+✔ renaming or removing an unknown route changes nothing (0.206108ms)
+✔ a taken name is refused so two rows cannot share one identity (0.193658ms)
+✔ a valid document passes and names its active layout and chairman route (19.566646ms)
+✔ a layout purpose is optional free text and an empty one is refused (1.880299ms)
+✔ an omitted peak value normalizes to normal (0.785194ms)
+✔ a pool of one route is refused (0.935597ms)
+✔ a pool that repeats a family is refused (0.93358ms)
+✔ a pool route that waits out peak is refused (1.111217ms)
+✔ a peak window that collapses the pool onto one family is refused (0.810188ms)
+✔ a peak twin must carry the family of its base route (0.84585ms)
+✔ a peak twin that waits out peak is refused (1.024623ms)
+✔ the chairman role chairman is required (1.590354ms)
+✔ the chairman role cannot be left without a route (1.006822ms)
+✔ the shared fixture declares the same seven roles in every layout (К2.3) (0.855963ms)
+✔ a layout that drops a role another layout declares is refused by layout and role (0.951689ms)
+✔ a role declared with null counts as declared, since the set is compared by keys (1.356464ms)
+✔ zero active layouts is refused (0.607991ms)
+✔ two active layouts are refused (0.554684ms)
+✔ an unknown role route is refused (0.47318ms)
+✔ an unknown peak target is refused (0.901892ms)
+✔ a window that ends before it starts is refused (0.72351ms)
+✔ an unknown time zone and an unknown key are refused (2.522323ms)
+✔ the panel gets one plain sentence per violation, named by layout and window (0.662114ms)
+✔ a document that is not a mapping is explained for the panel too (0.587068ms)
+✔ a rejected name repeats the name the operator typed (1.331322ms)
+✔ a route cannot be its own peak twin (0.673948ms)
+✔ only the schema names a core role, and only the mandatory chairman (5.115137ms)
+ℹ tests 152
+ℹ suites 0
+ℹ pass 152
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1070.479905
+[exit code: 0]
+
+===== 2. К1.1 — точечный прогон Г1 =====
+$ (cd plugins/dsh-ontoship && node --test --test-reporter=spec --test-name-pattern="spawn role picks fresh route and active layout from disk on each call" test/host-tools.test.ts)
+✔ test/host-tools.test.ts (131.57608ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 139.381632
+[exit code: 0]
+
+===== 3. К1.2 — npm test -- host-tools =====
+$ (cd plugins/dsh-ontoship && npm test -- host-tools)
+
+> dsh-ontoship@0.1.0 test
+> node test/run.ts host-tools
+
+✔ tools refuse with the named not-configured reason and spawn nothing (3.571338ms)
+✔ spawn_role picks fresh route and active layout from disk on each call (21.606007ms)
+ℹ agentOptions: M1={"provider":"provider-m1","model":"model-m1","reasoningEffort":"high"} M2={"provider":"provider-m2","model":"model-m2","reasoningEffort":"low"} M3={"provider":"provider-m3","model":"model-m3","reasoningEffort":"max"}
+✔ a missing live file refuses spawn_role with LAYOUTS_NOT_CONFIGURED and keeps the pool counter (26.101594ms)
+✔ a directory in place of the live file refuses with LAYOUTS_UNREADABLE and keeps the pool counter (9.653199ms)
+✔ a broken YAML live file refuses with LAYOUTS_YAML and keeps the pool counter (9.004628ms)
+✔ an invalid pool in the live file refuses with LAYOUTS_INVALID and keeps the pool counter (9.444456ms)
+✔ the plugin registers exactly roles_check and spawn_role (0.463181ms)
+✔ spawn_role starts a child without calling any other tool first (4.737458ms)
+✔ the spawn_role definition declares no isConcurrencySafe (0.458195ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 235.95974
+[exit code: 0]
+
+===== 3b. К1.2 — точечный прогон четырёх отказных тестов Г2 =====
+$ (cd plugins/dsh-ontoship && node --test --test-reporter=spec --test-name-pattern="keeps the pool counter" test/host-tools.test.ts)
+✔ a missing live file refuses spawn_role with LAYOUTS_NOT_CONFIGURED and keeps the pool counter (45.161461ms)
+✔ a directory in place of the live file refuses with LAYOUTS_UNREADABLE and keeps the pool counter (12.326945ms)
+✔ a broken YAML live file refuses with LAYOUTS_YAML and keeps the pool counter (12.66418ms)
+✔ an invalid pool in the live file refuses with LAYOUTS_INVALID and keeps the pool counter (13.756027ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 236.712096
+[exit code: 0]
+
+===== 4. К1.3 — grep batch + npm test =====
+$ bash -c '! grep -rn -i batch plugins/dsh-ontoship/src && (cd plugins/dsh-ontoship && npm test)'
+
+> dsh-ontoship@0.1.0 test
+> node test/run.ts
+
+✔ real one-line semicolon question is refused (3.127905ms)
+✔ a long question without a semicolon passes: length is not gated (1.114073ms)
+✔ a multiline list passes even when items end with a semicolon (0.243554ms)
+✔ a markdown table in the question is refused (0.69115ms)
+✔ option label longer than four words is refused (0.285018ms)
+✔ recommended option must be first (0.281079ms)
+✔ recognized recommendation markers do not count as label words (0.45282ms)
+✔ unknown recommendation tails are refused (0.802437ms)
+✔ option description must be one line (0.720577ms)
+✔ project detection uses the nearest .git root and the managed marker (2.206331ms)
+✔ the host gate refuses the real question in an OntoShip project before the card (4.808369ms)
+✔ the host gate lets a long valid question through (2.425379ms)
+✔ the host gate stays out of projects without the OntoShip block and non-ask tools (3.460911ms)
+✔ tools refuse with the named not-configured reason and spawn nothing (10.704374ms)
+✔ spawn_role picks fresh route and active layout from disk on each call (31.260064ms)
+ℹ agentOptions: M1={"provider":"provider-m1","model":"model-m1","reasoningEffort":"high"} M2={"provider":"provider-m2","model":"model-m2","reasoningEffort":"low"} M3={"provider":"provider-m3","model":"model-m3","reasoningEffort":"max"}
+✔ a missing live file refuses spawn_role with LAYOUTS_NOT_CONFIGURED and keeps the pool counter (65.11896ms)
+✔ a directory in place of the live file refuses with LAYOUTS_UNREADABLE and keeps the pool counter (22.904941ms)
+✔ a broken YAML live file refuses with LAYOUTS_YAML and keeps the pool counter (16.35964ms)
+✔ an invalid pool in the live file refuses with LAYOUTS_INVALID and keeps the pool counter (16.552583ms)
+✔ the plugin registers exactly roles_check and spawn_role (0.899508ms)
+✔ spawn_role starts a child without calling any other tool first (10.528933ms)
+✔ the spawn_role definition declares no isConcurrencySafe (0.790279ms)
+✔ a spawn record is one JSONL line with role, route, time and session (3.56048ms)
+✔ the journal is append-only across writes (0.785311ms)
+✔ a free layout name skips the names already taken (1.472184ms)
+✔ an added layout copies the active one and becomes active (1.396848ms)
+✔ a renamed layout keeps the flag, pool and roles (0.437687ms)
+✔ a taken layout name is refused (0.207881ms)
+✔ removing the active layout activates the first remaining one (0.436787ms)
+✔ removing an inactive layout keeps the active one (0.240392ms)
+✔ the last layout and unknown names are refused (0.200654ms)
+✔ the first layout of an empty not-configured document is empty, not a copy (0.356124ms)
+✔ a missing live file is the calm not-configured state: no file and no journal line (2.998402ms)
+✔ the live file is read when it exists (49.198225ms)
+✔ broken YAML is a loud refusal (3.439619ms)
+✔ zero active layouts is a loud refusal (19.041767ms)
+✔ two active layouts is a loud refusal (17.280933ms)
+✔ a deleted file returns to not configured and is not re-created (95.008076ms)
+✔ an external edit is picked up by the watcher (67.603039ms)
+✔ an edit that breaks the file leaves the loader in a loud failure state (64.263285ms)
+✔ a read refusal names the action and the reason (1.35212ms)
+✔ a save refusal names the edits, not the untouched file (0.242891ms)
+✔ every refusal the panel can meet has its own reason (0.689038ms)
+✔ an unknown failure stays a truthful headline (0.219444ms)
+✔ the per-violation sentences are read from the refusal details (1.270594ms)
+✔ an external edit is picked up by the watcher and appears in the panel snapshot (133.285739ms)
+✔ a broken external edit is a loud refusal, not the previous document (132.167977ms)
+✔ the panel peak row translates the document windows into the local belt (3.361238ms)
+✔ a panel write is re-read through the same observation point (85.638778ms)
+✔ a panel write replaces the whole file through a sibling temporary file (125.566085ms)
+✔ an invalid document is refused with named violations and writes no byte (5.593918ms)
+✔ a failure before the rename leaves the original file and removes the staging file (19.898158ms)
+✔ a stale expected hash is refused instead of overwriting an external edit (16.516538ms)
+✔ an external edit between validation and rename is refused, not clobbered (28.002727ms)
+✔ a panel write is visible to the next fresh loader read (40.183237ms)
+✔ a panel write round-trips every field of the validated document (5.562937ms)
+✔ the host channel reads, validates, writes and refuses on its own terms (28.829164ms)
+✔ a broken file reaches the panel as plain sentences, not a runtime dump (4.704698ms)
+✔ a file whose layouts differ in role sets is refused, then fixed by hand and read again (74.655651ms)
+✔ a write keeps top, route and layout comments and only edits the changed values (17.889141ms)
+✔ a layout purpose is written into the file and dropped when cleared (23.12209ms)
+✔ family is a required route field and the pool check sees its new value (14.206629ms)
+✔ the write holds the sibling lock from the hash check to the rename (14.854598ms)
+✔ a live lock refuses the write loudly and leaves the file untouched (3.252452ms)
+✔ a stale lock is removed by age and the write proceeds (12.40299ms)
+✔ pool and peak-target edits keep the inline and top comments (24.443395ms)
+✔ a route added and another removed through the panel land in the file with comments (17.662695ms)
+✔ a renamed route is still checked against its own last-read fields (0.123562ms)
+✔ a layout added and another removed through the panel land in the file (12.694067ms)
+✔ a renamed route and layout keep the comments inside their blocks (12.257083ms)
+✔ the save path refuses every invalid document and writes no byte (12.144921ms)
+✔ every accepted save leaves a file the same schema accepts (59.039797ms)
+✔ a missing file is a not-configured panel snapshot with profile and path (0.499617ms)
+✔ the first valid document creates layouts.yaml atomically under the lock (6.288797ms)
+✔ an invalid first document is refused with named problems and leaves no file (0.657397ms)
+✔ an invalid first document without the chairman role is refused and writes no file (0.684182ms)
+✔ a file that appeared before the first write is a conflict and is not overwritten (3.775429ms)
+✔ a first save refuses when the file already exists and no hash was supplied (1.656944ms)
+✔ the host channel creates the first layouts file and then writes with the hash (21.154129ms)
+✔ the observation picks up a layouts file created outside the panel (65.966306ms)
+✔ the live pool is dealt round-robin in the parent session (114.020711ms)
+✔ the pool index follows the new pool length after a shrink and an expansion in the live file (46.520466ms)
+✔ role slots leave the pool cursor alone (31.444487ms)
+✔ a refused startActivation leaves the pool cursor alone (28.357664ms)
+✔ a live-file refusal leaves the pool cursor alone (26.476707ms)
+✔ a journal refusal after a successful spawn does not roll the pool cursor back (17.156579ms)
+✔ two parent sessions keep independent pool cursors (23.126887ms)
+✔ the skill names the role and the slot, never a provider or a model (0.198185ms)
+✔ the peak boundaries of the Beijing windows are 08:59/09:00, 11:59/12:00, 13:59/14:00, 17:59/18:00 (8.507956ms)
+✔ a weekend outside the data windows is not peak (1.89345ms)
+✔ a window outside the price list is peak because the data says so (2.730031ms)
+✔ replacing the window data moves the peak, so windows are not a constant (0.794375ms)
+✔ a route without a twin keeps its base route through peak (0.979104ms)
+✔ a route with a twin switches to it inside the window and returns outside (1.629589ms)
+✔ a route with peak_windows flips only inside its own windows (1.828804ms)
+✔ wait refuses immediately with the window opening time and never sleeps (3.439802ms)
+✔ a wait route outside its window spawns on the base route (1.132987ms)
+✔ the peak windows do not cross the local midnight in Europe/Kaliningrad (4.506616ms)
+✔ the next peak window follows the data across the weekend (2.116822ms)
+✔ an undescribed role is refused (0.565434ms)
+✔ a role declared without a route is refused (0.500067ms)
+✔ a dead route is refused (0.641202ms)
+✔ the dead check applies to the effective peak twin (0.836774ms)
+✔ a document without an active layout is refused (0.556258ms)
+✔ a broken file refuses with its loader error (0.17451ms)
+✔ an added role carries the chosen route into every layout (2.499892ms)
+✔ an added role keeps the role set the same in every layout (0.380906ms)
+✔ adding without a route is refused and writes nothing (0.648828ms)
+✔ adding a route the file does not declare is refused (0.244531ms)
+✔ a role name must match [a-z0-9][a-z0-9-]* (0.38151ms)
+✔ an empty or taken role name is refused and writes nothing (0.337519ms)
+✔ a removed role is cleared in every layout (0.304701ms)
+✔ an absent role is a false, not a throw, and leaves the draft alone (0.187443ms)
+✔ a role only one layout declares is still cleared everywhere (0.273459ms)
+✔ removing a core role is not blocked: the schema refuses it later (0.37098ms)
+✔ the schema refuses a document after the panel removes a core role (28.207108ms)
+✔ the report names the profile, the active layout, the roles and their routes (29.87601ms)
+✔ a declared role without a route is reported as a gap (1.30473ms)
+✔ a clean report succeeds and a report with gaps fails while printing it (1.799384ms)
+✔ a broken layouts state refuses instead of printing a partial report (0.705005ms)
+✔ a free route name skips the names already taken (1.350969ms)
+✔ an added route is empty, normal in peak and uses a free name (1.252208ms)
+✔ a rename carries pools, roles and peak targets with it (0.505346ms)
+✔ a removed route leaves no reference behind (0.334432ms)
+✔ a removed chairman route is left uncovered for Save to refuse (0.258953ms)
+✔ renaming or removing an unknown route changes nothing (0.226938ms)
+✔ a taken name is refused so two rows cannot share one identity (0.222707ms)
+✔ a valid document passes and names its active layout and chairman route (18.329956ms)
+✔ a layout purpose is optional free text and an empty one is refused (1.608361ms)
+✔ an omitted peak value normalizes to normal (0.725658ms)
+✔ a pool of one route is refused (0.744889ms)
+✔ a pool that repeats a family is refused (0.743894ms)
+✔ a pool route that waits out peak is refused (0.697856ms)
+✔ a peak window that collapses the pool onto one family is refused (0.61356ms)
+✔ a peak twin must carry the family of its base route (0.778222ms)
+✔ a peak twin that waits out peak is refused (0.862288ms)
+✔ the chairman role chairman is required (0.851054ms)
+✔ the chairman role cannot be left without a route (0.65248ms)
+✔ the shared fixture declares the same seven roles in every layout (К2.3) (0.462439ms)
+✔ a layout that drops a role another layout declares is refused by layout and role (0.546286ms)
+✔ a role declared with null counts as declared, since the set is compared by keys (0.931373ms)
+✔ zero active layouts is refused (0.463456ms)
+✔ two active layouts are refused (0.462001ms)
+✔ an unknown role route is refused (0.480989ms)
+✔ an unknown peak target is refused (0.480944ms)
+✔ a window that ends before it starts is refused (0.51094ms)
+✔ an unknown time zone and an unknown key are refused (1.774506ms)
+✔ the panel gets one plain sentence per violation, named by layout and window (0.481362ms)
+✔ a document that is not a mapping is explained for the panel too (0.411464ms)
+✔ a rejected name repeats the name the operator typed (1.01238ms)
+✔ a route cannot be its own peak twin (0.443956ms)
+✔ only the schema names a core role, and only the mandatory chairman (3.801903ms)
+ℹ tests 152
+ℹ suites 0
+ℹ pass 152
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1022.849144
+[exit code: 0]
+
+===== 4b. К1.3 — отдельный grep -rn -i batch plugins/dsh-ontoship/src =====
+$ grep -rn -i batch plugins/dsh-ontoship/src
+[exit code: 1]
+
+===== 5. К1.4 — npm test -- pool-slots host-tools =====
+$ (cd plugins/dsh-ontoship && npm test -- pool-slots host-tools)
+
+> dsh-ontoship@0.1.0 test
+> node test/run.ts pool-slots host-tools
+
+✔ tools refuse with the named not-configured reason and spawn nothing (4.290906ms)
+✔ spawn_role picks fresh route and active layout from disk on each call (27.938392ms)
+ℹ agentOptions: M1={"provider":"provider-m1","model":"model-m1","reasoningEffort":"high"} M2={"provider":"provider-m2","model":"model-m2","reasoningEffort":"low"} M3={"provider":"provider-m3","model":"model-m3","reasoningEffort":"max"}
+✔ a missing live file refuses spawn_role with LAYOUTS_NOT_CONFIGURED and keeps the pool counter (31.147522ms)
+✔ a directory in place of the live file refuses with LAYOUTS_UNREADABLE and keeps the pool counter (11.855214ms)
+✔ a broken YAML live file refuses with LAYOUTS_YAML and keeps the pool counter (9.785519ms)
+✔ an invalid pool in the live file refuses with LAYOUTS_INVALID and keeps the pool counter (12.63192ms)
+✔ the plugin registers exactly roles_check and spawn_role (0.510888ms)
+✔ spawn_role starts a child without calling any other tool first (5.415385ms)
+✔ the spawn_role definition declares no isConcurrencySafe (0.457583ms)
+✔ the live pool is dealt round-robin in the parent session (83.345546ms)
+✔ the pool index follows the new pool length after a shrink and an expansion in the live file (26.745442ms)
+✔ role slots leave the pool cursor alone (15.982812ms)
+✔ a refused startActivation leaves the pool cursor alone (13.411034ms)
+✔ a live-file refusal leaves the pool cursor alone (12.03354ms)
+✔ a journal refusal after a successful spawn does not roll the pool cursor back (11.861462ms)
+✔ two parent sessions keep independent pool cursors (18.134592ms)
+✔ the skill names the role and the slot, never a provider or a model (0.205732ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 365.988149
+[exit code: 0]
+
+===== 5b. К1.4 — точечный прогон pool-slots =====
+$ (cd plugins/dsh-ontoship && node --test --test-reporter=spec test/pool-slots.test.ts)
+✔ the live pool is dealt round-robin in the parent session (103.792311ms)
+✔ the pool index follows the new pool length after a shrink and an expansion in the live file (19.506501ms)
+✔ role slots leave the pool cursor alone (10.846436ms)
+✔ a refused startActivation leaves the pool cursor alone (12.91668ms)
+✔ a live-file refusal leaves the pool cursor alone (10.588646ms)
+✔ a journal refusal after a successful spawn does not roll the pool cursor back (9.168196ms)
+✔ two parent sessions keep independent pool cursors (17.617166ms)
+✔ the skill names the role and the slot, never a provider or a model (0.189204ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 467.520473
+[exit code: 0]
+
+===== 6. git status --porcelain =====
+$ git status --porcelain
+?? tickets/spawn-fresh-layout/01-evidence/mechanic.log
+[exit code: 0]
+
+===== 6b. git log --oneline -3 =====
+$ git log --oneline -3
+296b849 test(spawn-fresh-layout): доказательства критериев тикета 01
+9237e7a feat(spawn-fresh-layout): спавн по живому файлу раскладок без пачек
+56bb1fd test(spawn-fresh-layout): свежее чтение живого файла и пул по сессии родителя
+[exit code: 0]
+
+
+===== Примечание оркестратора (проверка лога и повтор команды) =====
+Раздел 2 выше запустил дословную команду К1.1 с пробелом в --test-name-pattern. Её фактический вывод — только строка `✔ test/host-tools.test.ts` и `tests 1, pass 1` без строки теста и без `agentOptions`: Node выбрал 0 вложенных тестов. Текстовое сообщение механика ошибочно отнесло строки `agentOptions` к этой команде; в самом файле раздела 2 эти строки отсутствуют, строки `agentOptions` фактически получены в разделе 1 (полный `npm test`) и в `g1-live-read.log`.
+Повторная проверка оркестратором:
+$ (cd plugins/dsh-ontoship && node --test --test-reporter=spec --test-name-pattern="spawn.role picks fresh route and active layout from disk on each call" test/host-tools.test.ts)
+✔ spawn_role picks fresh route and active layout from disk on each call (24.947545ms)
+ℹ agentOptions: M1={"provider":"provider-m1","model":"model-m1","reasoningEffort":"high"} M2={"provider":"provider-m2","model":"model-m2","reasoningEffort":"low"} M3={"provider":"provider-m3","model":"model-m3","reasoningEffort":"max"}
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 188.853128
+[exit code: 0]
