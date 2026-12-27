@@ -1072,8 +1072,8 @@ REVIEW_STOP_ANCHORS = (
     "прерывание оставляет worktree, ветку юнита и ссылки",
     "следующий проход находит существующий worktree юнита штатным "
     "состоянием и работает по пути",
-    "режим «весь юнит» вопрос задаёт вопрос один раз перед общим "
-    "слиянием юнита при флаге пакета",
+    "вопрос «вливать юнит?» задаётся один раз перед общим слиянием "
+    "юнита независимо от режима ведения тикетов",
 )
 
 
@@ -1114,9 +1114,9 @@ def test_review_stop_and_modes_contract() -> None:
         ("Следующий проход находит существующий worktree юнита штатным "
          "состоянием и работает по пути",
          "Следующий проход входит в существующий worktree молча"),
-        ("Режим «весь юнит» вопрос задаёт вопрос один раз перед общим "
-         "слиянием юнита при флаге пакета",
-         "Режим «весь юнит» вопрос не задаёт"),
+        ("Вопрос «вливать юнит?» задаётся один раз перед общим слиянием "
+         "юнита независимо от режима ведения тикетов",
+         "Вопрос «вливать юнит?» задаётся только в режиме «весь юнит»"),
     ):
         mutated = _mutate_text(text, old, new, count=0)
         assert _rule_errors(mutated, REVIEW_STOP_ANCHORS) != [], (old, new)
@@ -2339,7 +2339,9 @@ UNIT_MODE_ANCHORS = (
     "если все тикеты уже в статусе готовности, общее слияние юнита "
     "ещё не выполнено",
     "это не остановка «нет исполнимого тикета»",
-    "явный режим одного тикета",
+    "оркестратор идёт к рубежу общего слияния юнита",
+    "явный режим одного тикета и ручной `/ship` ведут один минимальный "
+    "готовый тикет до статуса готовности и останавливаются без мержа.",
     "ручной `/ship` в состоянии всех готовых тикетов сообщает об этом и "
     "не сливает.",
     "красный шаг после слияния — красный гейт и отдельный раунд доработки "
@@ -2358,6 +2360,8 @@ UNIT_MODE_ANCHORS = (
     "оператор называет номер тикета",
     "проход снимает строку статуса этого тикета отдельным коммитом в "
     "ветку юнита",
+    "вопрос «вливать юнит?» задаётся один раз перед общим слиянием юнита "
+    "независимо от режима ведения тикетов.",
     "прерывание между общим слиянием и записью статусов `влит` "
     "проверяется по ссылке `merge-tip`",
     "если `merge-tip` уже предок `main`, проход проверяет запись статусов",
@@ -2395,6 +2399,38 @@ def test_unit_modes_postmerge_limit_and_no_branch() -> None:
     assert stopped != text
     assert _rule_errors(stopped, UNIT_MODE_ANCHORS) != [], \
         "the stop on no executable ticket must redden the unit frontier"
+
+    frontier_stop = _mutate_text(
+        text,
+        "Тогда оркестратор идёт к рубежу общего слияния юнита.",
+        "Тогда оркестратор останавливается на «нет исполнимого тикета».")
+    assert frontier_stop != text
+    assert _rule_errors(frontier_stop, UNIT_MODE_ANCHORS) != [], \
+        "a stop instead of the unit merge frontier must redden the rule"
+
+    before_merge = _mutate_text(
+        text,
+        "ведут один минимальный готовый тикет до статуса готовности",
+        "ведут один минимальный готовый тикет до слияния")
+    assert before_merge != text
+    assert _rule_errors(before_merge, UNIT_MODE_ANCHORS) != [], \
+        "a single-ticket pass that reaches the merge must redden the rule"
+
+    with_merge = _mutate_text(
+        text,
+        "останавливаются без мержа.",
+        "останавливаются с мержем.")
+    assert with_merge != text
+    assert _rule_errors(with_merge, UNIT_MODE_ANCHORS) != [], \
+        "a single-ticket pass that merges must redden the rule"
+
+    unit_mode_question = _mutate_text(
+        text,
+        "независимо от режима ведения тикетов.",
+        "только в режиме «весь юнит».")
+    assert unit_mode_question != text
+    assert _rule_errors(unit_mode_question, UNIT_MODE_ANCHORS) != [], \
+        "binding the unit question to the unit mode must redden the rule"
 
     no_limit = _mutate_text(
         text,

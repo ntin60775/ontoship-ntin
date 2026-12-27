@@ -11,10 +11,9 @@ spec: docs/plans/unit-worktree.md#Г4 — откат, доработка и по
 """
 from __future__ import annotations
 
-import os
-import re
-import subprocess
 from pathlib import Path
+
+import test_unit_worktree_paths
 
 REPO = Path(__file__).resolve().parent.parent
 SKILLS = (
@@ -23,11 +22,6 @@ SKILLS = (
     REPO / "docs" / "decisions" / "ontoship-core.md",
     REPO / "skills" / "ship" / "references" / "method-phases.md",
 )
-GIT_ENV = {
-    **os.environ,
-    "GIT_CONFIG_GLOBAL": os.devnull,
-    "GIT_CONFIG_NOSYSTEM": "1",
-}
 UNIT_CYCLE_ANCHORS = (
     "`refs/ontoship/review/<unit>/merge-base`",
     "`refs/ontoship/review/<unit>/merge-tip`",
@@ -36,16 +30,8 @@ UNIT_CYCLE_ANCHORS = (
 )
 
 
-def _git(cwd: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True,
-                          text=True, encoding="utf-8", env=GIT_ENV)
-
-
-def _git_ok(cwd: Path, *args: str) -> str:
-    result = _git(cwd, *args)
-    assert result.returncode == 0, (
-        f"git {' '.join(args)} failed: {result.stderr.strip()}")
-    return result.stdout.strip()
+_git = test_unit_worktree_paths._git
+_git_ok = test_unit_worktree_paths._git_ok
 
 
 def _commit(cwd: Path, message: str) -> str:
@@ -55,8 +41,7 @@ def _commit(cwd: Path, message: str) -> str:
     return _git_ok(cwd, "rev-parse", "HEAD")
 
 
-def _flat(text: str) -> str:
-    return re.sub(r"\s+", " ", text).lower()
+_flat = test_unit_worktree_paths._flat
 
 
 def _unit_cycle_anchor_errors(text: str) -> list[str]:
@@ -93,6 +78,7 @@ def test_full_unit_merge_rollback_and_lock_cycle(tmp_path: Path) -> None:
     worktree.parent.mkdir(parents=True)
     _git_ok(repo, "worktree", "add", "-q", "-b", "demo",
             str(worktree), "HEAD")
+    assert _git_ok(repo, "merge-base", "main", "demo") == base_commit
 
     ticket_one = worktree / "tickets" / "demo" / "01-one.md"
     ticket_one.write_text(

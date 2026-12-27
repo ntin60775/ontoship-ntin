@@ -36,6 +36,8 @@ from pathlib import Path
 
 import pytest
 
+import test_canon_sync
+
 REPO = Path(__file__).resolve().parent.parent
 BUNDLE = REPO / "skills" / "pack"
 RUNNER = BUNDLE / "run_gates.py"
@@ -695,17 +697,15 @@ UNIT_ENV_CARRIERS = (
     REPO / "docs/reference/pack-contract.md",
     REPO / "skills/pack/SKILL.md",
 )
-PRE_MERGE_ENV_ANCHOR = (
-    "На `pre-merge` гейт получает `ONTOSHIP_UNIT` = `slug` юнита и "
-    "`ONTOSHIP_TICKET` = номер `NN` текущего тикета.")
-POST_MERGE_ENV_ANCHOR = (
-    "На шаге `post-merge` юнита `ONTOSHIP_UNIT` = `slug` юнита.",
-    "`ONTOSHIP_TICKET` = пустую строку `\"\"` как признак шага уровня "
-    "юнита.",
-    "`ONTOSHIP_REVIEW_BASE` берётся из ссылки `merge-base` текущей "
-    "попытки.",
-    "`ONTOSHIP_REVIEW_TIP` берётся из ссылки `merge-tip` текущей попытки.",
-)
+PRE_MERGE_ENV_ANCHOR = next(
+    anchor for anchor in test_canon_sync.POST_MERGE_ANCHORS
+    if anchor.startswith("на `pre-merge`"))
+POST_MERGE_ENV_ANCHOR = tuple(
+    anchor for anchor in test_canon_sync.POST_MERGE_ANCHORS
+    if anchor.startswith("на шаге `post-merge`")
+    or "`ontoship_ticket` = пустую строку" in anchor
+    or "`ontoship_review_base`" in anchor
+    or "`ontoship_review_tip`" in anchor)
 
 
 def _flat_ws(text: str) -> str:

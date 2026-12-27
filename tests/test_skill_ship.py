@@ -1793,7 +1793,8 @@ def _post_merge_rule_errors(text: str) -> list[str]:
 
 
 def _post_merge_pass_order_errors(text: str) -> list[str]:
-    """The pass must merge, run the post-merge step, then write status."""
+    """The pass must reach status readiness and unit merge, run the
+    post-merge step, then write merged status."""
     lowered = _normalized_lower(_parse(text)[1])
     section = _section(lowered, "один проход")
     markers = ("**статус готовности и рубеж юнита",
@@ -1801,9 +1802,11 @@ def _post_merge_pass_order_errors(text: str) -> list[str]:
                "**статус влития и синхронизация")
     positions = [section.find(marker) for marker in markers]
     if any(position < 0 for position in positions):
-        return ["the pass lost merge → post-merge step → status order"]
+        return ["the pass lost status readiness/unit merge → post-merge "
+                "step → merged status order"]
     if positions != sorted(positions):
-        return ["the pass step order is not merge → post-merge step → status"]
+        return ["the pass step order is not status readiness/unit merge → "
+                "post-merge step → merged status"]
     return []
 
 
@@ -1817,8 +1820,9 @@ def _report_rule_errors(text: str) -> list[str]:
 def test_post_merge_step_and_rollback_contract():
     """spec: docs/plans/post-merge-review.md#Г3 — скилл ship, канон и
     зеркало методов несут один порядок: автоприёмка до слияния, слияние
-    без принудительного merge-коммита, шаг после слияния в worktree
-    целевой ветки до статуса, синхронизации и сноса, зелёный порядок,
+    без принудительного merge-коммита, шаг после слияния в основном
+    checkout до статуса, синхронизации и закрытия юнита; worktree юнита
+    остаётся до закрытия юнита, зелёный порядок,
     красный сброс к `base` с проверкой последнего коммита, `base` и
     чистоты, прерывание без повторного слияния и прежний порядок без
     объявления. Мутации порядка, отката, защиты от чужих коммитов и
@@ -2414,6 +2418,13 @@ def _closed_spec_errors(path: Path) -> list[str]:
                        "коммит начала этого тикета на общей ветке юнита"):
             if anchor not in flat:
                 errors.append(f"rework-sessions: lost {anchor!r}")
+        g4 = re.search(r"^- \*\*Г4 —.*?(?=^- \*\*Г5 —)", text,
+                       re.MULTILINE | re.DOTALL)
+        if g4 is None:
+            errors.append("rework-sessions: Г4 section is missing")
+        elif "«вливать?»" in _normalized_lower(g4.group(0)):
+            errors.append("rework-sessions: the per-ticket review question "
+                          "is back")
     elif path.name == "post-merge-review.md":
         for retired in ("выход и снос", "до сноса worktree",
                         "режим «весь юнит» идёт без остановки",
@@ -2437,6 +2448,19 @@ def test_unit_closed_specs_pack_and_digest(tmp_path: Path) -> None:
     for path in UNIT_CLOSED_SPECS:
         assert _closed_spec_errors(path) == [], (
             path.name, _closed_spec_errors(path))
+
+    rework = (REPO / "docs/plans/orchestrator-rework-sessions.md").read_text(
+        "utf-8")
+    returned = rework.replace(
+        "Вопрос ревью на тикет снят.",
+        "Ответ «нет» на вопрос «вливать?» в режиме одного тикета задаёт "
+        "новую сессию воркера.", 1)
+    assert returned != rework
+    seed = tmp_path / "orchestrator-rework-sessions.md"
+    seed.write_text(returned, "utf-8")
+    assert any("per-ticket review question" in error
+               for error in _closed_spec_errors(seed)), \
+        _closed_spec_errors(seed)
 
     for anchor in test_canon_sync.PACK_PHASE_ANCHORS:
         missing = test_canon_sync._missing_carriers(

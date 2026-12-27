@@ -40,7 +40,7 @@ def _git_ok(cwd: Path, *args: str) -> str:
     result = _git(cwd, *args)
     assert result.returncode == 0, (
         f"git {' '.join(args)} failed: {result.stderr.strip()}")
-    return result.stdout
+    return result.stdout.strip()
 
 
 def _flat(text: str) -> str:
