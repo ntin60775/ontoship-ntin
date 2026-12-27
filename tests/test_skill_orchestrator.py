@@ -84,7 +84,7 @@ STOP_PHRASES = (
     "названный пробел и стоп",
     "без пропуска и подмены",
     "вопрос оператору",
-    "тихого входа",
+    "чужого замка",
 )
 ROLE_INIT_PHRASES = (
     "`worker`",
@@ -187,8 +187,10 @@ def test_expected_roles_and_hard_stops() -> None:
     assert _missing(_section(text, "INIT"), ROLE_INIT_PHRASES) == []
     assert _missing(text, ROLE_GLOBAL_PHRASES) == []
     stops = re.sub(r"\s+", " ", _section(text, "Стопы"))
-    for phrase in ("Занятое имя worktree или ветки", "без `Статус:`",
-                   "вопрос оператору", "без пропуска и подмены"):
+    for phrase in ("Существующий каталог worktree юнита",
+                   "Непустой вывод `git status --porcelain`",
+                   "вопрос оператору",
+                   "без пропуска и подмены"):
         assert phrase in stops, phrase
     dropped = text.replace("`worker`", "", 1)
     assert _missing(_section(dropped, "INIT"), ROLE_INIT_PHRASES) != []
@@ -221,20 +223,27 @@ ROLE_PHRASES = (
     "новая сессия ребёнка через новый вызов `spawn_role`",
 )
 ISOLATION_PHRASES = (
-    "Имя ветки и каталога выводится из юнита и номера тикета",
+    "Один изолированный worktree юнита `.agents/worktrees/<slug>` и одна",
+    "ветка `slug` юнита служат весь юнит",
+    "Ветка юнита создаётся один раз от вершины целевой ветки",
+    "Ветка `main` в worktree юнита не выгружается",
     "`enter_worktree`",
     "`from` = tip целевой ветки",
+    "`exit_worktree` без удаления каталога",
     "`WORKTREE_ALREADY_EXISTS`",
+    "`git worktree list`",
+    "Существующий каталог worktree юнита при `unit: open` — штатное состояние",
     "`repositoryRoot`",
     "`baseCommit`",
     "`.agents/skills`",
-    "ссылки `.agents/skills` от `repositoryRoot`",
+    "`.agents/packs`",
+    "со ссылками на отдельные записи",
     "Целевая ветка не меняется до автоприёмки",
     "коммитит код и тесты в ветку worktree",
+    "строка `Статус: принят <дата>`",
     "строка `Статус: влит <дата>`",
-    "`exit_worktree`",
     "`git worktree remove <path>`",
-    "удаление слитой ветки",
+    "удаление ветки юнита",
     "Конфликт мержа",
     "вопрос оператору",
 )
@@ -367,7 +376,8 @@ def test_worktree_isolation_and_merge_contract() -> None:
     text = SKILL.read_text("utf-8")
     isolation = _section(text, "Изоляция worktree")
     assert _missing(isolation, ISOLATION_PHRASES) == []
-    assert _missing(text, ("worktree рабочим каталогом", "`cwd`")) == []
+    assert _missing(text, ("worktree юнита рабочим каталогом",
+                           "`cwd`")) == []
     mutated = text.replace("`WORKTREE_ALREADY_EXISTS`",
                            "`WORKTREE_EXISTS`", 1)
     assert _missing(_section(mutated, "Изоляция worktree"),
@@ -413,7 +423,8 @@ def test_two_diagrams_and_no_acceptance_edge() -> None:
     spec_main, spec_isolation = spec_diagrams[0], spec_diagrams[1]
     for node in ("Воркер: фича + тесты", "Автоприёмка: зелёный контур?"):
         assert node in spec_main, node
-    for node in ("enter_worktree", "merge commit", "exit_worktree"):
+    for node in ("enter_worktree", "ветка slug юнита", "exit_worktree",
+                 "Следующий тикет", "Закрытие юнита"):
         assert node in spec_isolation, node
     assert not _acceptance_edge_to_worker(spec_isolation)
 
@@ -472,7 +483,8 @@ RESTART_PHRASES = (
     "Такой коммит не меняет целевую ветку",
     "сигналы наблюдения (пустые осмотры, сообщение о неисполнимом шаге) чистоту не меняют",
     "если чистого выше базового нет — базовый",
-    "Удалить только принадлежащие тикету неотслеживаемые артефакты, сохранив `.agents/skills`",
+    "Удалить только принадлежащие тикету неотслеживаемые артефакты, "
+    "сохранив каталоги и ссылки `.agents/skills` и `.agents/packs`",
     "чужие неотслеживаемые файлы — стоп и вопрос оператору",
     "Новый воркер заводится новым вызовом `spawn_role` с новым именем",
     "прежнее не переиспользуется",
@@ -540,7 +552,8 @@ EVAL_PHRASES = (
     "пойманные отклонения: признак, действие, результат",
     "исход тикета: влит; стоп без вопроса оператору; вопрос оператору",
     "фиксируются в evidence до сброса ветки и до стопа и восстанавливаются после сброса",
-    "если evidence не переживает снос worktree, это названный пробел",
+    "Evidence коммитится в ветку юнита и переживает уборку каталога "
+    "worktree",
     "`baseline` — записи прогонов оркестратора по скиллу до этого юнита",
     "evidence и строки `Панель:` закрытых тикетов",
     "`evals` — сравнение накопленных после юнита записей с `baseline` по общим полям (исход, доработки, запуски ролей)",
@@ -699,7 +712,9 @@ def test_worker_restart_contract() -> None:
     text = SKILL.read_text("utf-8")
     section = _section(text, "Наблюдение за воркером")
     assert _missing(section, RESTART_PHRASES) == []
-    no_skills = text.replace("сохранив\n  `.agents/skills`;", "сохранив;", 1)
+    no_skills = text.replace(
+        "сохранив\n  каталоги и ссылки `.agents/skills` и `.agents/packs`;",
+        "сохранив;", 1)
     assert _missing(_section(no_skills, "Наблюдение за воркером"),
                     RESTART_PHRASES) != []
     no_stop_confirmed = text.replace(
@@ -837,7 +852,7 @@ RED_GATE_RULES = (
     "внешние действия проекта откат git не отменяет",
     "красный шаг после слияния исчерпал предел трёх доработок — "
     "стоп и вопрос оператору",
-    "целевая ветка изменилась после слияния или worktree грязный — "
+    "целевая ветка изменилась после слияния или основной checkout грязный — "
     "стоп и вопрос оператору без сброса; чужие коммиты не удаляются",
     "неподтверждённое завершение процесса шага после слияния — "
     "стоп и вопрос оператору без сброса",
@@ -865,12 +880,12 @@ def _isolation_order_errors(text: str) -> list[str]:
     section = _flat(_section(text, "Изоляция worktree")).lower()
     needles = (
         "автоприёмка идёт до слияния",
-        "после автоприёмки — мерж",
+        "после автоприёмки — строка",
+        "мерж ветки worktree",
         "затем — шаг после слияния",
-        "зелёный шаг разрешает статус, синхронизацию, затем выход и снос",
+        "зелёный шаг разрешает статус и синхронизацию",
         "после зелёного шага — строка `статус: влит <дата>`",
         "синхронизация по методу",
-        "`exit_worktree`",
     )
     positions = [section.find(needle) for needle in needles]
     if any(position < 0 for position in positions):
@@ -928,7 +943,7 @@ def test_orchestrator_post_merge_and_rollback_contract() -> None:
 
     for old, new in (
         ("Автоприёмка идёт до слияния", "Автоприёмка идёт после слияния"),
-        ("Зелёный шаг разрешает статус, синхронизацию, затем выход и снос",
+        ("Зелёный шаг разрешает статус и синхронизацию",
          "Зелёный шаг разрешает выход и снос, затем статус и синхронизацию"),
         ("Красный шаг возвращает целевую ветку к `base` сбросом",
          "Красный шаг возвращает целевую ветку обратным коммитом"),
@@ -938,21 +953,21 @@ def test_orchestrator_post_merge_and_rollback_contract() -> None:
         ("Проход проверяет `base` предком и пустой вывод `git status --porcelain`",
          "Проход не проверяет `base` предком и грязь"),
         ("чужие коммиты не удаляются", "чужие коммиты удаляются"),
-        ("Worktree и ветка тикета остаются: сброс не сносит их",
-         "Worktree и ветка тикета удаляются"),
+        ("Worktree и ветка юнита остаются: сброс не сносит их",
+         "Worktree и ветка юнита удаляются"),
         ("Проход останавливается с вопросом, без повторного слияния",
          "Проход повторяет слияние без вопроса"),
         ("Без объявления шага после слияния фаза не исполняется",
          "Без объявления шаг после слияния исполняется"),
-        ("Нет чистого worktree — остановка и вопрос оператору",
-         "Нет чистого worktree — продолжение без вопроса"),
+        ("Нет чистого основного checkout — остановка и вопрос оператору",
+         "Нет чистого основного checkout — продолжение без вопроса"),
     ):
         mutated = _mutate_text(text, old, new, count=0)
         assert _post_merge_rule_errors(mutated) != [], (old, new)
 
     reordered = _mutate_text(
         text,
-        "После автоприёмки — мерж ветки worktree в целевую ветку из основного checkout",
+        "После автоприёмки — строка",
         "После слияния — автоприёмка", count=1)
     assert _isolation_order_errors(reordered) != [], \
         "a reordered isolation flow must redden the contract"
@@ -1022,8 +1037,9 @@ REVIEW_STOP_ANCHORS = (
     "ответ «нет» возвращает работу воркеру или останавливает ручной проход",
     "не входит в счётчик доработок",
     "ожидание ответа не ограничено",
-    "прерывание оставляет worktree, ветку и ссылки",
-    "следующий проход останавливается на вопросе о существующем worktree",
+    "прерывание оставляет worktree, ветку юнита и ссылки",
+    "следующий проход находит существующий worktree юнита штатным "
+    "состоянием и работает по пути",
     "режим «весь юнит» вопрос не задаёт",
     "команда оператора заранее разрешает слияние",
     "обзор идёт после по ссылкам",
@@ -1060,9 +1076,10 @@ def test_review_stop_and_modes_contract() -> None:
          "и не входит в счётчик доработок",
          "Ответ «нет» входит в счётчик доработок"),
         ("Ожидание ответа не ограничено", "Ожидание ответа ограничено"),
-        ("прерывание оставляет worktree, ветку и ссылки",
+        ("прерывание оставляет worktree, ветку юнита и ссылки",
          "прерывание сносит worktree и ветки"),
-        ("Следующий проход останавливается на вопросе о существующем worktree",
+        ("Следующий проход находит существующий worktree юнита штатным "
+         "состоянием и работает по пути",
          "Следующий проход входит в существующий worktree молча"),
         ("Режим «весь юнит» вопрос не задаёт", "Режим «весь юнит» задаёт вопрос"),
         ("команда оператора заранее разрешает слияние",
@@ -1085,7 +1102,7 @@ SESSION_ROLE_PHRASES = (
     "повтор после падения роли",
     "новая сессия ребёнка через новый вызов `spawn_role`",
     "Имя воркера новое",
-    "`cwd` равен worktree тикета",
+    "`cwd` равен worktree юнита",
     "не `running` по `list_agents`",
     "Старой сессии не уходит `send_message`",
     "`interrupt_agent`",
@@ -2128,3 +2145,118 @@ def test_ui_tester_and_order_contract() -> None:
         text, "без протокола ui-прохода ui-тикет не принимается",
         "ui-тикет принимается и без протокола")
     assert _ui_tester_errors(mutated) != []
+
+
+# --- unit-worktree 01: unit status, next ticket, lock contract ---
+
+UNIT_STATUS_CARRIERS = (
+    SHIP_SKILL,
+    SKILL,
+    *test_canon_sync.METHOD_CARRIERS,
+)
+STATUS_READY = "Статус: принят <дата>"
+STATUS_NEXT_TICKET_ANCHORS = (
+    "минимальный `NN` среди файлов `NN-*.md`",
+    "без строки `статус:`",
+    "каждый номер из `блокеры:` имеет строку `статус: принят <дата>` или "
+    "`статус: влит <дата>`",
+    "`блокеры: нет` готово всегда",
+    "тикет с любой из этих двух строк завершён внутри юнита",
+    "строка `статус: принят <дата>` фиксирует автоприёмку исполнения "
+    "тикета, а не приёмку нарезки оператором",
+    "пока юнит не слит в `main`, строки статуса готовности живут коммитами "
+    "в ветке юнита",
+    "рабочее дерево основного checkout их не содержит",
+    "до общего слияния читается из worktree юнита, а не из основного "
+    "checkout",
+)
+
+
+def _unit_flat(text: str) -> str:
+    return re.sub(r"\s+", " ", text).lower()
+
+
+def _status_next_ticket_errors(text: str) -> list[str]:
+    flat = _unit_flat(text)
+    errors = [f"unit status rule lost {anchor!r}"
+              for anchor in STATUS_NEXT_TICKET_ANCHORS
+              if _unit_flat(anchor) not in flat]
+    if STATUS_READY not in text:
+        errors.append("unit status literal `Статус: принят <дата>` is missing")
+    return errors
+
+
+def test_unit_worktree_status_and_next_ticket() -> None:
+    """spec: docs/plans/unit-worktree.md#Г2 — машинный литерал статуса
+    готовности в четырёх носителях; следующий тикет — минимальный `NN` без
+    строки `Статус:` с блокерами в статусах готовности или слияния;
+    состояние читается из worktree юнита; пересказ без литерала и «блокер
+    только влит» краснят проверку.
+    """
+    for carrier in UNIT_STATUS_CARRIERS:
+        text = carrier.read_text("utf-8")
+        assert _status_next_ticket_errors(text) == [], (
+            carrier, _status_next_ticket_errors(text))
+
+        paraphrased = text.replace(
+            STATUS_READY, "тикет принят после проверок")
+        assert paraphrased != text
+        assert _status_next_ticket_errors(paraphrased) != [], carrier
+
+        only_merged = _mutate_text(
+            text,
+            "`Статус: принят <дата>` или `Статус: влит <дата>`",
+            "`Статус: влит <дата>`", count=0)
+        assert _status_next_ticket_errors(only_merged) != [], carrier
+
+
+LOCK_ANCHORS = (
+    "проход — одна основная сессия оркестратора или один запуск ручного "
+    "`/ship`",
+    "дочерние сессии воркера, механика и панели проходами не считаются",
+    "`git worktree lock --reason` с причиной `ontoship-unit:<slug>`",
+    "держится непрерывно между тикетами и остановками до уборки на закрытии "
+    "или снятии юнита",
+    "защищает worktree юнита от штатной уборки каталога хостом при "
+    "архивации сессий",
+    "поле `locked` в `git worktree list --porcelain`",
+    "без поля `locked` проход ставит наш замок",
+    "замок с причиной `ontoship-unit:<slug>` не снимается",
+    "новый отдельный запуск входит в работу с существующим worktree только "
+    "по подтверждению оператора",
+    "замок с другой причиной — стоп с причиной и вопросом оператору без "
+    "снятия чужого замка",
+    "`git worktree unlock` вызывается только сразу перед "
+    "`git worktree remove` при уборке юнита",
+)
+
+
+def _lock_errors(text: str) -> list[str]:
+    flat = _unit_flat(text)
+    return [f"unit worktree lock rule lost {anchor!r}"
+            for anchor in LOCK_ANCHORS if anchor not in flat]
+
+
+def test_unit_worktree_lock_contract() -> None:
+    """spec: docs/plans/unit-worktree.md#Г6 — замок git с причиной
+    `ontoship-unit:<slug>` держится непрерывно до уборки юнита, различает
+    отсутствие замка, наш и чужой замок, `unlock` стоит только перед
+    `remove`, дочерние роли проходами не считаются.
+    """
+    for carrier in UNIT_STATUS_CARRIERS:
+        text = carrier.read_text("utf-8")
+        assert _lock_errors(text) == [], (carrier, _lock_errors(text))
+
+        paused = _mutate_text(
+            text,
+            "держится непрерывно между тикетами и остановками до уборки на "
+            "закрытии или снятии юнита",
+            "снимается на каждой паузе между тикетами")
+        assert _lock_errors(paused) != [], carrier
+
+        captured = _mutate_text(
+            text,
+            "замок с другой причиной — стоп с причиной и вопросом оператору "
+            "без снятия чужого замка",
+            "замок с другой причиной снимается и захватывается")
+        assert _lock_errors(captured) != [], carrier

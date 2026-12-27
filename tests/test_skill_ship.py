@@ -975,8 +975,8 @@ def test_contract_check_can_fail():
     assert any("step 1" in error for error in _contract_errors(moved_before))
 
     reverted = text.replace(
-        "worktree от базового коммита",
-        "worktree или ветку от базового коммита", 1)
+        "Ветка `main` в worktree юнита не выгружается",
+        "Ветка `main` или ветку тикета в worktree юнита выгружается", 1)
     assert reverted != text
     assert any("или ветку" in error for error in _contract_errors(reverted))
 
@@ -1787,7 +1787,7 @@ def _post_merge_pass_order_errors(text: str) -> list[str]:
     lowered = _normalized_lower(_parse(text)[1])
     section = _section(lowered, "один проход")
     markers = ("**merge", "**шаг после слияния",
-               "**статус, синхронизация, снос")
+               "**статус и синхронизация")
     positions = [section.find(marker) for marker in markers]
     if any(position < 0 for position in positions):
         return ["the pass lost merge → post-merge step → status order"]
@@ -1828,7 +1828,7 @@ def test_post_merge_step_and_rollback_contract():
 
     for old, new, count in (
         ("Автоприёмка идёт до слияния", "Автоприёмка идёт после слияния", -1),
-        ("Зелёный шаг разрешает статус, синхронизацию, затем выход и снос",
+        ("Зелёный шаг разрешает статус и синхронизацию",
          "Зелёный шаг разрешает выход и снос, затем статус и синхронизацию", -1),
         ("Красный шаг возвращает целевую ветку к `base` сбросом",
          "Красный шаг возвращает целевую ветку обратным коммитом", -1),
@@ -1961,7 +1961,7 @@ def test_review_refs_and_report_contract():
          "и не входит в счётчик доработок",
          "Ответ «нет» входит в счётчик доработок"),
         ("Ожидание ответа не ограничено", "Ожидание ответа ограничено"),
-        ("прерывание оставляет worktree, ветку и ссылки",
+        ("прерывание оставляет worktree, ветку юнита и ссылки",
          "прерывание сносит worktree и ветки"),
         ("Режим «весь юнит» вопрос не задаёт", "Режим «весь юнит» задаёт вопрос"),
         ("обзор идёт после по ссылкам", "обзор не идёт"),
@@ -2115,3 +2115,169 @@ def test_ui_tester_contract():
     ):
         mutated = _body_mutated(text, old, new)
         assert _ui_tester_errors(mutated), (old, _ui_tester_errors(mutated))
+
+
+# --- unit-worktree 01: one unit worktree, unit status, session paths ---
+
+UNIT_WORKTREE_CARRIERS = (SKILL, ORCHESTRATOR_SKILL)
+UNIT_WORKTREE_ANCHORS = (
+    "один изолированный worktree юнита",
+    "worktree юнита `.agents/worktrees/<slug>`",
+    "ветка `slug` юнита",
+    "создаётся один раз от вершины целевой ветки",
+    "ветка `main` в worktree юнита не выгружается",
+    "между тикетами каталог worktree и ветка юнита не удаляются и не "
+    "переключаются",
+    "удаление worktree и ветки юнита выполняется только при закрытии",
+    "при `unit: done` уборка требует пустого вывода `git status --porcelain` "
+    "и отсутствия коммитов, не содержащихся в `main`",
+    "при `unit: cancelled` удаление коммитов, не содержащихся в `main`, "
+    "требует явного решения оператора",
+    "перед сносом каталога выполняется `git worktree unlock`",
+    "удаление каталога не удаляет ссылки "
+    "`refs/ontoship/review/<unit>/*`",
+    "их очистка идёт после записи `unit: done`",
+    "обзор строится по ним независимо от каталога",
+    "существующий каталог worktree юнита при `unit: open` — штатное "
+    "состояние",
+)
+UNIT_WORKTREE_RETIRED = (
+    "новый worktree",
+    "снос worktree",
+)
+
+
+def _unit_lifecycle_errors(text: str) -> list[str]:
+    flat = _normalized_lower(_parse(text)[1])
+    errors = [f"unit worktree rule lost {anchor!r}"
+              for anchor in UNIT_WORKTREE_ANCHORS if anchor not in flat]
+    errors.extend(f"retired unit worktree rule {anchor!r} is back"
+                  for anchor in UNIT_WORKTREE_RETIRED if anchor in flat)
+    return errors
+
+
+def test_unit_worktree_lifecycle_contract() -> None:
+    """spec: docs/plans/unit-worktree.md#Г1 — один worktree `.agents/worktrees/<slug>`
+    и одна ветка `slug` юнита на весь юнит; `main` в worktree не
+    выгружается; между тикетами каталог и ветка не удаляются; уборка только
+    при `unit: done` или `unit: cancelled` с их условиями; существующий
+    каталог при `unit: open` — штатное состояние.
+    spec: docs/plans/unit-worktree.md#Г5 — тот же жизненный цикл в обоих
+    скиллах.
+    """
+    for carrier in UNIT_WORKTREE_CARRIERS:
+        text = carrier.read_text("utf-8")
+        assert _unit_lifecycle_errors(text) == [], (carrier,
+                                                    _unit_lifecycle_errors(text))
+
+        per_ticket = _body_mutated(
+            text,
+            "Между тикетами каталог worktree и ветка юнита не удаляются и "
+            "не переключаются.",
+            "На каждый тикет заводится новый worktree и ветка тикета; "
+            "между тикетами их сносят.")
+        assert _unit_lifecycle_errors(per_ticket) != [], carrier
+
+        auto_remove = _body_mutated(
+            text,
+            "удаление коммитов, не содержащихся в `main`, требует явного "
+            "решения оператора",
+            "удаление коммитов, не содержащихся в `main`, не требует "
+            "решения оператора", count=-1)
+        assert _unit_lifecycle_errors(auto_remove) != [], carrier
+
+
+SESSION_PATH_ANCHORS = (
+    "рабочий каталог сессии оркестратора и ручного `/ship` — основной "
+    "checkout",
+    "worktree юнита создаётся один раз вызовом `enter_worktree` с `name` = "
+    "`slug` и `from` = вершина `main` из основного checkout",
+    "вызов сразу возвращает сессию через `exit_worktree` без удаления "
+    "worktree",
+    "при существующем каталоге worktree юнита `enter_worktree` повторно не "
+    "вызывается",
+    "проход проверяет каталог и `git worktree list` и работает по пути",
+    "команды тикетов и git-операций над веткой юнита идут с явным "
+    "`workdir` worktree юнита",
+    "ролям `spawn_role` передаётся явный `cwd` worktree юнита",
+    "общее слияние юнита, шаг `post-merge` и синхронизация идут в основном "
+    "checkout",
+    "гейты `pre-merge` вызываются как `run_gates.py` с `project` = путь "
+    "worktree юнита и `workdir` worktree юнита",
+    "гейты `post-merge` вызываются с `project` = путь основного checkout и "
+    "`workdir` основного checkout",
+)
+HARNESSES = REPO / "docs" / "reference" / "harnesses.md"
+TEXT_STYLE = REPO / "docs" / "reference" / "text-style.md"
+HARNESSES_LINK_ANCHORS = (
+    "обычные каталоги `.agents/skills` и `.agents/packs`",
+    "ссылки на отдельные записи",
+    "если в основном checkout нет `.agents/packs`, в worktree создаётся "
+    "пустой обычный каталог",
+    "перед каждым тикетом и гейтами восстанавливаются отсутствующие или "
+    "битые ссылки записей без вложенных ссылок каталога",
+    "существующие ссылки записей проверяются на битость",
+)
+TEXT_STYLE_RETIRED = "подняли worktree — уберите"
+TEXT_STYLE_ANCHOR = (
+    "создали worktree юнита — уберите его при закрытии или снятии юнита"
+)
+
+
+def _flat_mutated(text: str, old: str, new: str) -> str:
+    pattern = re.escape(old).replace(r"\ ", r"\s+")
+    mutated = re.sub(pattern, new, text, count=1, flags=re.IGNORECASE)
+    assert mutated != text, f"the mutation must change the text: {old!r}"
+    return mutated
+
+
+def _session_path_errors(text: str) -> list[str]:
+    flat = _normalized_lower(_parse(text)[1])
+    return [f"session path rule lost {anchor!r}"
+            for anchor in SESSION_PATH_ANCHORS if anchor not in flat]
+
+
+def _harnesses_link_errors(text: str) -> list[str]:
+    flat = _normalized_lower(text)
+    errors = [f"harnesses entry link rule lost {anchor!r}"
+              for anchor in HARNESSES_LINK_ANCHORS if anchor not in flat]
+    if "симлинк всего каталога" in flat:
+        errors.append("harnesses entry link rule names a directory symlink")
+    return errors
+
+
+def _text_style_errors(text: str) -> list[str]:
+    flat = _normalized_lower(text)
+    errors = []
+    if TEXT_STYLE_RETIRED in flat:
+        errors.append("text-style keeps the retired immediate worktree removal")
+    if TEXT_STYLE_ANCHOR not in flat:
+        errors.append("text-style lost the unit worktree cleanup rule")
+    return errors
+
+
+def test_unit_worktree_session_and_gate_paths() -> None:
+    """spec: docs/plans/unit-worktree.md#Г5 — сессия остаётся в основном
+    checkout; `enter_worktree` один раз с `from` и сразу `exit_worktree`
+    без удаления; повторный вход запрещён; команды с `workdir` worktree
+    юнита; роли с явным `cwd`; вызовы `pre-merge` и `post-merge` разведены
+    по `project`; ссылки записей и очистка в `harnesses.md` и
+    `text-style.md`.
+    """
+    for carrier in UNIT_WORKTREE_CARRIERS:
+        assert _session_path_errors(carrier.read_text("utf-8")) == [], carrier
+
+    harnesses = HARNESSES.read_text("utf-8")
+    assert _harnesses_link_errors(harnesses) == []
+    symlink = _flat_mutated(harnesses, "ссылки на отдельные записи",
+                            "симлинк всего каталога")
+    assert _harnesses_link_errors(symlink) != []
+
+    style = TEXT_STYLE.read_text("utf-8")
+    assert _text_style_errors(style) == []
+    reverted = _flat_mutated(
+        style,
+        "Создали worktree юнита — уберите его при закрытии или снятии "
+        "юнита.",
+        "Подняли worktree — уберите.")
+    assert _text_style_errors(reverted) != []

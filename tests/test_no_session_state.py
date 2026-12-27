@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -414,3 +415,147 @@ def test_guard_can_fail(tmp_path: Path) -> None:
     errors = _unit_state_errors(tmp_path)
     assert any("x.md: no unit: field" in error for error in errors)
     assert any("outside the dictionary" in error for error in errors)
+
+
+# --- unit-worktree 01: status readiness rule synced with closed specs ---
+
+UNIT_CLOSED_SPECS = (
+    "ship-isolation.md",
+    "orchestrator-role.md",
+    "orchestrator-supervision.md",
+    "continue-removal.md",
+)
+UNIT_SPEC_ANCHORS = {
+    "ship-isolation.md": (
+        "один worktree юнита",
+        "`.agents/worktrees/<slug>`",
+        "между тикетами каталог worktree и ветка юнита не удаляются",
+    ),
+    "orchestrator-role.md": (
+        "один worktree юнита",
+        "`.agents/worktrees/<slug>`",
+        "ветка `slug` юнита",
+        "`Статус: принят <дата>`",
+    ),
+    "orchestrator-supervision.md": (
+        "worktree юнита",
+        "`.agents/packs`",
+        "evidence коммитится в ветку юнита",
+    ),
+    "continue-removal.md": (
+        "`Статус: принят <дата>`",
+        "`Статус: влит <дата>`",
+        "каждый номер из `Блокеры:` имеет строку `Статус: принят <дата>` или "
+        "`Статус: влит <дата>`",
+    ),
+}
+UNIT_SPEC_RETIRED = {
+    "ship-isolation.md": (
+        "изолированный worktree от базового коммита тикета",
+        "снос worktree",
+        "новый worktree",
+    ),
+    "orchestrator-role.md": (
+        "новый worktree",
+        "снос worktree",
+        "влитыми блокерами",
+        "занятое имя worktree",
+        "новый worktree и новая сессия",
+    ),
+    "orchestrator-supervision.md": (
+        "занятым worktree",
+        "если evidence не переживает снос worktree",
+        "сохранив `.agents/skills`;",
+    ),
+    "continue-removal.md": (
+        "все `Блокеры:` которого влиты",
+        "у которого все блокеры (поле `Блокеры:`) влиты",
+        "строка `Статус:` — пометка о слиянии",
+    ),
+}
+TRACKER_CARRIERS = ("tickets/README.md", "docs/ops/README.md")
+TRACKER_STATUS_ANCHORS = (
+    "`Статус: принят <дата>`",
+    "`Статус: влит <дата>`",
+    "минимальный `NN`",
+    "без строки `Статус:`",
+    "каждый номер из `Блокеры:` имеет строку `Статус: принят <дата>` или "
+    "`Статус: влит <дата>`",
+    "автоприёмку исполнения тикета, а не приёмку нарезки оператором",
+)
+TRACKER_STATUS_RETIRED = (
+    "все номера из `Блокеры:` влиты",
+    "все `Блокеры:` которого влиты",
+    "все `Блокеры:` влиты",
+    "строка `Статус: влит <дата>` — след слияния",
+)
+
+
+def _unit_text_flat(text: str) -> str:
+    return re.sub(r"\s+", " ", text).lower()
+
+
+def _decisions_section(text: str) -> str:
+    match = re.search(r"^## Решения\b(.*?)(?=^## |\Z)", text,
+                      re.MULTILINE | re.DOTALL)
+    return match.group(1) if match else ""
+
+
+def _closed_unit_spec_errors(text: str, name: str) -> list[str]:
+    flat = _unit_text_flat(text)
+    errors = [f"{name}: readiness rule lost {anchor!r}"
+              for anchor in UNIT_SPEC_ANCHORS[name]
+              if _unit_text_flat(anchor) not in flat]
+    errors.extend(f"{name}: retired rule {anchor!r} is back"
+                  for anchor in UNIT_SPEC_RETIRED[name]
+                  if _unit_text_flat(anchor) in flat)
+    if "\nunit: done\n" not in "\n" + text:
+        errors.append(f"{name}: unit: done is missing")
+    if "](unit-worktree.md)" not in _decisions_section(text):
+        errors.append(f"{name}: «Решения» has no unit-worktree revision row")
+    return errors
+
+
+def _tracker_status_errors(text: str) -> list[str]:
+    flat = _unit_text_flat(text)
+    errors = [f"tracker rule lost {anchor!r}"
+              for anchor in TRACKER_STATUS_ANCHORS
+              if _unit_text_flat(anchor) not in flat]
+    errors.extend(f"tracker retired rule {anchor!r} is back"
+                  for anchor in TRACKER_STATUS_RETIRED
+                  if _unit_text_flat(anchor) in flat)
+    return errors
+
+
+def _tracker_mutated(text: str) -> str:
+    pattern = re.escape(
+        "`Статус: принят <дата>` или `Статус: влит <дата>`"
+    ).replace(r"\ ", r"\s+")
+    mutated = re.sub(pattern, "`Статус: влит <дата>`", text, count=1,
+                     flags=re.IGNORECASE)
+    assert mutated != text, "the mutation must change the tracker rule"
+    return mutated
+
+
+def test_next_ticket_status_rule_sync() -> None:
+    """spec: docs/plans/unit-worktree.md#Г9 — четыре закрытые спеки
+    переписаны под один worktree юнита и статус готовности, их «Решения»
+    ссылаются на unit-worktree, живые индексы трекера несут новый предикат
+    блокеров, сторож assertion_diff зелёный.
+    """
+    for name in UNIT_CLOSED_SPECS:
+        text = (REPO / "docs" / "plans" / name).read_text("utf-8")
+        assert _closed_unit_spec_errors(text, name) == [], (
+            name, _closed_unit_spec_errors(text, name))
+
+    for relative in TRACKER_CARRIERS:
+        text = (REPO / relative).read_text("utf-8")
+        assert _tracker_status_errors(text) == [], (
+            relative, _tracker_status_errors(text))
+        mutated = _tracker_mutated(text)
+        assert _tracker_status_errors(mutated) != [], relative
+
+    proc = subprocess.run(
+        [sys.executable, "-m", "pytest", "tests/test_assertion_diff.py", "-q"],
+        cwd=REPO, capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
