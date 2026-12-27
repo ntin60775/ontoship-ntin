@@ -1,0 +1,114 @@
+# Выпуск OntoShip v7.0.0 — проба с дерева тега и гейт выпуска
+start: 2026-12-28T01:45:14+02:00
+df: параметры -T и --output взаимно исключают друг друга
+По команде «df --help» можно получить дополнительную информацию.
+temp root: /home/prog7/.cache/release-v7-probe-BAqDybZa (ext4 check: )
+причина MAJOR: изменён публичный контракт завершения тикетов (статус готовности до общего слияния), один worktree на юнит и один общий мерж юнита с пустым ONTOSHIP_TICKET на post-merge — слом прежнего контракта.
+tag object sha: fd9cde062fc4ce85199023dfd5e3f019b52acab9
+tag commit sha: 6ac10b50208c23e6d173d0b0e8dc9eb2f2bb7d2f (main: 6ac10b50208c23e6d173d0b0e8dc9eb2f2bb7d2f)
+
+## 1. Архив тега (git archive v7.0.0)
+archive files: 2276
+
+## 2. Бандл: install.sh --copy в пустой проект и --check
+copied kb-search -> /home/prog7/.cache/release-v7-probe-BAqDybZa/consumer/.agents/skills/kb-search
+copied kb-curate -> /home/prog7/.cache/release-v7-probe-BAqDybZa/consumer/.agents/skills/kb-curate
+copied init -> /home/prog7/.cache/release-v7-probe-BAqDybZa/consumer/.agents/skills/init
+copied grilling -> /home/prog7/.cache/release-v7-probe-BAqDybZa/consumer/.agents/skills/grilling
+copied to-tickets -> /home/prog7/.cache/release-v7-probe-BAqDybZa/consumer/.agents/skills/to-tickets
+copied ship -> /home/prog7/.cache/release-v7-probe-BAqDybZa/consumer/.agents/skills/ship
+copied orchestrator -> /home/prog7/.cache/release-v7-probe-BAqDybZa/consumer/.agents/skills/orchestrator
+copied testing -> /home/prog7/.cache/release-v7-probe-BAqDybZa/consumer/.agents/skills/testing
+copied critic -> /home/prog7/.cache/release-v7-probe-BAqDybZa/consumer/.agents/skills/critic
+copied onto-doc -> /home/prog7/.cache/release-v7-probe-BAqDybZa/consumer/.agents/skills/onto-doc
+copied pack -> /home/prog7/.cache/release-v7-probe-BAqDybZa/consumer/.agents/skills/pack
+copied deliver -> /home/prog7/.cache/release-v7-probe-BAqDybZa/consumer/.agents/skills/deliver
+copied simplified-technical-russian -> /home/prog7/.cache/release-v7-probe-BAqDybZa/consumer/.agents/skills/simplified-technical-russian
+stamped /home/prog7/.cache/release-v7-probe-BAqDybZa/consumer/.agents/ontoship.json (unknown)
+ok kb-search (copy)
+ok kb-curate (copy)
+ok init (copy)
+ok grilling (copy)
+ok to-tickets (copy)
+ok ship (copy)
+ok orchestrator (copy)
+ok testing (copy)
+ok critic (copy)
+ok onto-doc (copy)
+ok pack (copy)
+ok deliver (copy)
+ok simplified-technical-russian (copy)
+check: ok
+install --copy exit code: 0
+install --check exit code: 0
+
+## 3. Чекаут на коммите тега для тестов и гейта
+checkout HEAD: 6ac10b50208c23e6d173d0b0e8dc9eb2f2bb7d2f
+
+## 4. Полный pytest из дерева тега
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 21%]
+........................................................................ [ 26%]
+........................................................................ [ 31%]
+........................................................................ [ 36%]
+........................................................................ [ 42%]
+........................................................................ [ 47%]
+........................................................................ [ 52%]
+........................................................................ [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 68%]
+........................................................................ [ 73%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+......................................................................   [100%]
+1366 passed in 41.72s
+pytest exit code: 0
+
+## 5. KB index и lint --strict из дерева тега
+✓ index: 111 файлов · 1068 чанков · 271 ссылок · trigram=on → .gitmark/index.db
+
+scope: 955 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (111 файлов · —)
+KB index/lint exit code: 0
+
+## 6. Валидатор пакета и гейт выпуска upgrade verify --release по локальному тегу до push
+go build exit code: 0
+verify: ok
+verify: ok
+{
+  "ok": true
+}
+verify --package exit code: 0
+verify --release exit code: 0
+verify --release --json exit code: 0
+
+## 7. Push по SSH: сначала ветка main, затем тег v7.0.0
+Everything up-to-date
+To github.com:ntin60775/ontoship-ntin.git
+ * [new tag]         v7.0.0 -> v7.0.0
+local tag object sha:  fd9cde062fc4ce85199023dfd5e3f019b52acab9
+remote tag object sha: fd9cde062fc4ce85199023dfd5e3f019b52acab9
+remote peeled commit:  
+remote main sha:       6ac10b50208c23e6d173d0b0e8dc9eb2f2bb7d2f
+
+## 7. Досверка ls-remote с полным шаблоном refs/tags (после push в разделе 7 основного лога)
+note: предыдущая проверка вспомогательного скрипта остановилась на пустой строке ^{} из-за шаблона ls-remote без маски; сам tag push до этого завершился успешно. Полный вывод ls-remote --tags origin 'refs/tags/v7.0.0*':
+fd9cde062fc4ce85199023dfd5e3f019b52acab9	refs/tags/v7.0.0
+6ac10b50208c23e6d173d0b0e8dc9eb2f2bb7d2f	refs/tags/v7.0.0^{}
+local tag object sha:  fd9cde062fc4ce85199023dfd5e3f019b52acab9
+remote tag object sha: fd9cde062fc4ce85199023dfd5e3f019b52acab9
+local tag commit sha:  6ac10b50208c23e6d173d0b0e8dc9eb2f2bb7d2f
+remote peeled commit:  6ac10b50208c23e6d173d0b0e8dc9eb2f2bb7d2f
+remote main sha:       6ac10b50208c23e6d173d0b0e8dc9eb2f2bb7d2f
+tag object equality: YES
+tag peeled commit equality (tag points to main at tag time): YES
+tag not moved from tagged commit: YES
+temp fs type: ext4 (прежний вывод df был пуст из-за несовместимых флагов -T и --output — фактический тип ext4 проверен здесь)
+
+## 8. Уборка временного дерева
+$ test -e /home/prog7/.cache/release-v7-probe-BAqDybZa
+exit code: 1

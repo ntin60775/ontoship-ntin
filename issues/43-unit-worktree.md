@@ -1,6 +1,6 @@
 # Ишью 43 — Worktree на юнит вместо worktree на каждый тикет
 
-Статус: open
+Статус: closed
 Метки: enhancement, orchestrator
 Источник: сессия оператора, 2026-12-24
 Проекция: —

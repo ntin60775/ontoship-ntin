@@ -3,7 +3,7 @@ node_type: plan
 title: unit-worktree — одна рабочая копия и одно слияние юнита в целевую ветку
 service: _platform
 status: active
-unit: open
+unit: done
 updated: 2026-12-27
 upgrade: package
 tags: [plan, ship, orchestrator, worktree, merge, unit, migration]
