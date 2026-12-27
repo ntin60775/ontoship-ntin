@@ -40,8 +40,7 @@ func TestSupplyRunsInstallThenHandsTheInitBrief(t *testing.T) {
 		t.Fatalf("installed core = %q, ok = %v", installed, ok)
 	}
 	// К5.2: the agent step carries the plugin and the role coverage checks.
-	for _, want := range []string{"spawn_role", "spawn_batch_begin",
-		"spawn_batch_end", "roles_check", "Покрытие ролей",
+	for _, want := range []string{"spawn_role", "roles_check", "Покрытие ролей",
 		"раскладка не настроена", "создать раскладку в панели"} {
 		if !strings.Contains(stdout, want) {
 			t.Fatalf("brief misses %q: %s", want, stdout)
@@ -63,6 +62,41 @@ func TestSupplyRunsInstallThenHandsTheInitBrief(t *testing.T) {
 	}
 	if !strings.Contains(status, "незавершённый прогон: agent на пакете supply, шаг 2: init:") {
 		t.Fatalf("status = %q, want the paused delivery", status)
+	}
+}
+
+// spec: docs/plans/spawn-fresh-layout.md#Г5 — бриф init требует ровно два
+// инструмента плагина до roles_check, перезагрузку плагина или процесса DSH
+// и продолжение через --resume; старого списка четырёх инструментов нет.
+func TestInitBriefRequiresTwoToolsAndReload(t *testing.T) {
+	flat := strings.Join(strings.Fields(initBrief), " ")
+	const item = "1) Плагин раскладок: из инструментов плагина в сессии есть " +
+		"только spawn_role и roles_check, других инструментов плагина нет. " +
+		"Нет их или есть другие инструменты плагина — стоп: плагин старой " +
+		"версии, не перезагружен или не установлен в профиль <профиль>. " +
+		"Поставь бандл плагина в профиль и перезагрузи плагин в профиле " +
+		"или перезапусти процесс DSH, затем повтори проверку до roles_check " +
+		"и продолжи upgrade apply --consumer <путь> --resume."
+	if !strings.Contains(flat, item) {
+		t.Fatalf("init brief item 1 = %q, want %q", flat, item)
+	}
+	for _, want := range []string{
+		"из инструментов плагина в сессии есть только spawn_role и roles_check",
+		"перезагруз",
+		"Покрытие ролей",
+		"раскладка не настроена",
+		"создать раскладку в панели",
+		"upgrade apply --resume --profile <профиль> --roles-check <результат roles_check>",
+	} {
+		if !strings.Contains(flat, want) {
+			t.Fatalf("init brief misses %q: %s", want, flat)
+		}
+	}
+	if strings.Contains(flat, "и roles_check. Нет хотя бы одного") {
+		t.Fatal("init brief carries the old four-tool list")
+	}
+	if strings.Index(flat, item) > strings.Index(flat, "2) Покрытие ролей") {
+		t.Fatal("init brief checks the tool set after the role coverage")
 	}
 }
 

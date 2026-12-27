@@ -116,15 +116,20 @@ PROTOCOL_NEEDLES = (
     "Версия до и после, канал, предупреждения установщика",
 )
 
-# The plugin and coverage gate (delegation-presets ticket 04, K4.3): deliver
-# checks the layout plugin and the role coverage of the active layout, names
-# the active profile in the act, and stops before the act on a gap.
+# The plugin and coverage gate (delegation-presets ticket 04, K4.3;
+# spawn-fresh-layout Г5): deliver requires exactly the two plugin tools
+# `spawn_role` and `roles_check` before `roles_check`, reloads the plugin or
+# restarts the DSH process before the check, names both install channels and
+# stops before the act on a gap.
 PLUGIN_NEEDLES = (
     "плагин раскладок",
-    "`spawn_role`",
-    "`spawn_batch_begin`",
-    "`spawn_batch_end`",
-    "`roles_check`",
+    "ровно из двух",
+    "`spawn_role` и `roles_check`",
+    "Других инструментов плагина нет",
+    "плагин старой версии, не перезагружен или не установлен в профиль",
+    "`dsh plugin --profile <профиль> add <каталог бандла>`",
+    "`node --import tsx/esm <чекаут DSH>/apps/cli/src/bin.ts plugin --profile <профиль> add <каталог бандла>`",
+    "обязательна перезагрузка",
     "активный профиль",
     "активную раскладку",
     "покрытие ролей",
@@ -300,7 +305,7 @@ def test_deliver_checks_the_plugin_and_names_the_profile():
     flat = re.sub(r"\s+", " ", text)
     for needle in PLUGIN_NEEDLES:
         assert needle in flat, f"deliver lost {needle!r}"
-    assert "Нет хотя бы одного — громкий отказ" in flat
+    assert "Набор другой — громкий отказ" in flat
     assert "остановите поставку до записи акта" in flat
 
     for needle in PLUGIN_NEEDLES:
@@ -308,6 +313,43 @@ def test_deliver_checks_the_plugin_and_names_the_profile():
         assert mutated != text, f"the mutation must remove {needle!r}"
         assert any("plugin: missing" in error
                    for error in _contract_errors(mutated)), needle
+
+
+def test_deliver_requires_two_tools_and_plugin_reload():
+    """spec: docs/plans/spawn-fresh-layout.md#Г5 — K2.2: в шагах 6 и 8
+    deliver требует ровно два инструмента плагина `spawn_role` и
+    `roles_check` до `roles_check`, перезагрузку плагина или профиля до
+    `roles_check`, установку через `node --import tsx/esm` без `dsh` в
+    `PATH` и продолжение `upgrade apply --consumer <путь> --resume` после
+    перезапуска процесса; снятых имён инструментов в тексте нет."""
+    text = SKILL.read_text("utf-8")
+    assert _contract_errors(text) == []
+    assert "spawn_batch_begin" not in text
+    assert "spawn_batch_end" not in text
+    step8 = re.sub(r"\s+", " ", _report_step(text, 8))
+    step6 = re.sub(r"\s+", " ", _report_step(text, 6))
+    assert step6 and step8, "steps 6 and 8 are missing"
+    for step, label in ((step8, "step 8"), (step6, "step 6")):
+        assert "ровно из двух" in step, label
+        assert "`spawn_role` и `roles_check`" in step, label
+        assert "Других инструментов плагина нет" in step, label
+        assert "перезагруз" in step, label
+        assert "до вызова `roles_check`" in step, label
+    for needle in (
+        "плагин старой версии, не перезагружен или не установлен в профиль",
+        "`dsh plugin --profile <профиль> add <каталог бандла>`",
+        "`node --import tsx/esm <чекаут DSH>/apps/cli/src/bin.ts plugin --profile <профиль> add <каталог бандла>`",
+        "обязательна перезагрузка",
+    ):
+        assert needle in step8, f"step 8 lost {needle!r}"
+    for needle in (
+        "перезапустите процесс DSH",
+        "`upgrade apply --consumer <путь> --resume`",
+    ):
+        assert needle in step6, f"step 6 lost {needle!r}"
+    assert "Нет хотя бы одного — громкий отказ" not in text
+    assert step6.index("перезапустите процесс DSH") < step6.index(
+        "`upgrade apply --consumer <путь> --resume`")
 
 
 def test_description_carries_intent_without_paraphrase_literals():

@@ -84,17 +84,21 @@ HARNESS_NEEDLES = (
     "на чужом харнессе он не работает",
 )
 
-# The plugin gate (ticket 04, K4.2): routes are spawned by the plugin, so a
-# profile without it refuses before any file is written. No fallback.
+# The plugin gate (spawn-fresh-layout Г5): the session holds exactly the two
+# plugin tools `spawn_role` and `roles_check`; another set stops before any
+# write with the named reason, installs the bundle and reloads the plugin
+# before `roles_check`. Removed tool literals stay out of the skill.
 PLUGIN_NEEDLES = (
     "плагин раскладок `dsh-ontoship`",
-    "`spawn_role`",
-    "`spawn_batch_begin`",
-    "`spawn_batch_end`",
-    "`roles_check`",
-    "плагин `dsh-ontoship` не установлен в профиль",
-    "метод не спавнит роли",
+    "он ровно из двух",
+    "`spawn_role` и `roles_check`",
+    "Других инструментов этого плагина в сессии",
+    "плагин старой версии, не перезагружен или не установлен в профиль",
+    "до любых записей",
     "`dsh plugin --profile <профиль> add <каталог бандла>`",
+    "`node --import tsx/esm <чекаут DSH>/apps/cli/src/bin.ts plugin --profile <профиль> add <каталог бандла>`",
+    "перезагрузите плагин в профиле хоста или перезапустите процесс DSH",
+    "только после перезагрузки",
     "`web` и `headless`",
 )
 
@@ -682,14 +686,15 @@ def test_harness_is_dsh_only():
 
 def test_init_refuses_without_the_plugin():
     """spec: docs/plans/delegation-presets.md#Г7 — K4.2: init без
-    установленного плагина отказывает громко, до любых записей; реестр не
-    пишется, подмены нет. Мутация: снятие отказа краснит контракт."""
+    установленного плагина или с другим набором инструментов отказывает
+    громко, до любых записей; реестр не пишется, подмены нет. Мутация:
+    снятие отказа краснит контракт."""
     text = SKILL.read_text("utf-8")
     assert _contract_errors(text) == []
     flat = re.sub(r"\s+", " ", text)
     for needle in PLUGIN_NEEDLES:
         assert needle in flat, f"plugin gate lost {needle!r}"
-    assert "Нет хотя бы одного — громкий отказ" in flat
+    assert "Набор другой — стоп до любых записей" in flat
     assert "до любых записей" in flat
 
     for needle in PLUGIN_NEEDLES:
@@ -697,6 +702,39 @@ def test_init_refuses_without_the_plugin():
         assert mutated != text, f"the mutation must remove {needle!r}"
         assert any("plugin: missing" in error
                    for error in _contract_errors(mutated)), needle
+
+
+def test_init_requires_exact_plugin_tools_and_reload():
+    """spec: docs/plans/spawn-fresh-layout.md#Г5 — K2.1: init требует ровно
+    два инструмента плагина `spawn_role` и `roles_check` до вызова
+    `roles_check`, называет причину старого или неперезагруженного плагина,
+    доставку через `dsh plugin` и `node --import tsx/esm` без `dsh` в `PATH`
+    и перезагрузку плагина или процесса DSH до `roles_check`; снятых имён
+    инструментов в тексте нет."""
+    text = SKILL.read_text("utf-8")
+    assert _contract_errors(text) == []
+    assert "spawn_batch_begin" not in text
+    assert "spawn_batch_end" not in text
+    step = _branch(text, "## 0. Проверьте харнесс и плагин",
+                   "## 1. Найдите корень проекта")
+    assert step, "the harness and plugin section is missing"
+    flat = re.sub(r"\s+", " ", step)
+    for needle in (
+        "он ровно из двух",
+        "`spawn_role` и `roles_check`",
+        "Других инструментов этого плагина в сессии быть не должно",
+        "Набор другой — стоп до любых записей и до `roles_check`",
+        "Причина — «плагин старой версии, не перезагружен или не установлен в профиль»",
+        "`dsh plugin --profile <профиль> add <каталог бандла>`",
+        "`node --import tsx/esm <чекаут DSH>/apps/cli/src/bin.ts plugin --profile <профиль> add <каталог бандла>`",
+        "перезагрузите плагин в профиле хоста или перезапустите процесс DSH",
+        "только после перезагрузки",
+    ):
+        assert needle in flat, f"plugin reload contract lost {needle!r}"
+    assert "Нет хотя бы одного — громкий отказ" not in flat
+    assert "До вызова `roles_check`" in flat
+    assert flat.index("До вызова `roles_check`") < flat.index("вызовите `roles_check`")
+    assert flat.index("перезагрузите плагин") < flat.index("вызовите `roles_check`")
 
 
 def test_init_checks_the_active_layout_coverage():
