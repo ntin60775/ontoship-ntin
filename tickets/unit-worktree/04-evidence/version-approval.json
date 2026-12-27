@@ -1,0 +1,7 @@
+{
+  "question_id": "unit-worktree-04-version-confirm",
+  "version": "v7.0.0",
+  "selected_label": "Версия v7.0.0",
+  "operator_confirmed": true,
+  "previous_latest_tag": "v6.0.0"
+}
