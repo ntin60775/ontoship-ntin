@@ -1,0 +1,14 @@
+id: unit-worktree
+kind: migrate
+# Переход MAJOR: один worktree и ветка на юнит, один запуск post-merge на
+# юнит с пустой ONTOSHIP_TICKET и одно общее слияние юнита в main.
+# Перед обновлением оператор закрывает (unit: done) или отменяет
+# (unit: cancelled) открытый юнит на прежней версии метода. Пакет
+# останавливает обновление на unit: open и не правит файлы потребителя.
+applies_when: []
+on_inapplicable: stop
+steps:
+  - type: check
+    check: bash "$UPGRADE_PRODUCER/upgrade/packages/unit-worktree/apply.sh" check "$UPGRADE_CONSUMER"
+    expect: "открытых юнитов с unit: open в docs/plans потребителя нет"
+    evidence: upgrade/packages/unit-worktree/apply.sh
