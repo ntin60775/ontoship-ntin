@@ -58,6 +58,7 @@ links:
 - [standards-autoship.md](standards-autoship.md)
 - [to-tickets-agent.md](to-tickets-agent.md)
 - [understanding-check.md](understanding-check.md)
+- [unit-worktree.md](unit-worktree.md)
 - [upgrade-engine.md](upgrade-engine.md)
 - [upgrade-package-kinds.md](upgrade-package-kinds.md)
 - [utr-adoption.md](utr-adoption.md)
