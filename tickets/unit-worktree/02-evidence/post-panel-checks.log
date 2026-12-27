@@ -1,0 +1,37 @@
+# Post-panel checks — ticket 02 unit-worktree (after commit 8ac3c6c)
+
+## Mechanic mech-uw-02-r2 (route minimax-off, effort off)
+
+1) $ python3 -m pytest tests/test_skill_ship.py tests/test_skill_orchestrator.py tests/test_canon_sync.py tests/test_pack_gates.py tests/test_pack_validator.py tests/test_unit_worktree_cycle.py -q
+379 passed in 10.41s
+exit code: 0
+
+2) $ python3 -m pytest tests/test_no_session_state.py tests/test_traceability.py tests/test_assertion_diff.py tests/test_install.py tests/test_unit_worktree_paths.py -q
+80 passed in 5.34s
+exit code: 0
+
+3) $ python3 -m pytest tests/test_canon_sync.py::test_unit_worktree_order_and_ticket_refs tests/test_pack_gates.py::test_unit_postmerge_env_and_project_root tests/test_skill_ship.py::test_unit_merge_once_and_review_ask tests/test_unit_worktree_cycle.py::test_full_unit_merge_rollback_and_lock_cycle tests/test_skill_orchestrator.py::test_unit_modes_postmerge_limit_and_no_branch tests/test_skill_orchestrator.py::test_loop_limit_panel_autoacceptance_and_report tests/test_skill_ship.py::test_unit_closed_specs_pack_and_digest -q
+7 passed in 0.51s
+exit code: 0
+
+4) $ python3 -m pytest -q
+1361 passed in 35.53s
+exit code: 0
+
+## Pack gates
+
+Установленных паков в продюсере нет: `.agents/packs` пустой в основном checkout и worktree юнита.
+Итог шага механических гейтов: «паков нет» (0 паков, 0 гейтов). Пак дилера `org-dev-regulations` входит в пробу тикета 03, а не в контур продюсера.
+
+## Dev / prod checks
+
+Dev: полный `python3 -m pytest -q` — 1361 passed (код 0); демо-путь — 379 passed (код 0);
+`tests/test_install.py`, `tests/test_assertion_diff.py`, `tests/test_traceability.py` зелёные;
+сопровождение KB `skills/kb-search/gitmark.py index` (exit 0) и `lint --strict` (exit 0, чисто, 111 файлов, 271 ссылка) — см. `kb-maintenance.log`.
+Prod: отдельная prod-среда и prod-команды для среза текстов скиллов и тестов в спеке и тикете 02 не объявлены — канал prod не задан (названный пробел отчёта).
+
+## Main and unit branch isolation
+
+`main` и основной checkout не менялись: `HEAD` = `1a595e75b3e50a4eb91473f0a81b971ef1c4ed21`, `git status --porcelain` пуст.
+Все коммиты тикета 02 и строки статуса готовности находятся только в ветке юнита `unit-worktree`.
+Worktree юнита и замок `ontoship-unit:unit-worktree` сохраняются до закрытия юнита. Синхронизация с `origin` — после общего слияния юнита по спеке Г2.
