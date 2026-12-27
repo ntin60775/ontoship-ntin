@@ -1,0 +1,422 @@
+$ cd plugins/dsh-ontoship && npm test
+
+> dsh-ontoship@0.1.0 test
+> node test/run.ts
+
+✔ real one-line semicolon question is refused (7.013068ms)
+✔ a long question without a semicolon passes: length is not gated (1.065199ms)
+✔ a multiline list passes even when items end with a semicolon (0.231434ms)
+✔ a markdown table in the question is refused (2.911033ms)
+✔ option label longer than four words is refused (0.30369ms)
+✔ recommended option must be first (0.266979ms)
+✔ recognized recommendation markers do not count as label words (0.321412ms)
+✔ unknown recommendation tails are refused (0.604723ms)
+✔ option description must be one line (0.315095ms)
+✔ project detection uses the nearest .git root and the managed marker (2.113715ms)
+✔ the host gate refuses the real question in an OntoShip project before the card (2.972718ms)
+✔ the host gate lets a long valid question through (1.068258ms)
+✔ the host gate stays out of projects without the OntoShip block and non-ask tools (10.097408ms)
+✔ a batch records the layout identifier and the file hash (75.713537ms)
+✔ begin over an open batch, end without one and spawn without one refuse (10.906525ms)
+✔ an edit between begin and end changes neither the route nor the pool slot (35.646309ms)
+✔ the next batch restarts the pool counter (5.876955ms)
+✔ a broken file cannot open a batch (1.19549ms)
+✔ tools refuse with the named not-configured reason and spawn nothing (5.330381ms)
+✖ spawn_role picks fresh route and active layout from disk on each call (17.098371ms)
+✖ a missing live file refuses spawn_role with LAYOUTS_NOT_CONFIGURED and keeps the pool counter (26.061055ms)
+✖ a directory in place of the live file refuses with LAYOUTS_UNREADABLE and keeps the pool counter (9.078799ms)
+✖ a broken YAML live file refuses with LAYOUTS_YAML and keeps the pool counter (9.777316ms)
+✖ an invalid pool in the live file refuses with LAYOUTS_INVALID and keeps the pool counter (6.807301ms)
+✖ the plugin registers exactly roles_check and spawn_role (3.408706ms)
+✖ spawn_role starts a child without calling any other tool first (10.27037ms)
+✔ the spawn_role definition declares no isConcurrencySafe (0.918044ms)
+✔ a spawn record is one JSONL line with role, route, time and session (3.521319ms)
+✔ the journal is append-only across writes (0.739486ms)
+✔ a free layout name skips the names already taken (1.806259ms)
+✔ an added layout copies the active one and becomes active (1.986824ms)
+✔ a renamed layout keeps the flag, pool and roles (0.435437ms)
+✔ a taken layout name is refused (0.210531ms)
+✔ removing the active layout activates the first remaining one (0.440912ms)
+✔ removing an inactive layout keeps the active one (16.16185ms)
+✔ the last layout and unknown names are refused (0.247574ms)
+✔ the first layout of an empty not-configured document is empty, not a copy (0.249815ms)
+✔ a missing live file is the calm not-configured state: no file and no journal line (4.241693ms)
+✔ the live file is read when it exists (48.719886ms)
+✔ broken YAML is a loud refusal (1.773828ms)
+✔ zero active layouts is a loud refusal (14.64661ms)
+✔ two active layouts is a loud refusal (9.618566ms)
+✔ a deleted file returns to not configured and is not re-created (102.205969ms)
+✔ an external edit is picked up by the watcher (81.18692ms)
+✔ an edit that breaks the file leaves the loader in a loud failure state (70.729481ms)
+✔ a read refusal names the action and the reason (1.472917ms)
+✔ a save refusal names the edits, not the untouched file (0.244101ms)
+✔ every refusal the panel can meet has its own reason (0.855771ms)
+✔ an unknown failure stays a truthful headline (0.235047ms)
+✔ the per-violation sentences are read from the refusal details (1.202244ms)
+✔ an external edit is picked up by the watcher and appears in the panel snapshot (154.048353ms)
+✔ a broken external edit is a loud refusal, not the previous document (129.818639ms)
+✔ the panel peak row translates the document windows into the local belt (3.385898ms)
+✔ a panel write is re-read through the same observation point (84.809191ms)
+✔ a panel write replaces the whole file through a sibling temporary file (102.845939ms)
+✔ an invalid document is refused with named violations and writes no byte (8.249641ms)
+✔ a failure before the rename leaves the original file and removes the staging file (21.814476ms)
+✔ a stale expected hash is refused instead of overwriting an external edit (13.652249ms)
+✔ an external edit between validation and rename is refused, not clobbered (18.015167ms)
+✔ a panel write is visible to the next fresh loader read (15.983602ms)
+✔ a panel write round-trips every field of the validated document (5.26993ms)
+✔ the host channel reads, validates, writes and refuses on its own terms (25.570221ms)
+✔ a broken file reaches the panel as plain sentences, not a runtime dump (5.018568ms)
+✔ a file whose layouts differ in role sets is refused, then fixed by hand and read again (71.229475ms)
+✔ a write keeps top, route and layout comments and only edits the changed values (16.917177ms)
+✔ a layout purpose is written into the file and dropped when cleared (23.122106ms)
+✔ family is a required route field and the pool check sees its new value (15.029253ms)
+✔ the write holds the sibling lock from the hash check to the rename (13.84338ms)
+✔ a live lock refuses the write loudly and leaves the file untouched (2.790532ms)
+✔ a stale lock is removed by age and the write proceeds (10.688773ms)
+✔ pool and peak-target edits keep the inline and top comments (22.810415ms)
+✔ a route added and another removed through the panel land in the file with comments (14.121334ms)
+✔ a renamed route is still checked against its own last-read fields (0.144971ms)
+✔ a layout added and another removed through the panel land in the file (12.124466ms)
+✔ a renamed route and layout keep the comments inside their blocks (12.593863ms)
+✔ the save path refuses every invalid document and writes no byte (12.014591ms)
+✔ every accepted save leaves a file the same schema accepts (61.430577ms)
+✔ a missing file is a not-configured panel snapshot with profile and path (0.530151ms)
+✔ the first valid document creates layouts.yaml atomically under the lock (6.556991ms)
+✔ an invalid first document is refused with named problems and leaves no file (0.667764ms)
+✔ an invalid first document without the chairman role is refused and writes no file (0.663462ms)
+✔ a file that appeared before the first write is a conflict and is not overwritten (4.231773ms)
+✔ a first save refuses when the file already exists and no hash was supplied (1.860452ms)
+✔ the host channel creates the first layouts file and then writes with the hash (23.603979ms)
+✔ the observation picks up a layouts file created outside the panel (66.617254ms)
+✖ the live pool is dealt round-robin in the parent session (58.795544ms)
+✖ the pool index follows the new pool length after a shrink and an expansion in the live file (7.775684ms)
+✖ role slots leave the pool cursor alone (9.596861ms)
+✖ a refused startActivation leaves the pool cursor alone (9.792985ms)
+✖ a live-file refusal leaves the pool cursor alone (18.06769ms)
+✖ a journal refusal after a successful spawn does not roll the pool cursor back (13.123144ms)
+✖ two parent sessions keep independent pool cursors (10.210151ms)
+✔ the skill names the role and the slot, never a provider or a model (1.235335ms)
+✔ the peak boundaries of the Beijing windows are 08:59/09:00, 11:59/12:00, 13:59/14:00, 17:59/18:00 (8.693037ms)
+✔ a weekend outside the data windows is not peak (1.703021ms)
+✔ a window outside the price list is peak because the data says so (3.011658ms)
+✔ replacing the window data moves the peak, so windows are not a constant (0.749363ms)
+✔ a route without a twin keeps its base route through peak (1.067715ms)
+✔ a route with a twin switches to it inside the window and returns outside (2.34259ms)
+✔ a route with peak_windows flips only inside its own windows (1.297391ms)
+✔ wait refuses immediately with the window opening time and never sleeps (3.580686ms)
+✔ a wait route outside its window spawns on the base route (1.514909ms)
+✔ the peak windows do not cross the local midnight in Europe/Kaliningrad (5.631196ms)
+✔ the next peak window follows the data across the weekend (3.200815ms)
+✔ an undescribed role is refused (1.006201ms)
+✔ a role declared without a route is refused (1.495918ms)
+✔ a dead route is refused (1.927454ms)
+✔ the dead check applies to the effective peak twin (0.994097ms)
+✔ a document without an active layout is refused (0.972635ms)
+✔ a broken file refuses with its loader error (0.475823ms)
+✔ an added role carries the chosen route into every layout (2.719018ms)
+✔ an added role keeps the role set the same in every layout (0.388147ms)
+✔ adding without a route is refused and writes nothing (0.679775ms)
+✔ adding a route the file does not declare is refused (0.280049ms)
+✔ a role name must match [a-z0-9][a-z0-9-]* (0.411679ms)
+✔ an empty or taken role name is refused and writes nothing (0.33251ms)
+✔ a removed role is cleared in every layout (0.322078ms)
+✔ an absent role is a false, not a throw, and leaves the draft alone (0.181006ms)
+✔ a role only one layout declares is still cleared everywhere (0.298957ms)
+✔ removing a core role is not blocked: the schema refuses it later (0.443971ms)
+✔ the schema refuses a document after the panel removes a core role (26.468183ms)
+✔ the report names the profile, the active layout, the roles and their routes (29.899415ms)
+✔ a declared role without a route is reported as a gap (1.591552ms)
+✔ a clean report succeeds and a report with gaps fails while printing it (2.137778ms)
+✔ a broken layouts state refuses instead of printing a partial report (0.618172ms)
+✔ a free route name skips the names already taken (1.379936ms)
+✔ an added route is empty, normal in peak and uses a free name (1.211736ms)
+✔ a rename carries pools, roles and peak targets with it (0.57791ms)
+✔ a removed route leaves no reference behind (0.336946ms)
+✔ a removed chairman route is left uncovered for Save to refuse (0.401057ms)
+✔ renaming or removing an unknown route changes nothing (0.257165ms)
+✔ a taken name is refused so two rows cannot share one identity (0.22382ms)
+✔ a valid document passes and names its active layout and chairman route (23.998205ms)
+✔ a layout purpose is optional free text and an empty one is refused (1.39558ms)
+✔ an omitted peak value normalizes to normal (0.494843ms)
+✔ a pool of one route is refused (0.574961ms)
+✔ a pool that repeats a family is refused (0.539957ms)
+✔ a pool route that waits out peak is refused (0.466504ms)
+✔ a peak window that collapses the pool onto one family is refused (0.504693ms)
+✔ a peak twin must carry the family of its base route (0.52528ms)
+✔ a peak twin that waits out peak is refused (0.532205ms)
+✔ the chairman role chairman is required (0.562716ms)
+✔ the chairman role cannot be left without a route (0.546414ms)
+✔ the shared fixture declares the same seven roles in every layout (К2.3) (0.476732ms)
+✔ a layout that drops a role another layout declares is refused by layout and role (0.508029ms)
+✔ a role declared with null counts as declared, since the set is compared by keys (0.870278ms)
+✔ zero active layouts is refused (0.463668ms)
+✔ two active layouts are refused (0.61536ms)
+✔ an unknown role route is refused (0.514291ms)
+✔ an unknown peak target is refused (0.574167ms)
+✔ a window that ends before it starts is refused (1.342039ms)
+✔ an unknown time zone and an unknown key are refused (0.957429ms)
+✔ the panel gets one plain sentence per violation, named by layout and window (0.452238ms)
+✔ a document that is not a mapping is explained for the panel too (0.391413ms)
+✔ a rejected name repeats the name the operator typed (0.90248ms)
+✔ a route cannot be its own peak twin (0.43115ms)
+✔ only the schema names a core role, and only the mandatory chairman (4.222566ms)
+ℹ tests 157
+ℹ suites 0
+ℹ pass 143
+ℹ fail 14
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1111.301722
+
+✖ failing tests:
+
+test at test/host-tools.test.ts:145:1
+✖ spawn_role picks fresh route and active layout from disk on each call (17.098371ms)
+  Error [OntoshipError]: [BATCH_NOT_OPEN] no open spawn batch: call spawn_batch_begin before spawn_role and spawn_batch_end after the run
+      at BatchStore.require (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/batch.ts:85:13)
+      at Object.execute (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/host.ts:450:29)
+      at spawnRole (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/host-tools.test.ts:48:34)
+      at spawn (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/host-tools.test.ts:157:23)
+      at TestContext.<anonymous> (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/host-tools.test.ts:159:23)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12) {
+    code: 'BATCH_NOT_OPEN',
+    details: {}
+  }
+
+test at test/host-tools.test.ts:190:1
+✖ a missing live file refuses spawn_role with LAYOUTS_NOT_CONFIGURED and keeps the pool counter (26.061055ms)
+  Error [OntoshipError]: [BATCH_NOT_OPEN] no open spawn batch: call spawn_batch_begin before spawn_role and spawn_batch_end after the run
+      at BatchStore.require (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/batch.ts:85:13)
+      at Object.execute (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/host.ts:450:29)
+      at spawnRole (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/host-tools.test.ts:48:34)
+      at spawnPool (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/host-tools.test.ts:52:10)
+      at refusalScenario (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/host-tools.test.ts:102:30)
+      at TestContext.<anonymous> (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/host-tools.test.ts:191:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19) {
+    code: 'BATCH_NOT_OPEN',
+    details: {}
+  }
+
+test at test/host-tools.test.ts:197:1
+✖ a directory in place of the live file refuses with LAYOUTS_UNREADABLE and keeps the pool counter (9.078799ms)
+  Error [OntoshipError]: [BATCH_NOT_OPEN] no open spawn batch: call spawn_batch_begin before spawn_role and spawn_batch_end after the run
+      at BatchStore.require (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/batch.ts:85:13)
+      at Object.execute (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/host.ts:450:29)
+      at spawnRole (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/host-tools.test.ts:48:34)
+      at spawnPool (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/host-tools.test.ts:52:10)
+      at refusalScenario (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/host-tools.test.ts:102:30)
+      at TestContext.<anonymous> (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/host-tools.test.ts:198:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19) {
+    code: 'BATCH_NOT_OPEN',
+    details: {}
+  }
+
+test at test/host-tools.test.ts:213:1
+✖ a broken YAML live file refuses with LAYOUTS_YAML and keeps the pool counter (9.777316ms)
+  Error [OntoshipError]: [BATCH_NOT_OPEN] no open spawn batch: call spawn_batch_begin before spawn_role and spawn_batch_end after the run
+      at BatchStore.require (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/batch.ts:85:13)
+      at Object.execute (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/host.ts:450:29)
+      at spawnRole (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/host-tools.test.ts:48:34)
+      at spawnPool (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/host-tools.test.ts:52:10)
+      at refusalScenario (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/host-tools.test.ts:102:30)
+      at TestContext.<anonymous> (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/host-tools.test.ts:214:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19) {
+    code: 'BATCH_NOT_OPEN',
+    details: {}
+  }
+
+test at test/host-tools.test.ts:220:1
+✖ an invalid pool in the live file refuses with LAYOUTS_INVALID and keeps the pool counter (6.807301ms)
+  Error [OntoshipError]: [BATCH_NOT_OPEN] no open spawn batch: call spawn_batch_begin before spawn_role and spawn_batch_end after the run
+      at BatchStore.require (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/batch.ts:85:13)
+      at Object.execute (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/host.ts:450:29)
+      at spawnRole (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/host-tools.test.ts:48:34)
+      at spawnPool (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/host-tools.test.ts:52:10)
+      at refusalScenario (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/host-tools.test.ts:102:30)
+      at TestContext.<anonymous> (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/host-tools.test.ts:221:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19) {
+    code: 'BATCH_NOT_OPEN',
+    details: {}
+  }
+
+test at test/host-tools.test.ts:228:1
+✖ the plugin registers exactly roles_check and spawn_role (3.408706ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'roles_check',
+  +   'spawn_batch_begin',
+  +   'spawn_batch_end',
+      'spawn_role'
+    ]
+  
+      at TestContext.<anonymous> (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/host-tools.test.ts:233:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'roles_check', 'spawn_batch_begin', 'spawn_batch_end', 'spawn_role' ],
+    expected: [ 'roles_check', 'spawn_role' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/host-tools.test.ts:237:1
+✖ spawn_role starts a child without calling any other tool first (10.27037ms)
+  Error [OntoshipError]: [BATCH_NOT_OPEN] no open spawn batch: call spawn_batch_begin before spawn_role and spawn_batch_end after the run
+      at BatchStore.require (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/batch.ts:85:13)
+      at Object.execute (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/host.ts:450:29)
+      at spawnRole (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/host-tools.test.ts:48:34)
+      at TestContext.<anonymous> (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/host-tools.test.ts:243:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'BATCH_NOT_OPEN',
+    details: {}
+  }
+
+test at test/pool-slots.test.ts:54:1
+✖ the live pool is dealt round-robin in the parent session (58.795544ms)
+  Error [OntoshipError]: [BATCH_NOT_OPEN] no open spawn batch: call spawn_batch_begin before spawn_role and spawn_batch_end after the run
+      at BatchStore.require (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/batch.ts:85:13)
+      at Object.execute (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/host.ts:450:29)
+      at spawnPool (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/pool-slots.test.ts:37:34)
+      at TestContext.<anonymous> (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/pool-slots.test.ts:61:69)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    code: 'BATCH_NOT_OPEN',
+    details: {}
+  }
+
+test at test/pool-slots.test.ts:76:1
+✖ the pool index follows the new pool length after a shrink and an expansion in the live file (7.775684ms)
+  Error [OntoshipError]: [BATCH_NOT_OPEN] no open spawn batch: call spawn_batch_begin before spawn_role and spawn_batch_end after the run
+      at BatchStore.require (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/batch.ts:85:13)
+      at Object.execute (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/host.ts:450:29)
+      at spawnPool (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/pool-slots.test.ts:37:34)
+      at TestContext.<anonymous> (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/pool-slots.test.ts:83:29)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    code: 'BATCH_NOT_OPEN',
+    details: {}
+  }
+
+test at test/pool-slots.test.ts:97:1
+✖ role slots leave the pool cursor alone (9.596861ms)
+  Error [OntoshipError]: [BATCH_NOT_OPEN] no open spawn batch: call spawn_batch_begin before spawn_role and spawn_batch_end after the run
+      at BatchStore.require (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/batch.ts:85:13)
+      at Object.execute (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/host.ts:450:29)
+      at spawnRole (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/pool-slots.test.ts:103:63)
+      at TestContext.<anonymous> (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/pool-slots.test.ts:108:30)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'BATCH_NOT_OPEN',
+    details: {}
+  }
+
+test at test/pool-slots.test.ts:115:1
+✖ a refused startActivation leaves the pool cursor alone (9.792985ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'BATCH_NOT_OPEN'
+  - 'SPAWN_FAILED'
+  
+      at TestContext.<anonymous> (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/pool-slots.test.ts:129:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'BATCH_NOT_OPEN',
+    expected: 'SPAWN_FAILED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/pool-slots.test.ts:139:1
+✖ a live-file refusal leaves the pool cursor alone (18.06769ms)
+  Error [OntoshipError]: [BATCH_NOT_OPEN] no open spawn batch: call spawn_batch_begin before spawn_role and spawn_batch_end after the run
+      at BatchStore.require (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/batch.ts:85:13)
+      at Object.execute (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/host.ts:450:29)
+      at spawnPool (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/pool-slots.test.ts:37:34)
+      at TestContext.<anonymous> (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/pool-slots.test.ts:145:30)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'BATCH_NOT_OPEN',
+    details: {}
+  }
+
+test at test/pool-slots.test.ts:158:1
+✖ a journal refusal after a successful spawn does not roll the pool cursor back (13.123144ms)
+  Error [OntoshipError]: [BATCH_NOT_OPEN] no open spawn batch: call spawn_batch_begin before spawn_role and spawn_batch_end after the run
+      at BatchStore.require (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/batch.ts:85:13)
+      at Object.execute (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/host.ts:450:29)
+      at spawnPool (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/pool-slots.test.ts:37:34)
+      at TestContext.<anonymous> (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/pool-slots.test.ts:164:30)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'BATCH_NOT_OPEN',
+    details: {}
+  }
+
+test at test/pool-slots.test.ts:179:1
+✖ two parent sessions keep independent pool cursors (10.210151ms)
+  Error [OntoshipError]: [BATCH_NOT_OPEN] no open spawn batch: call spawn_batch_begin before spawn_role and spawn_batch_end after the run
+      at BatchStore.require (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/batch.ts:85:13)
+      at Object.execute (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/src/host.ts:450:29)
+      at spawnPool (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/pool-slots.test.ts:37:34)
+      at TestContext.<anonymous> (file:///home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-01/plugins/dsh-ontoship/test/pool-slots.test.ts:185:30)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'BATCH_NOT_OPEN',
+    details: {}
+  }
+
+[exit code: 1]

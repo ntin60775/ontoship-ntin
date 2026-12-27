@@ -1,0 +1,40 @@
+# К1.2 — Г2: громкий отказ по кодам live-файла, счётчик пула не растёт
+$ cd plugins/dsh-ontoship && npm test -- host-tools
+
+> dsh-ontoship@0.1.0 test
+> node test/run.ts host-tools
+
+✔ tools refuse with the named not-configured reason and spawn nothing (3.544705ms)
+✔ spawn_role picks fresh route and active layout from disk on each call (21.719795ms)
+ℹ agentOptions: M1={"provider":"provider-m1","model":"model-m1","reasoningEffort":"high"} M2={"provider":"provider-m2","model":"model-m2","reasoningEffort":"low"} M3={"provider":"provider-m3","model":"model-m3","reasoningEffort":"max"}
+✔ a missing live file refuses spawn_role with LAYOUTS_NOT_CONFIGURED and keeps the pool counter (26.153173ms)
+✔ a directory in place of the live file refuses with LAYOUTS_UNREADABLE and keeps the pool counter (9.382007ms)
+✔ a broken YAML live file refuses with LAYOUTS_YAML and keeps the pool counter (8.70355ms)
+✔ an invalid pool in the live file refuses with LAYOUTS_INVALID and keeps the pool counter (9.423091ms)
+✔ the plugin registers exactly roles_check and spawn_role (0.444103ms)
+✔ spawn_role starts a child without calling any other tool first (5.628125ms)
+✔ the spawn_role definition declares no isConcurrencySafe (0.536102ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 232.994739
+[exit code: 0]
+
+$ cd plugins/dsh-ontoship && node --test --test-reporter=spec --test-name-pattern="LAYOUTS_(NOT_CONFIGURED|UNREADABLE|YAML|INVALID) and keeps the pool counter" test/host-tools.test.ts
+✔ a missing live file refuses spawn_role with LAYOUTS_NOT_CONFIGURED and keeps the pool counter (42.996478ms)
+✔ a directory in place of the live file refuses with LAYOUTS_UNREADABLE and keeps the pool counter (12.07237ms)
+✔ a broken YAML live file refuses with LAYOUTS_YAML and keeps the pool counter (11.895797ms)
+✔ an invalid pool in the live file refuses with LAYOUTS_INVALID and keeps the pool counter (13.457056ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 230.321767
+[exit code: 0]

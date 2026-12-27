@@ -1,0 +1,33 @@
+# К1.4 — Г4: круговой пул по живому файлу и счётчик сессии родителя
+$ cd plugins/dsh-ontoship && npm test -- pool-slots host-tools
+
+> dsh-ontoship@0.1.0 test
+> node test/run.ts pool-slots host-tools
+
+✔ tools refuse with the named not-configured reason and spawn nothing (3.830688ms)
+✔ spawn_role picks fresh route and active layout from disk on each call (25.909153ms)
+ℹ agentOptions: M1={"provider":"provider-m1","model":"model-m1","reasoningEffort":"high"} M2={"provider":"provider-m2","model":"model-m2","reasoningEffort":"low"} M3={"provider":"provider-m3","model":"model-m3","reasoningEffort":"max"}
+✔ a missing live file refuses spawn_role with LAYOUTS_NOT_CONFIGURED and keeps the pool counter (35.018039ms)
+✔ a directory in place of the live file refuses with LAYOUTS_UNREADABLE and keeps the pool counter (12.826995ms)
+✔ a broken YAML live file refuses with LAYOUTS_YAML and keeps the pool counter (10.812638ms)
+✔ an invalid pool in the live file refuses with LAYOUTS_INVALID and keeps the pool counter (14.579104ms)
+✔ the plugin registers exactly roles_check and spawn_role (0.457698ms)
+✔ spawn_role starts a child without calling any other tool first (4.946817ms)
+✔ the spawn_role definition declares no isConcurrencySafe (0.452239ms)
+✔ the live pool is dealt round-robin in the parent session (59.999161ms)
+✔ the pool index follows the new pool length after a shrink and an expansion in the live file (19.207093ms)
+✔ role slots leave the pool cursor alone (12.582952ms)
+✔ a refused startActivation leaves the pool cursor alone (10.24557ms)
+✔ a live-file refusal leaves the pool cursor alone (8.957921ms)
+✔ a journal refusal after a successful spawn does not roll the pool cursor back (8.272368ms)
+✔ two parent sessions keep independent pool cursors (16.063669ms)
+✔ the skill names the role and the slot, never a provider or a model (0.136663ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 285.126662
+[exit code: 0]

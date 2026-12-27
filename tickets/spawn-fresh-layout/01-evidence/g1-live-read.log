@@ -1,0 +1,33 @@
+# К1.1 — Г1: spawn_role читает живой файл при каждом вызове
+# Имя теста в файле записано с подчёркиванием по литералу спеки Г1.
+$ cd plugins/dsh-ontoship && node --test --test-reporter=spec --test-name-pattern="spawn role picks fresh route and active layout from disk on each call" test/host-tools.test.ts
+✔ test/host-tools.test.ts (127.89533ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 135.656508
+[exit code: 0]
+
+# Паттерн тикета с пробелом не совпадает с подчёркиванием в имени теста.
+# Node выбирает 0 тестов и печатает только файл: tests 1, pass 1.
+# Паттерн ниже выбирает ровно один тест: точка в regex совпадает с подчёркиванием.
+$ cd plugins/dsh-ontoship && node --test --test-reporter=spec --test-name-pattern="spawn.role picks fresh route and active layout from disk on each call" test/host-tools.test.ts
+✔ spawn_role picks fresh route and active layout from disk on each call (24.326239ms)
+ℹ agentOptions: M1={"provider":"provider-m1","model":"model-m1","reasoningEffort":"high"} M2={"provider":"provider-m2","model":"model-m2","reasoningEffort":"low"} M3={"provider":"provider-m3","model":"model-m3","reasoningEffort":"max"}
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 167.097787
+[exit code: 0]
+
+$ cd plugins/dsh-ontoship && grep -n "spawn_role picks fresh route and active layout from disk on each call" test/host-tools.test.ts
+145:test('spawn_role picks fresh route and active layout from disk on each call', async (t) => {
+[exit code: 0]
