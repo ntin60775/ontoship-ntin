@@ -201,3 +201,26 @@
   проба на клоне дилера — тикеты 03 и 04.
 - Правка `run_gates.py`, `validate_criteria.py`, плагина раскладок и файлов
   `NN-ui-scenario.md`.
+
+## Разбор расхождений
+
+не было
+
+## Панель
+
+Панель: reviewer-spec → minimax-high (minimax-deepseek/DeepSeek-Flash), high; reviewer-tests → minimax-high (minimax-deepseek/DeepSeek-Flash), high; reviewer-code → minimax-high (minimax-deepseek/DeepSeek-Flash), high; reviewer-kb → minimax-high (minimax-deepseek/DeepSeek-Flash), high.
+
+Агрегат одного прогона (дедуплицирован; пропусков и рассрочки нет, ролей паков нет — паки не установлены):
+- P2 tests/test_unit_worktree_paths.py:136 — проверяйте код возврата: сбой status выглядит чистым деревом (reviewer-code)
+- P2 tests/test_unit_worktree_paths.py:88 — задайте отключение подписи: глобальный конфиг ломает коммит (reviewer-code)
+- P2 tests/test_skill_ship.py:2122 — жизненный цикл и пути: дополнить UNIT_WORKTREE_CARRIERS каноном и зеркалом (reviewer-tests)
+- P2 skills/orchestrator/SKILL.md:81 — условие блокеров в выборе тикета: убрать двойное «каждый» и согласовать четыре носителя (reviewer-spec, reviewer-kb)
+- P2 docs/ops/README.md:18 — исключите 00-* и NN-ui-scenario из выбора тикета (reviewer-spec, reviewer-kb)
+- P2 skills/orchestrator/SKILL.md:99 — «последний влитый» → тикет со статусом готовности или слияния; также в orchestrator-role.md:137 (reviewer-kb)
+- P3 tests/test_unit_worktree_paths.py:24 — переиспользуйте якоря из теста ship, не копируйте список (reviewer-code)
+- P3 tests/test_no_session_state.py:558 — замените вложенный pytest импортом и укажите кодировку вывода (reviewer-code)
+- P3 tests/test_no_session_state.py:512 — читайте поле `unit:` из фронтматтера, не подстроку (reviewer-code)
+- P3 tests/test_skill_orchestrator.py:2159 — выбор следующего тикета: добавить исключения 00-* и NN-ui-scenario.md (reviewer-tests)
+- P3 docs/decisions/ontoship-core.md:141 — заголовок и отступ разрывают пункт 3 списка «Три фазы»; перенести после блока списка (reviewer-kb)
+- P3 docs/decisions/ontoship-core.md:6 — обновить updated в изменённых KB-документах с полем updated (reviewer-kb)
+- P3 docs/plans/orchestrator-role.md:109 — новые абзацы: пассив и предложения длиннее 20 слов (reviewer-kb)
