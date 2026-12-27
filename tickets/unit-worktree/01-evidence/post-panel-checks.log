@@ -1,0 +1,38 @@
+# Post-panel checks — ticket 01 unit-worktree (after commit 3fe6a6e)
+
+## Mechanic mech-uw-01-r2 (route minimax-off, effort off)
+
+1) $ python3 -m pytest tests/test_skill_ship.py tests/test_skill_orchestrator.py tests/test_canon_sync.py tests/test_no_session_state.py tests/test_traceability.py tests/test_unit_worktree_paths.py -q
+291 passed in 2.27s
+exit code: 0
+
+2) $ python3 -m pytest tests/test_assertion_diff.py tests/test_skill_init.py tests/test_install.py -q
+93 passed in 5.79s
+exit code: 0
+
+3) $ python3 -m pytest tests/test_skill_ship.py::test_unit_worktree_lifecycle_contract tests/test_skill_orchestrator.py::test_unit_worktree_status_and_next_ticket tests/test_skill_ship.py::test_unit_worktree_session_and_gate_paths tests/test_skill_orchestrator.py::test_unit_worktree_lock_contract tests/test_unit_worktree_paths.py::test_symlink_entries_clean_and_removal tests/test_no_session_state.py::test_next_ticket_status_rule_sync tests/test_skill_ship.py::test_no_remote_invariant_guard -q
+7 passed in 0.24s
+exit code: 0
+
+4) $ python3 -m pytest -q
+1324 passed in 32.72s
+exit code: 0
+
+## Pack gates (pre-merge / post-merge)
+
+Установленных паков нет: `.agents/packs` пустой в основном checkout и в worktree юнита.
+Итог шага механических гейтов: «паков нет» (0 паков, 0 гейтов). Пробел не подменяется зелёным гейтом.
+
+## Dev / prod checks
+
+Dev: полный `python3 -m pytest -q` — 1324 passed (код 0); демо-путь — 291 passed (код 0);
+`scripts/install.sh` проверен набором `tests/test_install.py` (зелёный в прогоне выше);
+сопровождение KB `skills/kb-search/gitmark.py index` (exit 0) и `lint --strict` (exit 0, чисто, 111 файлов) — см. `kb-maintenance.log`.
+Prod: отдельная prod-среда и prod-команды для среза текстов скиллов и тестов в спеке и тикете 01 не объявлены — канал prod не задан (названный пробел отчёта, результат не подменяется).
+
+## Sync
+
+Общего слияния юнита в `main` нет: ветка юнита `unit-worktree` хранит коммиты тикета 01 и строку готовности.
+По порядку спеки Г2 синхронизация с `origin` выполняется после общего слияния юнита и замены статусов на `влит`.
+`main` и рабочее дерево основного checkout не изменялись (`HEAD main` = `1a595e75b3e50a4eb91473f0a81b971ef1c4ed21`).
+Worktree юнита и замок `ontoship-unit:unit-worktree` сохраняются для следующих тикетов.

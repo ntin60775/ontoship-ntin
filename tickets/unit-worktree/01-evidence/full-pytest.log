@@ -1,4 +1,4 @@
-# Full suite on the ticket commit
+# Full suite after panel fixes
 
 $ python3 -m pytest
 
@@ -80,6 +80,6 @@ tests/test_utr_core.py ...                                               [ 99%]
 tests/test_utr_release.py .                                              [ 99%]
 tests/test_versioning.py .....                                           [100%]
 
-============================ 1324 passed in 34.08s =============================
+============================ 1324 passed in 34.00s =============================
 
 exit code: 0

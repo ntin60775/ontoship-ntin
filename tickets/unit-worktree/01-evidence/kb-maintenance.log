@@ -1,0 +1,6 @@
+✓ index: 111 файлов · 1068 чанков · 268 ссылок · trigram=on → .gitmark/index.db
+index exit: 0
+
+scope: 943 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (111 файлов · —)
+lint exit: 0

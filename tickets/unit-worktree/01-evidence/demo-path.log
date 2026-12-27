@@ -4,16 +4,16 @@ $ grep -n 'Статус: принят <дата>' skills/ship/SKILL.md skills/or
 
 skills/ship/SKILL.md:161:   `Статус: принят <дата>` коммитом в ветку юнита. Строка фиксирует
 skills/ship/SKILL.md:211:Строка `Статус: принят <дата>` фиксирует автоприёмку исполнения тикета,
-skills/ship/SKILL.md:217:`Статус: принят <дата>` или `Статус: влит <дата>`. `Блокеры: нет` готово
-skills/orchestrator/SKILL.md:82:   каждый номер из `Блокеры:` имеет строку `Статус: принят <дата>` или
-skills/orchestrator/SKILL.md:280:        ST["Статус: принят <дата> в ветке юнита"]
-skills/orchestrator/SKILL.md:330:  `Статус: принят <дата>` в файл тикета коммитом в ветку юнита. Затем —
-skills/orchestrator/SKILL.md:364:Строка `Статус: принят <дата>` фиксирует автоприёмку исполнения тикета,
-skills/orchestrator/SKILL.md:370:`Статус: принят <дата>` или `Статус: влит <дата>`. `Блокеры: нет` готово
-docs/decisions/ontoship-core.md:160:Строка `Статус: принят <дата>` фиксирует автоприёмку исполнения тикета,
-docs/decisions/ontoship-core.md:166:`Статус: принят <дата>` или `Статус: влит <дата>`. `Блокеры: нет` готово
+skills/ship/SKILL.md:216:которого каждый номер из `Блокеры:` имеет строку `Статус: принят <дата>`
+skills/orchestrator/SKILL.md:82:   `Блокеры:` имеет строку `Статус: принят <дата>` или
+skills/orchestrator/SKILL.md:281:        ST["Статус: принят <дата> в ветке юнита"]
+skills/orchestrator/SKILL.md:331:  `Статус: принят <дата>` в файл тикета коммитом в ветку юнита. Затем —
+skills/orchestrator/SKILL.md:365:Строка `Статус: принят <дата>` фиксирует автоприёмку исполнения тикета,
+skills/orchestrator/SKILL.md:370:которого каждый номер из `Блокеры:` имеет строку `Статус: принят <дата>`
+docs/decisions/ontoship-core.md:269:Строка `Статус: принят <дата>` фиксирует автоприёмку исполнения тикета,
+docs/decisions/ontoship-core.md:274:которого каждый номер из `Блокеры:` имеет строку `Статус: принят <дата>`
 skills/ship/references/method-phases.md:144:Строка `Статус: принят <дата>` фиксирует автоприёмку исполнения тикета,
-skills/ship/references/method-phases.md:150:`Статус: принят <дата>` или `Статус: влит <дата>`. `Блокеры: нет` готово
+skills/ship/references/method-phases.md:149:которого каждый номер из `Блокеры:` имеет строку `Статус: принят <дата>`
 
 exit code: 0
 
@@ -23,9 +23,36 @@ $ grep -n 'Следующий тикет — минимальный' skills/ship
 
 skills/ship/SKILL.md:214:checkout их не содержит. Следующий тикет — минимальный `NN` среди файлов
 skills/orchestrator/SKILL.md:80:3. Следующий тикет — минимальный `NN` среди `NN-*.md` (кроме `00-*` и
-skills/orchestrator/SKILL.md:367:checkout их не содержит. Следующий тикет — минимальный `NN` среди файлов
-docs/decisions/ontoship-core.md:163:checkout их не содержит. Следующий тикет — минимальный `NN` среди файлов
+skills/orchestrator/SKILL.md:368:checkout их не содержит. Следующий тикет — минимальный `NN` среди файлов
+docs/decisions/ontoship-core.md:272:checkout их не содержит. Следующий тикет — минимальный `NN` среди файлов
 skills/ship/references/method-phases.md:147:checkout их не содержит. Следующий тикет — минимальный `NN` среди файлов
+
+exit code: 0
+
+# Next ticket exclusions in carriers and indexes
+
+$ grep -n -F -A1 'кроме `00-*`' skills/ship/SKILL.md skills/orchestrator/SKILL.md docs/decisions/ontoship-core.md skills/ship/references/method-phases.md tickets/README.md docs/ops/README.md
+
+skills/ship/SKILL.md:215:`NN-*.md` (кроме `00-*` и `NN-ui-scenario.md`) без строки `Статус:` (у
+skills/ship/SKILL.md-216-которого каждый номер из `Блокеры:` имеет строку `Статус: принят <дата>`
+--
+skills/orchestrator/SKILL.md:80:3. Следующий тикет — минимальный `NN` среди `NN-*.md` (кроме `00-*` и
+skills/orchestrator/SKILL.md-81-   `NN-ui-scenario.md`) без строки `Статус:` (у которого каждый номер из
+--
+skills/orchestrator/SKILL.md:369:`NN-*.md` (кроме `00-*` и `NN-ui-scenario.md`) без строки `Статус:` (у
+skills/orchestrator/SKILL.md-370-которого каждый номер из `Блокеры:` имеет строку `Статус: принят <дата>`
+--
+docs/decisions/ontoship-core.md:273:`NN-*.md` (кроме `00-*` и `NN-ui-scenario.md`) без строки `Статус:` (у
+docs/decisions/ontoship-core.md-274-которого каждый номер из `Блокеры:` имеет строку `Статус: принят <дата>`
+--
+skills/ship/references/method-phases.md:148:`NN-*.md` (кроме `00-*` и `NN-ui-scenario.md`) без строки `Статус:` (у
+skills/ship/references/method-phases.md-149-которого каждый номер из `Блокеры:` имеет строку `Статус: принят <дата>`
+--
+tickets/README.md:39:Следующий тикет — минимальный `NN` среди `NN-*.md` (кроме `00-*` и
+tickets/README.md-40-`NN-ui-scenario.md`) без строки `Статус:` (у которого каждый номер из
+--
+docs/ops/README.md:19:`NN-*.md` (кроме `00-*` и `NN-ui-scenario.md`) без строки `Статус:` (у
+docs/ops/README.md-20-которого каждый номер из `Блокеры:` имеет строку `Статус: принят <дата>`
 
 exit code: 0
 
@@ -33,12 +60,13 @@ exit code: 0
 
 $ grep -n 'каждый номер из' skills/ship/SKILL.md skills/orchestrator/SKILL.md docs/decisions/ontoship-core.md skills/ship/references/method-phases.md tickets/README.md docs/ops/README.md
 
-skills/ship/SKILL.md:216:каждого такого тикета каждый номер из `Блокеры:` имеет строку
-skills/orchestrator/SKILL.md:82:   каждый номер из `Блокеры:` имеет строку `Статус: принят <дата>` или
-skills/orchestrator/SKILL.md:369:каждого такого тикета каждый номер из `Блокеры:` имеет строку
-docs/decisions/ontoship-core.md:165:каждого такого тикета каждый номер из `Блокеры:` имеет строку
-skills/ship/references/method-phases.md:149:каждого такого тикета каждый номер из `Блокеры:` имеет строку
-docs/ops/README.md:19:`NN-*.md` без строки `Статус:`. У такого тикета каждый номер из
+skills/ship/SKILL.md:216:которого каждый номер из `Блокеры:` имеет строку `Статус: принят <дата>`
+skills/orchestrator/SKILL.md:81:   `NN-ui-scenario.md`) без строки `Статус:` (у которого каждый номер из
+skills/orchestrator/SKILL.md:370:которого каждый номер из `Блокеры:` имеет строку `Статус: принят <дата>`
+docs/decisions/ontoship-core.md:274:которого каждый номер из `Блокеры:` имеет строку `Статус: принят <дата>`
+skills/ship/references/method-phases.md:149:которого каждый номер из `Блокеры:` имеет строку `Статус: принят <дата>`
+tickets/README.md:40:`NN-ui-scenario.md`) без строки `Статус:` (у которого каждый номер из
+docs/ops/README.md:20:которого каждый номер из `Блокеры:` имеет строку `Статус: принят <дата>`
 
 exit code: 0
 
@@ -47,8 +75,8 @@ exit code: 0
 $ grep -n 'читается из worktree юнита' skills/ship/SKILL.md skills/orchestrator/SKILL.md docs/decisions/ontoship-core.md skills/ship/references/method-phases.md
 
 skills/ship/SKILL.md:220:до общего слияния читается из worktree юнита, а не из основного checkout.
-skills/orchestrator/SKILL.md:373:до общего слияния читается из worktree юнита, а не из основного checkout.
-docs/decisions/ontoship-core.md:169:до общего слияния читается из worktree юнита, а не из основного checkout.
+skills/orchestrator/SKILL.md:374:до общего слияния читается из worktree юнита, а не из основного checkout.
+docs/decisions/ontoship-core.md:278:до общего слияния читается из worktree юнита, а не из основного checkout.
 skills/ship/references/method-phases.md:153:до общего слияния читается из worktree юнита, а не из основного checkout.
 
 exit code: 0
@@ -58,9 +86,9 @@ exit code: 0
 $ grep -n '](unit-worktree.md)' docs/plans/ship-isolation.md docs/plans/orchestrator-role.md docs/plans/orchestrator-supervision.md docs/plans/continue-removal.md
 
 docs/plans/ship-isolation.md:96:| 4 | Явная ревизия под один worktree юнита и общий замок: [unit-worktree.md](unit-worktree.md) | оператор, юнит unit-worktree | прежняя норма worktree на тикет |
-docs/plans/orchestrator-role.md:412:| 20 | Явная ревизия под один worktree юнита, одну ветку `slug` юнита и строку статуса готовности: [unit-worktree.md](unit-worktree.md) | оператор, юнит unit-worktree | worktree и ветка на каждый тикет со сносом после слияния |
+docs/plans/orchestrator-role.md:415:| 20 | Явная ревизия под один worktree юнита, одну ветку `slug` юнита и строку статуса готовности: [unit-worktree.md](unit-worktree.md) | оператор, юнит unit-worktree | worktree и ветка на каждый тикет со сносом после слияния |
 docs/plans/orchestrator-supervision.md:273:| 14 | Явная ревизия под общий worktree юнита: evidence коммитится в ветку юнита, уборка неотслеживаемых файлов сохраняет каталоги и ссылки `.agents/skills` и `.agents/packs`; ревизия — [unit-worktree.md](unit-worktree.md) | оператор, юнит unit-worktree | worktree и ветка на каждый тикет |
-docs/plans/continue-removal.md:286:| 1 | Явная ревизия статуса и выбора следующего тикета по unit-worktree: [unit-worktree.md](unit-worktree.md) | оператор, юнит unit-worktree | статус только слияний и блокеры только влитием |
+docs/plans/continue-removal.md:287:| 1 | Явная ревизия статуса и выбора следующего тикета по unit-worktree: [unit-worktree.md](unit-worktree.md) | оператор, юнит unit-worktree | статус только слияний и блокеры только влитием |
 
 exit code: 0
 
@@ -69,7 +97,7 @@ exit code: 0
 $ python3 -m pytest tests/test_assertion_diff.py -q
 
 ..........                                                               [100%]
-10 passed in 0.56s
+10 passed in 0.55s
 
 exit code: 0
 
@@ -82,7 +110,7 @@ $ python3 -m pytest tests/test_skill_ship.py tests/test_skill_orchestrator.py te
 ........................................................................ [ 74%]
 ........................................................................ [ 98%]
 ...                                                                      [100%]
-291 passed in 3.07s
+291 passed in 2.35s
 
 exit code: 0
 

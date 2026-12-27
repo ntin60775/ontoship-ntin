@@ -1,0 +1,38 @@
+# Panel fixes targeted tests
+
+# P2 paths subprocess codes and git config
+
+$ python3 -m pytest tests/test_unit_worktree_paths.py -q
+
+.                                                                        [100%]
+1 passed in 0.08s
+
+exit code: 0
+
+# P2 four carriers lifecycle and session paths
+
+$ python3 -m pytest tests/test_skill_ship.py::test_unit_worktree_lifecycle_contract tests/test_skill_ship.py::test_unit_worktree_session_and_gate_paths -q
+
+..                                                                       [100%]
+2 passed in 0.06s
+
+exit code: 0
+
+# P2 status next ticket, summary and lock
+
+$ python3 -m pytest tests/test_skill_orchestrator.py::test_unit_worktree_status_and_next_ticket tests/test_skill_orchestrator.py::test_start_reads_state_and_stops tests/test_skill_orchestrator.py::test_unit_worktree_lock_contract -q
+
+...                                                                      [100%]
+3 passed in 0.07s
+
+exit code: 0
+
+# P3 frontmatter field, direct assertion predicate and closed specs
+
+$ python3 -m pytest tests/test_no_session_state.py::test_next_ticket_status_rule_sync tests/test_assertion_diff.py tests/test_utr_contracts.py tests/test_utr_carriers.py -q
+
+................                                                         [100%]
+16 passed in 2.82s
+
+exit code: 0
+
