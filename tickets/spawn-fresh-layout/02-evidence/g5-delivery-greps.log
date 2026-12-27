@@ -16,13 +16,61 @@ bash -c '! grep -n -i пачк docs/ops/upgrade.md'
 === COMMAND ===
 grep -n перезагруз skills/deliver/SKILL.md docs/ops/upgrade.md
 === OUTPUT ===
-skills/deliver/SKILL.md:69:   Обязательна перезагрузка плагина или профиля хоста до вызова
-skills/deliver/SKILL.md:98:   хоста обязательна перезагрузка. Перезагрузите плагин в профиле или
+skills/deliver/SKILL.md:70:   перезагрузки. Обязательна перезагрузка плагина или профиля хоста до
+skills/deliver/SKILL.md:72:   выполняются только после перезагрузки.
+skills/deliver/SKILL.md:101:   хоста обязательна перезагрузка. Перезагрузите плагин в профиле или
 docs/ops/upgrade.md:168:обязательна перезагрузка. Перезагрузите плагин в профиле или
 === EXIT CODE: 0 ===
 
 === COMMAND ===
-grep -n spawn_batch upgrade/engine/supply.go upgrade/engine/supply_test.go
+bash -c '! grep -n spawn_batch upgrade/engine/supply.go upgrade/engine/supply_test.go'
 === OUTPUT ===
+=== EXIT CODE: 0 ===
+
+=== COMMAND ===
+grep -n "Если CLI" skills/init/SKILL.md skills/deliver/SKILL.md
+=== OUTPUT ===
+skills/init/SKILL.md:53:профиль». Назовите активный профиль и поставьте в него бандл. Если CLI
+skills/init/SKILL.md:55:`dsh plugin --profile <профиль> add <каталог бандла>`. Если CLI `dsh` нет
+skills/deliver/SKILL.md:95:   Если CLI `dsh` есть в `PATH`, выполните команду
+skills/deliver/SKILL.md:96:   `dsh plugin --profile <профиль> add <каталог бандла>`. Если CLI `dsh`
+=== EXIT CODE: 0 ===
+
+=== COMMAND ===
+bash -c '! grep -rn "Второго пути" skills/init/SKILL.md skills/deliver/SKILL.md'
+=== OUTPUT ===
+=== EXIT CODE: 0 ===
+
+===== К2.4 на базовом коммите (дополнение по находке панели) =====
+
+=== COMMAND ===
+bash -c '! grep -rn -e spawn_batch_begin -e spawn_batch_end skills/init/SKILL.md skills/deliver/SKILL.md docs/ops/upgrade.md && test $(grep -c перезагруз skills/deliver/SKILL.md) -ge 1 && test $(grep -c перезагруз docs/ops/upgrade.md) -ge 1 && ! grep -l spawn_batch upgrade/engine/supply.go upgrade/engine/supply_test.go'
+=== OUTPUT ===
+skills/init/SKILL.md:49:`spawn_role`, `spawn_batch_begin`, `spawn_batch_end` и `roles_check`.
+skills/deliver/SKILL.md:80:   сессии есть инструменты `spawn_role`, `spawn_batch_begin`,
+skills/deliver/SKILL.md:81:   `spawn_batch_end` и `roles_check`. Нет хотя бы одного — громкий отказ.
+docs/ops/upgrade.md:163:проверяет плагин раскладок (`spawn_role`, `spawn_batch_begin`,
+docs/ops/upgrade.md:164:`spawn_batch_end`, `roles_check`), покрытие ролей из отчёта `roles_check`
 === EXIT CODE: 1 ===
 
+=== РАЗБОР СЛАГАЕМЫХ НА БАЗЕ ===
+1) grep -rn -e spawn_batch_begin -e spawn_batch_end skills/init/SKILL.md skills/deliver/SKILL.md docs/ops/upgrade.md
+skills/init/SKILL.md:49:`spawn_role`, `spawn_batch_begin`, `spawn_batch_end` и `roles_check`.
+skills/deliver/SKILL.md:80:   сессии есть инструменты `spawn_role`, `spawn_batch_begin`,
+skills/deliver/SKILL.md:81:   `spawn_batch_end` и `roles_check`. Нет хотя бы одного — громкий отказ.
+docs/ops/upgrade.md:163:проверяет плагин раскладок (`spawn_role`, `spawn_batch_begin`,
+docs/ops/upgrade.md:164:`spawn_batch_end`, `roles_check`), покрытие ролей из отчёта `roles_check`
+exit=0
+
+2) grep -c перезагруз skills/deliver/SKILL.md
+0
+exit=1
+
+3) grep -c перезагруз docs/ops/upgrade.md
+0
+exit=1
+
+4) grep -l spawn_batch upgrade/engine/supply.go upgrade/engine/supply_test.go
+upgrade/engine/supply.go
+upgrade/engine/supply_test.go
+exit=0
