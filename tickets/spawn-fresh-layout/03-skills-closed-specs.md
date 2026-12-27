@@ -1,5 +1,9 @@
 # 03 — скиллы потока, справочники и явная ревизия восьми закрытых спек
 
+Статус: влит 2026-12-27
+
+Диапазон обзора: `git diff a8e24c4c1b6be8332907f7e49a066435c5371dd9..59ecd6dcdff3f389b53fa0faed79f6a06becc03f` (ссылки `refs/ontoship/review/spawn-fresh-layout/03-skills-closed-specs/{base,tip}`). Шаг после слияния: не исполнялся — установленных паков нет, гейт `stage: post-merge` не объявлен. Механические гейты паков до слияния: паков нет. Проверки dev: полный `python3 -m pytest -q` — 1317 passed (код 0), обе команды К3.3 — код 0 (сырые grep — код 1, вывод пуст), `go run ./tools/planformat check .` — код 0, `gitmark.py lint --strict` — «✓ чисто». Проверки prod: отдельный prod-канал спекой не задан, живая модельная проба прямо исключена решением 5 спеки. Слияние fast-forward: дерево `main` совпадает с проверенным деревом ветки.
+
 Блокеры: 1, 2
 
 **Спека:** [docs/plans/spawn-fresh-layout.md](../../docs/plans/spawn-fresh-layout.md)
