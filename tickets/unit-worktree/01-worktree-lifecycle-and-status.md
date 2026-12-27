@@ -2,7 +2,7 @@
 
 Блокеры: нет
 
-Статус: принят 2026-12-27
+Статус: влит 2026-12-28
 
 **Спека:** [docs/plans/unit-worktree.md](../../docs/plans/unit-worktree.md)
 
