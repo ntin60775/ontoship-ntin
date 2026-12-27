@@ -306,6 +306,9 @@ func ledgerTarget(t *testing.T, root string) string {
 // цепочку на старом активном юните снимка до ручного перехода оператора.
 // spec: docs/plans/spawn-fresh-layout.md#Г6 — запись v6.0.0 с пакетом
 // spawn-fresh-layout входит в цепочку пакетов реестра.
+// spec: docs/plans/unit-worktree.md#Г7 — пакет unit-worktree останавливает
+// цепочку на открытом unit: open и продолжает после ручного закрытия юнита
+// оператором.
 func TestProbeChainReachesTheTargetAndRepeatsAsNoop(t *testing.T) {
 	producer := repoRoot(t)
 	consumer := buildProbe(t)
@@ -318,8 +321,14 @@ func TestProbeChainReachesTheTargetAndRepeatsAsNoop(t *testing.T) {
 	}
 	executeSpecialistRolesFlowManual(t, consumer)
 	code, stdout, stderr = applyConsumer(t, producer, consumer, "--resume")
+	if code != exitStop || !strings.Contains(stderr, "unit-worktree") {
+		t.Fatalf("пакет unit-worktree не остановил цепочку на открытом юните: %d, stdout=%s, stderr=%s",
+			code, stdout, stderr)
+	}
+	closeOpenUnitsForUnitWorktree(t, consumer)
+	code, stdout, stderr = applyConsumer(t, producer, consumer, "--resume")
 	if code != exitOK {
-		t.Fatalf("прогон после ручного перехода = %d, stdout = %s, stderr = %s", code, stdout, stderr)
+		t.Fatalf("прогон после закрытия открытого юнита = %d, stdout = %s, stderr = %s", code, stdout, stderr)
 	}
 	want := []string{"supply", "continue-state", "kb-dry-contract"}
 	if strings.Join(briefs, ",") != strings.Join(want, ",") {
@@ -340,7 +349,7 @@ func TestProbeChainReachesTheTargetAndRepeatsAsNoop(t *testing.T) {
 		}
 		applied = append(applied, pkg.ID)
 	}
-	if strings.Join(applied, ",") != "continue-state,roles-layout,kb-dry-contract,kb-plan-format,operator-text-rule,criteria-class-runner,specialist-roles-flow,spawn-fresh-layout" {
+	if strings.Join(applied, ",") != "continue-state,roles-layout,kb-dry-contract,kb-plan-format,operator-text-rule,criteria-class-runner,specialist-roles-flow,spawn-fresh-layout,unit-worktree" {
 		t.Fatalf("журнал: пакеты %#v", applied)
 	}
 
@@ -380,7 +389,7 @@ func TestProbeChainReachesTheTargetAndRepeatsAsNoop(t *testing.T) {
 	for _, id := range []string{"continue-state", "roles-layout",
 		"kb-dry-contract", "kb-plan-format", "operator-text-rule",
 		"criteria-class-runner", "specialist-roles-flow",
-		"spawn-fresh-layout"} {
+		"spawn-fresh-layout", "unit-worktree"} {
 		if !strings.Contains(planOut, "skip: "+id) {
 			t.Fatalf("plan на целевом состоянии не назвал skip: %s\n%s", id, planOut)
 		}
@@ -401,6 +410,16 @@ func TestProbeChainReachesTheTargetAndRepeatsAsNoop(t *testing.T) {
 	if headBefore != headAfter {
 		t.Fatalf("no-op сделал коммит: %s -> %s", headBefore, headAfter)
 	}
+}
+
+// splitPlanWithOpenUnit делит спеку на части вокруг разделителей frontmatter
+// и сообщает, что frontmatter несёт `unit: open`.
+func splitPlanWithOpenUnit(text string) ([]string, bool) {
+	parts := strings.SplitN(text, "---", 3)
+	if len(parts) != 3 || !strings.Contains("\n"+parts[1]+"\n", "\nunit: open\n") {
+		return nil, false
+	}
+	return parts, true
 }
 
 // executeSpecialistRolesFlowManual — ручной шаг оператора по спеке юнита:
@@ -433,8 +452,7 @@ func executeSpecialistRolesFlowManual(t *testing.T, consumer string) {
 			t.Fatal(err)
 		}
 		text := string(raw)
-		parts := strings.SplitN(text, "---", 3)
-		if len(parts) != 3 || !strings.Contains("\n"+parts[1]+"\n", "\nunit: open\n") {
+		if _, ok := splitPlanWithOpenUnit(text); !ok {
 			continue
 		}
 		if !strings.Contains(text, "### Архитектурные границы") {
@@ -494,6 +512,54 @@ func executeSpecialistRolesFlowManual(t *testing.T, consumer string) {
 		t.Fatal(err)
 	}
 	if _, err := git(consumer, "commit", "-qm", "probe: ручной переход specialist-roles-flow"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// closeOpenUnitsForUnitWorktree моделирует решение оператора закрыть или
+// отменить открытый юнит на прежней версии перед обновлением и коммитит это
+// в снимок до upgrade apply --resume.
+func closeOpenUnitsForUnitWorktree(t *testing.T, consumer string) {
+	t.Helper()
+	plansDir := filepath.Join(consumer, "docs", "plans")
+	plans, err := os.ReadDir(plansDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	closed := 0
+	for _, entry := range plans {
+		if !strings.HasSuffix(entry.Name(), ".md") {
+			continue
+		}
+		path := filepath.Join(plansDir, entry.Name())
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		text := string(raw)
+		parts, ok := splitPlanWithOpenUnit(text)
+		if !ok {
+			continue
+		}
+		lines := strings.Split(parts[1], "\n")
+		for index, line := range lines {
+			if line == "unit: open" {
+				lines[index] = "unit: cancelled"
+			}
+		}
+		parts[1] = strings.Join(lines, "\n")
+		if err := os.WriteFile(path, []byte(strings.Join(parts, "---")), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		closed++
+	}
+	if closed == 0 {
+		t.Fatal("снимок не содержит открытого юнита с unit: open")
+	}
+	if _, err := git(consumer, "add", "-A"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := git(consumer, "commit", "-qm", "probe: закрытие открытого юнита перед unit-worktree"); err != nil {
 		t.Fatal(err)
 	}
 }

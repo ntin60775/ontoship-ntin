@@ -20,14 +20,28 @@ consumer=$2
 [[ -d $consumer ]] || die "consumer не каталог: $consumer"
 consumer=$(CDPATH= cd -- "$consumer" && pwd -P)
 
-# active_unit печатает истину, когда план несёт `unit: open` во frontmatter.
+# active_unit печатает "1", когда план несёт `unit: open` во frontmatter,
+# и "0" иначе. Ошибка чтения плана завершает скрипт кодом 2.
 active_unit() {
-  awk '
-    { line = $0; sub(/\r$/, "", line) }
-    line == "---" { fences++; if (fences == 2) exit; next }
-    fences == 1 && line ~ /^unit:[[:space:]]*open[[:space:]]*$/ { found = 1 }
-    END { exit(found ? 0 : 1) }
-  ' "$1"
+  local out
+  if ! out=$(awk '
+    {
+      line = $0
+      sub(/\r$/, "", line)
+      if (NR == 1) {
+        in_front = (line == "---") ? 1 : 2
+        next
+      }
+      if (in_front == 1) {
+        if (line == "---") { in_front = 2; next }
+        if (line ~ /^unit:[[:space:]]*open[[:space:]]*$/) { found = 1 }
+      }
+    }
+    END { print (found ? "1" : "0") }
+  ' "$1"); then
+    die "не удалось прочитать план $1"
+  fi
+  [[ $out == 1 ]]
 }
 
 found=0

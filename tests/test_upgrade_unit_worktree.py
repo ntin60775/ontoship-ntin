@@ -21,6 +21,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import yaml
+
 REPO = Path(__file__).resolve().parent.parent
 PACKAGE = REPO / "upgrade" / "packages" / "unit-worktree"
 SCRIPT = PACKAGE / "apply.sh"
@@ -72,6 +74,15 @@ status: active
 
 # old
 """
+BODY_FENCE_SPEC = """\
+# Спека без frontmatter
+
+Текст до горизонтальной черты.
+
+---
+
+unit: open
+"""
 
 
 def _cache_dir() -> Path:
@@ -80,62 +91,10 @@ def _cache_dir() -> Path:
     return root
 
 
-def _unquote(value: str) -> str:
-    value = value.strip()
-    if len(value) >= 2 and value[0] == value[-1] == '"':
-        try:
-            return json.loads(value)
-        except json.JSONDecodeError:
-            return value[1:-1]
-    if len(value) >= 2 and value[0] == value[-1] == "'":
-        return value[1:-1].replace("''", "'")
-    return value
-
-
-def _parse_scalar(value: str):
-    value = value.strip()
-    if value.startswith("[") and value.endswith("]"):
-        inner = value[1:-1].strip()
-        if not inner:
-            return []
-        return [_unquote(part.strip()) for part in inner.split(",")]
-    return _unquote(value)
-
-
-def _parse_flat(text: str, list_key: str) -> dict:
-    """Разобрать плоскую схему реестра или манифеста без PyYAML.
-
-    Верхние ключи — скаляры, а ключ `list_key` — список отображений с
-    полями-скалярами или встроенными списками.
-    """
-    data: dict = {}
-    records: list | None = None
-    current: dict | None = None
-    for raw in text.splitlines():
-        line = raw.rstrip()
-        if not line.strip() or line.lstrip().startswith("#"):
-            continue
-        if line.startswith("  - "):
-            assert records is not None, f"элемент до {list_key}: {line!r}"
-            current = {}
-            records.append(current)
-            key, value = line[4:].split(":", 1)
-            current[key.strip()] = _parse_scalar(value)
-        elif line.startswith("    ") and current is not None:
-            key, value = line[4:].split(":", 1)
-            current[key.strip()] = _parse_scalar(value)
-        else:
-            assert not line.startswith(" "), f"неожиданный отступ: {line!r}"
-            key, value = line.split(":", 1)
-            key = key.strip()
-            if key == list_key and not value.strip():
-                records = []
-                data[key] = records
-            else:
-                data[key] = _parse_scalar(value) if value.strip() else ""
-                if key == list_key:
-                    records = None
-            current = None
+def _load_yaml(text: str, source: str) -> dict:
+    data = yaml.safe_load(text)
+    assert isinstance(data, dict), (
+        f"{source}: ожидался YAML-объект, получено {data!r}")
     return data
 
 
@@ -161,6 +120,22 @@ def _write_plan(root: Path, name: str, text: str) -> None:
     plans = root / "docs" / "plans"
     plans.mkdir(parents=True, exist_ok=True)
     (plans / name).write_text(text, encoding="utf-8")
+
+
+def _assert_script_executable() -> None:
+    # git хранит только бит исполняемости: групповые и прочие права рабочей
+    # копии зависят от umask (0002 даёт 0o775, 0077 даёт 0o700). Проверяем
+    # бит исполняемости владельца, а git-режим 100755 читаем из индекса.
+    mode = stat.S_IMODE(SCRIPT.stat().st_mode)
+    assert mode & stat.S_IXUSR, (
+        f"права apply.sh: {oct(mode)}, нет бита исполняемости владельца")
+    proc = _git("ls-files", "-s", "--",
+                "upgrade/packages/unit-worktree/apply.sh")
+    assert proc.returncode == 0, proc.stderr
+    entries = proc.stdout.split()
+    assert entries, "apply.sh не найден в индексе git"
+    assert entries[0] == "100755", (
+        f"git-режим apply.sh: {entries[0]}, ждали 100755")
 
 
 def _run_script(consumer: Path, *, home: Path | None = None,
@@ -195,12 +170,12 @@ def test_unit_worktree_package_gate_contract() -> None:
     """spec: docs/plans/unit-worktree.md#Г7 — шаг check останавливает
     обновление при `unit: open` во frontmatter, печатает путь спеки и
     причину, не меняет файлы потребителя; без открытого юнита (закрытые
-    спеки, отменённый юнит, старая спека без поля `unit:`) выходит с кодом
-    0; цитата в теле закрытой спеки не ловится; живые раскладки не
-    читаются, теги не ставятся."""
+    спеки, отменённый юнит, старая спека без поля `unit:`, файл без
+    frontmatter с чертой `---` в теле) выходит с кодом 0; цитата в теле
+    закрытой спеки не ловится; ошибка чтения плана даёт код 2; живые
+    раскладки не читаются, теги не ставятся."""
     assert SCRIPT.is_file(), f"пакет unit-worktree отсутствует: нет скрипта {SCRIPT}"
-    assert stat.S_IMODE(SCRIPT.stat().st_mode) & 0o111 == 0o111, (
-        f"скрипт пакета не исполняемый: {SCRIPT}")
+    _assert_script_executable()
     assert "layouts" not in SCRIPT.read_text("utf-8").lower(), (
         "скрипт пакета упоминает живой файл раскладок")
     tags_before = _git("tag", "--list").stdout
@@ -244,13 +219,32 @@ def test_unit_worktree_package_gate_contract() -> None:
         _write_plan(closed_consumer, "done-quoted.md", DONE_QUOTED_SPEC)
         _write_plan(closed_consumer, "cancelled.md", CANCELLED_SPEC)
         _write_plan(closed_consumer, "old.md", OLD_SPEC)
+        _write_plan(closed_consumer, "body-fence.md", BODY_FENCE_SPEC)
         closed_before = _snapshot(closed_consumer)
         result = _run_script(closed_consumer, home=home, umask=0o022)
         output = result.stdout + result.stderr
         assert result.returncode == 0, output
-        for name in ("done-quoted.md", "cancelled.md", "old.md"):
+        for name in ("done-quoted.md", "cancelled.md", "old.md",
+                     "body-fence.md"):
             assert name not in output, output
         assert _snapshot(closed_consumer) == closed_before
+
+        if os.geteuid() != 0:
+            unreadable = temp / "consumer-unreadable"
+            _write_plan(unreadable, "broken.md", OLD_SPEC)
+            unreadable_before = _snapshot(unreadable)
+            broken = unreadable / "docs" / "plans" / "broken.md"
+            broken.chmod(0o000)
+            try:
+                result = _run_script(unreadable, home=home, umask=0o022)
+            finally:
+                broken.chmod(0o644)
+            output = result.stdout + result.stderr
+            assert result.returncode == 2, output
+            assert "broken.md" in output, output
+            assert "прочитать" in output, output
+            assert _snapshot(unreadable) == unreadable_before
+
         assert list(home.iterdir()) == []
 
     assert _git("tag", "--list").stdout == tags_before, "теги репо изменились"
@@ -267,7 +261,7 @@ def test_unit_worktree_package_manifest_and_text() -> None:
     assert SCRIPT.is_file(), f"пакет unit-worktree отсутствует: нет скрипта {SCRIPT}"
     assert README.is_file(), f"пакет unit-worktree отсутствует: нет описания {README}"
 
-    manifest = _parse_flat(MANIFEST.read_text("utf-8"), "steps")
+    manifest = _load_yaml(MANIFEST.read_text("utf-8"), str(MANIFEST))
     assert manifest.get("id") == "unit-worktree", manifest
     assert manifest.get("kind") == "migrate", manifest
     assert manifest.get("applies_when") == [], manifest
@@ -287,13 +281,7 @@ def test_unit_worktree_package_manifest_and_text() -> None:
     assert 'check "$UPGRADE_CONSUMER"' in check, check
     assert (REPO / evidence).is_file(), f"evidence не найден: {evidence}"
 
-    mode = stat.S_IMODE(SCRIPT.stat().st_mode)
-    assert mode == 0o755, f"права apply.sh: {mode:03o}, ожидалось 755"
-    tracked = _git(
-        "ls-files", "-s", "--",
-        "upgrade/packages/unit-worktree/apply.sh").stdout.strip()
-    if tracked:
-        assert tracked.startswith("100755 "), tracked
+    _assert_script_executable()
 
     raw_text = README.read_text("utf-8") + "\n" + MANIFEST.read_text("utf-8")
     text = " ".join(raw_text.split())
@@ -353,13 +341,13 @@ def test_unit_worktree_package_manifest_and_text() -> None:
 def test_ledger_major_entry_for_unit_worktree() -> None:
     """spec: docs/plans/unit-worktree.md#Г7 — реестр версий содержит ровно
     одну запись MAJOR с пакетом unit-worktree; версия равна следующему
-    MAJOR от последнего тега и подтверждена оператором; reason называет
-    пустой ONTOSHIP_TICKET на post-merge, остановку на unit: open, общий
-    worktree и ветку юнита, статус готовности до общего слияния, одно
-    общее слияние в main и отсутствие переписи тикетов; прежние записи
-    не изменены; коммит записи меняет только реестр и идёт после коммита
+    MAJOR от предыдущей записи реестра и подтверждена оператором; reason
+    называет пустой ONTOSHIP_TICKET на post-merge, остановку на unit: open,
+    общий worktree и ветку юнита, статус готовности до общего слияния, одно
+    общее слияние в main и отсутствие переписи тикетов; прежние записи не
+    изменены; коммит записи меняет только реестр и идёт после коммита
     пакета и тестов."""
-    ledger = _parse_flat(LEDGER.read_text("utf-8"), "versions")
+    ledger = _load_yaml(LEDGER.read_text("utf-8"), str(LEDGER))
     versions = ledger.get("versions")
     assert isinstance(versions, list), versions
     all_packages = [name for record in versions
@@ -387,17 +375,21 @@ def test_ledger_major_entry_for_unit_worktree() -> None:
     assert approval.get("operator_confirmed") is True, approval
     assert approval.get("version") == version, (approval, version)
 
+    own_index = versions.index(record)
+    assert own_index > 0, "у записи unit-worktree нет предыдущей записи"
+    previous = versions[own_index - 1]
+    previous_version = previous.get("version")
+    previous_tag = previous.get("tag")
+    assert isinstance(previous_version, str), previous
+    match = SEMVER_RE.fullmatch(previous_version)
+    assert match is not None, previous_version
+    expected = f"v{int(match.group(1)) + 1}.0.0"
+    assert version == expected, (version, expected, previous_version)
+    assert isinstance(previous_tag, str) and previous_tag, previous
     tags = [line.strip() for line in
-            _git("tag", "--list", "v*").stdout.splitlines() if line.strip()]
-    semver_tags = {
-        name: tuple(int(part) for part in match.groups())
-        for name in tags if (match := SEMVER_RE.fullmatch(name))
-    }
-    assert semver_tags, "нет тегов v* для расчёта следующего MAJOR"
-    max_major = max(parts[0] for parts in semver_tags.values())
-    expected = f"v{max_major + 1}.0.0"
-    assert version == expected, (version, expected, sorted(semver_tags))
-    assert tag not in tags, f"тег новой версии уже стоит: {tag}"
+            _git("tag", "--list").stdout.splitlines() if line.strip()]
+    assert previous_tag in tags, (
+        f"нет git-тега предыдущей записи реестра {previous_tag}: {sorted(tags)}")
 
     reason = record.get("reason")
     assert isinstance(reason, str) and reason.strip(), reason
@@ -416,9 +408,39 @@ def test_ledger_major_entry_for_unit_worktree() -> None:
     assert "слияни" in lower, reason
     assert "тикет" in lower and "перепис" in lower, reason
 
-    ledger_commit = _git(
-        "log", "-1", "--format=%H", "--", "upgrade/ledger.yaml").stdout.strip()
-    assert ledger_commit, "нет коммита записи реестра"
+    ledger_commits = [
+        line.strip() for line in _git(
+            "log", "--format=%H", "--reverse", "--",
+            "upgrade/ledger.yaml").stdout.splitlines() if line.strip()]
+    assert ledger_commits, "нет коммитов реестра"
+    introducing = []
+    for commit in ledger_commits:
+        after_data = _load_yaml(
+            _git("show", f"{commit}:upgrade/ledger.yaml").stdout, commit)
+        after_versions = after_data.get("versions")
+        assert isinstance(after_versions, list), (commit, after_data)
+        if not any(item.get("version") == version
+                   for item in after_versions):
+            continue
+        parent_proc = _git("rev-parse", "--verify", f"{commit}^", check=False)
+        assert parent_proc.returncode == 0, (
+            f"у коммита записи нет родителя: {commit}\n{parent_proc.stderr}")
+        before_proc = _git(
+            "show", f"{parent_proc.stdout.strip()}:upgrade/ledger.yaml",
+            check=False)
+        if before_proc.returncode == 0:
+            before_data = _load_yaml(before_proc.stdout, commit)
+            before_versions = before_data.get("versions")
+            assert isinstance(before_versions, list), (commit, before_data)
+            if any(item.get("version") == version
+                   for item in before_versions):
+                continue
+        introducing.append((commit, after_versions))
+
+    assert len(introducing) == 1, (
+        "запись версии должна быть добавлена ровно одним коммитом: "
+        f"{[commit for commit, _ in introducing]}")
+    ledger_commit, after_versions = introducing[0]
     changed = [line.strip() for line in
                _git("show", "--name-only", "--format=",
                     ledger_commit).stdout.splitlines() if line.strip()]
@@ -437,10 +459,11 @@ def test_ledger_major_entry_for_unit_worktree() -> None:
         assert check.returncode == 0, (
             f"в родителе коммита записи нет {path}")
 
-    before_text = _git("show", f"{parent}:upgrade/ledger.yaml").stdout
-    after_text = _git("show", f"{ledger_commit}:upgrade/ledger.yaml").stdout
-    before = _parse_flat(before_text, "versions")
-    after = _parse_flat(after_text, "versions")
+    before = _load_yaml(
+        _git("show", f"{parent}:upgrade/ledger.yaml").stdout, parent)
+    after = _load_yaml(
+        _git("show", f"{ledger_commit}:upgrade/ledger.yaml").stdout,
+        ledger_commit)
     before_versions = before.get("versions")
     after_versions = after.get("versions")
     assert isinstance(before_versions, list), before
@@ -449,6 +472,9 @@ def test_ledger_major_entry_for_unit_worktree() -> None:
         "прежние записи реестра изменились")
     assert len(after_versions) == len(before_versions) + 1, (
         f"добавлено записей: {len(after_versions) - len(before_versions)}")
+    assert after_versions[-1].get("version") == version, after_versions[-1]
+    assert "unit-worktree" in after_versions[-1].get("packages", []), (
+        after_versions[-1])
     assert after_versions[-1] == record, (after_versions[-1], record)
     before_top = {key: value for key, value in before.items()
                   if key != "versions"}
