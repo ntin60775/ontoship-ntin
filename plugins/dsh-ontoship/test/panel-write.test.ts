@@ -10,8 +10,8 @@ spec: docs/plans/delegation-roles.md#Г2 — the role set is identical in every 
  * broken document as open; a manual fix reopens it. The write path of the
  * earlier unit stays guarded: it validates with the plugin schema, stages a
  * complete temporary file and renames it over `layouts.yaml`, so a refused or
- * failed write never leaves half a document and an edit during an open batch
- * does not touch the batch that `spawn_role` pinned.
+ * failed write never leaves half a document. The next fresh loader read sees
+ * the written document without any pinned snapshot.
  */
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
@@ -19,13 +19,11 @@ import { existsSync, fsyncSync, readFileSync, readdirSync, statSync, unlinkSync,
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { parse, stringify } from 'yaml'
-import { BatchStore } from '../src/batch.ts'
 import { OntoshipError } from '../src/errors.ts'
 import { apply } from '../src/host.ts'
 import { LayoutsLoader } from '../src/loader.ts'
 import { panelSnapshot } from '../src/panel.ts'
 import { PANEL_READ, PANEL_WRITE } from '../src/protocol.ts'
-import { resolveRole } from '../src/resolve.ts'
 import { activeLayout, validateLayouts } from '../src/schema.ts'
 import type { LayoutsState } from '../src/types.ts'
 import { addLayout, removeLayout, renameLayout, type EditableLayoutRow } from '../src/layout-edit.ts'
@@ -196,10 +194,9 @@ test('an external edit between validation and rename is refused, not clobbered',
   assert.deepEqual(stagingFiles(dir), [])
 })
 
-test('a panel write during an open batch does not change the pinned batch', async (t) => {
+// spec: docs/plans/spawn-fresh-layout.md#Г3 — a panel write is visible to the next fresh read
+test('a panel write is visible to the next fresh loader read', (t) => {
   const { loader, state } = loaderIn(t)
-  const batches = new BatchStore()
-  const batch = batches.open('session-a', state, new Date('2026-12-10T00:00:00+02:00'))
 
   const document = mutableDocument(state)
   const fresh = document.layouts.find(layout => layout.name === 'fresh')
@@ -207,20 +204,13 @@ test('a panel write during an open batch does not change the pinned batch', asyn
   fresh.roles['reviewer-code'] = 'qmax'
   const written = writeLayouts(loader, document, state.hash)
 
-  assert.equal(batch.hash, state.hash)
-  assert.equal(batch.layout, 'fresh')
-  assert.equal(activeLayout(batch.state.layouts).roles['reviewer-code'], 'cash')
+  const refreshed = loader.refresh()
+  assert.equal(refreshed.ok, true)
+  if (!refreshed.ok) return
+  assert.equal(activeLayout(state.layouts).roles['reviewer-code'], 'cash')
   assert.equal(activeLayout(written.state.layouts).roles['reviewer-code'], 'qmax')
-
-  const now = new Date('2026-12-10T00:00:00+02:00')
-  const isAlive = async (): Promise<boolean> => true
-  const pinned = await resolveRole({ state: batch.state, role: 'reviewer-code', now, isAlive })
-  assert.equal(pinned.baseRoute.name, 'cash')
-
-  const next = batches.open('session-b', loader.requireState(), now)
-  const applied = await resolveRole({ state: next.state, role: 'reviewer-code', now, isAlive })
-  assert.equal(applied.baseRoute.name, 'qmax')
-  assert.notEqual(next.hash, batch.hash)
+  assert.equal(refreshed.hash, written.hash)
+  assert.equal(activeLayout(refreshed.layouts).roles['reviewer-code'], 'qmax')
 })
 
 test('a panel write round-trips every field of the validated document', (t) => {

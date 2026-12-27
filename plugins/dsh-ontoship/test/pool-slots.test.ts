@@ -1,34 +1,43 @@
 /**
- * К2.10 (Г3, Г5): `spawn_role(role, slot: "pool")` deals the layout pool
- * round-robin inside one batch. Neighbouring slots never share a family while
- * the pool allows it, the count restarts after the last route, the peak twin
- * applies to the dealt slot, and the skill names no provider or model.
+ * spec: docs/plans/spawn-fresh-layout.md#Г4 — the pool cursor lives in the
+ * plugin memory per parent session and the pool list comes from the live file.
  */
 import assert from 'node:assert/strict'
+import { mkdirSync, rmSync, unlinkSync } from 'node:fs'
+import { join } from 'node:path'
 import { test } from 'node:test'
-import { openBatch } from '../src/batch.ts'
 import { OntoshipError } from '../src/errors.ts'
 import { SPAWN_ROLE_PARAMETERS } from '../src/host.ts'
-import { resolveRole } from '../src/resolve.ts'
-import type { LayoutsState, Route } from '../src/types.ts'
-import { memoryState, validLayouts } from './helpers.ts'
+import {
+  tempDir,
+  toolHost,
+  validLayouts,
+  writeLayouts as writeDocument,
+  type FakeToolHost,
+} from './helpers.ts'
 
-const ALIVE = (): boolean => true
-
-function at(local: string): Date {
-  return new Date(local)
+function exec(sessionId: string): unknown {
+  return {
+    agent: { session: { id: sessionId } },
+    signal: new AbortController().signal,
+  }
 }
 
-function familyOf(state: LayoutsState, routeName: string): string {
-  const route = state.layouts.routes.find(candidate => candidate.name === routeName)
-  assert.ok(route, `route ${routeName} must exist`)
-  return route.family
-}
-
-function documentWithPool(pool: string[]): Record<string, unknown> {
+function withPool(pool: string[]): Record<string, unknown> {
   const document = validLayouts()
   ;(document.layouts as Array<Record<string, unknown>>)[0]!.pool = pool
   return document
+}
+
+function routeOf(result: unknown): string {
+  return (result as { route: string }).route
+}
+
+function spawnPool(host: FakeToolHost, sessionId = 'parent-session'): Promise<unknown> {
+  return host.tool('spawn_role').execute(
+    { role: 'curator', prompt: 'do the work', slot: 'pool' },
+    exec(sessionId),
+  )
 }
 
 async function rejection(promise: Promise<unknown>): Promise<OntoshipError> {
@@ -41,83 +50,144 @@ async function rejection(promise: Promise<unknown>): Promise<OntoshipError> {
   assert.fail('expected a refusal')
 }
 
-test('the pool is dealt round-robin inside one batch and restarts after the last route', () => {
-  const state = memoryState()
-  const batch = openBatch(state, 1, at('2026-12-10T08:00:00+08:00'))
-  const sequence: string[] = []
-  for (let slot = 0; slot < 5; slot++) {
-    sequence.push(batch.peekPoolRoute())
-    batch.commitPoolSlot()
-  }
-  assert.deepEqual(sequence, ['q38', 'glm-high', 'qmax', 'q38', 'glm-high'])
-  assert.equal(batch.dealt, 5)
-  for (let index = 1; index < sequence.length; index++) {
-    assert.notEqual(
-      familyOf(state, sequence[index - 1]!),
-      familyOf(state, sequence[index]!),
-      `slots ${index - 1} and ${index} share a family`,
-    )
-  }
-})
+// spec: docs/plans/spawn-fresh-layout.md#Г4 — the live pool is dealt round-robin
+test('the live pool is dealt round-robin in the parent session', async (t) => {
+  const dir = tempDir(t)
+  writeDocument(dir, validLayouts())
+  const host = toolHost(dir)
+  t.after(() => host.close())
 
-test('a new batch restarts the count', () => {
-  const state = memoryState()
-  const first = openBatch(state, 1, at('2026-12-10T08:00:00+08:00'))
-  first.peekPoolRoute()
-  first.commitPoolSlot()
-  first.peekPoolRoute()
-  first.commitPoolSlot()
-  assert.equal(first.peekPoolRoute(), 'qmax')
-  const second = openBatch(state, 2, at('2026-12-10T08:01:00+08:00'))
-  assert.equal(second.peekPoolRoute(), 'q38')
-})
+  const routes: string[] = []
+  for (let index = 0; index < 5; index++) routes.push(routeOf(await spawnPool(host)))
+  assert.deepEqual(routes, ['q38', 'glm-high', 'qmax', 'q38', 'glm-high'])
+  assert.equal(host.spawnCalls().length, 5)
 
-test('the slot route replaces the role route and the peak twin applies to the slot', async () => {
-  const state = memoryState(documentWithPool(['cash', 'glm-high']))
-  const batch = openBatch(state, 1, at('2026-12-10T10:00:00+08:00'))
-  const poolRoute = batch.peekPoolRoute()
-  assert.equal(poolRoute, 'cash')
-  const resolved = await resolveRole({
-    state: batch.state,
-    role: 'curator',
-    poolRoute,
-    now: at('2026-12-10T10:00:00+08:00'),
-    isAlive: ALIVE,
+  const expected = [
+    { provider: 'qwen-token-plan', model: 'qwen3.8-flash', reasoningEffort: 'xhigh' },
+    { provider: 'qwen-token-plan-glm', model: 'glm-5.4', reasoningEffort: 'high' },
+    { provider: 'qwen-token-plan-max', model: 'qwen4-max', reasoningEffort: 'medium' },
+  ]
+  host.spawnCalls().forEach((call, index) => {
+    assert.deepEqual(call.agentOptions, expected[index % expected.length])
   })
-  assert.equal(resolved.baseRoute.name, 'cash')
-  assert.equal(resolved.route.name, 'cash-plan')
-  assert.equal(resolved.peak?.window.name, 'morning')
-  assert.equal(familyOf(state, 'cash-plan'), 'deepseek-flash')
-  assert.notEqual(familyOf(state, 'cash-plan'), familyOf(state, 'glm-high'))
 })
 
-test('a dead pool slot refuses without substituting the next route', async () => {
-  const state = memoryState()
-  const batch = openBatch(state, 1, at('2026-12-10T08:00:00+08:00'))
-  const poolRoute = batch.peekPoolRoute()
-  const error = await rejection(resolveRole({
-    state: batch.state,
-    role: 'curator',
-    poolRoute,
-    now: at('2026-12-10T08:00:00+08:00'),
-    isAlive: (route: Route) => route.name !== poolRoute,
-  }))
-  assert.equal(error.code, 'ROUTE_DEAD')
-  assert.equal(error.details.route, 'q38')
-  assert.equal(batch.dealt, 0, 'a refused spawn does not consume the slot')
+// spec: docs/plans/spawn-fresh-layout.md#Г4 — the index is taken modulo the new list length
+test('the pool index follows the new pool length after a shrink and an expansion in the live file', async (t) => {
+  const dir = tempDir(t)
+  writeDocument(dir, validLayouts())
+  const host = toolHost(dir)
+  t.after(() => host.close())
+
+  const routes: string[] = []
+  routes.push(routeOf(await spawnPool(host)))
+  routes.push(routeOf(await spawnPool(host)))
+
+  writeDocument(dir, withPool(['glm-high', 'qmax']))
+  routes.push(routeOf(await spawnPool(host)))
+
+  writeDocument(dir, withPool(['q38', 'glm-high', 'qmax']))
+  routes.push(routeOf(await spawnPool(host)))
+  routes.push(routeOf(await spawnPool(host)))
+
+  assert.deepEqual(routes, ['q38', 'glm-high', 'glm-high', 'q38', 'glm-high'])
 })
 
-test('a pool spawn still needs a described role', async () => {
-  const state = memoryState()
-  const batch = openBatch(state, 1, at('2026-12-10T08:00:00+08:00'))
-  const error = await rejection(resolveRole({
-    state: batch.state,
-    role: 'ghost',
-    poolRoute: batch.peekPoolRoute(),
-    now: at('2026-12-10T08:00:00+08:00'),
-    isAlive: ALIVE,
-  }))
-  assert.equal(error.code, 'ROLE_UNDEFINED')
+// spec: docs/plans/spawn-fresh-layout.md#Г4 — role slots never touch the pool cursor
+test('role slots leave the pool cursor alone', async (t) => {
+  const dir = tempDir(t)
+  writeDocument(dir, validLayouts())
+  const host = toolHost(dir)
+  t.after(() => host.close())
+
+  const spawnRole = (slot: string) => host.tool('spawn_role').execute(
+    { role: 'curator', prompt: 'do the work', slot },
+    exec('parent-session'),
+  )
+
+  assert.equal(routeOf(await spawnRole('role')), 'q38')
+  assert.equal(routeOf(await spawnRole('pool')), 'q38')
+  assert.equal(routeOf(await spawnRole('role')), 'q38')
+  assert.equal(routeOf(await spawnRole('pool')), 'glm-high')
+})
+
+// spec: docs/plans/spawn-fresh-layout.md#Г4 — a refused activation leaves the pool cursor alone
+test('a refused startActivation leaves the pool cursor alone', async (t) => {
+  const dir = tempDir(t)
+  writeDocument(dir, validLayouts())
+  let attempts = 0
+  const host = toolHost(dir, {
+    startActivation: async () => {
+      attempts += 1
+      if (attempts === 1) throw new Error('provider refused the child')
+      return { childId: `child-${attempts}`, name: `child-${attempts}` }
+    },
+  })
+  t.after(() => host.close())
+
+  const error = await rejection(spawnPool(host))
+  assert.equal(error.code, 'SPAWN_FAILED')
+  assert.match(error.message, /provider refused the child/)
+  assert.equal(host.spawnCalls().length, 1)
+
+  assert.equal(routeOf(await spawnPool(host)), 'q38')
+  assert.equal(routeOf(await spawnPool(host)), 'glm-high')
+  assert.equal(host.spawnCalls().length, 3)
+})
+
+// spec: docs/plans/spawn-fresh-layout.md#Г4 — a live-file refusal leaves the pool cursor alone
+test('a live-file refusal leaves the pool cursor alone', async (t) => {
+  const dir = tempDir(t)
+  writeDocument(dir, validLayouts())
+  const host = toolHost(dir)
+  t.after(() => host.close())
+
+  assert.equal(routeOf(await spawnPool(host)), 'q38')
+  unlinkSync(join(dir, 'layouts.yaml'))
+
+  const error = await rejection(spawnPool(host))
+  assert.equal(error.code, 'LAYOUTS_NOT_CONFIGURED')
+  assert.equal(host.spawnCalls().length, 1)
+
+  writeDocument(dir, validLayouts())
+  assert.equal(routeOf(await spawnPool(host)), 'glm-high')
+  assert.equal(host.spawnCalls().length, 2)
+})
+
+// spec: docs/plans/spawn-fresh-layout.md#Г4 — a refused journal append does not roll the cursor back
+test('a journal refusal after a successful spawn does not roll the pool cursor back', async (t) => {
+  const dir = tempDir(t)
+  writeDocument(dir, validLayouts())
+  const host = toolHost(dir)
+  t.after(() => host.close())
+
+  assert.equal(routeOf(await spawnPool(host)), 'q38')
+  const journal = join(dir, 'routes.log')
+  unlinkSync(journal)
+  mkdirSync(journal)
+
+  const error = await rejection(spawnPool(host))
+  assert.equal(error.code, 'JOURNAL_FAILED')
+  assert.equal(host.spawnCalls().length, 2)
+
+  rmSync(journal, { recursive: true, force: true })
+  assert.equal(routeOf(await spawnPool(host)), 'qmax')
+  assert.equal(host.spawnCalls().length, 3)
+})
+
+// spec: docs/plans/spawn-fresh-layout.md#Г4 — two parent sessions keep two cursors
+test('two parent sessions keep independent pool cursors', async (t) => {
+  const dir = tempDir(t)
+  writeDocument(dir, validLayouts())
+  const host = toolHost(dir)
+  t.after(() => host.close())
+
+  assert.equal(routeOf(await spawnPool(host, 'parent-a')), 'q38')
+  assert.equal(routeOf(await spawnPool(host, 'parent-b')), 'q38')
+  assert.equal(routeOf(await spawnPool(host, 'parent-a')), 'glm-high')
+  assert.equal(routeOf(await spawnPool(host, 'parent-b')), 'glm-high')
+  assert.equal(routeOf(await spawnPool(host, 'parent-a')), 'qmax')
+  assert.equal(routeOf(await spawnPool(host, 'parent-b')), 'qmax')
 })
 
 test('the skill names the role and the slot, never a provider or a model', () => {
