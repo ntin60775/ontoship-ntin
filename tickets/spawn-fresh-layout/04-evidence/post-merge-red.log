@@ -1,0 +1,117 @@
+# Красный прогон после слияния тикета 04 (доработка 2)
+
+Контроль после fast-forward слияния коммита `7d5370c` в локальный `main`.
+Оркестратор выполнил на слитом `main` при чистом дереве
+`python3 -m pytest -q tests/test_upgrade_spawn_fresh_layout.py` и получил
+падение:
+`E AssertionError: права apply.sh: 0o775, ждали 0o755`.
+
+Причина: git хранит только бит исполняемости (`100755` в индексе). Рабочая
+копия получает права `0777 & ~umask`; при umask `0002` это `0o775`. В worktree
+тест проходил, потому что `apply.sh` был ранее создан с явным `chmod 0755` и
+не пересоздавался при checkout. Свежий checkout или клон получает `0o775`, и
+тест с точным равенством `stat.S_IMODE(...) == 0o755` падает.
+
+Оркестратор откатил непушнутый `main` к базе `092274b` по правилу красного
+шага после слияния. Ветка `spawn-fresh-layout-04` и worktree сохранены на
+`7d5370c`.
+
+## Красный прогон в свежем клоне ветки `7d5370c` с umask 0002
+
+$ umask
+0002
+
+$ ( umask 0002; git clone --no-hardlinks --branch spawn-fresh-layout-04 /home/prog7/home/dev/contrib/forks/ontoship-ntin /tmp/sfl04-repro )
+Клонирование в «/tmp/sfl04-repro»...
+готово.
+Код выхода: 0
+
+$ stat -c '%a %n' /tmp/sfl04-repro/upgrade/packages/spawn-fresh-layout/apply.sh
+775 /tmp/sfl04-repro/upgrade/packages/spawn-fresh-layout/apply.sh
+
+$ ( cd /tmp/sfl04-repro && umask 0002 && python3 -m pytest -q tests/test_upgrade_spawn_fresh_layout.py::test_spawn_fresh_package_check )
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________________ test_spawn_fresh_package_check ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-543/test_spawn_fresh_package_check0')
+
+    def test_spawn_fresh_package_check(tmp_path: Path) -> None:
+        """spec: docs/plans/spawn-fresh-layout.md#Г6 — Г6: чистый активный юнит
+        даёт 0; вызов и одно упоминание в активном тикете дают 1 и путь;
+        отчёты 00-*, UI-сценарии и закрытый юнит дают 0; 1-a.md даёт 1; CRLF
+        даёт 1; неверные аргументы дают 2 и причину; layouts.yaml и тикеты не
+        изменяются; нечитаемые план и тикет дают 2 и причину."""
+        assert MANIFEST.is_file(), (
+            f"пакет spawn-fresh-layout ещё не создан: нет {MANIFEST}"
+        )
+        assert SCRIPT.is_file(), (
+            f"пакет spawn-fresh-layout ещё не создан: нет {SCRIPT}"
+        )
+
+        # Манифест: поля по шагу 2 тикета, без снятого поля to.
+        manifest = MANIFEST.read_text("utf-8")
+        assert "id: spawn-fresh-layout" in manifest
+        assert "kind: migrate" in manifest
+        assert "applies_when: []" in manifest
+        assert "on_inapplicable: stop" in manifest
+        assert not any(line.strip().startswith("to:")
+                       for line in manifest.splitlines()), (
+            "манифест не должен нести снятое поле to"
+        )
+        assert CHECK in manifest
+        assert f'expect: "{SUCCESS}"' in manifest
+        assert "evidence: upgrade/packages/spawn-fresh-layout/apply.sh" in manifest
+        assert sum(1 for line in manifest.splitlines()
+                   if line.strip().startswith("- type:")) == 1
+        assert "- type: check" in manifest
+
+        # Скрипт: шебанг, строгий режим, права 0755, нет обращения к layouts.yaml.
+        script = SCRIPT.read_text("utf-8")
+        assert script.startswith("#!/usr/bin/env bash\n")
+        assert "set -euo pipefail" in script
+        assert "layouts.yaml" not in script
+        assert "spawn_batch_begin" in script
+        assert "spawn_batch_end" in script
+        assert os.access(SCRIPT, os.X_OK)
+>       assert stat.S_IMODE(SCRIPT.stat().st_mode) == 0o755, (
+            f"права apply.sh: {oct(stat.S_IMODE(SCRIPT.stat().st_mode))}, ждали 0o755"
+        )
+E       AssertionError: права apply.sh: 0o775, ждали 0o755
+E       assert 509 == 493
+E        +  where 509 = <built-in function S_IMODE>(33277)
+E        +    where <built-in function S_IMODE> = stat.S_IMODE
+E        +    and   33277 = os.stat_result(st_mode=33277, st_ino=8872549, st_dev=36, st_nlink=1, st_uid=1000, st_gid=1000, st_size=3841, st_atime=1798341205, st_mtime=1798341204, st_ctime=1798341204).st_mode
+E        +      where os.stat_result(st_mode=33277, st_ino=8872549, st_dev=36, st_nlink=1, st_uid=1000, st_gid=1000, st_size=3841, st_atime=1798341205, st_mtime=1798341204, st_ctime=1798341204) = stat()
+E        +        where stat = PosixPath('/tmp/sfl04-repro/upgrade/packages/spawn-fresh-layout/apply.sh').stat
+
+tests/test_upgrade_spawn_fresh_layout.py:140: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_upgrade_spawn_fresh_layout.py::test_spawn_fresh_package_check
+1 failed in 0.13s
+Код выхода: 1
+
+Временный клон `/tmp/sfl04-repro` удалён после прогона.
+
+## Зелёная проверка после исправления в свежем клоне с umask 0002
+
+Исправление проверки прав — коммит `1782539`: бит исполняемости владельца
+(`stat.S_IXUSR`) плюс `os.access(X_OK)` плюс git-режим `100755` из индекса,
+если есть `.git`.
+
+$ ( umask 0002; git clone --no-hardlinks --branch spawn-fresh-layout-04 /home/prog7/home/dev/contrib/forks/ontoship-ntin /tmp/sfl04-green )
+Клонирование в «/tmp/sfl04-green»...
+готово.
+Код выхода: 0
+
+$ stat -c '%a %n' /tmp/sfl04-green/upgrade/packages/spawn-fresh-layout/apply.sh
+775 /tmp/sfl04-green/upgrade/packages/spawn-fresh-layout/apply.sh
+
+$ ( cd /tmp/sfl04-green && umask 0002 && python3 -m pytest -q tests/test_upgrade_spawn_fresh_layout.py )
+.                                                                        [100%]
+1 passed in 0.10s
+Код выхода: 0
+
+Режим `775` подтверждает, что файл получает групповую запись от umask, а не
+`755` из старого worktree. Временный клон `/tmp/sfl04-green` удалён после
+прогона.
