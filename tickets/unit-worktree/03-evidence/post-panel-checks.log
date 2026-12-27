@@ -1,0 +1,34 @@
+# Post-panel checks — ticket 03 unit-worktree (after commit f26be77)
+
+## Mechanic mech-uw-03-r2 (route minimax-off, effort off)
+
+1) $ python3 -m pytest tests/test_unit_worktree_probe_evidence.py -q
+2 passed in 0.11s
+exit code: 0
+
+2) $ python3 -m pytest tests/test_unit_worktree_probe_evidence.py::test_live_probe_flow_protocol tests/test_unit_worktree_probe_evidence.py::test_live_probe_environment_and_cleanup -q
+2 passed in 0.10s
+exit code: 0
+
+3) $ python3 -m pytest tests/test_skill_ship.py tests/test_skill_orchestrator.py tests/test_canon_sync.py tests/test_no_session_state.py tests/test_traceability.py tests/test_assertion_diff.py tests/test_install.py -q
+387 passed in 7.01s
+exit code: 0
+
+4) $ python3 -m pytest -q
+1363 passed in 34.24s
+exit code: 0
+
+Porcelain unit worktree after tests: empty (exit code 0).
+Main checkout `HEAD` = `1a595e75b3e50a4eb91473f0a81b971ef1c4ed21`, porcelain empty.
+
+## Pack gates
+
+Установленных паков в продюсере нет: `.agents/packs` пустой в основном checkout и worktree юнита.
+Итог шага механических гейтов продюсера: «паков нет». Гейт пака дилера `change-comment` проверен внутри живой пробы с кодом 0 (см. `premerge-gate.log`).
+
+## Dev / prod and safety checks
+
+Dev: полный `python3 -m pytest -q` — 1363 passed (код 0), критерии К3.1/К3.2 и смежные наборы зелёные; мутации ожидания внутри тестов проходят без повторного модельного прогона.
+Prod: отдельная prod-среда продюсера для среза тестов и evidence не объявлена — названный пробел отчёта. Живая среда пробы (изолированный хост на порту 3197) остановлена и удалена (`cleanup result: OK` в `environment-and-cleanup.log`).
+Секреты: `secret-scan.log` — `matches: 0`; оркестратор дополнительно сверил порядок времени приёмки оператора (21:41) и старта `session/prompt` (21:54) — хост потока создан и сессия запущена после приёмки.
+Синхронизация с `origin` продюсера отложена до общего слияния юнита по спеке Г2; `main` продюсера не менялся.
