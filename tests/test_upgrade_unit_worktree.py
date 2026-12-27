@@ -21,7 +21,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-import yaml
+import test_upgrade_ledger
 
 REPO = Path(__file__).resolve().parent.parent
 PACKAGE = REPO / "upgrade" / "packages" / "unit-worktree"
@@ -91,10 +91,50 @@ def _cache_dir() -> Path:
     return root
 
 
-def _load_yaml(text: str, source: str) -> dict:
-    data = yaml.safe_load(text)
+def _load_ledger(text: str, source: str) -> dict:
+    data = test_upgrade_ledger._parse_ledger(text)
     assert isinstance(data, dict), (
         f"{source}: ожидался YAML-объект, получено {data!r}")
+    versions = data.get("versions")
+    assert isinstance(versions, list), (
+        f"{source}: ожидался список versions, получено {versions!r}")
+    return data
+
+
+def _load_manifest(text: str, source: str) -> dict:
+    """Parse the manifest shape: top-level scalars, inline lists and the
+    `steps` list of mappings with scalar fields."""
+    data: dict = {}
+    steps: list | None = None
+    current: dict | None = None
+    for raw in text.splitlines():
+        line = raw.rstrip()
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if line.startswith("  - "):
+            assert steps is not None, f"{source}: шаг до steps: {line!r}"
+            current = {}
+            steps.append(current)
+            key, value = line[4:].split(":", 1)
+            current[key.strip()] = test_upgrade_ledger._parse_scalar(value)
+        elif line.startswith("    ") and current is not None:
+            key, value = line[4:].split(":", 1)
+            current[key.strip()] = test_upgrade_ledger._parse_scalar(value)
+        else:
+            assert not line.startswith(" "), (
+                f"{source}: неожиданный отступ: {line!r}")
+            key, value = line.split(":", 1)
+            key = key.strip()
+            if key == "steps" and not value.strip():
+                steps = []
+                data[key] = steps
+            else:
+                data[key] = test_upgrade_ledger._parse_scalar(value)
+            current = None
+    assert isinstance(data.get("steps"), list), (
+        f"{source}: ожидался список steps, получено {data.get('steps')!r}")
+    assert data["steps"] and isinstance(data["steps"][0], dict), (
+        f"{source}: нет шага steps, получено {data['steps']!r}")
     return data
 
 
@@ -261,7 +301,7 @@ def test_unit_worktree_package_manifest_and_text() -> None:
     assert SCRIPT.is_file(), f"пакет unit-worktree отсутствует: нет скрипта {SCRIPT}"
     assert README.is_file(), f"пакет unit-worktree отсутствует: нет описания {README}"
 
-    manifest = _load_yaml(MANIFEST.read_text("utf-8"), str(MANIFEST))
+    manifest = _load_manifest(MANIFEST.read_text("utf-8"), str(MANIFEST))
     assert manifest.get("id") == "unit-worktree", manifest
     assert manifest.get("kind") == "migrate", manifest
     assert manifest.get("applies_when") == [], manifest
@@ -347,7 +387,7 @@ def test_ledger_major_entry_for_unit_worktree() -> None:
     общее слияние в main и отсутствие переписи тикетов; прежние записи не
     изменены; коммит записи меняет только реестр и идёт после коммита
     пакета и тестов."""
-    ledger = _load_yaml(LEDGER.read_text("utf-8"), str(LEDGER))
+    ledger = _load_ledger(LEDGER.read_text("utf-8"), str(LEDGER))
     versions = ledger.get("versions")
     assert isinstance(versions, list), versions
     all_packages = [name for record in versions
@@ -415,7 +455,7 @@ def test_ledger_major_entry_for_unit_worktree() -> None:
     assert ledger_commits, "нет коммитов реестра"
     introducing = []
     for commit in ledger_commits:
-        after_data = _load_yaml(
+        after_data = _load_ledger(
             _git("show", f"{commit}:upgrade/ledger.yaml").stdout, commit)
         after_versions = after_data.get("versions")
         assert isinstance(after_versions, list), (commit, after_data)
@@ -429,7 +469,7 @@ def test_ledger_major_entry_for_unit_worktree() -> None:
             "show", f"{parent_proc.stdout.strip()}:upgrade/ledger.yaml",
             check=False)
         if before_proc.returncode == 0:
-            before_data = _load_yaml(before_proc.stdout, commit)
+            before_data = _load_ledger(before_proc.stdout, commit)
             before_versions = before_data.get("versions")
             assert isinstance(before_versions, list), (commit, before_data)
             if any(item.get("version") == version
@@ -459,9 +499,9 @@ def test_ledger_major_entry_for_unit_worktree() -> None:
         assert check.returncode == 0, (
             f"в родителе коммита записи нет {path}")
 
-    before = _load_yaml(
+    before = _load_ledger(
         _git("show", f"{parent}:upgrade/ledger.yaml").stdout, parent)
-    after = _load_yaml(
+    after = _load_ledger(
         _git("show", f"{ledger_commit}:upgrade/ledger.yaml").stdout,
         ledger_commit)
     before_versions = before.get("versions")
