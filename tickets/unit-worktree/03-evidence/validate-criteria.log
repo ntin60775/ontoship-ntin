@@ -1,0 +1,4 @@
+$ python3 /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree/skills/to-tickets/validate_criteria.py --check --spec /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/docs/plans/probe-unit-flow.md --tickets /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/tickets/probe-unit-flow --root /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone --out /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/tickets/probe-unit-flow
+нарушений нет
+запись: /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/tickets/probe-unit-flow/00-obligations.md
+rc=0

@@ -1,0 +1,10 @@
+# Проверка временного корня пробы.
+root: /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX
+$ df -T "$ROOT"
+Файловая система Тип  1K-блоков Использовано  Доступно Использовано% Cмонтировано в
+/dev/sdb1        ext4 460366888    296924672 139983352           68% /home
+$ stat -c "%a %U %n" "$ROOT" "$ROOT/tmpdir"
+700 prog7 /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX
+700 prog7 /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/tmpdir
+path under /tmp: NO
+tmpdir exists: YES

@@ -1,0 +1,31 @@
+# Подготовка изолированного клона дилера.
+
+clone: /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone
+base branch: main
+base commit: cdf1edeb4d89a3dc2562e087473b8252ea89170c
+
+$ git remote -v
+<пусто>
+rc=0
+
+$ git config --local --get-regexp "^(user\.name|user\.email|commit\.gpgsign|tag\.gpgsign)$"
+user.name Probe Unit Flow
+user.email probe-unit-flow@example.invalid
+commit.gpgsign false
+tag.gpgsign false
+
+$ tail -n 4 .git/info/exclude
+.agents/
+.gitmark/
+.scratch/
+.pytest_cache/
+
+pack files:
+OK manifest.json
+OK standards/dev-regulations.md
+OK roles/regulations.md
+OK gates/change_comment.go
+pack .git present: NO
+manifest review_before_merge: ABSENT
+dealer spec unit: cancelled
+pytest config files at root (pytest.ini/pyproject.toml/setup.cfg/tox.ini/tests/conftest.py): 0

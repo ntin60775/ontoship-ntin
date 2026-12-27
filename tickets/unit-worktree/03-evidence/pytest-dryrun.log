@@ -1,0 +1,5 @@
+$ cd /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone
+$ TMPDIR=/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/tmpdir python3 -m pytest tests/test_probe_dryrun_check.py -q
+.                                                                        [100%]
+1 passed in 0.01s
+rc=0

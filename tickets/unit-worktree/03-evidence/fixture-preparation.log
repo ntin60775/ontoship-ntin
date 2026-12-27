@@ -1,0 +1,54 @@
+# Сводный лог подготовки игровой фикстуры пробы (тикет 03).
+
+root: /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX
+clone: /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone
+main_before: cdf1edeb4d89a3dc2562e087473b8252ea89170c
+main_after: 3c6970387309f66c4ecaea57ca0c1544fe25e01f
+
+## planformat check
+
+$ /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/bin/planformat check /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/planformat-check
+проверено 1, исключено 0
+rc=0
+
+## validate_criteria.py --check
+
+$ python3 /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree/skills/to-tickets/validate_criteria.py --check --spec /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/docs/plans/probe-unit-flow.md --tickets /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/tickets/probe-unit-flow --root /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone --out /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/tickets/probe-unit-flow
+нарушений нет
+запись: /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/tickets/probe-unit-flow/00-obligations.md
+rc=0
+
+## pytest dryrun
+
+$ cd /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone
+$ TMPDIR=/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/tmpdir python3 -m pytest tests/test_probe_dryrun_check.py -q
+.                                                                        [100%]
+1 passed in 0.01s
+rc=0
+
+## clone final state
+git status --porcelain (empty means clean): <пусто>
+git remote (empty means no remotes): <пусто>
+git rev-parse main: 3c6970387309f66c4ecaea57ca0c1544fe25e01f
+docs/plans with unit: open (frontmatter): 1 probe-unit-flow.md
+
+## live dealer
+HEAD before: cdf1edeb4d89a3dc2562e087473b8252ea89170c
+HEAD after:  cdf1edeb4d89a3dc2562e087473b8252ea89170c
+porcelain before:  ? ? . a g e n t s / u p g r a
+ d e / l o c k
+porcelain after:   ? ? . a g e n t s / u p g r a
+ d e / l o c k
+bytewise HEAD equal: YES
+bytewise porcelain equal: YES
+
+## main host
+http://127.0.0.1:3080/ http_code=401 curl_rc=0
+
+## producer worktree
+HEAD: 393492385c4d4d10351370477a0632cd55d05a81
+tracked changes (git status --porcelain --untracked-files=no): <пусто>
+untracked: ?? tickets/unit-worktree/03-evidence/
+
+## temp root
+exists (not removed at preparation stage): YES
