@@ -218,3 +218,27 @@
   всех тикетов по разделу «Закрытие юнита» спеки.
 - Изменение кода `run_gates.py`, `validate_criteria.py`, `init`, `deliver`
   и файлов `NN-ui-scenario.md`.
+
+## Разбор расхождений
+
+не было
+
+## Панель
+
+Панель: reviewer-spec → minimax-high (minimax-deepseek/DeepSeek-Flash), high; reviewer-tests → minimax-high (minimax-deepseek/DeepSeek-Flash), high; reviewer-code → minimax-high (minimax-deepseek/DeepSeek-Flash), high; reviewer-kb → minimax-high (minimax-deepseek/DeepSeek-Flash), high.
+
+Агрегат одного прогона (дедуплицирован; пропусков и рассрочки нет, ролей паков нет — паки не установлены):
+- P2 skills/ship/SKILL.md:98 — цель прохода в «Когда использовать» снова ведёт к merge вместо статуса готовности (reviewer-kb)
+- P2 skills/ship/SKILL.md:584 — условие остановки в «Честности» требует merge и не признаёт статус готовности рубежом тикета (reviewer-kb)
+- P2 docs/plans/orchestrator-rework-sessions.md:137 — Г3 связывает красный шаг после слияния с прежним счётчиком трёх на тикет (reviewer-kb)
+- P2 docs/plans/orchestrator-rework-sessions.md:173 — Г4 оставляет вопрос «вливать?» на тикет нормой вместо «вливать юнит?» (reviewer-kb)
+- P2 skills/orchestrator/SKILL.md:565 — привязка вопроса юнита к режиму «весь юнит» и дубль «вопрос задаёт вопрос» (reviewer-spec, reviewer-kb)
+- P2 tests/test_skill_orchestrator.py:2339 — отсутствует якорь перехода к рубежу общего слияния и мутация на стоп «нет тикета» (reviewer-tests)
+- P2 tests/test_skill_orchestrator.py:2342 — явный режим одного тикета не проверяет остановку на статусе готовности без мержа (reviewer-tests)
+- P3 tests/test_unit_worktree_cycle.py:89 — неиспользуемая переменная base_commit (reviewer-code)
+- P3 tests/test_unit_worktree_cycle.py:26 — хелперы git дублируют test_unit_worktree_paths (reviewer-code)
+- P3 tests/test_skill_ship.py:1796 — устаревшие сообщения порядка шага прохода (reviewer-code)
+- P3 tests/test_skill_ship.py:1820 — докстринг противоречит сохранению worktree юнита (reviewer-code)
+- P3 tests/test_pack_gates.py:698 — дублирует env-якоря test_canon_sync (reviewer-code)
+- P3 docs/plans/post-merge-review.md:31 — новые абзацы содержат предложения длиннее 20 слов (reviewer-kb)
+- P3 docs/plans/workflow-skills.md:30 — новый текст Г3 содержит предложение длиннее 20 слов (reviewer-kb)
