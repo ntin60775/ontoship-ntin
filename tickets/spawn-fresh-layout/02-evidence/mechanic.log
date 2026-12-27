@@ -1,0 +1,86 @@
+================================================================
+## 1. Целевые тесты init и deliver
+$ python3 -m pytest -v tests/test_skill_init.py::test_init_requires_exact_plugin_tools_and_reload tests/test_skill_deliver.py::test_deliver_requires_two_tools_and_plugin_reload
+---
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-02
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collecting ... collected 2 items
+
+tests/test_skill_init.py::test_init_requires_exact_plugin_tools_and_reload PASSED [ 50%]
+tests/test_skill_deliver.py::test_deliver_requires_two_tools_and_plugin_reload PASSED [100%]
+
+============================== 2 passed in 0.05s ===============================
+[exit code: 0]
+================================================================
+## 2. Тесты файлов init и deliver
+$ python3 -m pytest -q tests/test_skill_init.py tests/test_skill_deliver.py
+---
+......................................                                   [100%]
+38 passed in 2.47s
+[exit code: 0]
+================================================================
+## 3. Go-тесты engine
+$ bash -c 'cd upgrade/engine && go test -count=1 -v -run InitBrief ./... && go test -count=1 ./...'
+---
+=== RUN   TestSupplyRunsInstallThenHandsTheInitBrief
+--- PASS: TestSupplyRunsInstallThenHandsTheInitBrief (0.02s)
+=== RUN   TestInitBriefRequiresTwoToolsAndReload
+--- PASS: TestInitBriefRequiresTwoToolsAndReload (0.00s)
+PASS
+ok  	ontoship/upgrade/engine	0.019s
+ok  	ontoship/upgrade/engine	5.172s
+[exit code: 0]
+================================================================
+## 4. Команда К2.4 из тикета (дословно bash -c)
+$ run bash -c '! grep -rn -e spawn_batch_begin -e spawn_batch_end skills/init/SKILL.md skills/deliver/SKILL.md docs/ops/upgrade.md && test $(grep -c перезагруз skills/deliver/SKILL.md) -ge 1 && test $(grep -c перезагруз docs/ops/upgrade.md) -ge 1 && ! grep -l spawn_batch upgrade/engine/supply.go upgrade/engine/supply_test.go'
+---
+
+[exit code: 0]
+================================================================
+## 5. Линт базы знаний (strict)
+$ python3 skills/kb-search/gitmark.py lint --strict
+---
+
+scope: 921 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (110 файлов · —)
+[exit code: 0]
+================================================================
+## 6. Все тесты
+$ python3 -m pytest -q
+---
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 16%]
+........................................................................ [ 21%]
+........................................................................ [ 27%]
+........................................................................ [ 32%]
+........................................................................ [ 38%]
+........................................................................ [ 43%]
+........................................................................ [ 49%]
+........................................................................ [ 54%]
+........................................................................ [ 60%]
+........................................................................ [ 65%]
+........................................................................ [ 71%]
+........................................................................ [ 76%]
+........................................................................ [ 82%]
+........................................................................ [ 87%]
+........................................................................ [ 93%]
+........................................................................ [ 98%]
+...................                                                      [100%]
+1315 passed in 34.12s
+[exit code: 0]
+================================================================
+## 7. Состояние git и журнал коммитов
+$ git status --porcelain && echo '---' && git log --oneline -4
+---
+?? tickets/spawn-fresh-layout/02-evidence/mechanic.log
+---
+ca19751 test(spawn-fresh-layout): доказательства критериев тикета 02
+e9f7082 feat(spawn-fresh-layout): бриф init движка с двумя инструментами и перезагрузкой
+580000a docs(spawn-fresh-layout): два инструмента плагина и перезагрузка в init и deliver
+c4af517 test(spawn-fresh-layout): ровно два инструмента плагина и перезагрузка
+[exit code: 0]
