@@ -1,5 +1,5 @@
 === К3.2: роли через spawn_role без пачек спавна ===
-Коммит: dfac0d01a83a8a73ff5743332fdc9b1f832284cd
+Коммит: dc623b7b72929fba9b6937d18f638ac95d420764
 
 $ python3 -m pytest -v tests/test_skill_orchestrator.py::test_orchestrator_spawns_roles_without_batches
 ============================= test session starts ==============================
@@ -12,11 +12,11 @@ collecting ... collected 1 item
 
 tests/test_skill_orchestrator.py::test_orchestrator_spawns_roles_without_batches PASSED [100%]
 
-============================== 1 passed in 0.04s ===============================
+============================== 1 passed in 0.03s ===============================
 EXIT: 0
 
 $ python3 -m pytest -q tests/test_skill_orchestrator.py tests/test_kb_flow.py tests/test_review_roles.py tests/test_skill_ship.py
 ........................................................................ [ 65%]
 ......................................                                   [100%]
-110 passed in 1.17s
+110 passed in 1.09s
 EXIT: 0

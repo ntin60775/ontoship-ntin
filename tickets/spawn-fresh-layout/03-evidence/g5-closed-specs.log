@@ -1,5 +1,5 @@
 === К3.1: явная ревизия восьми закрытых спек ===
-Коммит: dfac0d01a83a8a73ff5743332fdc9b1f832284cd
+Коммит: dc623b7b72929fba9b6937d18f638ac95d420764
 
 $ python3 -m pytest -v tests/test_canon_sync.py::test_spawn_batch_revision_in_closed_specs
 ============================= test session starts ==============================
@@ -19,14 +19,14 @@ $ python3 -m pytest -q tests/test_canon_sync.py
 ........................................................................ [ 39%]
 ........................................................................ [ 79%]
 ......................................                                   [100%]
-182 passed in 0.69s
+182 passed in 0.67s
 EXIT: 0
 
 $ go run ./tools/planformat check .
 проверено 48, исключено 5
 EXIT: 0
 
-$ grep -n 'spawn-fresh-layout' docs/plans/README.md
+$ grep -n "spawn-fresh-layout" docs/plans/README.md
 56:- [spawn-fresh-layout.md](spawn-fresh-layout.md)
 EXIT: 0
 
@@ -34,7 +34,7 @@ EXIT: 0
 Команды:
   grep -c '^unit: done$' <файл>
   grep -c '](spawn-fresh-layout.md)' <файл>
-  grep -c -e spawn_batch_begin -e spawn_batch_end <файл>
+  grep -c 'spawn_batch' <файл>
 --- docs/plans/delegation-presets.md
   unit_done=1
     grep_exit=0
@@ -101,7 +101,7 @@ EXIT: 0
 218:| 10 | Снятые инструменты пачек спавна выведены: живая проба ролей Г7 идёт тремя независимыми вызовами `spawn_role`, отдельный вызов не требует пачки; ревизия — [spawn-fresh-layout.md](spawn-fresh-layout.md) | оператор, юнит spawn-fresh-layout | прежняя последовательность открытия пачки |
 --- docs/plans/layouts-panel-creation.md
 6:unit: done
-360:| 10 | Снятые инструменты пачек спавна выведены: при отсутствии живого файла отказывает `spawn_role` с причиной «раскладка не настроена», пачка спавна не создаётся; ревизия — [spawn-fresh-layout.md](spawn-fresh-layout.md) | оператор, юнит spawn-fresh-layout | отказ снятого инструмента и создание пачки спавна |
+358:| 10 | Снятые инструменты пачек спавна выведены: при отсутствии живого файла отказывает `spawn_role` с причиной «раскладка не настроена», пачка спавна не создаётся; ревизия — [spawn-fresh-layout.md](spawn-fresh-layout.md) | оператор, юнит spawn-fresh-layout | отказ снятого инструмента и создание пачки спавна |
 --- docs/plans/orchestrator-rework-sessions.md
 6:unit: done
 542:| 11 | Снятые инструменты пачек спавна выведены: каждый раунд идёт новой сессией ребёнка через новый вызов `spawn_role`, нормы пачек находок доработки и панели сохранены; ревизия — [spawn-fresh-layout.md](spawn-fresh-layout.md) | оператор, юнит spawn-fresh-layout | прежние пачки спавна вокруг вызовов `spawn_role` |
