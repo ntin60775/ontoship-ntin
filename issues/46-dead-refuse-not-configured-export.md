@@ -1,6 +1,6 @@
 # 46 — Мёртвый экспорт `refuseNotConfigured` в `src/loader.ts` плагина
 
-Статус: open
+Статус: closed
 Метки: cleanup, plugin
 Источник: тикет `tickets/spawn-fresh-layout/01-plugin-fresh-spawn.md`, панель P3-находка `reviewer-code`
 Проекция: —
@@ -23,3 +23,12 @@
 проверить внешние потребители экспорта (`grep -rn refuseNotConfigured` по
 репозиторию и потребителям бандла), удалить неиспользуемый экспорт и
 прогнать `npm test` в `plugins/dsh-ontoship`.
+
+## Решение
+
+- Проверка `grep -rn refuseNotConfigured` по репозиторию: в коде только
+  определение в `plugins/dsh-ontoship/src/loader.ts`; остальные совпадения —
+  спека, тикеты и само ишью. Точка входа плагина `index.ts` функцию не
+  реэкспортирует.
+- Экспорт `refuseNotConfigured` удалён из `plugins/dsh-ontoship/src/loader.ts`.
+- Проверка: `npm test` в `plugins/dsh-ontoship` — 152 теста, 0 ошибок.

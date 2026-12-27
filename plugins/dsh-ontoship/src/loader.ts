@@ -37,11 +37,6 @@ export function layoutsNotConfiguredError(path: string): OntoshipError {
   )
 }
 
-/** Refuse a missing layout; a broken one keeps its own loud error. */
-export function refuseNotConfigured(state: LayoutsState): void {
-  if (!state.ok && !state.configured) throw layoutsNotConfiguredError(state.path)
-}
-
 /** The ready state, narrowed for callers that need the hash and document. */
 export function requireConfiguredState(state: LayoutsState): ConfiguredLayoutsState {
   if (state.ok) return state
