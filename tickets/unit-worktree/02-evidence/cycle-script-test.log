@@ -1,0 +1,61 @@
+=== red on base 41d91d2 ===
+$ python3 -m pytest tests/test_unit_worktree_cycle.py::test_full_unit_merge_rollback_and_lock_cycle -q
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_full_unit_merge_rollback_and_lock_cycle _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-653/test_full_unit_merge_rollback_0')
+
+    def test_full_unit_merge_rollback_and_lock_cycle(tmp_path: Path) -> None:
+        """spec: docs/plans/unit-worktree.md#Г4 — полный git-цикл юнита:
+        две строки статуса готовности в ветке юнита, ссылки merge-base и
+        merge-tip, общее слияние и равенство вершин, красный откат к
+        merge-base, доработка новым коммитом без снятия статусов, перезапись
+        ссылок и повторное слияние, замена статусов на влитие без дублей и
+        ровно одна строка `Статус:`; замок lock/unlock и удаление worktree."""
+        for carrier in SKILLS:
+>           assert _unit_cycle_anchor_errors(
+                carrier.read_text("utf-8")) == [], carrier
+E           AssertionError: PosixPath('/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree/skills/ship/SKILL.md')
+E           assert ['`refs/ontos...>/merge-tip`'] == []
+E             
+E             Left contains 2 more items, first extra item: '`refs/ontoship/review/<unit>/merge-base`'
+E             Use -v to get more diff
+
+tests/test_unit_worktree_cycle.py:76: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_unit_worktree_cycle.py::test_full_unit_merge_rollback_and_lock_cycle
+1 failed in 0.03s
+exit code: 1
+
+=== green after unit-worktree 02 (run with -s for the git artifact) ===
+$ python3 -m pytest -s tests/test_unit_worktree_cycle.py::test_full_unit_merge_rollback_and_lock_cycle -q
+main_start=e0a79946e486e37358b8e4c972b0593402399095
+ticket_tip_one=b4147a8730dd52148f9f5b98a2c19a543b7591f4
+first_unit_tip=e8b6a15623ad94f034ea3939b19e8802780669aa
+main_after_merge=e8b6a15623ad94f034ea3939b19e8802780669aa
+merge_tip_one=e8b6a15623ad94f034ea3939b19e8802780669aa
+main_after_reset=e0a79946e486e37358b8e4c972b0593402399095
+unit_after_reset=e8b6a15623ad94f034ea3939b19e8802780669aa
+rework_tip=922ef6dce9bb9bc8f57254c1f8326f4943688e61
+main_after_second_merge=922ef6dce9bb9bc8f57254c1f8326f4943688e61
+merge_tip_two=922ef6dce9bb9bc8f57254c1f8326f4943688e61
+status_commit=8834552bf8ebc0b8239237673008451cb71201ae
+01-one.md: ['Статус: влит 2026-12-27']
+02-two.md: ['Статус: влит 2026-12-27']
+worktree_list_locked:
+worktree /tmp/pytest-of-prog7/pytest-676/test_full_unit_merge_rollback_0/repo
+HEAD 8834552bf8ebc0b8239237673008451cb71201ae
+branch refs/heads/main
+
+worktree /tmp/pytest-of-prog7/pytest-676/test_full_unit_merge_rollback_0/repo/.agents/worktrees/demo
+HEAD 922ef6dce9bb9bc8f57254c1f8326f4943688e61
+branch refs/heads/demo
+locked ontoship-unit:demo
+worktree_list_after_remove:
+worktree /tmp/pytest-of-prog7/pytest-676/test_full_unit_merge_rollback_0/repo
+HEAD 8834552bf8ebc0b8239237673008451cb71201ae
+branch refs/heads/main
+.
+1 passed in 0.09s
+exit code: 0

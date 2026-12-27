@@ -1,0 +1,32 @@
+=== red on base 41d91d2 ===
+$ python3 -m pytest tests/test_skill_ship.py::test_unit_closed_specs_pack_and_digest -q
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_unit_closed_specs_pack_and_digest ____________________
+
+    def test_unit_closed_specs_pack_and_digest() -> None:
+        """spec: docs/plans/unit-worktree.md#Г9 — три закрытые спеки
+        переписаны с строками ревизии на unit-worktree.md, Г3 workflow-skills
+        сохраняет номер и нормы remote и остановок; три носителя контракта
+        пака несут пустой `ONTOSHIP_TICKET` и проходят паритет
+        PACK_PHASE_ANCHORS; дайджест ship обновлён с именем бандла."""
+        for path in UNIT_CLOSED_SPECS:
+>           assert _closed_spec_errors(path) == [], (
+                path.name, _closed_spec_errors(path))
+E           AssertionError: ('orchestrator-rework-sessions.md', ['orchestrator-rework-sessions.md: updated date is not 2026-12-27', 'orchestrator-... "rework-sessions: retired 'коммит старта ветки тикета' is back", "rework-sessions: lost 'общем worktree юнита'", ...])
+E           assert ['orchestrato... юнита'", ...] == []
+E             
+E             Left contains 7 more items, first extra item: 'orchestrator-rework-sessions.md: updated date is not 2026-12-27'
+E             Use -v to get more diff
+
+tests/test_skill_ship.py:2421: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_ship.py::test_unit_closed_specs_pack_and_digest - Ass...
+1 failed in 0.07s
+exit code: 1
+
+=== green after unit-worktree 02 ===
+$ python3 -m pytest tests/test_skill_ship.py::test_unit_closed_specs_pack_and_digest tests/test_install.py tests/test_assertion_diff.py -q
+...............................................................          [100%]
+63 passed in 5.43s
+exit code: 0

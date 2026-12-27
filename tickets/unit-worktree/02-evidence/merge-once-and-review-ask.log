@@ -1,0 +1,34 @@
+=== red on base 41d91d2 ===
+$ python3 -m pytest tests/test_skill_ship.py::test_unit_merge_once_and_review_ask -q
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_unit_merge_once_and_review_ask ______________________
+
+    def test_unit_merge_once_and_review_ask() -> None:
+        """spec: docs/plans/unit-worktree.md#Г3 — общее слияние юнита один
+        раз, вопрос «вливать юнит?» один раз при `review_before_merge: true`
+        в любом паке и любом режиме, порядок «слияние → post-merge →
+        статусы влития → синхронизация» одинаков в четырёх носителях.
+        spec: docs/plans/unit-worktree.md#Г6 — вопрос «вливать?» на тикет снят
+        из всех четырёх носителей, REVIEW_REF_ANCHORS синхронны."""
+        for carrier in UNIT_MERGE_CARRIERS:
+            text = carrier.read_text("utf-8")
+>           assert _unit_merge_errors(text) == [], (carrier,
+                                                   _unit_merge_errors(text))
+E           AssertionError: (PosixPath('/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree/skills/ship/SKILL.md'), [...ного sync-пробела.', 'Ответ «нет» останавливает проход без счётчика и сохраняет коммиты и строки статуса готовности.'])
+E           assert ['Вопрос «вли... готовности.'] == []
+E             
+E             Left contains 3 more items, first extra item: 'Вопрос «вливать юнит?» задаётся один раз перед общим слиянием юнита при `review_before_merge: true` в любом установленном паке и в любом режиме ведения тикетов.'
+E             Use -v to get more diff
+
+tests/test_skill_ship.py:2340: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_ship.py::test_unit_merge_once_and_review_ask - Assert...
+1 failed in 0.17s
+exit code: 1
+
+=== green after unit-worktree 02 ===
+$ python3 -m pytest tests/test_skill_ship.py::test_unit_merge_once_and_review_ask -q
+.                                                                        [100%]
+1 passed in 0.05s
+exit code: 0

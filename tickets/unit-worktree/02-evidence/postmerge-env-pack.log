@@ -1,0 +1,33 @@
+=== red on base 41d91d2 ===
+$ python3 -m pytest tests/test_pack_gates.py::test_unit_postmerge_env_and_project_root -q
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_unit_postmerge_env_and_project_root ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-652/test_unit_postmerge_env_and_pr0')
+
+    def test_unit_postmerge_env_and_project_root(tmp_path: Path) -> None:
+        """spec: docs/plans/unit-worktree.md#Г3 — окружение и каталог гейтов
+        проверены реальным вызовом `run_gates.py`: `pre-merge` получает номер
+        тикета `NN` и каталог worktree юнита, `post-merge` юнита получает
+        пустую строку в `ONTOSHIP_TICKET`, `ONTOSHIP_UNIT` = `slug` и ссылки
+        `merge-base`/`merge-tip` попытки, а гейт исполняется с рабочим
+        каталогом основного checkout. Код `run_gates.py` не меняется."""
+        for carrier in UNIT_ENV_CARRIERS:
+            flat = _flat_ws(carrier.read_text("utf-8"))
+>           assert _flat_ws(PRE_MERGE_ENV_ANCHOR) in flat, carrier
+E           AssertionError: PosixPath('/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree/skills/ship/SKILL.md')
+E           assert 'на `pre-merge` гейт получает `ontoship_unit` = `slug` юнита и `ontoship_ticket` = номер `nn` текущего тикета.' in '--- name: ship description: "фаза 3 метода ontoship: один проход от worktree до merge — реализация, доказательные тес...вайте пробелом. - проход, который не дошёл до merge, останавливается с названной причиной. «почти готово» — не статус.'
+E            +  where 'на `pre-merge` гейт получает `ontoship_unit` = `slug` юнита и `ontoship_ticket` = номер `nn` текущего тикета.' = _flat_ws('На `pre-merge` гейт получает `ONTOSHIP_UNIT` = `slug` юнита и `ONTOSHIP_TICKET` = номер `NN` текущего тикета.')
+
+tests/test_pack_gates.py:729: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pack_gates.py::test_unit_postmerge_env_and_project_root - A...
+1 failed in 0.18s
+exit code: 1
+
+=== green after unit-worktree 02 ===
+$ python3 -m pytest tests/test_pack_gates.py::test_unit_postmerge_env_and_project_root -q
+.                                                                        [100%]
+1 passed in 0.31s
+exit code: 0

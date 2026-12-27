@@ -1,0 +1,35 @@
+=== red on base 41d91d2 ===
+$ python3 -m pytest tests/test_skill_orchestrator.py::test_unit_modes_postmerge_limit_and_no_branch -q
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_unit_modes_postmerge_limit_and_no_branch _________________
+
+    def test_unit_modes_postmerge_limit_and_no_branch() -> None:
+        """spec: docs/plans/unit-worktree.md#Г4 — отдельный предел доработки
+        юнита: не больше трёх раундов за запуск, без снятия статусов и без
+        расхода счётчика трёх на тикет; стоп при исчерпании сохраняет
+        worktree и `unit: open`.
+        spec: docs/plans/unit-worktree.md#Г6 — режим по умолчанию «весь
+        юнит», все готовые тикеты ведут на рубеж общего слияния (мутация
+        стопа «нет тикета» краснеет), ручной `/ship` и явный один тикет
+        останавливаются без мержа; ответ «нет» сохраняет коммиты и статусы,
+        доработка тикета идёт только по команде оператора; прерывание по
+        `merge-tip` не повторяет слияние."""
+        text = SKILL.read_text("utf-8")
+>       assert _rule_errors(text, UNIT_MODE_ANCHORS) == []
+E       AssertionError: assert ['По умолчани... юнита.', ...] == []
+E         
+E         Left contains 12 more items, first extra item: 'По умолчанию оркестратор ведёт весь юнит.'
+E         Use -v to get more diff
+
+tests/test_skill_orchestrator.py:2332: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_orchestrator.py::test_unit_modes_postmerge_limit_and_no_branch
+1 failed in 0.16s
+exit code: 1
+
+=== green after unit-worktree 02 ===
+$ python3 -m pytest tests/test_skill_orchestrator.py::test_unit_modes_postmerge_limit_and_no_branch -q
+.                                                                        [100%]
+1 passed in 0.04s
+exit code: 0

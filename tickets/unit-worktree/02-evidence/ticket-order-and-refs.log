@@ -1,0 +1,36 @@
+=== red on base 41d91d2 ===
+$ python3 -m pytest tests/test_canon_sync.py::test_unit_worktree_order_and_ticket_refs -q
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_unit_worktree_order_and_ticket_refs ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-prog7/pytest-651/test_unit_worktree_order_and_t0')
+
+    def test_unit_worktree_order_and_ticket_refs(tmp_path: Path) -> None:
+        """spec: docs/plans/unit-worktree.md#Г3 — канонный порядок
+        ORDER_ANCHORS сохранён во всех носителях: UI до панели, панель до
+        проверок dev/prod и механических гейтов `pre-merge`; определения
+        base и tip тикета сведены к началу тикета на ветке юнита и коммиту
+        его приёмки; слияние отдельного тикета в `main` снято; строка
+        статуса готовности коммитится в ветку юнита."""
+        for carrier in ORDER_CARRIERS:
+            text = carrier.read_text("utf-8")
+>           assert _unit_ticket_ref_errors(text) == [], (
+                carrier, _unit_ticket_ref_errors(text))
+E           AssertionError: (PosixPath('/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree/docs/decisions/ontoship-c... коммитится в файл тикета в ветку юнита.', 'панель ревью идёт до проверок dev/prod и механических гейтов `pre-merge`'])
+E           assert ['`base` — ко... `pre-merge`'] == []
+E             
+E             Left contains 5 more items, first extra item: '`base` — коммит ветки юнита на старте этого тикета'
+E             Use -v to get more diff
+
+tests/test_canon_sync.py:1117: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_canon_sync.py::test_unit_worktree_order_and_ticket_refs - A...
+1 failed in 0.08s
+exit code: 1
+
+=== green after unit-worktree 02 ===
+$ python3 -m pytest tests/test_canon_sync.py::test_unit_worktree_order_and_ticket_refs -q
+.                                                                        [100%]
+1 passed in 0.09s
+exit code: 0

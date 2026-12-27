@@ -1,0 +1,20 @@
+=== demo path after unit-worktree 02 ===
+$ python3 -m pytest tests/test_skill_ship.py tests/test_skill_orchestrator.py tests/test_canon_sync.py tests/test_pack_gates.py tests/test_pack_validator.py tests/test_unit_worktree_cycle.py -q
+........................................................................ [ 18%]
+........................................................................ [ 37%]
+........................................................................ [ 56%]
+........................................................................ [ 75%]
+........................................................................ [ 94%]
+...................                                                      [100%]
+379 passed in 10.32s
+exit code: 0
+
+=== ticket question removed from four carriers ===
+$ grep -rn '«вливать?»' skills/ship/SKILL.md skills/orchestrator/SKILL.md docs/decisions/ontoship-core.md skills/ship/references/method-phases.md
+grep exit code: 1
+
+=== three pack-contract carriers carry the empty ticket ===
+$ grep -c 'ONTOSHIP_TICKET` = пустую строку' skills/pack/references/pack-contract.md docs/reference/pack-contract.md skills/pack/SKILL.md
+skills/pack/references/pack-contract.md:1
+docs/reference/pack-contract.md:1
+skills/pack/SKILL.md:1
