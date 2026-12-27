@@ -1,6 +1,6 @@
 /**
- * One spawn: active layout -> base route (the role's, or the pool slot the
- * batch dealt) -> peak twin -> provider/model/effort. Every refusal is
+ * One spawn: active layout -> base route (the role's, or the pool slot read
+ * from the live file) -> peak twin -> provider/model/effort. Every refusal is
  * immediate and carries its reason; `wait` never sleeps.
  */
 import { OntoshipError } from './errors.ts'
@@ -25,7 +25,7 @@ export interface ResolveRoleInput {
   /** Catalog liveness of one route; the host adapter answers from `llm`. */
   readonly isAlive: (route: Route) => boolean | Promise<boolean>
   /**
-   * Base route dealt from the batch's pool. When present it replaces the
+   * Base route taken from the live pool slot. When present it replaces the
    * role's own route; the peak twin still applies to this slot.
    */
   readonly poolRoute?: string
