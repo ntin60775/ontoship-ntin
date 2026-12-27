@@ -1,0 +1,14 @@
+id: spawn-fresh-layout
+kind: migrate
+# Переход MAJOR v6.0.0: сняты публичные инструменты пачек спавна
+# spawn_batch_begin и spawn_batch_end, спавн читает живой файл раскладок.
+# Снятие носителя ломает контракт, поэтому нужен пакет перехода.
+# Шаг check находит активные тикеты потребителя с упоминанием снятых имён
+# и останавливает обновление до ручного перевода.
+applies_when: []
+on_inapplicable: stop
+steps:
+  - type: check
+    check: bash "$UPGRADE_PRODUCER/upgrade/packages/spawn-fresh-layout/apply.sh" check "$UPGRADE_CONSUMER"
+    expect: "в активных тикетах открытых юнитов нет снятых инструментов пачек спавна"
+    evidence: upgrade/packages/spawn-fresh-layout/apply.sh
