@@ -1,0 +1,5 @@
+{"alpha_found":1,"beta_found_before_switch":0,"cold_wall_ms":1079,"label":"1_cold_probe_a","strict_ready_wait_ms":302,"t_ms":1079}
+{"first_owns_caches_after_second":true,"label":"2_second_process_same_cache_live","second_graph_state":"failed","second_meta_state":"ready","second_owns_caches":null,"second_search_state":"loading","t_ms":2825}
+{"alpha":0,"beta":1,"beta_meta":"{\"err\":null,\"freshness\":{\"completeness\":{\"reasons\":[{\"code\":\"modality_degraded\",\"detail\":\"semantic skipped: not configured (set EMBEDDING_URL)\"}],\"status\":\"partial\"},\"drift_watch\":\"watching\",\"revision\":null,\"source\":\"search-index\",\"stale\":null,\"topology_fingerprint\":null},\"shown\":1}","label":"live_switch_consistent_hits","t_ms":4402}
+{"graph_stale":false,"label":"3_live_switch_without_restart","meta_state":"ready","switch_ms":10,"t_ms":4405,"to_consistent_alpha0_beta1_ms":443}
+{"alpha_after_reopen":0,"beta_after_reopen":1,"label":"4_warm_reopen_after_switch","reopen_wall_ms":1176,"strict_ready_ms":302,"t_ms":1176}
