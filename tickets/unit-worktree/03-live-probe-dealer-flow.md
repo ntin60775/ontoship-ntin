@@ -261,3 +261,25 @@ GUI-хосте оператора) и полной уборкой всех вр�
   `upgrade/ledger.yaml`, пакет перехода потребителей — тикет 04.
 - Правки скиллов и канона в этом тикете и запуск чего-либо на живом
   рабочем проекте дилера.
+
+## Разбор расхождений
+
+не было
+
+## Панель
+
+Панель: reviewer-spec → minimax-high (minimax-deepseek/DeepSeek-Flash), high; reviewer-tests → minimax-high (minimax-deepseek/DeepSeek-Flash), high; reviewer-code → minimax-high (minimax-deepseek/DeepSeek-Flash), high; reviewer-kb — пропуск (пустая область: документы KB в диффе не менялись).
+
+Агрегат одного прогона (дедуплицирован; рассрочки нет; роли паков в продюсере нет):
+- P2 tests/test_unit_worktree_probe_evidence.py:65 — ошибка кодировки роняет чтение вместо списка ошибок (reviewer-code)
+- P2 tests/test_unit_worktree_probe_evidence.py:181 — неверный тип поля слепка роняет предикат исключением (reviewer-code)
+- P2 tests/test_unit_worktree_probe_evidence.py:397 — ошибка чтения JSON слепка в среде молча отброшена (reviewer-code)
+- P2 tests/test_unit_worktree_probe_evidence.py:448 — нечитаемый файл evidence молча пропускается сканом секретов (reviewer-code)
+- P2 tests/test_unit_worktree_probe_evidence.py:464 — слепки не сверяются с flow-timeline.jsonl и worktree-lists.log (reviewer-tests)
+- P2 tests/test_unit_worktree_probe_evidence.py:120 — статусы взяты из готового поля, а не разобраны из полного текста тикета (reviewer-tests)
+- P2 tests/test_unit_worktree_probe_evidence.py:285 — child_count и routes_log_entries не сверяются со списком дочерних сессий (reviewer-tests)
+- P2 tests/test_unit_worktree_probe_evidence.py:349 — числа протокола не сверяются с sessions-metrics.json (reviewer-tests)
+- P3 tests/test_unit_worktree_probe_evidence.py:470 — личный абсолютный путь захардкожен в мутации теста (reviewer-code)
+- P3 tests/test_unit_worktree_probe_evidence.py:360 — остановка пробного хоста не проверяется предикатом среды (reviewer-tests)
+- P3 tests/test_unit_worktree_probe_evidence.py:51 — проверки test -e не покрывают bin, install-home, planformat-check (reviewer-tests)
+- P3 tests/test_unit_worktree_probe_evidence.py:137 — source_sha сверяется только с producer_head внутри install.log (reviewer-tests)
