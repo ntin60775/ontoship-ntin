@@ -62,15 +62,16 @@ ENVIRONMENT_EXPECTED_SUFFIXES = (
 def _read_text(path: Path) -> str | None:
     try:
         return path.read_text("utf-8")
-    except OSError:
+    except (OSError, UnicodeDecodeError):
         return None
 
 
 def _read_json(path: Path) -> tuple[object | None, str | None]:
+    text = _read_text(path)
+    if text is None:
+        return None, f"{path.name}: не прочитан или не UTF-8"
     try:
-        return json.loads(path.read_text("utf-8")), None
-    except OSError as exc:
-        return None, f"{path.name}: {exc}"
+        return json.loads(text), None
     except json.JSONDecodeError as exc:
         return None, f"{path.name}: некорректный JSON: {exc}"
 
@@ -81,9 +82,15 @@ def _load_protocol_evidence(ev: Path) -> dict:
     snapshots, snapshot_error = _read_json(ev / "flow-snapshots.json")
     if snapshot_error:
         errors.append(snapshot_error)
+    elif not isinstance(snapshots, dict):
+        errors.append("flow-snapshots.json: корневое значение не объект")
+        snapshots = {}
     metrics, metrics_error = _read_json(ev / "sessions-metrics.json")
     if metrics_error:
         errors.append(metrics_error)
+    elif not isinstance(metrics, dict):
+        errors.append("sessions-metrics.json: корневое значение не объект")
+        metrics = {}
     texts: dict[str, str] = {}
     for name in PROTOCOL_FILES:
         text = _read_text(ev / name)
@@ -92,13 +99,32 @@ def _load_protocol_evidence(ev: Path) -> dict:
                 errors.append(f"не прочитан {name}")
             continue
         texts[name] = text
+    timeline: list[dict] = []
+    timeline_text = _read_text(ev / "flow-timeline.jsonl")
+    if timeline_text is None:
+        errors.append("не прочитан flow-timeline.jsonl")
+    else:
+        for lineno, line in enumerate(timeline_text.splitlines(), 1):
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError as exc:
+                errors.append(
+                    f"flow-timeline.jsonl:{lineno}: некорректный JSON: {exc}")
+                continue
+            if not isinstance(row, dict):
+                errors.append(f"flow-timeline.jsonl:{lineno}: строка не объект")
+                continue
+            timeline.append(row)
     if (ev / "flow-failure.log").exists():
         errors.append("flow-failure.log: поток остановлен на вопросе или таймауте")
     return {
         "load_errors": errors,
-        "snapshots": snapshots if isinstance(snapshots, dict) else {},
-        "metrics": metrics if isinstance(metrics, dict) else {},
+        "snapshots": snapshots,
+        "metrics": metrics,
         "texts": texts,
+        "timeline": timeline,
     }
 
 
@@ -117,17 +143,135 @@ def _strings(value: object) -> list[str]:
     return [item for item in value if isinstance(item, str)]
 
 
-def _statuses(snapshot: object, section: str, ticket: str) -> list[str]:
-    return _strings(_get(snapshot, section, ticket))
+def _status_lines_from_text(text: object) -> list[str]:
+    if not isinstance(text, str):
+        return []
+    return [
+        line.strip()
+        for line in text.splitlines()
+        if line.strip().startswith("Статус:")
+    ]
+
+
+def _snapshot_statuses(
+    snapshot: object,
+    section: str,
+    ticket: str,
+    label: str,
+    errors: list[str],
+) -> list[str]:
+    container = _get(snapshot, section)
+    if not isinstance(container, dict):
+        errors.append(f"flow-snapshots.json: {label}.{section} не объект")
+        return []
+    value = container.get(ticket)
+    if not isinstance(value, list):
+        errors.append(f"flow-snapshots.json: {label}.{section}.{ticket} не список")
+        return []
+    if not all(isinstance(item, str) for item in value):
+        errors.append(
+            f"flow-snapshots.json: {label}.{section}.{ticket} содержит не строки")
+    return [item for item in value if isinstance(item, str)]
+
+
+def _snapshot_ticket_text(
+    snapshot: object,
+    section: str,
+    ticket: str,
+    label: str,
+    errors: list[str],
+) -> str:
+    container = _get(snapshot, section)
+    if not isinstance(container, dict):
+        errors.append(f"flow-snapshots.json: {label}.{section} не объект")
+        return ""
+    value = container.get(ticket)
+    if not isinstance(value, str):
+        errors.append(f"flow-snapshots.json: {label}.{section}.{ticket} не строка")
+        return ""
+    return value
+
+
+def _named_sections(text: str) -> dict[str, str]:
+    sections: dict[str, list[str]] = {}
+    current: str | None = None
+    for line in text.splitlines():
+        match = re.match(r"^## (\S+) \(", line)
+        if match:
+            current = match.group(1)
+            sections[current] = []
+        elif current is not None:
+            sections[current].append(line)
+    return {name: "\n".join(lines) for name, lines in sections.items()}
+
+
+def _labelled_fields(text: str) -> dict[str, str]:
+    return {
+        match.group(1): match.group(2)
+        for match in re.finditer(r"(?m)^([a-z_]+):[ \t]*(.*)$", text)
+    }
 
 
 def _protocol_errors(ev: Path | dict) -> list[str]:
     """All protocol violations; accepts an evidence dir or an in-memory image."""
     data = _load_protocol_evidence(ev) if isinstance(ev, Path) else ev
-    errors = list(data.get("load_errors", []))
-    snapshots = data.get("snapshots") or {}
-    metrics = data.get("metrics") or {}
-    texts = data.get("texts") or {}
+    if not isinstance(data, dict):
+        return ["protocol evidence: образ не объект"]
+    errors: list[str] = []
+    load_errors = data.get("load_errors", [])
+    if isinstance(load_errors, list):
+        errors.extend(item for item in load_errors if isinstance(item, str))
+    else:
+        errors.append("protocol evidence: load_errors не список")
+    raw_snapshots = data.get("snapshots")
+    if not isinstance(raw_snapshots, dict):
+        errors.append("flow-snapshots.json: корневое значение не объект")
+        snapshots = {}
+    else:
+        snapshots = raw_snapshots
+    raw_metrics = data.get("metrics")
+    if not isinstance(raw_metrics, dict):
+        errors.append("sessions-metrics.json: корневое значение не объект")
+        metrics = {}
+    else:
+        metrics = raw_metrics
+    raw_texts = data.get("texts")
+    if not isinstance(raw_texts, dict):
+        errors.append("protocol evidence: texts не объект")
+        texts: dict[str, str] = {}
+    else:
+        texts = {}
+        for name, value in raw_texts.items():
+            if isinstance(name, str) and isinstance(value, str):
+                texts[name] = value
+            else:
+                errors.append("protocol evidence: текст evidence не строка")
+    raw_timeline = data.get("timeline")
+    if not isinstance(raw_timeline, list):
+        errors.append("flow-timeline.jsonl: список строк не загружен")
+        raw_timeline = []
+    timeline: list[dict] = []
+    for index, row in enumerate(raw_timeline):
+        if not isinstance(row, dict):
+            errors.append(f"flow-timeline.jsonl: строка {index + 1} не объект")
+            continue
+        timeline.append(row)
+
+    snapshot_values: dict[str, dict] = {}
+    for name in ("before", "after_ticket_01", "after_ticket_02_before_merge",
+                 "final", "session"):
+        value = snapshots.get(name)
+        if not isinstance(value, dict):
+            errors.append(f"flow-snapshots.json: {name} не объект")
+            value = {}
+        snapshot_values[name] = value
+    before = snapshot_values["before"]
+    after01 = snapshot_values["after_ticket_01"]
+    after02 = snapshot_values["after_ticket_02_before_merge"]
+    final = snapshot_values["final"]
+    session = snapshot_values["session"]
+
+    protocol = texts.get("live-probe-protocol.md", "")
 
     acceptance = texts.get("operator-acceptance.md", "")
     if "Принять фикстуру" not in acceptance or "ask_user_question" not in acceptance:
@@ -143,6 +287,25 @@ def _protocol_errors(ev: Path | dict) -> list[str]:
     else:
         if source_sha.group(1) != producer_head.group(1):
             errors.append("install.log: источник не равен вершине ветки юнита продюсера")
+    source_head = re.search(r"(?m)^source_rev_parse_HEAD:\s*([0-9a-f]{40})\s*$", install)
+    if not source_head:
+        errors.append("install.log: нет source_rev_parse_HEAD коммита источника")
+    elif source_sha and source_head.group(1) != source_sha.group(1):
+        errors.append("install.log: source_rev_parse_HEAD не равен source_sha")
+    source_protocol = re.search(
+        r"(?ms)^## Поколение скиллов[ \t]*\n(.*?)(?=^## |\Z)", protocol)
+    if not source_protocol:
+        errors.append("live-probe-protocol.md: нет раздела «Поколение скиллов»")
+    else:
+        protocol_source = re.search(
+            r"(?<![0-9a-f])([0-9a-f]{40})(?![0-9a-f])",
+            source_protocol.group(1),
+        )
+        if not protocol_source:
+            errors.append("live-probe-protocol.md: нет sha коммита источника")
+        elif source_sha and protocol_source.group(1) != source_sha.group(1):
+            errors.append(
+                "live-probe-protocol.md: sha коммита источника не равен install.log source_sha")
     if "unit_branch: unit-worktree" not in install:
         errors.append("install.log: источник не с ветки unit-worktree")
     if not source_file_sha or not clone_file_sha:
@@ -166,17 +329,11 @@ def _protocol_errors(ev: Path | dict) -> list[str]:
     if "missing_count: 0" not in texts.get("roles-check-verified.log", ""):
         errors.append("roles-check-verified.log: не подтверждено missing_count: 0")
 
-    before = _get(snapshots, "before") or {}
-    after01 = _get(snapshots, "after_ticket_01") or {}
-    after02 = _get(snapshots, "after_ticket_02_before_merge") or {}
-    final = _get(snapshots, "final") or {}
-    session = _get(snapshots, "session") or {}
-
     if not _get(before, "main_sha"):
         errors.append("flow-snapshots.json: нет before.main_sha")
     for name, snapshot in (("after_ticket_01", after01),
                            ("after_ticket_02_before_merge", after02)):
-        if not isinstance(snapshot, dict) or not snapshot.get("captured"):
+        if not snapshot.get("captured"):
             errors.append(f"flow-snapshots.json: слепок {name} не снят")
         if not snapshot.get("worktree_exists"):
             errors.append(f"flow-snapshots.json: каталог worktree в {name} не существовал")
@@ -201,8 +358,30 @@ def _protocol_errors(ev: Path | dict) -> list[str]:
     if _get(final, "main_sha") == initial_main:
         errors.append("flow-snapshots.json: общее слияние не изменило main")
 
-    t01_after01 = _statuses(after01, "ticket_statuses_worktree", "01")
-    t02_after01 = _statuses(after01, "ticket_statuses_worktree", "02")
+    after01_worktree = {
+        ticket: _snapshot_statuses(
+            after01, "ticket_statuses_worktree", ticket, "after_ticket_01", errors)
+        for ticket in ("01", "02")
+    }
+    after01_main = {
+        ticket: _snapshot_statuses(
+            after01, "ticket_statuses_main", ticket, "after_ticket_01", errors)
+        for ticket in ("01", "02")
+    }
+    for ticket in ("01", "02"):
+        from_text = _status_lines_from_text(_snapshot_ticket_text(
+            after01, "ticket_files_worktree", ticket, "after_ticket_01", errors))
+        if after01_worktree[ticket] != from_text:
+            errors.append(
+                f"after_ticket_01: статусы тикета {ticket} в worktree не совпадают с текстом файла")
+        from_text_main = _status_lines_from_text(_snapshot_ticket_text(
+            after01, "ticket_files_main", ticket, "after_ticket_01", errors))
+        if after01_main[ticket] != from_text_main:
+            errors.append(
+                f"after_ticket_01: статусы тикета {ticket} в main не совпадают с текстом файла")
+
+    t01_after01 = after01_worktree["01"]
+    t02_after01 = after01_worktree["02"]
     if len(t01_after01) != 1 or not t01_after01[0].startswith("Статус: принят "):
         errors.append("after_ticket_01: у тикета 01 нет ровно одной строки принятия")
     elif not ACCEPTED_DATE_RE.match(t01_after01[0]):
@@ -212,29 +391,71 @@ def _protocol_errors(ev: Path | dict) -> list[str]:
     if t02_after01:
         errors.append("after_ticket_01: у тикета 02 уже есть строка статуса")
     for ticket in ("01", "02"):
-        if _statuses(after01, "ticket_statuses_main", ticket):
+        if after01_main[ticket]:
             errors.append(f"after_ticket_01: у тикета {ticket} есть статус в main до слияния")
 
+    after02_worktree = {
+        ticket: _snapshot_statuses(
+            after02, "ticket_statuses_worktree", ticket,
+            "after_ticket_02_before_merge", errors)
+        for ticket in ("01", "02")
+    }
+    after02_main = {
+        ticket: _snapshot_statuses(
+            after02, "ticket_statuses_main", ticket,
+            "after_ticket_02_before_merge", errors)
+        for ticket in ("01", "02")
+    }
     for ticket in ("01", "02"):
-        lines = _statuses(after02, "ticket_statuses_worktree", ticket)
+        from_text = _status_lines_from_text(_snapshot_ticket_text(
+            after02, "ticket_files_worktree", ticket,
+            "after_ticket_02_before_merge", errors))
+        if after02_worktree[ticket] != from_text:
+            errors.append(
+                f"after_ticket_02_before_merge: статусы тикета {ticket} в worktree не совпадают с текстом файла")
+        from_text_main = _status_lines_from_text(_snapshot_ticket_text(
+            after02, "ticket_files_main", ticket,
+            "after_ticket_02_before_merge", errors))
+        if after02_main[ticket] != from_text_main:
+            errors.append(
+                f"after_ticket_02_before_merge: статусы тикета {ticket} в main не совпадают с текстом файла")
+
+    for ticket in ("01", "02"):
+        lines = after02_worktree[ticket]
         if len(lines) != 1 or not lines[0].startswith("Статус: принят "):
             errors.append(
                 f"after_ticket_02_before_merge: у тикета {ticket} нет ровно одной строки принятия")
         elif not ACCEPTED_DATE_RE.match(lines[0]):
             errors.append(
                 f"after_ticket_02_before_merge: строка принятия тикета {ticket} без даты")
-        if _statuses(after02, "ticket_statuses_main", ticket):
+        if after02_main[ticket]:
             errors.append(f"after_ticket_02_before_merge: у тикета {ticket} есть статус в main до слияния")
 
+    final_main = {
+        ticket: _snapshot_statuses(
+            final, "ticket_statuses_main", ticket, "final", errors)
+        for ticket in ("01", "02")
+    }
+    final_accepted = {
+        ticket: _snapshot_statuses(
+            final, "accepted_lines_main", ticket, "final", errors)
+        for ticket in ("01", "02")
+    }
     for ticket in ("01", "02"):
-        lines = _statuses(final, "ticket_statuses_main", ticket)
+        from_text = _status_lines_from_text(_snapshot_ticket_text(
+            final, "ticket_files_main", ticket, "final", errors))
+        if final_main[ticket] != from_text:
+            errors.append(
+                f"final: статусы тикета {ticket} на main не совпадают с текстом файла")
+    for ticket in ("01", "02"):
+        lines = final_main[ticket]
         if len(lines) != 1:
             errors.append(
                 f"final: у тикета {ticket} на main не ровно одна строка статуса")
         elif not MERGED_DATE_RE.match(lines[0]):
             errors.append(
                 f"final: у тикета {ticket} на main статус не формата «Статус: влит <дата>»")
-        accepted = _strings(_get(final, "accepted_lines_main", ticket))
+        accepted = final_accepted[ticket]
         if accepted:
             errors.append(f"final: у тикета {ticket} на main осталась строка принятия")
         if any("Статус: принят" in line for line in lines):
@@ -282,10 +503,122 @@ def _protocol_errors(ev: Path | dict) -> list[str]:
     if not re.search(r"(?i)(exit code:\s*0|код\s*0|\"exitCode\":\s*0)", gate):
         errors.append("premerge-gate.log: нет кода 0 гейта pre-merge")
 
+    if not timeline:
+        errors.append("flow-timeline.jsonl: нет ни одной строки")
+    else:
+        first_main = timeline[0].get("main_sha")
+        if not isinstance(first_main, str) or not first_main:
+            errors.append("flow-timeline.jsonl: у первой строки нет main_sha")
+        else:
+            for name, snapshot in (("before", before),
+                                   ("after_ticket_01", after01),
+                                   ("after_ticket_02_before_merge", after02)):
+                if _get(snapshot, "main_sha") != first_main:
+                    errors.append(
+                        f"flow-timeline.jsonl: main_sha слепка {name} не равен первой строке")
+    for name, snapshot in (("after_ticket_01", after01),
+                           ("after_ticket_02_before_merge", after02)):
+        time_value = _get(snapshot, "time")
+        if not isinstance(time_value, str) or not time_value:
+            errors.append(f"flow-timeline.jsonl: у слепка {name} нет времени")
+            continue
+        rows = [row for row in timeline if row.get("time") == time_value]
+        if not rows:
+            errors.append(
+                f"flow-timeline.jsonl: нет строки со временем слепка {name}")
+            continue
+        expected_fields = {
+            "main_sha": _get(snapshot, "main_sha"),
+            "unit_branch_sha": _get(snapshot, "unit_branch_sha"),
+            "worktree_path": _get(snapshot, "worktree_path"),
+            "worktree_branch": _get(snapshot, "worktree_branch"),
+            "statuses_worktree": _get(snapshot, "ticket_statuses_worktree"),
+            "statuses_main": _get(snapshot, "ticket_statuses_main"),
+        }
+        if not any(
+            all(row.get(key) == value for key, value in expected_fields.items())
+            for row in rows
+        ):
+            errors.append(
+                f"flow-timeline.jsonl: строка {time_value} не совпадает со слепком {name}")
+    final_main_sha = _get(final, "main_sha")
+    if not isinstance(final_main_sha, str) or not final_main_sha:
+        errors.append("flow-timeline.jsonl: у final нет main_sha")
+    elif not any(row.get("main_sha") == final_main_sha for row in timeline):
+        errors.append("flow-timeline.jsonl: нет строки с итоговым main_sha")
+
+    worktree_lists = texts.get("worktree-lists.log", "")
+    worktree_sections = _named_sections(worktree_lists)
+    stage_fields = (
+        ("before", before, ("main_sha",)),
+        ("after_ticket_01", after01,
+         ("main_sha", "unit_branch_sha", "worktree_path", "worktree_branch")),
+        ("after_ticket_02_before_merge", after02,
+         ("main_sha", "unit_branch_sha", "worktree_path", "worktree_branch")),
+        ("final", final,
+         ("main_sha", "initial_main_sha", "unit_branch_sha",
+          "merge_base_ref_sha", "merge_tip_ref_sha")),
+    )
+    for name, snapshot, fields in stage_fields:
+        section = worktree_sections.get(name)
+        if section is None:
+            errors.append(f"worktree-lists.log: нет раздела {name}")
+            continue
+        parsed = _labelled_fields(section)
+        for field in fields:
+            expected = _get(snapshot, field)
+            actual = parsed.get(field)
+            if not isinstance(expected, str) or not expected or actual != expected:
+                errors.append(
+                    f"worktree-lists.log: {name}.{field} не совпадает со слепком")
+    final_section = worktree_sections.get("final", "")
+    if final_section:
+        for field in ("worktree_path", "worktree_branch"):
+            expected = _get(final, field)
+            if not isinstance(expected, str) or not expected or expected not in final_section:
+                errors.append(
+                    f"worktree-lists.log: final.{field} не найден в разделе")
+
     children = _get(metrics, "child_sessions")
     if not isinstance(children, list) or not children:
-        errors.append("sessions-metrics.json: список дочерних сессий пуст")
+        errors.append("sessions-metrics.json: child_sessions не список или пуст")
         children = []
+    child_count = _get(metrics, "child_count")
+    if isinstance(child_count, bool) or not isinstance(child_count, int):
+        errors.append("sessions-metrics.json: child_count не целое число")
+    elif child_count != len(children):
+        errors.append(
+            "sessions-metrics.json: child_count не равен числу дочерних сессий")
+    routes = _get(metrics, "routes_log_entries")
+    if not isinstance(routes, list) or not routes:
+        errors.append("sessions-metrics.json: routes_log_entries не список или пуст")
+        routes = []
+    child_routes = {
+        child["session_id"]: child["route"]
+        for child in children
+        if isinstance(child, dict)
+        and isinstance(child.get("session_id"), str)
+        and isinstance(child.get("route"), str)
+    }
+    for index, entry in enumerate(routes):
+        if not isinstance(entry, dict):
+            errors.append(
+                f"sessions-metrics.json: routes_log_entries[{index}] не объект")
+            continue
+        role = entry.get("role")
+        route = entry.get("route")
+        session_id = entry.get("session")
+        if not isinstance(role, str) or not role or not isinstance(route, str) or not route:
+            errors.append(
+                f"sessions-metrics.json: routes_log_entries[{index}] без role или route")
+        if not isinstance(session_id, str) or not session_id:
+            errors.append(
+                f"sessions-metrics.json: routes_log_entries[{index}] без session")
+            continue
+        child_route = child_routes.get(session_id)
+        if child_route is not None and route != child_route:
+            errors.append(
+                f"sessions-metrics.json: маршрут сессии {session_id} в routes_log_entries не равен маршруту дочерней сессии")
     recalculated: dict[str, float] = {}
     total_steps = 0
     for child in children:
@@ -341,13 +674,73 @@ def _protocol_errors(ev: Path | dict) -> list[str]:
     if session.get("timeout") is not False:
         errors.append("flow-snapshots.json: поле timeout не false")
 
-    protocol = texts.get("live-probe-protocol.md", "")
     for child in children:
         if isinstance(child, dict) and child.get("session_id") not in protocol:
             errors.append(
                 f"live-probe-protocol.md: нет дочерней сессии {child.get('session_id')}")
-    if not re.search(r"Длительность прогона:\s*\d+(?:\.\d+)?\s*мин", protocol):
+    duration_match = re.search(
+        r"Длительность прогона:\s*(\d+(?:\.\d+)?)\s*мин", protocol)
+    if not duration_match:
         errors.append("live-probe-protocol.md: нет строки длительности прогона в минутах")
+    elif isinstance(duration_minutes, (int, float)) and not isinstance(duration_minutes, bool):
+        raw_minutes = duration_match.group(1)
+        decimals = len(raw_minutes.split(".")[1]) if "." in raw_minutes else 0
+        if round(float(duration_minutes), decimals) != float(raw_minutes):
+            errors.append(
+                "live-probe-protocol.md: длительность прогона не равна duration_minutes")
+
+    summary = re.search(r"\*\*Итого:\*\*(.*?)(?:\n[ \t]*\n|\Z)", protocol, re.S)
+    if not summary:
+        errors.append("live-probe-protocol.md: нет итоговой строки метрик")
+    else:
+        summary_block = summary.group(1)
+        count_match = re.search(r"дочерних сессий\s*—\s*(\d+)", summary_block)
+        if not count_match:
+            errors.append("live-probe-protocol.md: нет числа дочерних сессий в итоге")
+        elif int(count_match.group(1)) != len(children):
+            errors.append(
+                "live-probe-protocol.md: число дочерних сессий не равно их списку")
+        for label in ("steps", "uncachedInputTokens", "outputTokens",
+                      "cacheReadTokens", "cacheWriteTokens"):
+            value_match = re.search(rf"{label}\s*—\s*(\d+)", summary_block)
+            if not value_match:
+                errors.append(f"live-probe-protocol.md: нет итогового значения {label}")
+                continue
+            value = int(value_match.group(1))
+            if value != recalculated.get(label):
+                errors.append(
+                    f"live-probe-protocol.md: итог {label} не равен пересчёту дочерних сессий")
+            if not isinstance(totals, dict) or value != totals.get(label):
+                errors.append(
+                    f"live-probe-protocol.md: итог {label} не равен totals sessions-metrics.json")
+
+    worktree_protocol = re.search(
+        r"(?ms)^## Worktree, ветка и `main`[ \t]*\n(.*?)(?=^## |\Z)", protocol)
+    if not worktree_protocol:
+        errors.append("live-probe-protocol.md: нет раздела «Worktree, ветка и main»")
+    else:
+        worktree_text = worktree_protocol.group(1)
+        expected_shas = (
+            ("before.main_sha",
+             r"`git rev-parse main`.*?`([0-9a-f]{40})`",
+             _get(before, "main_sha")),
+            ("final.main_sha",
+             r"После общего слияния\s+`main`\s*=\s*`([0-9a-f]{40})`",
+             _get(final, "main_sha")),
+            ("final.merge_base_ref_sha",
+             r"merge-base`\s*=\s*`([0-9a-f]{40})`",
+             _get(final, "merge_base_ref_sha")),
+            ("final.merge_tip_ref_sha",
+             r"merge-tip`\s*=\s*`([0-9a-f]{40})`",
+             _get(final, "merge_tip_ref_sha")),
+        )
+        for label, pattern, expected in expected_shas:
+            match = re.search(pattern, worktree_text, re.S)
+            if not match:
+                errors.append(f"live-probe-protocol.md: нет SHA {label}")
+            elif match.group(1) != expected:
+                errors.append(
+                    f"live-probe-protocol.md: SHA {label} не равен flow-snapshots.json")
     return errors
 
 
@@ -392,14 +785,42 @@ def _environment_errors(ev: Path) -> list[str]:
     if "main host listens on 3080: 1" not in log:
         errors.append("environment-and-cleanup.log: основной хост не слушает порт 3080")
 
+    pid_match = re.search(r"(?m)^probe host pid:\s*(\d+)\s*$", log)
+    if not pid_match:
+        errors.append("environment-and-cleanup.log: нет pid пробного хоста")
+    else:
+        pid = pid_match.group(1)
+        kill_check = re.search(
+            rf'(?m)^\$ kill -0 {pid}; echo "exit code: \$\?"\nexit code: 1$',
+            log,
+        )
+        if not kill_check:
+            errors.append(
+                "environment-and-cleanup.log: процесс пробного хоста не проверен kill -0 с кодом 1")
+    port_match = re.search(r"(?m)^probe host port:\s*(\d+)\s*$", log)
+    if not port_match:
+        errors.append("environment-and-cleanup.log: нет порта пробного хоста")
+    else:
+        port = port_match.group(1)
+        if f"probe host port {port} listens: 0" not in log:
+            errors.append(
+                f"environment-and-cleanup.log: пробный хост на порту {port} не остановлен")
+    if "probe host process line: not found" not in log:
+        errors.append(
+            "environment-and-cleanup.log: процесс пробного хоста найден в списке процессов")
+
     if "origin absent: YES" not in log:
         errors.append("environment-and-cleanup.log: не подтверждено отсутствие origin у клона")
-    snapshots, _ = _read_json(ev / "flow-snapshots.json")
-    if isinstance(snapshots, dict):
+    snapshots, snapshot_error = _read_json(ev / "flow-snapshots.json")
+    if snapshot_error:
+        errors.append(snapshot_error)
+    elif isinstance(snapshots, dict):
         if _get(snapshots, "before", "remotes"):
             errors.append("flow-snapshots.json: before.remotes не пуст")
         if _get(snapshots, "final", "remotes"):
             errors.append("flow-snapshots.json: final.remotes не пуст")
+    else:
+        errors.append("flow-snapshots.json: корневое значение не объект")
 
     scan = _read_text(ev / "secret-scan.log")
     if scan is None:
@@ -447,6 +868,7 @@ def _environment_errors(ev: Path) -> list[str]:
             continue
         text = _read_text(path)
         if text is None:
+            errors.append(f"{path.relative_to(ev)}: не прочитан или не UTF-8")
             continue
         if "?token=" in text:
             errors.append(f"{path.relative_to(ev)}: найден литерал token-query")
@@ -465,9 +887,12 @@ def test_live_probe_flow_protocol() -> None:
     base = _load_protocol_evidence(EVIDENCE)
     assert base["load_errors"] == []
 
+    base_path = base["snapshots"]["after_ticket_01"]["worktree_path"]
+    assert isinstance(base_path, str) and base_path
+
     mutated = copy.deepcopy(base)
     mutated["snapshots"]["after_ticket_02_before_merge"]["worktree_path"] = (
-        "/home/prog7/.cache/unit-worktree-probe-other/dealer-clone/.agents/worktrees/other")
+        base_path + "-mutant")
     assert mutated != base
     assert _protocol_errors(mutated) != []
 
@@ -504,6 +929,166 @@ def test_live_probe_flow_protocol() -> None:
     mutated["metrics"]["duration_seconds"] = 3660.0
     mutated["snapshots"]["session"]["duration_minutes"] = 61.0
     mutated["snapshots"]["session"]["duration_seconds"] = 3660.0
+    assert mutated != base
+    assert _protocol_errors(mutated) != []
+
+    mutated = copy.deepcopy(base)
+    time01 = mutated["snapshots"]["after_ticket_01"]["time"]
+    timeline_row = next(
+        row for row in mutated["timeline"] if row.get("time") == time01)
+    timeline_row["main_sha"] = "5" * 40
+    assert mutated != base
+    errors = _protocol_errors(mutated)
+    assert errors
+    assert any("flow-timeline.jsonl" in error for error in errors)
+
+    mutated = copy.deepcopy(base)
+    text01 = mutated["snapshots"]["after_ticket_01"]["ticket_files_worktree"]["01"]
+    assert "Статус: принят 2026-12-27" in text01
+    mutated["snapshots"]["after_ticket_01"]["ticket_files_worktree"]["01"] = (
+        text01.replace(
+            "Статус: принят 2026-12-27", "Статус: принят 2026-12-28", 1))
+    assert mutated != base
+    errors = _protocol_errors(mutated)
+    assert errors
+    assert any("статусы тикета 01" in error for error in errors)
+
+    mutated = copy.deepcopy(base)
+    children = mutated["metrics"]["child_sessions"]
+    assert isinstance(children, list)
+    mutated["metrics"]["child_count"] = len(children) + 1
+    assert mutated != base
+    errors = _protocol_errors(mutated)
+    assert errors
+    assert any("child_count" in error for error in errors)
+
+    mutated = copy.deepcopy(base)
+    routes = mutated["metrics"]["routes_log_entries"]
+    assert isinstance(routes, list) and routes
+    routes[0]["route"] = "other-route"
+    assert mutated != base
+    errors = _protocol_errors(mutated)
+    assert errors
+    assert any("routes_log_entries" in error for error in errors)
+
+    mutated = copy.deepcopy(base)
+    protocol_text = mutated["texts"]["live-probe-protocol.md"]
+    duration = re.search(
+        r"Длительность прогона:\s*(\d+(?:\.\d+)?)\s*мин", protocol_text)
+    assert duration is not None
+    new_minutes = f"{float(duration.group(1)) + 1:g}"
+    mutated["texts"]["live-probe-protocol.md"] = (
+        protocol_text[:duration.start(1)]
+        + new_minutes
+        + protocol_text[duration.end(1):]
+    )
+    assert mutated != base
+    errors = _protocol_errors(mutated)
+    assert errors
+    assert any("длительность прогона не равна" in error for error in errors)
+
+    mutated = copy.deepcopy(base)
+    protocol_text = mutated["texts"]["live-probe-protocol.md"]
+    token_match = re.search(r"outputTokens\s*—\s*(\d+)", protocol_text)
+    assert token_match is not None
+    mutated["texts"]["live-probe-protocol.md"] = (
+        protocol_text[:token_match.start(1)]
+        + str(int(token_match.group(1)) + 1)
+        + protocol_text[token_match.end(1):]
+    )
+    assert mutated != base
+    errors = _protocol_errors(mutated)
+    assert errors
+    assert any("итог outputTokens" in error for error in errors)
+
+    mutated = copy.deepcopy(base)
+    protocol_text = mutated["texts"]["live-probe-protocol.md"]
+    changed_protocol, changed = re.subn(
+        r"(merge-base`\s*=\s*`)[0-9a-f]{40}(`)",
+        lambda match: match.group(1) + "1" * 40 + match.group(2),
+        protocol_text,
+        count=1,
+    )
+    assert changed == 1
+    mutated["texts"]["live-probe-protocol.md"] = changed_protocol
+    assert mutated != base
+    errors = _protocol_errors(mutated)
+    assert errors
+    assert any("merge_base_ref_sha" in error for error in errors)
+
+    mutated = copy.deepcopy(base)
+    protocol_text = mutated["texts"]["live-probe-protocol.md"]
+    source_section = re.search(
+        r"(?ms)^## Поколение скиллов[ \t]*\n(.*?)(?=^## |\Z)", protocol_text)
+    assert source_section is not None
+    source_sha_match = re.search(
+        r"(?<![0-9a-f])([0-9a-f]{40})(?![0-9a-f])", source_section.group(1))
+    assert source_sha_match is not None
+    mutated["texts"]["live-probe-protocol.md"] = protocol_text.replace(
+        source_sha_match.group(1), "2" * 40, 1)
+    assert mutated != base
+    errors = _protocol_errors(mutated)
+    assert errors
+    assert any("sha коммита источника" in error for error in errors)
+
+    mutated = copy.deepcopy(base)
+    install_text = mutated["texts"]["install.log"]
+    source_head = re.search(
+        r"(?m)^source_rev_parse_HEAD:\s*([0-9a-f]{40})\s*$", install_text)
+    assert source_head is not None
+    mutated["texts"]["install.log"] = (
+        install_text[:source_head.start(1)]
+        + "3" * 40
+        + install_text[source_head.end(1):]
+    )
+    assert mutated != base
+    errors = _protocol_errors(mutated)
+    assert errors
+    assert any("source_rev_parse_HEAD" in error for error in errors)
+
+    mutated = copy.deepcopy(base)
+    worktree_text = mutated["texts"]["worktree-lists.log"]
+    worktree_main = re.search(
+        r"(?m)^main_sha:\s*([0-9a-f]{40})\s*$", worktree_text)
+    assert worktree_main is not None
+    mutated["texts"]["worktree-lists.log"] = (
+        worktree_text[:worktree_main.start(1)]
+        + "4" * 40
+        + worktree_text[worktree_main.end(1):]
+    )
+    assert mutated != base
+    errors = _protocol_errors(mutated)
+    assert errors
+    assert any("worktree-lists.log" in error for error in errors)
+
+    mutated = copy.deepcopy(base)
+    mutated["snapshots"] = []
+    assert mutated != base
+    assert _protocol_errors(mutated) != []
+
+    mutated = copy.deepcopy(base)
+    mutated["snapshots"]["after_ticket_01"] = []
+    assert mutated != base
+    assert _protocol_errors(mutated) != []
+
+    mutated = copy.deepcopy(base)
+    mutated["snapshots"]["after_ticket_01"]["ticket_statuses_worktree"] = (
+        "Статус: принят 2026-12-27")
+    assert mutated != base
+    assert _protocol_errors(mutated) != []
+
+    mutated = copy.deepcopy(base)
+    mutated["metrics"]["child_sessions"] = {}
+    assert mutated != base
+    assert _protocol_errors(mutated) != []
+
+    mutated = copy.deepcopy(base)
+    mutated["timeline"] = {}
+    assert mutated != base
+    assert _protocol_errors(mutated) != []
+
+    mutated = copy.deepcopy(base)
+    mutated["texts"] = []
     assert mutated != base
     assert _protocol_errors(mutated) != []
 
@@ -587,3 +1172,35 @@ def test_live_probe_environment_and_cleanup() -> None:
         errors = _environment_errors(copy_dir)
         assert errors
         assert any("secret-scan.log" in error for error in errors)
+
+    with tempfile.TemporaryDirectory(prefix="unit-worktree-probe-test-", dir=cache_root) as temp:
+        copy_dir = _copy_evidence(Path(temp))
+        (copy_dir / "flow-snapshots.json").write_text("{broken", "utf-8")
+        errors = _environment_errors(copy_dir)
+        assert errors
+        assert any("flow-snapshots.json" in error for error in errors)
+
+    with tempfile.TemporaryDirectory(prefix="unit-worktree-probe-test-", dir=cache_root) as temp:
+        copy_dir = _copy_evidence(Path(temp))
+        (copy_dir / "live-probe-protocol.md").write_bytes(b"\xff\xfe")
+        errors = _environment_errors(copy_dir)
+        assert errors
+        assert any(
+            "live-probe-protocol.md" in error and "UTF-8" in error
+            for error in errors
+        )
+
+    with tempfile.TemporaryDirectory(prefix="unit-worktree-probe-test-", dir=cache_root) as temp:
+        copy_dir = _copy_evidence(Path(temp))
+        log_path = copy_dir / "environment-and-cleanup.log"
+        original = log_path.read_text("utf-8")
+        port_match = re.search(r"(?m)^probe host port:\s*(\d+)\s*$", original)
+        assert port_match is not None
+        old_listen = f"probe host port {port_match.group(1)} listens: 0"
+        new_listen = f"probe host port {port_match.group(1)} listens: 1"
+        mutated_log = original.replace(old_listen, new_listen, 1)
+        assert mutated_log != original
+        log_path.write_text(mutated_log, "utf-8")
+        errors = _environment_errors(copy_dir)
+        assert errors
+        assert any("пробный хост" in error for error in errors)
