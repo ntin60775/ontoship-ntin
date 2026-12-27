@@ -1,0 +1,50 @@
+# Проверка roles_check на пробном хосте до старта потока (тикет 03).
+
+## source and config
+source command: TMPDIR=/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/tmpdir node --import tsx/esm /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/bin/roles_check.ts /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dsh-home-copy/ontoship
+cwd: /home/prog7/home/dev/contrib/forks/deepseek-harness
+plugin module: /home/prog7/home/dev/contrib/forks/ontoship-ntin/plugins/dsh-ontoship/src
+profile: web; DSH_HOME copy: /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dsh-home-copy
+exit code: 0
+
+## exact rolesCheckResult(checkRoles(loader.load(), 'web')).report
+profile: web
+layout: fresh-minimax
+pool: q38, minimax-high
+roles:
+  architect -> minimax-off (minimax-deepseek/DeepSeek-Flash, off)
+  chairman -> minimax-high (minimax-deepseek/DeepSeek-Flash, high)
+  critic -> qmax (qwen-token-plan-max/qwen4-max, medium)
+  curator -> q38 (qwen-token-plan/qwen3.8-flash, medium)
+  mechanic -> minimax-off (minimax-deepseek/DeepSeek-Flash, off)
+  reviewer-1c-regulations -> minimax-off (minimax-deepseek/DeepSeek-Flash, off)
+  reviewer-code -> minimax-off (minimax-deepseek/DeepSeek-Flash, off)
+  reviewer-kb -> minimax-off (minimax-deepseek/DeepSeek-Flash, off)
+  reviewer-spec -> minimax-off (minimax-deepseek/DeepSeek-Flash, off)
+  reviewer-tests -> minimax-off (minimax-deepseek/DeepSeek-Flash, off)
+  scout -> minimax-off (minimax-deepseek/DeepSeek-Flash, off)
+  ui-tester -> minimax-medium (minimax-deepseek/DeepSeek-Flash, medium)
+  worker -> minimax-off (minimax-deepseek/DeepSeek-Flash, off)
+gaps: none
+
+## roles tree evidence from plugin source
+host.ts registers tools: roles_check, spawn_role; spawn_batch_begin/end: absent
+grep spawn_batch in plugin src: 0
+grep spawn_batch in installed playwright tool module? not present in plugin bundle
+
+## tool catalog check (plugin/loader source)
+bundle dsh-ontoship loaded in copy profile: package.json bundles includes dsh-ontoship; node_modules dsh-ontoship -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/plugins/dsh-ontoship
+host.ts tool names: name: 'roles_check' name: 'spawn_role' 
+spawn_batch_begin/spawn_batch_end in plugin sources: 0
+
+## eight-role programmatic check
+OK worker -> minimax-off
+OK mechanic -> minimax-off
+OK architect -> minimax-off
+OK reviewer-spec -> minimax-off
+OK reviewer-tests -> minimax-off
+OK reviewer-code -> minimax-off
+OK reviewer-kb -> minimax-off
+OK reviewer-1c-regulations -> minimax-off
+
+missing_count: 0

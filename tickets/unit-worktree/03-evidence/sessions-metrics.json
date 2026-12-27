@@ -1,0 +1,344 @@
+{
+  "child_count": 12,
+  "child_sessions": [
+    {
+      "cacheReadTokens": 144896,
+      "cacheWriteTokens": 0,
+      "effort": "off",
+      "model": "DeepSeek-Flash",
+      "outputTokens": 893,
+      "parent_session_id": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "provider": "minimax-deepseek",
+      "role": "reviewer-spec",
+      "route": "minimax-off",
+      "session_id": "2616ce67-c7f9-42d1-b844-8d2fae5217be",
+      "steps": 5,
+      "title": "",
+      "token_usage": {
+        "cacheReadTokens": 144896,
+        "cacheWriteTokens": 0,
+        "outputTokens": 893,
+        "uncachedInputTokens": 19084
+      },
+      "uncachedInputTokens": 19084
+    },
+    {
+      "cacheReadTokens": 811520,
+      "cacheWriteTokens": 0,
+      "effort": "off",
+      "model": "DeepSeek-Flash",
+      "outputTokens": 2720,
+      "parent_session_id": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "provider": "minimax-deepseek",
+      "role": "reviewer-code",
+      "route": "minimax-off",
+      "session_id": "7f0dac17-49f8-4afe-a388-349cc80c6f69",
+      "steps": 21,
+      "title": "",
+      "token_usage": {
+        "cacheReadTokens": 811520,
+        "cacheWriteTokens": 0,
+        "outputTokens": 2720,
+        "uncachedInputTokens": 33310
+      },
+      "uncachedInputTokens": 33310
+    },
+    {
+      "cacheReadTokens": 438784,
+      "cacheWriteTokens": 0,
+      "effort": "off",
+      "model": "DeepSeek-Flash",
+      "outputTokens": 2932,
+      "parent_session_id": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "provider": "minimax-deepseek",
+      "role": "worker",
+      "route": "minimax-off",
+      "session_id": "850f076a-d997-40e3-80c5-275272a4f470",
+      "steps": 13,
+      "title": "",
+      "token_usage": {
+        "cacheReadTokens": 438784,
+        "cacheWriteTokens": 0,
+        "outputTokens": 2932,
+        "uncachedInputTokens": 20638
+      },
+      "uncachedInputTokens": 20638
+    },
+    {
+      "cacheReadTokens": 712064,
+      "cacheWriteTokens": 0,
+      "effort": "off",
+      "model": "DeepSeek-Flash",
+      "outputTokens": 3072,
+      "parent_session_id": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "provider": "minimax-deepseek",
+      "role": "worker",
+      "route": "minimax-off",
+      "session_id": "b6039a20-ef71-4c61-a950-3c1ed7257095",
+      "steps": 20,
+      "title": "",
+      "token_usage": {
+        "cacheReadTokens": 712064,
+        "cacheWriteTokens": 0,
+        "outputTokens": 3072,
+        "uncachedInputTokens": 23598
+      },
+      "uncachedInputTokens": 23598
+    },
+    {
+      "cacheReadTokens": 374400,
+      "cacheWriteTokens": 0,
+      "effort": "off",
+      "model": "DeepSeek-Flash",
+      "outputTokens": 2827,
+      "parent_session_id": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "provider": "minimax-deepseek",
+      "role": "worker",
+      "route": "minimax-off",
+      "session_id": "b6c9ba9e-8dd6-45d8-80f4-dbabbec25d09",
+      "steps": 11,
+      "title": "",
+      "token_usage": {
+        "cacheReadTokens": 374400,
+        "cacheWriteTokens": 0,
+        "outputTokens": 2827,
+        "uncachedInputTokens": 22501
+      },
+      "uncachedInputTokens": 22501
+    },
+    {
+      "cacheReadTokens": 220416,
+      "cacheWriteTokens": 0,
+      "effort": "off",
+      "model": "DeepSeek-Flash",
+      "outputTokens": 1727,
+      "parent_session_id": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "provider": "minimax-deepseek",
+      "role": "reviewer-spec",
+      "route": "minimax-off",
+      "session_id": "bdc3d374-2283-47e0-9348-44d5fca1583f",
+      "steps": 7,
+      "title": "",
+      "token_usage": {
+        "cacheReadTokens": 220416,
+        "cacheWriteTokens": 0,
+        "outputTokens": 1727,
+        "uncachedInputTokens": 20120
+      },
+      "uncachedInputTokens": 20120
+    },
+    {
+      "cacheReadTokens": 306176,
+      "cacheWriteTokens": 0,
+      "effort": "off",
+      "model": "DeepSeek-Flash",
+      "outputTokens": 2092,
+      "parent_session_id": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "provider": "minimax-deepseek",
+      "role": "reviewer-tests",
+      "route": "minimax-off",
+      "session_id": "c6988322-2802-49d5-bf8c-e018e1b77b76",
+      "steps": 9,
+      "title": "",
+      "token_usage": {
+        "cacheReadTokens": 306176,
+        "cacheWriteTokens": 0,
+        "outputTokens": 2092,
+        "uncachedInputTokens": 24050
+      },
+      "uncachedInputTokens": 24050
+    },
+    {
+      "cacheReadTokens": 237440,
+      "cacheWriteTokens": 0,
+      "effort": "off",
+      "model": "DeepSeek-Flash",
+      "outputTokens": 1494,
+      "parent_session_id": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "provider": "minimax-deepseek",
+      "role": "worker",
+      "route": "minimax-off",
+      "session_id": "c80ca353-c998-4d76-b53e-e84d0a236234",
+      "steps": 8,
+      "title": "",
+      "token_usage": {
+        "cacheReadTokens": 237440,
+        "cacheWriteTokens": 0,
+        "outputTokens": 1494,
+        "uncachedInputTokens": 34502
+      },
+      "uncachedInputTokens": 34502
+    },
+    {
+      "cacheReadTokens": 75904,
+      "cacheWriteTokens": 0,
+      "effort": "off",
+      "model": "DeepSeek-Flash",
+      "outputTokens": 398,
+      "parent_session_id": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "provider": "minimax-deepseek",
+      "role": "mechanic",
+      "route": "minimax-off",
+      "session_id": "c9e73616-f773-42de-9e94-4176da799ad8",
+      "steps": 3,
+      "title": "",
+      "token_usage": {
+        "cacheReadTokens": 75904,
+        "cacheWriteTokens": 0,
+        "outputTokens": 398,
+        "uncachedInputTokens": 15480
+      },
+      "uncachedInputTokens": 15480
+    },
+    {
+      "cacheReadTokens": 382720,
+      "cacheWriteTokens": 0,
+      "effort": "off",
+      "model": "DeepSeek-Flash",
+      "outputTokens": 1810,
+      "parent_session_id": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "provider": "minimax-deepseek",
+      "role": "reviewer-tests",
+      "route": "minimax-off",
+      "session_id": "d0ce6f0d-cb8b-4a2e-a646-506feb193e6f",
+      "steps": 11,
+      "title": "",
+      "token_usage": {
+        "cacheReadTokens": 382720,
+        "cacheWriteTokens": 0,
+        "outputTokens": 1810,
+        "uncachedInputTokens": 24806
+      },
+      "uncachedInputTokens": 24806
+    },
+    {
+      "cacheReadTokens": 473856,
+      "cacheWriteTokens": 0,
+      "effort": "off",
+      "model": "DeepSeek-Flash",
+      "outputTokens": 2569,
+      "parent_session_id": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "provider": "minimax-deepseek",
+      "role": "reviewer-code",
+      "route": "minimax-off",
+      "session_id": "d6f39479-94af-4036-99de-bf378255d5a7",
+      "steps": 12,
+      "title": "",
+      "token_usage": {
+        "cacheReadTokens": 473856,
+        "cacheWriteTokens": 0,
+        "outputTokens": 2569,
+        "uncachedInputTokens": 31668
+      },
+      "uncachedInputTokens": 31668
+    },
+    {
+      "cacheReadTokens": 75904,
+      "cacheWriteTokens": 0,
+      "effort": "off",
+      "model": "DeepSeek-Flash",
+      "outputTokens": 345,
+      "parent_session_id": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "provider": "minimax-deepseek",
+      "role": "mechanic",
+      "route": "minimax-off",
+      "session_id": "fdbf26cb-9ee1-4269-af50-e4f822b70299",
+      "steps": 3,
+      "title": "",
+      "token_usage": {
+        "cacheReadTokens": 75904,
+        "cacheWriteTokens": 0,
+        "outputTokens": 345,
+        "uncachedInputTokens": 15523
+      },
+      "uncachedInputTokens": 15523
+    }
+  ],
+  "duration_minutes": 8.4,
+  "duration_seconds": 504,
+  "excluded_sessions": null,
+  "root_session_id": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+  "routes_log_entries": [
+    {
+      "role": "worker",
+      "route": "minimax-off",
+      "time": "2026-12-27T19:55:02.071Z",
+      "session": "c80ca353-c998-4d76-b53e-e84d0a236234"
+    },
+    {
+      "role": "reviewer-spec",
+      "route": "minimax-off",
+      "time": "2026-12-27T19:55:42.191Z",
+      "session": "2616ce67-c7f9-42d1-b844-8d2fae5217be"
+    },
+    {
+      "role": "reviewer-tests",
+      "route": "minimax-off",
+      "time": "2026-12-27T19:55:42.897Z",
+      "session": "d0ce6f0d-cb8b-4a2e-a646-506feb193e6f"
+    },
+    {
+      "role": "reviewer-code",
+      "route": "minimax-off",
+      "time": "2026-12-27T19:55:43.575Z",
+      "session": "7f0dac17-49f8-4afe-a388-349cc80c6f69"
+    },
+    {
+      "role": "worker",
+      "route": "minimax-off",
+      "time": "2026-12-27T19:57:03.770Z",
+      "session": "850f076a-d997-40e3-80c5-275272a4f470"
+    },
+    {
+      "role": "mechanic",
+      "route": "minimax-off",
+      "time": "2026-12-27T19:57:52.041Z",
+      "session": "c9e73616-f773-42de-9e94-4176da799ad8"
+    },
+    {
+      "role": "worker",
+      "route": "minimax-off",
+      "time": "2026-12-27T19:58:43.156Z",
+      "session": "b6039a20-ef71-4c61-a950-3c1ed7257095"
+    },
+    {
+      "role": "reviewer-spec",
+      "route": "minimax-off",
+      "time": "2026-12-27T19:59:47.649Z",
+      "session": "bdc3d374-2283-47e0-9348-44d5fca1583f"
+    },
+    {
+      "role": "reviewer-tests",
+      "route": "minimax-off",
+      "time": "2026-12-27T19:59:48.349Z",
+      "session": "c6988322-2802-49d5-bf8c-e018e1b77b76"
+    },
+    {
+      "role": "reviewer-code",
+      "route": "minimax-off",
+      "time": "2026-12-27T19:59:49.034Z",
+      "session": "d6f39479-94af-4036-99de-bf378255d5a7"
+    },
+    {
+      "role": "mechanic",
+      "route": "minimax-off",
+      "time": "2026-12-27T20:00:43.444Z",
+      "session": "fdbf26cb-9ee1-4269-af50-e4f822b70299"
+    },
+    {
+      "role": "worker",
+      "route": "minimax-off",
+      "time": "2026-12-27T20:01:02.527Z",
+      "session": "b6c9ba9e-8dd6-45d8-80f4-dbabbec25d09"
+    }
+  ],
+  "schema": "unit-worktree-probe-sessions/1",
+  "selection_method": "parentSessionId chain to root session (session/list); sessions without parent field are excluded",
+  "totals": {
+    "cacheReadTokens": 4254080,
+    "cacheWriteTokens": 0,
+    "outputTokens": 22879,
+    "steps": 123,
+    "uncachedInputTokens": 285280
+  }
+}

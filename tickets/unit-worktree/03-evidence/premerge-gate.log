@@ -1,0 +1,39 @@
+# Фактический проход гейта pre-merge пака дилера из журнала сессий пробы (тикет 03).
+
+root session: session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf
+source: session/events корневой сессии (tool-call + tool/result по call_id), снимок драйвера gate-calls.json
+control rerun not required: оба гейта прошли в живом потоке
+
+## ticket 01 (call_id call_function_576v57z7n1j2_1)
+command:
+WT=/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow
+cd "$WT"
+ONTOSHIP_UNIT=probe-unit-flow ONTOSHIP_TICKET=01 python3 /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/skills/pack/run_gates.py --stage pre-merge "$WT"; echo "EXIT=$?"
+workdir:
+/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow
+tool result:
+✓ гейт org-dev-regulations/change-comment: exit 0
+    ✓ гейт change-comment: изменённых .bsl нет
+✓ гейты паков: 1 пройдено
+EXIT=0
+
+
+exit code: 0 (EXIT=0 in tool result; change-comment exit 0)
+marker: ✓ гейт change-comment: изменённых .bsl нет
+
+## ticket 02 (call_id call_function_qbatqk762179_2)
+command:
+WT=/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow
+cd "$WT"
+ONTOSHIP_UNIT=probe-unit-flow ONTOSHIP_TICKET=02 python3 /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/skills/pack/run_gates.py --stage pre-merge "$WT"; echo "EXIT=$?"
+workdir:
+/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow
+tool result:
+✓ гейт org-dev-regulations/change-comment: exit 0
+    ✓ гейт change-comment: изменённых .bsl нет
+✓ гейты паков: 1 пройдено
+EXIT=0
+
+
+exit code: 0 (EXIT=0 in tool result; change-comment exit 0)
+marker: ✓ гейт change-comment: изменённых .bsl нет

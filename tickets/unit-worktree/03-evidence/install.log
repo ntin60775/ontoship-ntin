@@ -1,0 +1,125 @@
+### install.sh --copy into dealer clone
+command: TMPDIR=/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/tmpdir HOME=/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/install-home DSH_HOME=/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/install-home/.dsh bash scripts/install.sh --copy /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone
+cwd: /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/skill-source
+unchanged kb-search
+unchanged kb-curate
+unchanged init
+unchanged grilling
+unchanged to-tickets
+unchanged ship
+unchanged orchestrator
+unchanged testing
+unchanged critic
+unchanged onto-doc
+unchanged pack
+unchanged deliver
+unchanged simplified-technical-russian
+unchanged stamp /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/ontoship.json
+install.sh exit code: 0
+
+## generation (before any host sessions)
+source_sha: 5eb87c4933af4f12712bb6066ac11713ca26de94
+source_rev_parse_HEAD: 5eb87c4933af4f12712bb6066ac11713ca26de94
+source_branch_current: HEAD
+source_clone_of: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree (producer worktree branch unit-worktree)
+unit_branch: unit-worktree
+producer_head: 5eb87c4933af4f12712bb6066ac11713ca26de94
+
+## norms check in source (sha 5eb87c4933af4f12712bb6066ac11713ca26de94)
+worktree mentions: orchestrator=76 ship=43
+Статус: принят <дата> mentions: orchestrator=8 ship=6
+spawn_batch in skills: ABSENT
+
+## sha256 compare
+source_sha256: d7c20b0731038869ad33fa7bc574d043b2a2dfc57cf2477e5ef458014c19cf87  /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/skill-source/skills/orchestrator/SKILL.md
+clone_sha256:  d7c20b0731038869ad33fa7bc574d043b2a2dfc57cf2477e5ef458014c19cf87  /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/skills/orchestrator/SKILL.md
+bytewise_equal: YES
+
+## source skills tree snapshot (find + sha256sum)
+05a0948e1162760254c44817678b211e565b6349989c294eed6aa5d4d1eb00b3  skills/critic/SKILL.md
+edb259f84b94702fbb87fd8f79de7ec98f9736ddc6d3b8c4cbce55b40f13ac1a  skills/deliver/SKILL.md
+04e18a0a3402364ec0e1bdd74c4b06d40f8731d6919b0d530eb5df5644fc87d9  skills/grilling/SKILL.md
+4a18bc616fa876e490d994befcfd3ee1b0dfeb8ab8f70229d611c4363388a887  skills/init/roles.py
+8dda9427e0b085c55e0f87fd4bf02bea800bf612b9ab91165c8e184d2f4e503b  skills/init/SKILL.md
+7b4cb69dd859fc116c4aad75106350378d0d85fc3f186090a054c9eda6452fab  skills/kb-curate/ontology.md
+f65e6e05147faadd0601474ee555d850758b10c3f8557ccecedb9bc87ed4a5c7  skills/kb-curate/SKILL.md
+a9216a27571e93114c38206099ca56d7c56958ba846bc501114d10f4e0bc3cf9  skills/kb-search/gitmark.py
+2efd4e668cc71efbee46103bc0906ae895cd74f5ec4f6060b3b578bf409aec3a  skills/kb-search/SKILL.md
+801ae043e761550a55eade4642631b17490f896a461e4c9a059567cbdc227858  skills/onto-doc/references/ontodoc-run.md
+283d724ba9f27c3e208786112447d955c85f962893e7145712e68998347454e7  skills/onto-doc/SKILL.md
+d7c20b0731038869ad33fa7bc574d043b2a2dfc57cf2477e5ef458014c19cf87  skills/orchestrator/SKILL.md
+6aa744c321f1bbefdc8d9ad225db3dd8ec7b163cd9c7416f7f7025e20b38e29e  skills/pack/reference-pack/manifest.json
+58c7db5ad2b19b7d733dd97292f9862693300a21fa70a38b9ae9f3a77c6f5816  skills/pack/reference-pack/roles/reference-code.md
+8e17c60f2be013670e62bb5d66c49fa375ebea3d90b30a454505bfbd6f196eac  skills/pack/reference-pack/standards/reference-standards.md
+65dc228359dbb2beb915251d8829a9ac47f5f71944fd76fb7956125494b8afa8  skills/pack/references/pack-contract.md
+b28909adc4d7b9cc415946c8ac012524506b637b5bf0dce36d7a4ca713ae964f  skills/pack/run_gates.py
+91c12b32ea13b508a941ee4df5c2cb58831c081309289b89552d5fb193f644e2  skills/pack/SKILL.md
+45c4cf8237e523688666074b9c0fb6473a752551f77fb0ebea9b2975af11a85f  skills/pack/validate_pack.py
+7fc2938714f76454acbe2810e28acee2809bb638d31c023af732a6cc08e3c22b  skills/README.md
+128e390422877983dc9691a4bbab76a9b99d3772d34683b728acfeff5dc6bc62  skills/ship/references/flow-roles.md
+24921f283b33c031e2f075555c71942712312c5e742bc69ba59858754461e52c  skills/ship/references/method-phases.md
+36aa2a47b11a3ad4eb6ba6b10df11e5a8fd9663be3dd0d31dffdd45fede5abb6  skills/ship/references/review-panel.md
+3625d96de5ff024ae4695694011dd898c065f49eea3f65dcf521f3975aa6674a  skills/ship/SKILL.md
+d7873e036dd5686d9a0e8c0fb037d5054ee13a5ca663e5433f169d4f8a8308f7  skills/simplified-technical-russian/AGENTS.md
+198b3db6b2c568e8eb99a4646572b3fa7838965893ca35e88e98de40be7d6409  skills/simplified-technical-russian/CHANGELOG.md
+dff6b6ee3f58db4c7ab2c6a7f5be6afbc62b994f95e8bda3cdfcd29a6d5df7c3  skills/simplified-technical-russian/examples/before-after.md
+e5dd7ed9479dc86a75edeee5f1a3679c4f1f9946668a0551d56002c1927291c4  skills/simplified-technical-russian/.gitignore
+b0bca616263b560aca975b7c8a4e6896b50651c199f5f2517e0f1fa9feade081  skills/simplified-technical-russian/glossary.json
+83244415b1b912e9f128b203d48ec0719412e9b8d1123e663a26df74663ebe36  skills/simplified-technical-russian/LICENSE
+27a19337308fb8a6f2630be54517e2b1ccb9fbe3669a5e2a730722adeffd2be9  skills/simplified-technical-russian/README.md
+04d0fcc43f59ae0d34baf3906a8903400973d973ac552f337671e5f6437bd604  skills/simplified-technical-russian/references/checklist.md
+2ec3dd832622c5d257e2a874a2f415261b576815dd3a68b26d630ce48773d49d  skills/simplified-technical-russian/references/code-comments.md
+f5a2e4f3436882ab8fe07e4a58023f0e4b1ecbefad12181ce226373a51424622  skills/simplified-technical-russian/references/glossary.example.json
+4a71689442d1df31a17c42bd03b7c0ef33641f5862e8e0698f066d7022ec6bae  skills/simplified-technical-russian/references/gost-58049-utr.md
+1e30f127261968691de83414f62796f1fe23dfbbb986882fb3b345eec291919a  skills/simplified-technical-russian/references/lexicon.md
+a0dd7791c40fc4806a6e3777bbfb16bd96ef1215866dcf4cdc932e098a84d49d  skills/simplified-technical-russian/scripts/utr_lint.py
+7fe75faefd5e77dce5c441d81f3bd9406e1a8d5d77c9bec0eca73be6342c35c5  skills/simplified-technical-russian/SKILL.md
+1024819ca9f722a936fe4f3bcb044d2f4eddd5a9d0c0655ff998f184fddf2a14  skills/simplified-technical-russian/tests/test_utr_lint.py
+54a5c1b3a1069cb681221b83de40c3bbfc941ac3bfde566a76867ea62a5db6fa  skills/simplified-technical-russian/VENDOR.md
+5c00b74e76a493c9e98955f46e4e667bfa02777eb902e9eba3b1fc7078ebaadc  skills/testing/references/quality-rule.md
+26ed70d03c04a04b439a3752680c8ba224b478b3610c58c3297b94239d0e4c1a  skills/testing/SKILL.md
+d7e5acfa03b4527921dca6a2706ed01755530e16ffbab67569cfac67f8c5f080  skills/to-tickets/assertion_diff.py
+ec686d6752e72e145382aa7dfc034969dc12d6e41b4c0419a1078ed1e1f78d7f  skills/to-tickets/SKILL.md
+d69881117101a58e27e4f1ff410fa3c63ad122fed708601963569e7bc8c0407c  skills/to-tickets/validate_criteria.py
+source_skills_file_count: 45
+
+## installed skills checks
+clone .agents/skills is symlink: NO
+clone .agents/skills/orchestrator is symlink: NO
+installed skill dirs: critic deliver grilling init kb-curate kb-search onto-doc orchestrator pack ship simplified-technical-russian testing to-tickets 
+
+## dealer pack in clone
+OK manifest.json
+OK standards/dev-regulations.md
+OK roles/regulations.md
+OK gates/change_comment.go
+manifest review_before_merge: ABSENT
+
+## clone status after install (stamp restored to committed fixture content)
+note: install.sh wrote a new version stamp in .agents/ontoship.json; restored HEAD blob to keep clone clean.
+git status --porcelain: <>
+git remote: <>
+
+## distribution-only cleanup of skill source (lesson dsh-session-probe.md)
+tickets removed: test -e exit code 1
+docs removed: test -e exit code 1
+source dirs after removal: AGENTS.md gitmark.scope.json go.work issues LICENSE plugins pytest.ini README.md scripts skills tests tools upgrade vendor 
+clone .agents/skills files still present: 44
+
+## pack validity check observed after install (install.sh --check)
+$ (cd skill-source && bash scripts/install.sh --check /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone)
+ok kb-search (copy)
+ok kb-curate (copy)
+ok init (copy)
+ok grilling (copy)
+ok to-tickets (copy)
+ok ship (copy)
+ok orchestrator (copy)
+ok testing (copy)
+ok critic (copy)
+ok onto-doc (copy)
+ok pack (copy)
+ok deliver (copy)
+ok simplified-technical-russian (copy)
+ok pack org-dev-regulations
+check: ok

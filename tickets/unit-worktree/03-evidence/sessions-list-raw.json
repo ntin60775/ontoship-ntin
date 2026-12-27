@@ -1,0 +1,1105 @@
+{
+  "items": [
+    {
+      "agentAvailable": false,
+      "blank": false,
+      "cwd": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone",
+      "formatStatus": "current",
+      "origin": "subagent",
+      "parentSessionId": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "projections": {
+        "asOfSeq": 101,
+        "kind": "cached",
+        "values": {
+          "agentPreset": "standard",
+          "agentPresetSelectable": false,
+          "agentTeam": {
+            "enabled": false,
+            "tasks": []
+          },
+          "conversationContinuation": null,
+          "forgeChangeRequests": [],
+          "forgeWorktree": null,
+          "goal": null,
+          "inbox": {
+            "next-step": [],
+            "next-turn": []
+          },
+          "modelSelection": {
+            "lastUsed": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            },
+            "next": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            }
+          },
+          "permissions": {
+            "currentValue": "danger-full-access"
+          },
+          "plan": {
+            "active": false,
+            "pending": false
+          },
+          "sessionListMetadata": {
+            "blank": false,
+            "lastPromptAt": null
+          },
+          "subagent": {
+            "label": "Доработка тикета 02 по панели",
+            "mode": "continuable",
+            "seq": 0
+          },
+          "subagentCatalog": [],
+          "subagentTiming": {
+            "lastTurnCompleted": true,
+            "lastTurnEndedAt": 1798401700581,
+            "settledMs": 37376
+          },
+          "title": null,
+          "tokenUsage": {
+            "cacheReadTokens": 374400,
+            "cacheWriteTokens": 0,
+            "outputTokens": 2827,
+            "uncachedInputTokens": 22501
+          },
+          "userQuestions": {
+            "active": [],
+            "settled": []
+          },
+          "workingDirectory": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow",
+          "worktree": []
+        }
+      },
+      "running": false,
+      "sessionId": "b6c9ba9e-8dd6-45d8-80f4-dbabbec25d09",
+      "updatedAt": 1798401662528
+    },
+    {
+      "agentAvailable": false,
+      "blank": false,
+      "cwd": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone",
+      "formatStatus": "current",
+      "origin": "subagent",
+      "parentSessionId": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "projections": {
+        "asOfSeq": 35,
+        "kind": "cached",
+        "values": {
+          "agentPreset": "standard",
+          "agentPresetSelectable": false,
+          "agentTeam": {
+            "enabled": false,
+            "tasks": []
+          },
+          "conversationContinuation": null,
+          "forgeChangeRequests": [],
+          "forgeWorktree": null,
+          "goal": null,
+          "inbox": {
+            "next-step": [],
+            "next-turn": []
+          },
+          "modelSelection": {
+            "lastUsed": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            },
+            "next": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            }
+          },
+          "permissions": {
+            "currentValue": "danger-full-access"
+          },
+          "plan": {
+            "active": false,
+            "pending": false
+          },
+          "sessionListMetadata": {
+            "blank": false,
+            "lastPromptAt": null
+          },
+          "subagent": {
+            "label": "Прогон теста тикета 02",
+            "mode": "continuable",
+            "seq": 0
+          },
+          "subagentCatalog": [],
+          "subagentTiming": {
+            "lastTurnCompleted": true,
+            "lastTurnEndedAt": 1798401650160,
+            "settledMs": 6057
+          },
+          "title": null,
+          "tokenUsage": {
+            "cacheReadTokens": 75904,
+            "cacheWriteTokens": 0,
+            "outputTokens": 345,
+            "uncachedInputTokens": 15523
+          },
+          "userQuestions": {
+            "active": [],
+            "settled": []
+          },
+          "workingDirectory": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow",
+          "worktree": []
+        }
+      },
+      "running": false,
+      "sessionId": "fdbf26cb-9ee1-4269-af50-e4f822b70299",
+      "updatedAt": 1798401643447
+    },
+    {
+      "agentAvailable": false,
+      "blank": false,
+      "cwd": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone",
+      "formatStatus": "current",
+      "origin": "subagent",
+      "parentSessionId": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "projections": {
+        "asOfSeq": 128,
+        "kind": "cached",
+        "values": {
+          "agentPreset": "standard",
+          "agentPresetSelectable": false,
+          "agentTeam": {
+            "enabled": false,
+            "tasks": []
+          },
+          "conversationContinuation": null,
+          "forgeChangeRequests": [],
+          "forgeWorktree": null,
+          "goal": null,
+          "inbox": {
+            "next-step": [],
+            "next-turn": []
+          },
+          "modelSelection": {
+            "lastUsed": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            },
+            "next": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            }
+          },
+          "permissions": {
+            "currentValue": "danger-full-access"
+          },
+          "plan": {
+            "active": false,
+            "pending": false
+          },
+          "sessionListMetadata": {
+            "blank": false,
+            "lastPromptAt": null
+          },
+          "subagent": {
+            "label": "Ревью качества реализации",
+            "mode": "continuable",
+            "seq": 0
+          },
+          "subagentCatalog": [],
+          "subagentTiming": {
+            "lastTurnCompleted": true,
+            "lastTurnEndedAt": 1798401630924,
+            "settledMs": 41227
+          },
+          "title": null,
+          "tokenUsage": {
+            "cacheReadTokens": 473856,
+            "cacheWriteTokens": 0,
+            "outputTokens": 2569,
+            "uncachedInputTokens": 31668
+          },
+          "userQuestions": {
+            "active": [],
+            "settled": []
+          },
+          "workingDirectory": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow",
+          "worktree": []
+        }
+      },
+      "running": false,
+      "sessionId": "d6f39479-94af-4036-99de-bf378255d5a7",
+      "updatedAt": 1798401589035
+    },
+    {
+      "agentAvailable": false,
+      "blank": false,
+      "cwd": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone",
+      "formatStatus": "current",
+      "origin": "subagent",
+      "parentSessionId": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "projections": {
+        "asOfSeq": 95,
+        "kind": "cached",
+        "values": {
+          "agentPreset": "standard",
+          "agentPresetSelectable": false,
+          "agentTeam": {
+            "enabled": false,
+            "tasks": []
+          },
+          "conversationContinuation": null,
+          "forgeChangeRequests": [],
+          "forgeWorktree": null,
+          "goal": null,
+          "inbox": {
+            "next-step": [],
+            "next-turn": []
+          },
+          "modelSelection": {
+            "lastUsed": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            },
+            "next": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            }
+          },
+          "permissions": {
+            "currentValue": "danger-full-access"
+          },
+          "plan": {
+            "active": false,
+            "pending": false
+          },
+          "sessionListMetadata": {
+            "blank": false,
+            "lastPromptAt": null
+          },
+          "subagent": {
+            "label": "Ревью тестов и доказательств",
+            "mode": "continuable",
+            "seq": 0
+          },
+          "subagentCatalog": [],
+          "subagentTiming": {
+            "lastTurnCompleted": true,
+            "lastTurnEndedAt": 1798401617958,
+            "settledMs": 28938
+          },
+          "title": null,
+          "tokenUsage": {
+            "cacheReadTokens": 306176,
+            "cacheWriteTokens": 0,
+            "outputTokens": 2092,
+            "uncachedInputTokens": 24050
+          },
+          "userQuestions": {
+            "active": [],
+            "settled": []
+          },
+          "workingDirectory": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow",
+          "worktree": []
+        }
+      },
+      "running": false,
+      "sessionId": "c6988322-2802-49d5-bf8c-e018e1b77b76",
+      "updatedAt": 1798401588350
+    },
+    {
+      "agentAvailable": false,
+      "blank": false,
+      "cwd": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone",
+      "formatStatus": "current",
+      "origin": "subagent",
+      "parentSessionId": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "projections": {
+        "asOfSeq": 83,
+        "kind": "cached",
+        "values": {
+          "agentPreset": "standard",
+          "agentPresetSelectable": false,
+          "agentTeam": {
+            "enabled": false,
+            "tasks": []
+          },
+          "conversationContinuation": null,
+          "forgeChangeRequests": [],
+          "forgeWorktree": null,
+          "goal": null,
+          "inbox": {
+            "next-step": [],
+            "next-turn": []
+          },
+          "modelSelection": {
+            "lastUsed": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            },
+            "next": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            }
+          },
+          "permissions": {
+            "currentValue": "danger-full-access"
+          },
+          "plan": {
+            "active": false,
+            "pending": false
+          },
+          "sessionListMetadata": {
+            "blank": false,
+            "lastPromptAt": null
+          },
+          "subagent": {
+            "label": "Ревью соответствия спеке",
+            "mode": "continuable",
+            "seq": 0
+          },
+          "subagentCatalog": [],
+          "subagentTiming": {
+            "lastTurnCompleted": true,
+            "lastTurnEndedAt": 1798401611085,
+            "settledMs": 22751
+          },
+          "title": null,
+          "tokenUsage": {
+            "cacheReadTokens": 220416,
+            "cacheWriteTokens": 0,
+            "outputTokens": 1727,
+            "uncachedInputTokens": 20120
+          },
+          "userQuestions": {
+            "active": [],
+            "settled": []
+          },
+          "workingDirectory": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow",
+          "worktree": []
+        }
+      },
+      "running": false,
+      "sessionId": "bdc3d374-2283-47e0-9348-44d5fca1583f",
+      "updatedAt": 1798401587651
+    },
+    {
+      "agentAvailable": false,
+      "blank": false,
+      "cwd": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone",
+      "formatStatus": "current",
+      "origin": "subagent",
+      "parentSessionId": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "projections": {
+        "asOfSeq": 156,
+        "kind": "cached",
+        "values": {
+          "agentPreset": "standard",
+          "agentPresetSelectable": false,
+          "agentTeam": {
+            "enabled": false,
+            "tasks": []
+          },
+          "conversationContinuation": null,
+          "forgeChangeRequests": [],
+          "forgeWorktree": null,
+          "goal": null,
+          "inbox": {
+            "next-step": [],
+            "next-turn": []
+          },
+          "modelSelection": {
+            "lastUsed": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            },
+            "next": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            }
+          },
+          "permissions": {
+            "currentValue": "danger-full-access"
+          },
+          "plan": {
+            "active": false,
+            "pending": false
+          },
+          "sessionListMetadata": {
+            "blank": false,
+            "lastPromptAt": null
+          },
+          "subagent": {
+            "label": "Реализовать тикет 02",
+            "mode": "continuable",
+            "seq": 0
+          },
+          "subagentCatalog": [],
+          "subagentTiming": {
+            "lastTurnCompleted": true,
+            "lastTurnEndedAt": 1798401575696,
+            "settledMs": 51865
+          },
+          "title": null,
+          "tokenUsage": {
+            "cacheReadTokens": 712064,
+            "cacheWriteTokens": 0,
+            "outputTokens": 3072,
+            "uncachedInputTokens": 23598
+          },
+          "userQuestions": {
+            "active": [],
+            "settled": []
+          },
+          "workingDirectory": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow",
+          "worktree": []
+        }
+      },
+      "running": false,
+      "sessionId": "b6039a20-ef71-4c61-a950-3c1ed7257095",
+      "updatedAt": 1798401523158
+    },
+    {
+      "agentAvailable": false,
+      "blank": false,
+      "cwd": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone",
+      "formatStatus": "current",
+      "origin": "subagent",
+      "parentSessionId": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "projections": {
+        "asOfSeq": 35,
+        "kind": "cached",
+        "values": {
+          "agentPreset": "standard",
+          "agentPresetSelectable": false,
+          "agentTeam": {
+            "enabled": false,
+            "tasks": []
+          },
+          "conversationContinuation": null,
+          "forgeChangeRequests": [],
+          "forgeWorktree": null,
+          "goal": null,
+          "inbox": {
+            "next-step": [],
+            "next-turn": []
+          },
+          "modelSelection": {
+            "lastUsed": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            },
+            "next": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            }
+          },
+          "permissions": {
+            "currentValue": "danger-full-access"
+          },
+          "plan": {
+            "active": false,
+            "pending": false
+          },
+          "sessionListMetadata": {
+            "blank": false,
+            "lastPromptAt": null
+          },
+          "subagent": {
+            "label": "Прогон теста тикета 01",
+            "mode": "continuable",
+            "seq": 0
+          },
+          "subagentCatalog": [],
+          "subagentTiming": {
+            "lastTurnCompleted": true,
+            "lastTurnEndedAt": 1798401479003,
+            "settledMs": 6315
+          },
+          "title": null,
+          "tokenUsage": {
+            "cacheReadTokens": 75904,
+            "cacheWriteTokens": 0,
+            "outputTokens": 398,
+            "uncachedInputTokens": 15480
+          },
+          "userQuestions": {
+            "active": [],
+            "settled": []
+          },
+          "workingDirectory": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow",
+          "worktree": []
+        }
+      },
+      "running": false,
+      "sessionId": "c9e73616-f773-42de-9e94-4176da799ad8",
+      "updatedAt": 1798401472042
+    },
+    {
+      "agentAvailable": false,
+      "blank": false,
+      "cwd": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone",
+      "formatStatus": "current",
+      "origin": "subagent",
+      "parentSessionId": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "projections": {
+        "asOfSeq": 111,
+        "kind": "cached",
+        "values": {
+          "agentPreset": "standard",
+          "agentPresetSelectable": false,
+          "agentTeam": {
+            "enabled": false,
+            "tasks": []
+          },
+          "conversationContinuation": null,
+          "forgeChangeRequests": [],
+          "forgeWorktree": null,
+          "goal": null,
+          "inbox": {
+            "next-step": [],
+            "next-turn": []
+          },
+          "modelSelection": {
+            "lastUsed": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            },
+            "next": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            }
+          },
+          "permissions": {
+            "currentValue": "danger-full-access"
+          },
+          "plan": {
+            "active": false,
+            "pending": false
+          },
+          "sessionListMetadata": {
+            "blank": false,
+            "lastPromptAt": null
+          },
+          "subagent": {
+            "label": "Доработка тикета 01 по панели",
+            "mode": "continuable",
+            "seq": 0
+          },
+          "subagentCatalog": [],
+          "subagentTiming": {
+            "lastTurnCompleted": true,
+            "lastTurnEndedAt": 1798401463287,
+            "settledMs": 38848
+          },
+          "title": null,
+          "tokenUsage": {
+            "cacheReadTokens": 438784,
+            "cacheWriteTokens": 0,
+            "outputTokens": 2932,
+            "uncachedInputTokens": 20638
+          },
+          "userQuestions": {
+            "active": [],
+            "settled": []
+          },
+          "workingDirectory": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow",
+          "worktree": []
+        }
+      },
+      "running": false,
+      "sessionId": "850f076a-d997-40e3-80c5-275272a4f470",
+      "updatedAt": 1798401423771
+    },
+    {
+      "agentAvailable": false,
+      "blank": false,
+      "cwd": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone",
+      "formatStatus": "current",
+      "origin": "subagent",
+      "parentSessionId": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "projections": {
+        "asOfSeq": 163,
+        "kind": "cached",
+        "values": {
+          "agentPreset": "standard",
+          "agentPresetSelectable": false,
+          "agentTeam": {
+            "enabled": false,
+            "tasks": []
+          },
+          "conversationContinuation": null,
+          "forgeChangeRequests": [],
+          "forgeWorktree": null,
+          "goal": null,
+          "inbox": {
+            "next-step": [],
+            "next-turn": []
+          },
+          "modelSelection": {
+            "lastUsed": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            },
+            "next": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            }
+          },
+          "permissions": {
+            "currentValue": "danger-full-access"
+          },
+          "plan": {
+            "active": false,
+            "pending": false
+          },
+          "sessionListMetadata": {
+            "blank": false,
+            "lastPromptAt": null
+          },
+          "subagent": {
+            "label": "Ревью качества реализации",
+            "mode": "continuable",
+            "seq": 0
+          },
+          "subagentCatalog": [],
+          "subagentTiming": {
+            "lastTurnCompleted": true,
+            "lastTurnEndedAt": 1798401400104,
+            "settledMs": 55830
+          },
+          "title": null,
+          "tokenUsage": {
+            "cacheReadTokens": 811520,
+            "cacheWriteTokens": 0,
+            "outputTokens": 2720,
+            "uncachedInputTokens": 33310
+          },
+          "userQuestions": {
+            "active": [],
+            "settled": []
+          },
+          "workingDirectory": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow",
+          "worktree": []
+        }
+      },
+      "running": false,
+      "sessionId": "7f0dac17-49f8-4afe-a388-349cc80c6f69",
+      "updatedAt": 1798401343576
+    },
+    {
+      "agentAvailable": false,
+      "blank": false,
+      "cwd": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone",
+      "formatStatus": "current",
+      "origin": "subagent",
+      "parentSessionId": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "projections": {
+        "asOfSeq": 97,
+        "kind": "cached",
+        "values": {
+          "agentPreset": "standard",
+          "agentPresetSelectable": false,
+          "agentTeam": {
+            "enabled": false,
+            "tasks": []
+          },
+          "conversationContinuation": null,
+          "forgeChangeRequests": [],
+          "forgeWorktree": null,
+          "goal": null,
+          "inbox": {
+            "next-step": [],
+            "next-turn": []
+          },
+          "modelSelection": {
+            "lastUsed": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            },
+            "next": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            }
+          },
+          "permissions": {
+            "currentValue": "danger-full-access"
+          },
+          "plan": {
+            "active": false,
+            "pending": false
+          },
+          "sessionListMetadata": {
+            "blank": false,
+            "lastPromptAt": null
+          },
+          "subagent": {
+            "label": "Ревью тестов и доказательств",
+            "mode": "continuable",
+            "seq": 0
+          },
+          "subagentCatalog": [],
+          "subagentTiming": {
+            "lastTurnCompleted": true,
+            "lastTurnEndedAt": 1798401376152,
+            "settledMs": 32596
+          },
+          "title": null,
+          "tokenUsage": {
+            "cacheReadTokens": 382720,
+            "cacheWriteTokens": 0,
+            "outputTokens": 1810,
+            "uncachedInputTokens": 24806
+          },
+          "userQuestions": {
+            "active": [],
+            "settled": []
+          },
+          "workingDirectory": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow",
+          "worktree": []
+        }
+      },
+      "running": false,
+      "sessionId": "d0ce6f0d-cb8b-4a2e-a646-506feb193e6f",
+      "updatedAt": 1798401342898
+    },
+    {
+      "agentAvailable": false,
+      "blank": false,
+      "cwd": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone",
+      "formatStatus": "current",
+      "origin": "subagent",
+      "parentSessionId": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "projections": {
+        "asOfSeq": 55,
+        "kind": "cached",
+        "values": {
+          "agentPreset": "standard",
+          "agentPresetSelectable": false,
+          "agentTeam": {
+            "enabled": false,
+            "tasks": []
+          },
+          "conversationContinuation": null,
+          "forgeChangeRequests": [],
+          "forgeWorktree": null,
+          "goal": null,
+          "inbox": {
+            "next-step": [],
+            "next-turn": []
+          },
+          "modelSelection": {
+            "lastUsed": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            },
+            "next": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            }
+          },
+          "permissions": {
+            "currentValue": "danger-full-access"
+          },
+          "plan": {
+            "active": false,
+            "pending": false
+          },
+          "sessionListMetadata": {
+            "blank": false,
+            "lastPromptAt": null
+          },
+          "subagent": {
+            "label": "Ревью соответствия спеке",
+            "mode": "continuable",
+            "seq": 0
+          },
+          "subagentCatalog": [],
+          "subagentTiming": {
+            "lastTurnCompleted": true,
+            "lastTurnEndedAt": 1798401355786,
+            "settledMs": 12907
+          },
+          "title": null,
+          "tokenUsage": {
+            "cacheReadTokens": 144896,
+            "cacheWriteTokens": 0,
+            "outputTokens": 893,
+            "uncachedInputTokens": 19084
+          },
+          "userQuestions": {
+            "active": [],
+            "settled": []
+          },
+          "workingDirectory": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow",
+          "worktree": []
+        }
+      },
+      "running": false,
+      "sessionId": "2616ce67-c7f9-42d1-b844-8d2fae5217be",
+      "updatedAt": 1798401342194
+    },
+    {
+      "agentAvailable": false,
+      "blank": false,
+      "cwd": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone",
+      "formatStatus": "current",
+      "origin": "subagent",
+      "parentSessionId": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "projections": {
+        "asOfSeq": 74,
+        "kind": "cached",
+        "values": {
+          "agentPreset": "standard",
+          "agentPresetSelectable": false,
+          "agentTeam": {
+            "enabled": false,
+            "tasks": []
+          },
+          "conversationContinuation": null,
+          "forgeChangeRequests": [],
+          "forgeWorktree": null,
+          "goal": null,
+          "inbox": {
+            "next-step": [],
+            "next-turn": []
+          },
+          "modelSelection": {
+            "lastUsed": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            },
+            "next": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "off"
+            }
+          },
+          "permissions": {
+            "currentValue": "danger-full-access"
+          },
+          "plan": {
+            "active": false,
+            "pending": false
+          },
+          "sessionListMetadata": {
+            "blank": false,
+            "lastPromptAt": null
+          },
+          "subagent": {
+            "label": "Реализовать тикет 01",
+            "mode": "continuable",
+            "seq": 0
+          },
+          "subagentCatalog": [],
+          "subagentTiming": {
+            "lastTurnCompleted": true,
+            "lastTurnEndedAt": 1798401326286,
+            "settledMs": 23528
+          },
+          "title": null,
+          "tokenUsage": {
+            "cacheReadTokens": 237440,
+            "cacheWriteTokens": 0,
+            "outputTokens": 1494,
+            "uncachedInputTokens": 34502
+          },
+          "userQuestions": {
+            "active": [],
+            "settled": []
+          },
+          "workingDirectory": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow",
+          "worktree": []
+        }
+      },
+      "running": false,
+      "sessionId": "c80ca353-c998-4d76-b53e-e84d0a236234",
+      "updatedAt": 1798401302077
+    },
+    {
+      "agentAvailable": true,
+      "blank": false,
+      "cwd": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone",
+      "formatStatus": "current",
+      "projections": {
+        "asOfSeq": 487,
+        "kind": "sequenced",
+        "values": {
+          "agentPreset": "standard",
+          "agentPresetSelectable": false,
+          "agentTeam": {
+            "enabled": false,
+            "tasks": []
+          },
+          "conversationContinuation": null,
+          "forgeChangeRequests": [],
+          "forgeWorktree": null,
+          "goal": null,
+          "inbox": {
+            "next-step": [],
+            "next-turn": []
+          },
+          "modelSelection": {
+            "lastUsed": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "low"
+            },
+            "next": {
+              "model": "DeepSeek-Flash",
+              "provider": "minimax-deepseek",
+              "reasoningEffort": "low"
+            }
+          },
+          "permissions": {
+            "currentValue": "danger-full-access"
+          },
+          "plan": {
+            "active": false,
+            "pending": false
+          },
+          "sessionListMetadata": {
+            "blank": false,
+            "lastPromptAt": 1798401251727
+          },
+          "subagent": null,
+          "subagentCatalog": [
+            {
+              "createdAt": 1798401302077,
+              "id": "c80ca353-c998-4d76-b53e-e84d0a236234",
+              "label": "Реализовать тикет 01",
+              "mode": "continuable",
+              "name": "worker-01"
+            },
+            {
+              "createdAt": 1798401342194,
+              "id": "2616ce67-c7f9-42d1-b844-8d2fae5217be",
+              "label": "Ревью соответствия спеке",
+              "mode": "continuable",
+              "name": "panel01-spec"
+            },
+            {
+              "createdAt": 1798401342898,
+              "id": "d0ce6f0d-cb8b-4a2e-a646-506feb193e6f",
+              "label": "Ревью тестов и доказательств",
+              "mode": "continuable",
+              "name": "panel01-tests"
+            },
+            {
+              "createdAt": 1798401343576,
+              "id": "7f0dac17-49f8-4afe-a388-349cc80c6f69",
+              "label": "Ревью качества реализации",
+              "mode": "continuable",
+              "name": "panel01-code"
+            },
+            {
+              "createdAt": 1798401423771,
+              "id": "850f076a-d997-40e3-80c5-275272a4f470",
+              "label": "Доработка тикета 01 по панели",
+              "mode": "continuable",
+              "name": "worker-01-fix1"
+            },
+            {
+              "createdAt": 1798401472042,
+              "id": "c9e73616-f773-42de-9e94-4176da799ad8",
+              "label": "Прогон теста тикета 01",
+              "mode": "continuable",
+              "name": "mechanic-01"
+            },
+            {
+              "createdAt": 1798401523158,
+              "id": "b6039a20-ef71-4c61-a950-3c1ed7257095",
+              "label": "Реализовать тикет 02",
+              "mode": "continuable",
+              "name": "worker-02"
+            },
+            {
+              "createdAt": 1798401587651,
+              "id": "bdc3d374-2283-47e0-9348-44d5fca1583f",
+              "label": "Ревью соответствия спеке",
+              "mode": "continuable",
+              "name": "panel02-spec"
+            },
+            {
+              "createdAt": 1798401588350,
+              "id": "c6988322-2802-49d5-bf8c-e018e1b77b76",
+              "label": "Ревью тестов и доказательств",
+              "mode": "continuable",
+              "name": "panel02-tests"
+            },
+            {
+              "createdAt": 1798401589035,
+              "id": "d6f39479-94af-4036-99de-bf378255d5a7",
+              "label": "Ревью качества реализации",
+              "mode": "continuable",
+              "name": "panel02-code"
+            },
+            {
+              "createdAt": 1798401643447,
+              "id": "fdbf26cb-9ee1-4269-af50-e4f822b70299",
+              "label": "Прогон теста тикета 02",
+              "mode": "continuable",
+              "name": "mechanic-02"
+            },
+            {
+              "createdAt": 1798401662528,
+              "id": "b6c9ba9e-8dd6-45d8-80f4-dbabbec25d09",
+              "label": "Доработка тикета 02 по панели",
+              "mode": "continuable",
+              "name": "worker-02-fix1"
+            }
+          ],
+          "subagentTiming": {
+            "settledMs": 0
+          },
+          "title": "Онтошип оркестр, юнит probe-unit-flow",
+          "tokenUsage": {
+            "cacheReadTokens": 5555456,
+            "cacheWriteTokens": 0,
+            "outputTokens": 27262,
+            "uncachedInputTokens": 101760
+          },
+          "userQuestions": {
+            "active": [],
+            "settled": []
+          },
+          "workingDirectory": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone",
+          "worktree": [
+            {
+              "owned": true,
+              "worktree": {
+                "baseCommit": "3c6970387309f66c4ecaea57ca0c1544fe25e01f",
+                "branch": "probe-unit-flow",
+                "path": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow",
+                "repositoryRoot": "/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone"
+              }
+            }
+          ]
+        }
+      },
+      "running": false,
+      "sessionId": "session-0e6239fd-c7c5-41c3-aefd-26b60cd07caf",
+      "updatedAt": 1798401251727
+    }
+  ]
+}

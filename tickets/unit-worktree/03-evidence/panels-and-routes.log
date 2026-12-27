@@ -1,0 +1,41 @@
+# Строки Панель: в тикетах и маршруты ролей пробы.
+
+## Панель: в слепках unit worktree
+after_ticket_01:
+  01: Панель: reviewer-spec → minimax-off, off; reviewer-tests → minimax-off, off; reviewer-code → minimax-off, off; reviewer-kb — пропуск: нет изменённых документов KB; reviewer-1c-regulations — пропуск: нет изменений 1С.
+  02: (строка Панель: отсутствует)
+after_ticket_02_before_merge:
+  01: Панель: reviewer-spec → minimax-off, off; reviewer-tests → minimax-off, off; reviewer-code → minimax-off, off; reviewer-kb — пропуск: нет изменённых документов KB; reviewer-1c-regulations — пропуск: нет изменений 1С.
+  02: Панель: reviewer-spec → minimax-off, off; reviewer-tests → minimax-off, off; reviewer-code → minimax-off, off; reviewer-kb — пропуск: нет изменённых документов KB; reviewer-1c-regulations — пропуск: нет изменений 1С.
+
+## Панель: в итоговых файлах на main
+  01: Панель: reviewer-spec → minimax-off, off; reviewer-tests → minimax-off, off; reviewer-code → minimax-off, off; reviewer-kb — пропуск: нет изменённых документов KB; reviewer-1c-regulations — пропуск: нет изменений 1С.
+  02: Панель: reviewer-spec → minimax-off, off; reviewer-tests → minimax-off, off; reviewer-code → minimax-off, off; reviewer-kb — пропуск: нет изменённых документов KB; reviewer-1c-regulations — пропуск: нет изменений 1С.
+
+## routes.log копии DSH_HOME (role, route, time, session)
+{"role":"worker","route":"minimax-off","time":"2026-12-27T19:55:02.071Z","session":"c80ca353-c998-4d76-b53e-e84d0a236234"}
+{"role":"reviewer-spec","route":"minimax-off","time":"2026-12-27T19:55:42.191Z","session":"2616ce67-c7f9-42d1-b844-8d2fae5217be"}
+{"role":"reviewer-tests","route":"minimax-off","time":"2026-12-27T19:55:42.897Z","session":"d0ce6f0d-cb8b-4a2e-a646-506feb193e6f"}
+{"role":"reviewer-code","route":"minimax-off","time":"2026-12-27T19:55:43.575Z","session":"7f0dac17-49f8-4afe-a388-349cc80c6f69"}
+{"role":"worker","route":"minimax-off","time":"2026-12-27T19:57:03.770Z","session":"850f076a-d997-40e3-80c5-275272a4f470"}
+{"role":"mechanic","route":"minimax-off","time":"2026-12-27T19:57:52.041Z","session":"c9e73616-f773-42de-9e94-4176da799ad8"}
+{"role":"worker","route":"minimax-off","time":"2026-12-27T19:58:43.156Z","session":"b6039a20-ef71-4c61-a950-3c1ed7257095"}
+{"role":"reviewer-spec","route":"minimax-off","time":"2026-12-27T19:59:47.649Z","session":"bdc3d374-2283-47e0-9348-44d5fca1583f"}
+{"role":"reviewer-tests","route":"minimax-off","time":"2026-12-27T19:59:48.349Z","session":"c6988322-2802-49d5-bf8c-e018e1b77b76"}
+{"role":"reviewer-code","route":"minimax-off","time":"2026-12-27T19:59:49.034Z","session":"d6f39479-94af-4036-99de-bf378255d5a7"}
+{"role":"mechanic","route":"minimax-off","time":"2026-12-27T20:00:43.444Z","session":"fdbf26cb-9ee1-4269-af50-e4f822b70299"}
+{"role":"worker","route":"minimax-off","time":"2026-12-27T20:01:02.527Z","session":"b6c9ba9e-8dd6-45d8-80f4-dbabbec25d09"}
+
+## Дочерние сессии и маршруты (из session/list и routes.log)
+- 2616ce67-c7f9-42d1-b844-8d2fae5217be
+- 7f0dac17-49f8-4afe-a388-349cc80c6f69
+- 850f076a-d997-40e3-80c5-275272a4f470
+- b6039a20-ef71-4c61-a950-3c1ed7257095
+- b6c9ba9e-8dd6-45d8-80f4-dbabbec25d09
+- bdc3d374-2283-47e0-9348-44d5fca1583f
+- c6988322-2802-49d5-bf8c-e018e1b77b76
+- c80ca353-c998-4d76-b53e-e84d0a236234
+- c9e73616-f773-42de-9e94-4176da799ad8
+- d0ce6f0d-cb8b-4a2e-a646-506feb193e6f
+- d6f39479-94af-4036-99de-bf378255d5a7
+- fdbf26cb-9ee1-4269-af50-e4f822b70299

@@ -1,0 +1,11 @@
+Оба тикета пробы выполнены, приняты и слиты в `main` быстрым перемотом.
+
+- Тикет 01: тест `unique_sorted` проходит с кодом 0 (`1 passed`). Доказательство — [01-probe-part-a.md](</home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/tickets/probe-unit-flow/01-probe-part-a.md>).
+- Тикет 02: тест `fahrenheit_to_celsius` проходит с кодом 0 (`1 passed`). Доказательство — [02-probe-part-b.md](</home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/tickets/probe-unit-flow/02-probe-part-b.md>).
+- Механический гейт `change-comment` вернул код 0: изменённых `.bsl` нет.
+- Ревью: три роли завершили один прогон; обязательных находок нет, необязательные разобраны.
+- Шаг после слияния не исполнялся: установленный пак не объявляет гейт фазы `post-merge`.
+- Синхронизация: `origin` отсутствует; 6 коммитов не отправлены, sync-пробел записан в файлы тикетов.
+- Worktree и ветка `probe-unit-flow` сохранены, поле `unit:` остаётся `open`.
+
+Для закрытия нужна отдельная команда `release`.

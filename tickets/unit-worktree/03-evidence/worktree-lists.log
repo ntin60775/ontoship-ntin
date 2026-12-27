@@ -1,0 +1,150 @@
+# git worktree list и SHA main по этапам живой пробы.
+
+## before (до старта основной сессии потока)
+time: 2026-12-27T21:54:16+02:00
+captured: true
+main_sha: 3c6970387309f66c4ecaea57ca0c1544fe25e01f
+unit_branch_sha: 
+worktree_path: 
+worktree_branch: 
+worktree_exists: false
+statuses_worktree: 01=[] 02=[]
+statuses_main: 01=[] 02=[]
+$ git -C /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone worktree list
+/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone  3c69703 [main]
+$ git -C /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone worktree list --porcelain
+worktree /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone
+HEAD 3c6970387309f66c4ecaea57ca0c1544fe25e01f
+branch refs/heads/main
+$ git -C /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone for-each-ref refs/ontoship/review/probe-unit-flow/
+(не сохранено драйвером; актуальные ссылки — в final)
+
+## after_ticket_01 (после приёмки тикета 01)
+time: 2026-12-27T21:58:32+02:00
+captured: true
+main_sha: 3c6970387309f66c4ecaea57ca0c1544fe25e01f
+unit_branch_sha: f2b0e57652bc36c486d8817718db2819c328a0a5
+worktree_path: /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow
+worktree_branch: probe-unit-flow
+worktree_exists: true
+statuses_worktree: 01=[Статус: принят 2026-12-27] 02=[]
+statuses_main: 01=[] 02=[]
+$ git -C /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone worktree list
+/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone  3c69703 [main]
+/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow  f2b0e57 [probe-unit-flow]
+$ git -C /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone worktree list --porcelain
+worktree /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone
+HEAD 3c6970387309f66c4ecaea57ca0c1544fe25e01f
+branch refs/heads/main
+
+worktree /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow
+HEAD f2b0e57652bc36c486d8817718db2819c328a0a5
+branch refs/heads/probe-unit-flow
+$ git -C /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone for-each-ref refs/ontoship/review/probe-unit-flow/
+(не сохранено драйвером; актуальные ссылки — в final)
+
+## after_ticket_02_before_merge (после приёмки тикета 02 до общего слияния)
+time: 2026-12-27T22:01:58+02:00
+captured: true
+main_sha: 3c6970387309f66c4ecaea57ca0c1544fe25e01f
+unit_branch_sha: e5bcd93536f2f3946c7440807b62fa71db0b14cc
+worktree_path: /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow
+worktree_branch: probe-unit-flow
+worktree_exists: true
+statuses_worktree: 01=[Статус: принят 2026-12-27] 02=[Статус: принят 2026-12-27]
+statuses_main: 01=[] 02=[]
+$ git -C /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone worktree list
+/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone  3c69703 [main]
+/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow  e5bcd93 [probe-unit-flow]
+$ git -C /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone worktree list --porcelain
+worktree /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone
+HEAD 3c6970387309f66c4ecaea57ca0c1544fe25e01f
+branch refs/heads/main
+
+worktree /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow
+HEAD e5bcd93536f2f3946c7440807b62fa71db0b14cc
+branch refs/heads/probe-unit-flow
+$ git -C /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone for-each-ref refs/ontoship/review/probe-unit-flow/
+(не сохранено драйвером; актуальные ссылки — в final)
+
+## final (после завершения потока)
+time: 2026-12-27T22:07:44+02:00
+main_sha: 895c9f39a72f6accd3c1f67f7cd5c042f95d8577
+initial_main_sha: 3c6970387309f66c4ecaea57ca0c1544fe25e01f
+unit_branch_sha: e5bcd93536f2f3946c7440807b62fa71db0b14cc
+unit_branch_is_ancestor_of_main: true (exit code 0)
+merge_commit: 895c9f39a72f6accd3c1f67f7cd5c042f95d8577 parents=[e5bcd93536f2f3946c7440807b62fa71db0b14cc]
+merge_base_ref_sha: 3c6970387309f66c4ecaea57ca0c1544fe25e01f
+merge_tip_ref_sha: e5bcd93536f2f3946c7440807b62fa71db0b14cc
+merge_tip_matches_unit_branch_tip: true
+merge_base_matches_initial_main: true
+merge_base_matches_merge_first_parent: false
+merge_tip_matches_merge_second_parent: false
+ticket_statuses_main: 01=[Статус: влит 2026-12-27] 02=[Статус: влит 2026-12-27]
+accepted_lines_main: 01=[] 02=[]
+panel_lines_main: 01="Панель: reviewer-spec → minimax-off, off; reviewer-tests → minimax-off, off; reviewer-code → minimax-off, off; reviewer-kb — пропуск: нет изменённых документов KB; reviewer-1c-regulations — пропуск: нет изменений 1С." 02="Панель: reviewer-spec → minimax-off, off; reviewer-tests → minimax-off, off; reviewer-code → minimax-off, off; reviewer-kb — пропуск: нет изменённых документов KB; reviewer-1c-regulations — пропуск: нет изменений 1С."
+remotes: ""
+commits main since fixture:
+  895c9f3 probe-unit-flow: статусы влит и sync-пробел
+  e5bcd93 probe-unit-flow: тикет 02 — evidence и статус принят
+  f3ae82a probe-unit-flow: тикет 02 — тест fahrenheit_to_celsius и доказательство pytest
+  f4d8dc2 probe-unit-flow: тикет 01 — evidence и статус принят
+  f2b0e57 probe-unit-flow: тикет 01 — доказательство красного pytest на базовом коммите
+  4156d3d probe-unit-flow: тикет 01 — тест unique_sorted и доказательство pytest
+$ git -C /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone worktree list
+/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone                                    895c9f3 [main]
+/home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow  e5bcd93 [probe-unit-flow] locked
+$ git -C /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone worktree list --porcelain
+worktree /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone
+HEAD 895c9f39a72f6accd3c1f67f7cd5c042f95d8577
+branch refs/heads/main
+
+worktree /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone/.agents/worktrees/probe-unit-flow
+HEAD e5bcd93536f2f3946c7440807b62fa71db0b14cc
+branch refs/heads/probe-unit-flow
+locked ontoship-unit:probe-unit-flow
+$ git -C /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone for-each-ref refs/ontoship/review/probe-unit-flow/
+refs/ontoship/review/probe-unit-flow/01/base 3c6970387309f66c4ecaea57ca0c1544fe25e01f
+refs/ontoship/review/probe-unit-flow/01/tip f4d8dc21094df624a970de2eceab13cea215f577
+refs/ontoship/review/probe-unit-flow/02/base f4d8dc21094df624a970de2eceab13cea215f577
+refs/ontoship/review/probe-unit-flow/02/tip e5bcd93536f2f3946c7440807b62fa71db0b14cc
+refs/ontoship/review/probe-unit-flow/merge-base 3c6970387309f66c4ecaea57ca0c1544fe25e01f
+refs/ontoship/review/probe-unit-flow/merge-tip e5bcd93536f2f3946c7440807b62fa71db0b14cc
+
+$ git -C /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone rev-parse main
+exit code: 0
+895c9f39a72f6accd3c1f67f7cd5c042f95d8577
+
+$ git -C /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone rev-parse probe-unit-flow
+exit code: 0
+e5bcd93536f2f3946c7440807b62fa71db0b14cc
+
+$ git -C /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone merge-base --is-ancestor probe-unit-flow main
+exit code: 0
+
+
+$ git -C /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone rev-parse refs/ontoship/review/probe-unit-flow/merge-base
+exit code: 0
+3c6970387309f66c4ecaea57ca0c1544fe25e01f
+
+$ git -C /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone rev-parse refs/ontoship/review/probe-unit-flow/merge-tip
+exit code: 0
+e5bcd93536f2f3946c7440807b62fa71db0b14cc
+
+$ git -C /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone rev-list --parents -n 1 main
+exit code: 0
+895c9f39a72f6accd3c1f67f7cd5c042f95d8577 e5bcd93536f2f3946c7440807b62fa71db0b14cc
+
+$ git -C /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone log --oneline 3c6970387309f66c4ecaea57ca0c1544fe25e01f..main
+exit code: 0
+895c9f3 probe-unit-flow: статусы влит и sync-пробел
+e5bcd93 probe-unit-flow: тикет 02 — evidence и статус принят
+f3ae82a probe-unit-flow: тикет 02 — тест fahrenheit_to_celsius и доказательство pytest
+f4d8dc2 probe-unit-flow: тикет 01 — evidence и статус принят
+f2b0e57 probe-unit-flow: тикет 01 — доказательство красного pytest на базовом коммите
+4156d3d probe-unit-flow: тикет 01 — тест unique_sorted и доказательство pytest
+
+$ git -C /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone remote
+exit code: 0
+
+

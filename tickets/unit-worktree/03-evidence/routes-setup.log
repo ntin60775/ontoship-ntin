@@ -1,0 +1,92 @@
+# Настройка раскладки копии DSH_HOME для живой пробы (тикет 03).
+
+copy DSH_HOME: /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dsh-home-copy
+copy layouts: /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dsh-home-copy/ontoship/layouts.yaml
+live layouts unchanged sha256: db0cc55ccb5a2929eecfd0ea327b698e0070c2af477bb1e04294b9a70031bb46
+copy layouts sha256 before roles edit: db0cc55ccb5a2929eecfd0ea327b698e0070c2af477bb1e04294b9a70031bb46
+copy layouts sha256 after roles edit:  8f793de4a37012c917c23376dade3307f5fe998e4eeb8d5ff8e17e220cd3c7b8
+
+## active layout
+active layout in copy: fresh-minimax (field active: true, единственная)
+plugin reads layouts from: $DSH_HOME/ontoship/layouts.yaml (plugins/dsh-ontoship/src/host.ts harnessHomeOf -> join(profileContext.home, 'ontoship'); loader.ts join(dataDir,'layouts.yaml'))
+
+## route minimax-off in copy
+166:  - name: minimax-off
+167-    provider: minimax-deepseek
+168-    model: DeepSeek-Flash
+169-    effort: off
+170-    family: deepseek-flash
+171-    peak: normal
+172-
+
+## chosen route for eight flow roles
+chosen: minimax-off (provider=minimax-deepseek, model=DeepSeek-Flash, effort=off, family=deepseek-flash, peak=normal)
+roles assigned: worker, mechanic, architect, reviewer-spec, reviewer-tests, reviewer-code, reviewer-kb, reviewer-1c-regulations
+
+## diff of copy layouts against live (roles dictionary of active layout only)
+--- /home/prog7/.dsh/ontoship/layouts.yaml	2026-12-25 13:03:24.450263673 +0200
++++ /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dsh-home-copy/ontoship/layouts.yaml	2026-12-27 21:46:13.514460176 +0200
+@@ -197,18 +197,18 @@
+     active: true
+     pool: [q38, minimax-high]
+     roles:
+-      reviewer-spec: minimax-high
+-      reviewer-tests: minimax-high
+-      reviewer-code: minimax-high
+-      reviewer-kb: minimax-high
+-      reviewer-1c-regulations: minimax-high
++      reviewer-spec: minimax-off
++      reviewer-tests: minimax-off
++      reviewer-code: minimax-off
++      reviewer-kb: minimax-off
++      reviewer-1c-regulations: minimax-off
+       critic: qmax
+       chairman: minimax-high
+       curator: q38
+-      worker: minimax-high
++      worker: minimax-off
+       mechanic: minimax-off
+       scout: minimax-off
+-      architect: minimax-high
++      architect: minimax-off
+       ui-tester: minimax-medium
+     purpose: копия fresh, но весь дипсик на провайдере minimax-deepseek (DeepSeek-Flash); пиковые окна те же, что у прямого DeepSeek, в пик — подписка Qwen как в fresh; ревью-панель, chairman и worker — high, механик и скаут — off, критик qmax medium, куратор q38 medium, пул — q38 medium / минимакс high
+ 
+
+## active layout roles after edit
+  - name: fresh-minimax
+    active: true
+    pool: [q38, minimax-high]
+    roles:
+      reviewer-spec: minimax-off
+      reviewer-tests: minimax-off
+      reviewer-code: minimax-off
+      reviewer-kb: minimax-off
+      reviewer-1c-regulations: minimax-off
+      critic: qmax
+      chairman: minimax-high
+      curator: q38
+      worker: minimax-off
+      mechanic: minimax-off
+      scout: minimax-off
+      architect: minimax-off
+      ui-tester: minimax-medium
+    purpose: копия fresh, но весь дипсик на провайдере minimax-deepseek (DeepSeek-Flash); пиковые окна те же, что у прямого DeepSeek, в пик — подписка Qwen как в fresh; ревью-панель, chairman и worker — high, механик и скаут — off, критик qmax medium, куратор q38 medium, пул — q38 medium / минимакс high
+
+## pool and routes untouched
+diff hunks: 1 (единый блок ролей активной раскладки)
+pool lines equal: YES
+routes block equal: YES
+
+## copy profile package.json bundles kept
+dependencies: ['dsh-ontoship']
+bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-experimental-session-titles-bundle', '@deepseek-ai/dsh-experimental-tool-worktree', '@deepseek-ai/dsh-experimental-inspector-profile', '@deepseek-ai/dsh-experimental-forge-bundle', '@deepseek-ai/dsh-experimental-auto-review', '@deepseek-ai/dsh-experimental-plugin-market-bundle', 'dsh-ontoship', '@deepseek-ai/dsh-client-ui-connectors']
+
+## symlink resolution
+dsh-ontoship -> /home/prog7/home/dev/contrib/forks/ontoship-ntin/plugins/dsh-ontoship exists=YES
+tool-worktree bundle from DSH checkout: /home/prog7/home/dev/contrib/forks/deepseek-harness/apps/cli/node_modules/@deepseek-ai/dsh-experimental-tool-worktree exists=YES
+
+## removed dependencies from copy (contour/panels)
+removed deps: @ingvarconsulting/unica, @local/dsh-balance-panel, @local/dsh-img-guard, @local/dsh-omp-demo-panel, @local/dsh-omp-theme, dsh-1c-contour
+removed node_modules entries: dsh-1c-contour, @ingvarconsulting, @local/dsh-balance-panel, @local/dsh-img-guard, @local/dsh-omp-demo-panel, @local/dsh-omp-theme
+cordis.patch.yml references to removed bundles: only comment line about dsh-1c-contour (no active key)

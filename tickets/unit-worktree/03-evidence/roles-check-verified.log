@@ -1,0 +1,14 @@
+# Программная проверка присутствия восьми ролей потока с непустым маршрутом (тикет 03).
+report: /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/bin/roles-check-report.txt
+expected_roles: worker mechanic architect reviewer-spec reviewer-tests reviewer-code reviewer-kb reviewer-1c-regulations
+OK worker -> minimax-off
+OK mechanic -> minimax-off
+OK architect -> minimax-off
+OK reviewer-spec -> minimax-off
+OK reviewer-tests -> minimax-off
+OK reviewer-code -> minimax-off
+OK reviewer-kb -> minimax-off
+OK reviewer-1c-regulations -> minimax-off
+
+missing_count: 0
+result: ALL_ROLES_FOUND (0 missing)

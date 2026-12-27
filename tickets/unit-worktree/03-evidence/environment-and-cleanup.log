@@ -1,0 +1,104 @@
+# Уборка и проверки безопасности живой пробы (тикет 03).
+
+root path: /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX
+TMPDIR copy: /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/tmpdir
+probe host port: 3197
+probe host pid: 1786633
+probe main host: http://127.0.0.1:3080/
+
+## credential protection observed before deletion
+dsh-home-copy mode: 700
+auth dir mode: 700
+auth/cookie.txt mode: 600
+auth/host.log mode: 600
+.credentials.yaml copy mode: 600
+
+## intermediate control before flow (proof host start and flow start)
+# Промежуточный контроль среды перед стартом основной сессии потока (тикет 03).
+time: 2026-12-27T21:54:05+02:00
+
+$ git -C /home/prog7/home/dev/work/dealer-network-orders rev-parse HEAD
+cdf1edeb4d89a3dc2562e087473b8252ea89170c
+exit code: 0
+$ git -C /home/prog7/home/dev/work/dealer-network-orders status --porcelain
+?? .agents/upgrade/lock
+exit code: 0
+HEAD equals live-dealer-head-before.txt: YES
+porcelain equals live-dealer-porcelain-before.txt: YES
+
+$ curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:3080/
+401
+main host listens on 3080: 1
+
+probe port 3197 FREE before host start: YES (ss -ltn before start gave no line; recorded 2026-12-27T21:47+02:00)
+probe host pid: 1786633
+probe host port 3197 listening now: 1
+
+$ git -C /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone remote
+<>
+
+## probe host stop
+# Остановка пробного хоста
+probe host pid: 1786633
+probe host port: 3197
+$ kill -TERM -- -1786633
+exit code: 0
+process exited after SIGTERM: YES
+$ kill -0 1786633; echo "exit code: $?"
+exit code: 1
+probe host port 3197 listens: 0
+probe host process line: not found
+
+## live dealer and main host after run
+# Проверки среды и безопасности после прогона
+time: 2026-12-27T22:09:26+02:00
+
+## live dealer snapshots after
+$ git -C /home/prog7/home/dev/work/dealer-network-orders rev-parse HEAD
+cdf1edeb4d89a3dc2562e087473b8252ea89170c
+exit code: 0
+$ git -C /home/prog7/home/dev/work/dealer-network-orders status --porcelain
+?? .agents/upgrade/lock
+exit code: 0
+HEAD equals live-dealer-head-before.txt: YES
+porcelain equals live-dealer-porcelain-before.txt: YES
+live dealer HEAD after: cdf1edeb4d89a3dc2562e087473b8252ea89170c
+live dealer porcelain after: ?? .agents/upgrade/lock
+
+## main host liveness
+$ curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:3080/
+401
+main host curl exit code: 0
+main host listens on 3080: 1
+main host http response: 401
+
+## clone origin absence during probe
+$ git -C /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone remote
+<>
+exit code: 0
+origin absent: YES
+flow-snapshots before.remotes: 
+flow-snapshots final.remotes: 
+
+## secret scan
+secret scan log: tickets/unit-worktree/03-evidence/secret-scan.log
+secret scan matches: 0 (подробности и число проверенных файлов — в secret-scan.log)
+literal token query occurrences in evidence: 0
+literal set-cookie occurrences in evidence: 0
+
+## temp root removal checks (appended after deletion)
+$ test -e /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX; echo "exit code: $?"
+exit code: 1
+$ test -e /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dealer-clone; echo "exit code: $?"
+exit code: 1
+$ test -e /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/dsh-home-copy; echo "exit code: $?"
+exit code: 1
+$ test -e /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/skill-source; echo "exit code: $?"
+exit code: 1
+$ test -e /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/tmpdir; echo "exit code: $?"
+exit code: 1
+$ test -e /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/auth/cookie.txt; echo "exit code: $?"
+exit code: 1
+$ test -e /home/prog7/.cache/unit-worktree-probe-20261227-195013-udlUVX/auth/host.log; echo "exit code: $?"
+exit code: 1
+cleanup result: OK
