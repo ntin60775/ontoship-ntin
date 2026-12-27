@@ -1,0 +1,22 @@
+=== К3.2: роли через spawn_role без пачек спавна ===
+Коммит: dfac0d01a83a8a73ff5743332fdc9b1f832284cd
+
+$ python3 -m pytest -v tests/test_skill_orchestrator.py::test_orchestrator_spawns_roles_without_batches
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-03
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collecting ... collected 1 item
+
+tests/test_skill_orchestrator.py::test_orchestrator_spawns_roles_without_batches PASSED [100%]
+
+============================== 1 passed in 0.04s ===============================
+EXIT: 0
+
+$ python3 -m pytest -q tests/test_skill_orchestrator.py tests/test_kb_flow.py tests/test_review_roles.py tests/test_skill_ship.py
+........................................................................ [ 65%]
+......................................                                   [100%]
+110 passed in 1.17s
+EXIT: 0

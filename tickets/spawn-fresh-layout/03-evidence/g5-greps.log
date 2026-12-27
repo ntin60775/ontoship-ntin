@@ -1,0 +1,20 @@
+=== К3.3: снятые имена и фразы пачек спавна отсутствуют ===
+Коммит: dfac0d01a83a8a73ff5743332fdc9b1f832284cd
+
+--- Дословная первая команда К3.3 (служебное слово run в таблице не входит в команду) ---
+$ bash -c '! grep -rn -e spawn_batch_begin -e spawn_batch_end skills/ docs/reference/ docs/ops/ plugins/dsh-ontoship/README.md'
+EXIT: 0
+
+--- Сырой grep без отрицания: не найдено, код 1 ---
+$ grep -rn -e spawn_batch_begin -e spawn_batch_end skills/ docs/reference/ docs/ops/ plugins/dsh-ontoship/README.md
+EXIT: 1
+(вывод grep пуст)
+
+--- Дословная вторая команда К3.3 ---
+$ bash -c '! grep -rn -e "внутри пачки" -e "открытой пачке" -e "Откройте пачку" -e "открыть пачку" -e "пачки спавна" -e "пачку спавна" -e "пачка спавна" -e "пакетом пачки" -e "новой пачке" -e "роль, пачку" skills/ docs/reference/harnesses.md docs/ops/upgrade.md plugins/dsh-ontoship/README.md'
+EXIT: 0
+
+--- Сырой grep по фразам без отрицания: не найдено, код 1 ---
+$ grep -rn -e "внутри пачки" -e "открытой пачке" -e "Откройте пачку" -e "открыть пачку" -e "пачки спавна" -e "пачку спавна" -e "пачка спавна" -e "пакетом пачки" -e "новой пачке" -e "роль, пачку" skills/ docs/reference/harnesses.md docs/ops/upgrade.md plugins/dsh-ontoship/README.md
+EXIT: 1
+(вывод grep пуст)

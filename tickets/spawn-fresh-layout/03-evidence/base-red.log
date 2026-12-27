@@ -1,0 +1,82 @@
+=== База: тесты и проверки до правки текстов ===
+Базовый коммит: a8e24c4c1b6be8332907f7e49a066435c5371dd9
+
+$ python3 -m pytest -q tests/test_canon_sync.py::test_spawn_batch_revision_in_closed_specs
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_spawn_batch_revision_in_closed_specs ___________________
+
+    def test_spawn_batch_revision_in_closed_specs() -> None:
+        """spec: docs/plans/spawn-fresh-layout.md#Г5 — восемь закрытых спек
+        сохраняют `unit: done`, их раздел «Решения» ссылается на план
+        `spawn-fresh-layout.md`, а снятых инструментов пачек спавна в тексте
+        нет."""
+        errors: list[str] = []
+        for name in CLOSED_SPAWN_SPECS:
+            path = REPO / "docs" / "plans" / name
+            text = path.read_text("utf-8")
+            if "\nunit: done\n" not in "\n" + text:
+                errors.append(f"{name}: unit: done is missing")
+            decisions = re.search(
+                r"^## Решения.*?(?=^## |\Z)", text,
+                re.MULTILINE | re.DOTALL)
+            if decisions is None or "](spawn-fresh-layout.md)" not in decisions.group(0):
+                errors.append(f"{name}: «Решения» misses the spawn-fresh-layout link")
+            for literal in ("spawn_batch_begin", "spawn_batch_end"):
+                if literal in text:
+                    errors.append(f"{name}: keeps {literal}")
+>       assert errors == []
+E       AssertionError: assert ['delegation-...h_begin', ...] == []
+E         
+E         Left contains 19 more items, first extra item: 'delegation-presets.md: «Решения» misses the spawn-fresh-layout link'
+E         Use -v to get more diff
+
+tests/test_canon_sync.py:1198: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_canon_sync.py::test_spawn_batch_revision_in_closed_specs - ...
+1 failed in 0.07s
+EXIT: 1
+
+$ python3 -m pytest -q tests/test_skill_orchestrator.py::test_orchestrator_spawns_roles_without_batches
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_orchestrator_spawns_roles_without_batches ________________
+
+    def test_orchestrator_spawns_roles_without_batches() -> None:
+        """spec: docs/plans/spawn-fresh-layout.md#Г5 — оркестратор запускает
+        роли через `spawn_role` без пачек спавна и сохраняет норму новой сессии
+        ребёнка на каждый раунд через новый вызов `spawn_role` с новым именем
+        и без `send_message` прежней сессии."""
+        text = SKILL.read_text("utf-8")
+>       assert _spawn_batch_errors(text) == []
+E       assert ["retired spa...spawn_role`'"] == []
+E         
+E         Left contains 6 more items, first extra item: "retired spawn batch phrase 'spawn_batch_begin' is back"
+E         Use -v to get more diff
+
+tests/test_skill_orchestrator.py:359: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_orchestrator.py::test_orchestrator_spawns_roles_without_batches
+1 failed in 0.15s
+EXIT: 1
+
+$ bash -c '! grep -rn -e spawn_batch_begin -e spawn_batch_end skills/ docs/reference/ docs/ops/ plugins/dsh-ontoship/README.md && ! grep -rn -e "внутри пачки" -e "открытой пачке" -e "Откройте пачку" -e "открыть пачку" -e "пачки спавна" -e "пачку спавна" -e "пачка спавна" -e "пакетом пачки" -e "новой пачке" -e "роль, пачку" skills/ docs/reference/harnesses.md docs/ops/upgrade.md plugins/dsh-ontoship/README.md'
+skills/critic/SKILL.md:93:Предполётная сверка: откройте пачку `spawn_batch_begin` и вызовите
+skills/orchestrator/SKILL.md:106:и пачку. Оркестратор открывает пачку `spawn_batch_begin`, вызывает
+skills/orchestrator/SKILL.md:108:закрывает её `spawn_batch_end`. Воркер, механик и роли панели идут через
+skills/orchestrator/SKILL.md:127:  новой пачке `spawn_batch_begin` … `spawn_batch_end`. Имя воркера
+skills/orchestrator/SKILL.md:373:`spawn_batch_begin` … `spawn_batch_end` с новым именем.
+skills/orchestrator/SKILL.md:463:- Новый воркер заводится в новой пачке `spawn_batch_begin …
+skills/orchestrator/SKILL.md:464:  spawn_batch_end` с новым именем. При этом прежнее не переиспользуется.
+skills/orchestrator/SKILL.md:557:  `spawn_role` в новой пачке `spawn_batch_begin` … `spawn_batch_end`, с
+skills/ship/SKILL.md:308:(`spawn_batch_begin` / `spawn_batch_end`). Провайдер, модель и уровень
+skills/ship/references/review-panel.md:135:открывает `spawn_batch_begin` и закрывает `spawn_batch_end`. Роль
+skills/onto-doc/SKILL.md:77:   `spawn_batch_begin` / `spawn_batch_end`. По куратору на кусок. Все
+skills/onto-doc/references/ontodoc-run.md:15:`spawn_batch_begin` / `spawn_batch_end`. По куратору на кусок. Все
+docs/reference/harnesses.md:69:Роль идёт через `spawn_role` внутри пачки (`spawn_batch_begin` /
+docs/reference/harnesses.md:70:`spawn_batch_end`): маршрут роли отдаёт активная раскладка хоста, скилл
+docs/reference/harnesses.md:129:раздаются по кругу внутри пачки (`spawn_batch_begin` /
+docs/reference/harnesses.md:130:`spawn_batch_end`). До запуска `roles_check` называет активный профиль,
+EXIT: 1
+
+=== Примечание: внутренняя команда К3.3 исполнена через bash -c как в таблице; слово run в таблице — служебный глагол вида проверки, в команду не входит. ===
