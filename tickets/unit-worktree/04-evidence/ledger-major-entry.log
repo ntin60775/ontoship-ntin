@@ -1,0 +1,113 @@
+# Red run on base (444ff6247d3a8b9f931cb80e589d438fef768a5d)
+
+$ python3 -m pytest tests/test_upgrade_unit_worktree.py::test_ledger_major_entry_for_unit_worktree -q
+
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_ledger_major_entry_for_unit_worktree ___________________
+
+    def test_ledger_major_entry_for_unit_worktree() -> None:
+        """spec: docs/plans/unit-worktree.md#Г7 — реестр версий содержит ровно
+        одну запись MAJOR с пакетом unit-worktree; версия равна следующему
+        MAJOR от последнего тега и подтверждена оператором; reason называет
+        пустой ONTOSHIP_TICKET на post-merge, остановку на unit: open, общий
+        worktree и ветку юнита, статус готовности до общего слияния, одно
+        общее слияние в main и отсутствие переписи тикетов; прежние записи
+        не изменены; коммит записи меняет только реестр и идёт после коммита
+        пакета и тестов."""
+        ledger = _parse_flat(LEDGER.read_text("utf-8"), "versions")
+        versions = ledger.get("versions")
+        assert isinstance(versions, list), versions
+        all_packages = [name for record in versions
+                        for name in record.get("packages", [])]
+        own = [record for record in versions
+               if "unit-worktree" in record.get("packages", [])]
+>       assert len(own) == 1, (
+            f"в реестре нет ровно одной записи с пакетом unit-worktree: "
+            f"{all_packages}")
+E       AssertionError: в реестре нет ровно одной записи с пакетом unit-worktree: ['continue-state', 'roles-layout', 'kb-dry-contract', 'kb-plan-format', 'operator-text-rule', 'criteria-class-runner', 'specialist-roles-flow', 'spawn-fresh-layout']
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_upgrade_unit_worktree.py:368: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_upgrade_unit_worktree.py::test_ledger_major_entry_for_unit_worktree
+1 failed in 0.03s
+
+exit code: 1
+
+# Red run after package implementation (no ledger record yet)
+
+$ python3 -m pytest tests/test_upgrade_unit_worktree.py::test_ledger_major_entry_for_unit_worktree -q
+
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_ledger_major_entry_for_unit_worktree ___________________
+
+    def test_ledger_major_entry_for_unit_worktree() -> None:
+        """spec: docs/plans/unit-worktree.md#Г7 — реестр версий содержит ровно
+        одну запись MAJOR с пакетом unit-worktree; версия равна следующему
+        MAJOR от последнего тега и подтверждена оператором; reason называет
+        пустой ONTOSHIP_TICKET на post-merge, остановку на unit: open, общий
+        worktree и ветку юнита, статус готовности до общего слияния, одно
+        общее слияние в main и отсутствие переписи тикетов; прежние записи
+        не изменены; коммит записи меняет только реестр и идёт после коммита
+        пакета и тестов."""
+        ledger = _parse_flat(LEDGER.read_text("utf-8"), "versions")
+        versions = ledger.get("versions")
+        assert isinstance(versions, list), versions
+        all_packages = [name for record in versions
+                        for name in record.get("packages", [])]
+        own = [record for record in versions
+               if "unit-worktree" in record.get("packages", [])]
+>       assert len(own) == 1, (
+            f"в реестре нет ровно одной записи с пакетом unit-worktree: "
+            f"{all_packages}")
+E       AssertionError: в реестре нет ровно одной записи с пакетом unit-worktree: ['continue-state', 'roles-layout', 'kb-dry-contract', 'kb-plan-format', 'operator-text-rule', 'criteria-class-runner', 'specialist-roles-flow', 'spawn-fresh-layout']
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_upgrade_unit_worktree.py:368: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_upgrade_unit_worktree.py::test_ledger_major_entry_for_unit_worktree
+1 failed in 0.03s
+
+exit code: 1
+
+# Red run on package commit 343f1f9035c1c90064e315117e62923cf62aa477 (no ledger record yet)
+
+$ python3 -m pytest tests/test_upgrade_unit_worktree.py::test_ledger_major_entry_for_unit_worktree -q
+
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_ledger_major_entry_for_unit_worktree ___________________
+
+    def test_ledger_major_entry_for_unit_worktree() -> None:
+        """spec: docs/plans/unit-worktree.md#Г7 — реестр версий содержит ровно
+        одну запись MAJOR с пакетом unit-worktree; версия равна следующему
+        MAJOR от последнего тега и подтверждена оператором; reason называет
+        пустой ONTOSHIP_TICKET на post-merge, остановку на unit: open, общий
+        worktree и ветку юнита, статус готовности до общего слияния, одно
+        общее слияние в main и отсутствие переписи тикетов; прежние записи
+        не изменены; коммит записи меняет только реестр и идёт после коммита
+        пакета и тестов."""
+        ledger = _parse_flat(LEDGER.read_text("utf-8"), "versions")
+        versions = ledger.get("versions")
+        assert isinstance(versions, list), versions
+        all_packages = [name for record in versions
+                        for name in record.get("packages", [])]
+        own = [record for record in versions
+               if "unit-worktree" in record.get("packages", [])]
+>       assert len(own) == 1, (
+            f"в реестре нет ровно одной записи с пакетом unit-worktree: "
+            f"{all_packages}")
+E       AssertionError: в реестре нет ровно одной записи с пакетом unit-worktree: ['continue-state', 'roles-layout', 'kb-dry-contract', 'kb-plan-format', 'operator-text-rule', 'criteria-class-runner', 'specialist-roles-flow', 'spawn-fresh-layout']
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_upgrade_unit_worktree.py:369: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_upgrade_unit_worktree.py::test_ledger_major_entry_for_unit_worktree
+1 failed in 0.04s
+
+exit code: 1

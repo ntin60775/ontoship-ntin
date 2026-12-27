@@ -1,0 +1,15 @@
+# upgrade verify --package unit-worktree (ticket 04 package commit 343f1f9035c1c90064e315117e62923cf62aa477)
+
+# temp dir: /home/prog7/.cache/uw04-engine-3XF8lq
+
+$ env TMPDIR=/home/prog7/.cache/uw04-engine-3XF8lq/tmp GOTMPDIR=/home/prog7/.cache/uw04-engine-3XF8lq/tmp GOCACHE=/home/prog7/.cache/uw04-engine-3XF8lq/gocache HOME=/home/prog7/.cache/uw04-engine-3XF8lq/home GOWORK=off GOFLAGS=-mod=vendor GOPROXY=off GOTOOLCHAIN=local go build -o /home/prog7/.cache/uw04-engine-3XF8lq/upgrade .
+exit code: 0
+
+$ /home/prog7/.cache/uw04-engine-3XF8lq/upgrade verify --package unit-worktree
+
+verify: ok
+
+exit code: 0
+
+$ test -e /home/prog7/.cache/uw04-engine-3XF8lq; echo "exit code: $?"
+exit code: 1

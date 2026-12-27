@@ -1,0 +1,45 @@
+# Red run on base (444ff6247d3a8b9f931cb80e589d438fef768a5d)
+
+$ python3 -m pytest tests/test_upgrade_unit_worktree.py::test_unit_worktree_package_gate_contract -q
+
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_unit_worktree_package_gate_contract ___________________
+
+    def test_unit_worktree_package_gate_contract() -> None:
+        """spec: docs/plans/unit-worktree.md#Г7 — шаг check останавливает
+        обновление при `unit: open` во frontmatter, печатает путь спеки и
+        причину, не меняет файлы потребителя; без открытого юнита (закрытые
+        спеки, отменённый юнит, старая спека без поля `unit:`) выходит с кодом
+        0; цитата в теле закрытой спеки не ловится; живые раскладки не
+        читаются, теги не ставятся."""
+>       assert SCRIPT.is_file(), f"пакет unit-worktree отсутствует: нет скрипта {SCRIPT}"
+E       AssertionError: пакет unit-worktree отсутствует: нет скрипта /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree/upgrade/packages/unit-worktree/apply.sh
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/unit-worktree/upgrade/packages/unit-worktree/apply.sh').is_file
+
+tests/test_upgrade_unit_worktree.py:201: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_upgrade_unit_worktree.py::test_unit_worktree_package_gate_contract
+1 failed in 0.07s
+
+exit code: 1
+
+# Green run after package implementation
+
+$ python3 -m pytest tests/test_upgrade_unit_worktree.py::test_unit_worktree_package_gate_contract -q
+
+.                                                                        [100%]
+1 passed in 0.05s
+
+exit code: 0
+
+# Green run on package commit 343f1f9035c1c90064e315117e62923cf62aa477
+
+$ python3 -m pytest tests/test_upgrade_unit_worktree.py::test_unit_worktree_package_gate_contract -q
+
+.                                                                        [100%]
+1 passed in 1.05s
+
+exit code: 0

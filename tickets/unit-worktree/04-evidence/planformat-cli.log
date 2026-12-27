@@ -1,0 +1,15 @@
+# planformat check of the producer worktree (ticket 04 package commit 343f1f9035c1c90064e315117e62923cf62aa477)
+
+# temp dir: /home/prog7/.cache/uw04-planformat-dzd49A
+
+$ env TMPDIR=/home/prog7/.cache/uw04-planformat-dzd49A/tmp GOTMPDIR=/home/prog7/.cache/uw04-planformat-dzd49A/tmp GOCACHE=/home/prog7/.cache/uw04-planformat-dzd49A/gocache HOME=/home/prog7/.cache/uw04-planformat-dzd49A/home GOWORK=off GOPROXY=off GOTOOLCHAIN=local go build -o /home/prog7/.cache/uw04-planformat-dzd49A/planformat .
+exit code: 0
+
+$ /home/prog7/.cache/uw04-planformat-dzd49A/planformat check .
+
+проверено 49, исключено 5
+
+exit code: 0
+
+$ test -e /home/prog7/.cache/uw04-planformat-dzd49A; echo "exit code: $?"
+exit code: 1

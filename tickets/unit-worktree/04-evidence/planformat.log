@@ -1,0 +1,8 @@
+# Green run on base (444ff6247d3a8b9f931cb80e589d438fef768a5d)
+
+$ python3 -m pytest tests/test_plan_format.py::test_current_corpus_is_clean tests/test_plan_format.py -q
+
+........                                                                 [100%]
+8 passed in 0.77s
+
+exit code: 0

@@ -1,0 +1,12 @@
+# go test of the update engine (ticket 04 package commit 343f1f9035c1c90064e315117e62923cf62aa477)
+
+# temp dir: /home/prog7/.cache/uw04-gotest-OetSDa
+
+$ env TMPDIR=/home/prog7/.cache/uw04-gotest-OetSDa/tmp GOTMPDIR=/home/prog7/.cache/uw04-gotest-OetSDa/tmp GOCACHE=/home/prog7/.cache/uw04-gotest-OetSDa/gocache HOME=/home/prog7/.cache/uw04-gotest-OetSDa/home GOWORK=off GOFLAGS=-mod=vendor GOPROXY=off GOTOOLCHAIN=local go test ./...
+
+ok  	ontoship/upgrade/engine	11.504s
+
+exit code: 0
+
+$ test -e /home/prog7/.cache/uw04-gotest-OetSDa; echo "exit code: $?"
+exit code: 1
