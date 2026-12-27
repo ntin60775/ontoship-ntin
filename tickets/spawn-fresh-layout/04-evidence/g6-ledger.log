@@ -1,0 +1,60 @@
+# К4.2 — движок, пакет и запись v6.0.0
+
+$ go run ./upgrade/engine verify --package spawn-fresh-layout --consumer .
+verify: ok
+
+Код выхода: 0
+Строка `verify: ok` есть в выводе команды.
+
+$ bash -c '(cd upgrade/engine && go test -count=1 ./...) && go run ./upgrade/engine verify --package spawn-fresh-layout --consumer .'
+ok  	ontoship/upgrade/engine	5.628s
+verify: ok
+
+Код выхода: 0
+Строка `verify: ok` есть в выводе команды.
+
+## Запись v6.0.0 в upgrade/ledger.yaml
+
+$ tail -n 10 upgrade/ledger.yaml
+    packages: [criteria-class-runner]
+    reason: "MAJOR: таблица критериев приёмки получает поле «вид» и шесть полей, форма проверки — run; пакет критериев останавливает активные тикеты потребителя с пятипольным форматом до ручного перевода"
+  - version: v5.0.0
+    tag: v5.0.0
+    packages: [specialist-roles-flow]
+    reason: "MAJOR: архитектор и UI-тестер в потоке, обязательные разделы границ в спеке и тикете и отдельный UI-сценарий; порядок оркестратора и ship приведён к канону; пакет перехода останавливает активные юниты потребителя без новых разделов"
+  - version: v6.0.0
+    tag: v6.0.0
+    packages: [spawn-fresh-layout]
+    reason: "MAJOR: сняты публичные инструменты пачек спавна и спавн перешёл на живое чтение файла раскладок; снятие носителя и ломка контракта требуют перехода потребителя"
+
+## Порядок коммитов
+
+$ git log --oneline 092274b02e17ef63c7a66bc518a003735fa5aad8..HEAD
+740b913 release: MAJOR v6.0.0 с пакетом spawn-fresh-layout
+a7d84db test(upgrade): цепочка проб учитывает пакет spawn-fresh-layout
+fe1e7b3 feat(spawn-fresh-layout): пакет перехода и тест проверки активных тикетов
+
+## Последний коммит списка путей и коммит записи версии
+
+$ S=$(git log --format=%H -1 092274b02e17ef63c7a66bc518a003735fa5aad8..HEAD -- skills/ plugins/ upgrade/engine/ upgrade/packages/ scripts/install.sh upgrade/stamp.schema.json tools/planformat/)
+S=a7d84db1b77ae748f9a6f13a5cfbbf65b7b35505
+a7d84db test(upgrade): цепочка проб учитывает пакет spawn-fresh-layout
+
+$ L=$(git log --format=%H -1 -- upgrade/ledger.yaml)
+L=740b913f7260d8bf9a179d8fccf0372f7675aa65
+740b913 release: MAJOR v6.0.0 с пакетом spawn-fresh-layout
+
+$ git merge-base --is-ancestor "$S" "$L"
+Код выхода: 0
+
+Список путей выше включает upgrade/engine/, поэтому S — коммит 2
+с тестовым файлом drycontract_test.go. Движок исключает *_test.go из
+поставляемой поверхности. Последний коммит самой поставляемой
+поверхности — коммит 1 с пакетом:
+
+$ S2=$(git log --format=%H -1 092274b02e17ef63c7a66bc518a003735fa5aad8..HEAD -- skills/ plugins/ upgrade/engine/ upgrade/packages/ scripts/install.sh upgrade/stamp.schema.json tools/planformat/ ':(exclude)*_test.go')
+S2=fe1e7b30036d9d4a16643cd924c307170d5b7dce
+fe1e7b3 feat(spawn-fresh-layout): пакет перехода и тест проверки активных тикетов
+
+$ git merge-base --is-ancestor "$S2" "$L"
+Код выхода: 0

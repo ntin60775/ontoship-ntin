@@ -1,0 +1,16 @@
+# Дополнительная проверка apply.sh на собственном репозитории (fail-closed)
+
+$ bash upgrade/packages/spawn-fresh-layout/apply.sh check .
+tickets/spawn-fresh-layout/01-plugin-fresh-spawn.md: снятый инструмент пачки спавна: spawn_batch_begin
+tickets/spawn-fresh-layout/02-delivery-init-brief.md: снятый инструмент пачки спавна: spawn_batch_begin
+tickets/spawn-fresh-layout/03-skills-closed-specs.md: снятый инструмент пачки спавна: spawn_batch_begin
+tickets/spawn-fresh-layout/04-migration-package-ledger.md: снятый инструмент пачки спавна: spawn_batch_begin
+
+Код выхода: 1
+
+Комментарий: результат ожидаемый. Юнит spawn-fresh-layout активен
+(`unit: open`), его тикеты 01..04 описывают сами снятые литералы, поэтому
+пакет останавливает переход по принципу «останов при сомнении». На
+`go run ./upgrade/engine verify --package spawn-fresh-layout --consumer .`
+это не влияет: verify шаги пакета не исполняет. После закрытия юнита
+(`unit: done`) пакет пропустит эти тикеты.

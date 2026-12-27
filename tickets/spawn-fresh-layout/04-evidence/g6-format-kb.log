@@ -1,0 +1,61 @@
+# К4.4 — формат планов и линтер KB
+
+## Зелёный регресс
+
+$ bash -c 'go run ./tools/planformat check . && python3 skills/kb-search/gitmark.py lint --strict'
+проверено 48, исключено 5
+
+scope: 921 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (110 файлов · —)
+
+Код выхода: 0
+
+## Падает на мутации ожидания
+
+### (а) второй раздел «Критерии готовности» в docs/plans/delegation-presets.md
+
+$ printf '\n## Критерии готовности\n\nВторой раздел для мутационной пробы.\n' >> docs/plans/delegation-presets.md
+$ go run ./tools/planformat check .
+docs/plans/delegation-presets.md:257: повтор обязательного раздела «Критерии готовности»
+проверено 48, исключено 5
+
+Код выхода: 1
+
+$ git checkout -- docs/plans/delegation-presets.md
+$ git status --porcelain -- docs/
+$ go run ./tools/planformat check .
+проверено 48, исключено 5
+
+Код выхода: 0
+
+### (б) битая ссылка part_of в docs/plans/ask-question-readability.md
+
+$ sed -i 's/part_of: \[README\.md\]/part_of: [nonexistent-closure-check.md]/' docs/plans/ask-question-readability.md
+$ python3 skills/kb-search/gitmark.py lint --strict
+[31mERR[0m [90mI4[0m docs/plans/ask-question-readability.md — битая frontmatter-ссылка part_of: nonexistent-closure-check.md
+
+scope: 921 файлов исключено по 4 префиксам
+[31m1 ERR[0m · [33m0 WARN[0m  (110 файлов · I4×1)
+
+Код выхода: 1
+
+$ git checkout -- docs/plans/ask-question-readability.md
+$ git status --porcelain -- docs/
+$ python3 skills/kb-search/gitmark.py lint --strict
+
+scope: 921 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (110 файлов · —)
+
+Код выхода: 0
+
+$ git diff --stat -- docs/
+
+## Повторный зелёный регресс после откатов
+
+$ bash -c 'go run ./tools/planformat check . && python3 skills/kb-search/gitmark.py lint --strict'
+проверено 48, исключено 5
+
+scope: 921 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (110 файлов · —)
+
+Код выхода: 0
