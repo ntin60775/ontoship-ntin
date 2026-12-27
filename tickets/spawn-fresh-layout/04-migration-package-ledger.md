@@ -1,5 +1,9 @@
 # 04 — пакет перехода, запись MAJOR v6.0.0 и предтеговый гейт выпуска
 
+Статус: влит 2026-12-27
+
+Диапазон обзора: `git diff 092274b02e17ef63c7a66bc518a003735fa5aad8..467ecb9e240ccedad4dd71f6f857cf50ea7207fe` (ссылки `refs/ontoship/review/spawn-fresh-layout/04-migration-package-ledger/{base,tip}`: `base` = `092274b02e17ef63c7a66bc518a003735fa5aad8`, `tip` = `467ecb9e240ccedad4dd71f6f857cf50ea7207fe`). Шаг после слияния: объявленного паками `stage: post-merge` гейта нет (установленных паков нет), фаза не объявлялась; контрольный прогон после первого слияния поймал красный тест прав `0o775` на umask `0002` — штатно разобран откатом `main` к `base` `092274b` и второй доработкой (раздел выше). Финальный контроль на слитом `main` (`467ecb9`) после зелёного `git status` до этой записи: полный `python3 -m pytest -q` — 1318 passed (код 0), `go test -count=1 ./...` в `upgrade/engine/` — код 0, бинарный `verify --release --consumer .` — код 2 и единственная строка `upgrade: verify: запись v6.0.0: тега v6.0.0 нет в git`. Механические гейты паков: паков нет. Проверки dev: перечисленный контур зелёный. Проверки prod: посттеговый `verify --release` и тег — в закрытии юнита скиллом `release` по явной команде оператора.
+
 Блокеры: 1, 2, 3
 
 **Спека:** [docs/plans/spawn-fresh-layout.md](../../docs/plans/spawn-fresh-layout.md)
