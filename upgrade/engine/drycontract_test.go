@@ -304,6 +304,8 @@ func ledgerTarget(t *testing.T, root string) string {
 // пакетом criteria-class-runner входит в цепочку пакетов реестра.
 // spec: docs/plans/specialist-roles-flow.md#Г8 — пакет v5.0.0 останавливает
 // цепочку на старом активном юните снимка до ручного перехода оператора.
+// spec: docs/plans/spawn-fresh-layout.md#Г6 — запись v6.0.0 с пакетом
+// spawn-fresh-layout входит в цепочку пакетов реестра.
 func TestProbeChainReachesTheTargetAndRepeatsAsNoop(t *testing.T) {
 	producer := repoRoot(t)
 	consumer := buildProbe(t)
@@ -338,7 +340,7 @@ func TestProbeChainReachesTheTargetAndRepeatsAsNoop(t *testing.T) {
 		}
 		applied = append(applied, pkg.ID)
 	}
-	if strings.Join(applied, ",") != "continue-state,roles-layout,kb-dry-contract,kb-plan-format,operator-text-rule,criteria-class-runner,specialist-roles-flow" {
+	if strings.Join(applied, ",") != "continue-state,roles-layout,kb-dry-contract,kb-plan-format,operator-text-rule,criteria-class-runner,specialist-roles-flow,spawn-fresh-layout" {
 		t.Fatalf("журнал: пакеты %#v", applied)
 	}
 
@@ -377,7 +379,8 @@ func TestProbeChainReachesTheTargetAndRepeatsAsNoop(t *testing.T) {
 	}
 	for _, id := range []string{"continue-state", "roles-layout",
 		"kb-dry-contract", "kb-plan-format", "operator-text-rule",
-		"criteria-class-runner", "specialist-roles-flow"} {
+		"criteria-class-runner", "specialist-roles-flow",
+		"spawn-fresh-layout"} {
 		if !strings.Contains(planOut, "skip: "+id) {
 			t.Fatalf("plan на целевом состоянии не назвал skip: %s\n%s", id, planOut)
 		}
