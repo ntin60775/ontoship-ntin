@@ -22,8 +22,9 @@ from __future__ import annotations
 
 import re
 import subprocess
-import sys
 from pathlib import Path
+
+import test_assertion_diff
 
 REPO = Path(__file__).resolve().parent.parent
 STATE = "docs/ops/continue.md"
@@ -478,6 +479,7 @@ TRACKER_STATUS_ANCHORS = (
     "`Статус: принят <дата>`",
     "`Статус: влит <дата>`",
     "минимальный `NN`",
+    "`NN-*.md` (кроме `00-*` и `NN-ui-scenario.md`) без строки `Статус:`",
     "без строки `Статус:`",
     "каждый номер из `Блокеры:` имеет строку `Статус: принят <дата>` или "
     "`Статус: влит <дата>`",
@@ -495,6 +497,18 @@ def _unit_text_flat(text: str) -> str:
     return re.sub(r"\s+", " ", text).lower()
 
 
+def _frontmatter_field(text: str, key: str) -> str | None:
+    """Read a single-line field from the YAML frontmatter only."""
+    if not text.startswith("---"):
+        return None
+    parts = text.split("---", 2)
+    if len(parts) != 3:
+        return None
+    match = re.search(rf"^{re.escape(key)}:\s*(\S+)\s*$", parts[1],
+                      re.MULTILINE)
+    return match.group(1) if match else None
+
+
 def _decisions_section(text: str) -> str:
     match = re.search(r"^## Решения\b(.*?)(?=^## |\Z)", text,
                       re.MULTILINE | re.DOTALL)
@@ -509,7 +523,7 @@ def _closed_unit_spec_errors(text: str, name: str) -> list[str]:
     errors.extend(f"{name}: retired rule {anchor!r} is back"
                   for anchor in UNIT_SPEC_RETIRED[name]
                   if _unit_text_flat(anchor) in flat)
-    if "\nunit: done\n" not in "\n" + text:
+    if _frontmatter_field(text, "unit") != "done":
         errors.append(f"{name}: unit: done is missing")
     if "](unit-worktree.md)" not in _decisions_section(text):
         errors.append(f"{name}: «Решения» has no unit-worktree revision row")
@@ -555,7 +569,12 @@ def test_next_ticket_status_rule_sync() -> None:
         mutated = _tracker_mutated(text)
         assert _tracker_status_errors(mutated) != [], relative
 
-    proc = subprocess.run(
-        [sys.executable, "-m", "pytest", "tests/test_assertion_diff.py", "-q"],
-        cwd=REPO, capture_output=True, text=True)
-    assert proc.returncode == 0, proc.stdout + proc.stderr
+    corpus = test_assertion_diff._cleanable_specs(REPO)
+    assert corpus, "корпус вычищаемых спек пуст: скан ничего не проверяет"
+    violations = {
+        slug: test_assertion_diff._chronicle_violations(
+            (REPO / "docs" / "plans" / f"{slug}.md").read_text("utf-8"))
+        for slug in corpus
+    }
+    assert {slug: problems for slug, problems in violations.items()
+            if problems} == {}

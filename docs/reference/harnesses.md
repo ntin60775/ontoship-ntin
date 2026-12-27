@@ -3,7 +3,7 @@ node_type: reference
 title: DSH — совместимость и опоры
 service: _platform
 status: active
-updated: 2026-12-16
+updated: 2026-12-27
 tags: [harness, dsh, skills, review, agents-md, projections, packs, boundaries]
 links:
   part_of: [README.md]

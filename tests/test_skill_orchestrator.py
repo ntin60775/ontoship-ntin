@@ -54,7 +54,7 @@ INIT_PHRASES = (
     "следующий тикет",
     "состояние юнита",
     "последняя запись гейта",
-    "последний влитый тикет",
+    "последний тикет со статусом готовности или слияния",
     "что дальше",
     "пробелы ролей",
     "роли не зовутся",
@@ -2157,7 +2157,10 @@ UNIT_STATUS_CARRIERS = (
 STATUS_READY = "Статус: принят <дата>"
 STATUS_NEXT_TICKET_ANCHORS = (
     "минимальный `NN` среди файлов `NN-*.md`",
+    "`NN-*.md` (кроме `00-*` и `NN-ui-scenario.md`) без строки `статус:`",
     "без строки `статус:`",
+    "у которого каждый номер из `блокеры:` имеет строку "
+    "`статус: принят <дата>` или `статус: влит <дата>`",
     "каждый номер из `блокеры:` имеет строку `статус: принят <дата>` или "
     "`статус: влит <дата>`",
     "`блокеры: нет` готово всегда",
@@ -2208,6 +2211,20 @@ def test_unit_worktree_status_and_next_ticket() -> None:
             "`Статус: принят <дата>` или `Статус: влит <дата>`",
             "`Статус: влит <дата>`", count=0)
         assert _status_next_ticket_errors(only_merged) != [], carrier
+
+        without_exclusions = _mutate_text(
+            text,
+            "`NN-*.md` (кроме `00-*` и `NN-ui-scenario.md`) без строки "
+            "`Статус:`",
+            "`NN-*.md` без строки `Статус:`", count=0)
+        assert _status_next_ticket_errors(without_exclusions) != [], carrier
+
+        split_condition = _mutate_text(
+            text,
+            "у которого каждый номер из `Блокеры:` имеет строку",
+            "У такого тикета каждый номер из `Блокеры:` имеет строку",
+            count=0)
+        assert _status_next_ticket_errors(split_condition) != [], carrier
 
 
 LOCK_ANCHORS = (

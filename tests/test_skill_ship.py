@@ -357,6 +357,13 @@ def _normalized_lower(text: str) -> str:
     return re.sub(r"\s+", " ", text.lower())
 
 
+def _document_body(text: str) -> str:
+    """Body without frontmatter; a carrier may have none (method mirror)."""
+    if text.startswith("---"):
+        return _parse(text)[1]
+    return text
+
+
 def _pass_step_one(lowered: str) -> str:
     """Slice step 1 inside the «Один проход» section; empty when absent.
 
@@ -1419,7 +1426,7 @@ def _body_mutated(text: str, old: str, new: str, count: int = 1) -> str:
     """Replace in a whitespace-normalized body, frontmatter intact: a probe
     that survives any reflow of the carrier. count=-1 hits every occurrence —
     a phrase the carrier repeats (the guard now lives in two blocks)."""
-    body = _parse(text)[1]
+    body = _document_body(text)
     flat = re.sub(r"\s+", " ", body)
     mutated = flat.replace(old, new, count)
     assert mutated != flat, "the mutation must change the body"
@@ -2119,7 +2126,7 @@ def test_ui_tester_contract():
 
 # --- unit-worktree 01: one unit worktree, unit status, session paths ---
 
-UNIT_WORKTREE_CARRIERS = (SKILL, ORCHESTRATOR_SKILL)
+UNIT_WORKTREE_CARRIERS = (SKILL, ORCHESTRATOR_SKILL, CANON, METHOD_MIRROR)
 UNIT_WORKTREE_ANCHORS = (
     "один изолированный worktree юнита",
     "worktree юнита `.agents/worktrees/<slug>`",
@@ -2148,7 +2155,7 @@ UNIT_WORKTREE_RETIRED = (
 
 
 def _unit_lifecycle_errors(text: str) -> list[str]:
-    flat = _normalized_lower(_parse(text)[1])
+    flat = _normalized_lower(_document_body(text))
     errors = [f"unit worktree rule lost {anchor!r}"
               for anchor in UNIT_WORKTREE_ANCHORS if anchor not in flat]
     errors.extend(f"retired unit worktree rule {anchor!r} is back"
@@ -2162,8 +2169,8 @@ def test_unit_worktree_lifecycle_contract() -> None:
     выгружается; между тикетами каталог и ветка не удаляются; уборка только
     при `unit: done` или `unit: cancelled` с их условиями; существующий
     каталог при `unit: open` — штатное состояние.
-    spec: docs/plans/unit-worktree.md#Г5 — тот же жизненный цикл в обоих
-    скиллах.
+    spec: docs/plans/unit-worktree.md#Г5 — тот же жизненный цикл в четырёх
+    носителях: оба скилла, канон и зеркало методных фаз.
     """
     for carrier in UNIT_WORKTREE_CARRIERS:
         text = carrier.read_text("utf-8")
@@ -2232,7 +2239,7 @@ def _flat_mutated(text: str, old: str, new: str) -> str:
 
 
 def _session_path_errors(text: str) -> list[str]:
-    flat = _normalized_lower(_parse(text)[1])
+    flat = _normalized_lower(_document_body(text))
     return [f"session path rule lost {anchor!r}"
             for anchor in SESSION_PATH_ANCHORS if anchor not in flat]
 

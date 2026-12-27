@@ -16,25 +16,31 @@ import re
 import subprocess
 from pathlib import Path
 
+import test_skill_ship
+
 REPO = Path(__file__).resolve().parent.parent
 SKILLS = (
     REPO / "skills" / "ship" / "SKILL.md",
     REPO / "skills" / "orchestrator" / "SKILL.md",
 )
-ENTRY_LINK_ANCHORS = (
-    "обычные каталоги `.agents/skills` и `.agents/packs`",
-    "ссылки на отдельные записи",
-    "если в основном checkout нет `.agents/packs`, в worktree создаётся "
-    "пустой обычный каталог",
-    "перед каждым тикетом и гейтами восстанавливаются отсутствующие или "
-    "битые ссылки записей без вложенных ссылок каталога",
-    "существующие ссылки записей проверяются на битость",
-)
+ENTRY_LINK_ANCHORS = test_skill_ship.HARNESSES_LINK_ANCHORS
+GIT_ENV = {
+    **os.environ,
+    "GIT_CONFIG_GLOBAL": os.devnull,
+    "GIT_CONFIG_NOSYSTEM": "1",
+}
 
 
 def _git(cwd: Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["git", *args], cwd=cwd, capture_output=True,
-                          text=True, encoding="utf-8")
+                          text=True, encoding="utf-8", env=GIT_ENV)
+
+
+def _git_ok(cwd: Path, *args: str) -> str:
+    result = _git(cwd, *args)
+    assert result.returncode == 0, (
+        f"git {' '.join(args)} failed: {result.stderr.strip()}")
+    return result.stdout
 
 
 def _flat(text: str) -> str:
@@ -70,9 +76,9 @@ def _sync_entries(main: Path, worktree: Path) -> None:
 def _make_main(base: Path, with_packs: bool) -> Path:
     main = base / "main"
     main.mkdir(parents=True)
-    assert _git(main, "init", "-q").returncode == 0
-    assert _git(main, "config", "user.email", "t@e").returncode == 0
-    assert _git(main, "config", "user.name", "t").returncode == 0
+    _git_ok(main, "init", "-q")
+    _git_ok(main, "config", "user.email", "t@e")
+    _git_ok(main, "config", "user.name", "t")
     (main / ".gitignore").write_text(
         ".agents/skills/\n.agents/packs/\n.agents/worktrees/\n", "utf-8")
     (main / "README.md").write_text("base\n", "utf-8")
@@ -84,9 +90,9 @@ def _make_main(base: Path, with_packs: bool) -> Path:
         pack = main / ".agents" / "packs" / "pack-a"
         pack.mkdir(parents=True)
         (pack / "SKILL.md").write_text("pack\n", "utf-8")
-    assert _git(main, "add", ".gitignore", "README.md").returncode == 0
-    assert _git(main, "-c", "user.name=t", "-c", "user.email=t@e",
-                "commit", "-qm", "base").returncode == 0
+    _git_ok(main, "add", ".gitignore", "README.md")
+    _git_ok(main, "-c", "commit.gpgsign=false", "-c", "user.name=t",
+            "-c", "user.email=t@e", "commit", "-qm", "base")
     return main
 
 
@@ -117,8 +123,8 @@ def test_symlink_entries_clean_and_removal(tmp_path: Path) -> None:
         main = _make_main(tmp_path / ("packs" if with_packs else "nopacks"),
                           with_packs)
         worktree = main / ".agents" / "worktrees" / "demo"
-        assert _git(main, "worktree", "add", "-q", "-b", "demo",
-                    str(worktree), "HEAD").returncode == 0
+        _git_ok(main, "worktree", "add", "-q", "-b", "demo",
+                str(worktree), "HEAD")
 
         _sync_entries(main, worktree)
         for folder in ("skills", "packs"):
@@ -133,14 +139,14 @@ def test_symlink_entries_clean_and_removal(tmp_path: Path) -> None:
             assert list((worktree / ".agents" / "packs").iterdir()) == []
             assert (main / ".agents" / "packs").exists() is False
 
-        assert _git(worktree, "status", "--porcelain",
-                    "--", ".agents").stdout.strip() == ""
-        assert _git(worktree, "status", "--porcelain").stdout.strip() == ""
+        assert _git_ok(worktree, "status", "--porcelain",
+                       "--", ".agents").strip() == ""
+        assert _git_ok(worktree, "status", "--porcelain").strip() == ""
 
         before = _link_names(worktree / ".agents" / "skills")
         _sync_entries(main, worktree)
         assert _link_names(worktree / ".agents" / "skills") == before
-        assert _git(worktree, "status", "--porcelain").stdout.strip() == ""
+        assert _git_ok(worktree, "status", "--porcelain").strip() == ""
 
         broken = worktree / ".agents" / "skills" / "alpha"
         broken.unlink()
@@ -150,17 +156,16 @@ def test_symlink_entries_clean_and_removal(tmp_path: Path) -> None:
         assert broken.resolve() == (
             main / ".agents" / "skills" / "alpha").resolve()
 
-        assert _git(main, "worktree", "lock", "--reason",
-                    "ontoship-unit:demo", str(worktree)).returncode == 0
-        porcelain = _git(main, "worktree", "list", "--porcelain").stdout
+        _git_ok(main, "worktree", "lock", "--reason",
+                "ontoship-unit:demo", str(worktree))
+        porcelain = _git_ok(main, "worktree", "list", "--porcelain")
         assert "locked" in porcelain
         assert "ontoship-unit:demo" in porcelain
 
         refused = _git(main, "worktree", "remove", str(worktree))
-        assert refused.returncode != 0
-        assert _git(main, "worktree", "unlock", str(worktree)).returncode == 0
-        removed = _git(main, "worktree", "remove", str(worktree))
-        assert removed.returncode == 0, removed.stderr
+        assert refused.returncode != 0, refused.stderr
+        _git_ok(main, "worktree", "unlock", str(worktree))
+        _git_ok(main, "worktree", "remove", str(worktree))
 
         assert (main / ".agents" / "skills" / "alpha" / "SKILL.md").is_file()
         assert (main / ".agents" / "skills" / "beta" / "SKILL.md").is_file()
