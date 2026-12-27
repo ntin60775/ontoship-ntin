@@ -35,7 +35,7 @@ DSH_FLOW_NEEDLES = (
     # the spawn way, the coverage check, the declared family field.
     "активной раскладки",
     "`spawn_role`",
-    "`spawn_batch_begin`",
+    "слотах пула",
     "spawn, не `subagent_fork`",
     "`roles_check`",
     "каждая объявленная проекция",

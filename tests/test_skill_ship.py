@@ -292,8 +292,6 @@ PROJECTION_GATE_PHRASES = (
 DSH_COMMON_PHRASES = (
     "`spawn_role`",
     "spawn, не `subagent_fork`",
-    "`spawn_batch_begin`",
-    "`spawn_batch_end`",
     "`roles_check`",
     "в одном сообщении",
 )

@@ -1160,3 +1160,39 @@ def test_specialist_roles_carriers() -> None:
                       "панель (один прогон)")
     assert old_order not in _flat(
         (REPO / "docs/plans/orchestrator-role.md").read_text("utf-8"))
+
+
+# --- spawn-fresh-layout: явная ревизия восьми закрытых спек ---
+
+CLOSED_SPAWN_SPECS = (
+    "delegation-presets.md",
+    "delegation-roles.md",
+    "layouts-panel-creation.md",
+    "orchestrator-rework-sessions.md",
+    "orchestrator-role.md",
+    "orchestrator-supervision.md",
+    "upgrade-engine.md",
+    "specialist-roles-flow.md",
+)
+
+
+def test_spawn_batch_revision_in_closed_specs() -> None:
+    """spec: docs/plans/spawn-fresh-layout.md#Г5 — восемь закрытых спек
+    сохраняют `unit: done`, их раздел «Решения» ссылается на план
+    `spawn-fresh-layout.md`, а снятых инструментов пачек спавна в тексте
+    нет."""
+    errors: list[str] = []
+    for name in CLOSED_SPAWN_SPECS:
+        path = REPO / "docs" / "plans" / name
+        text = path.read_text("utf-8")
+        if "\nunit: done\n" not in "\n" + text:
+            errors.append(f"{name}: unit: done is missing")
+        decisions = re.search(
+            r"^## Решения.*?(?=^## |\Z)", text,
+            re.MULTILINE | re.DOTALL)
+        if decisions is None or "](spawn-fresh-layout.md)" not in decisions.group(0):
+            errors.append(f"{name}: «Решения» misses the spawn-fresh-layout link")
+        for literal in ("spawn_batch_begin", "spawn_batch_end"):
+            if literal in text:
+                errors.append(f"{name}: keeps {literal}")
+    assert errors == []

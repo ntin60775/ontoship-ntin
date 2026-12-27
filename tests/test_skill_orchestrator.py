@@ -210,8 +210,7 @@ ROLE_PHRASES = (
     "отдаёт отчёт",
     "код и тесты не пишет",
     "через `spawn_role`",
-    "`spawn_batch_begin`",
-    "`spawn_batch_end`",
+    "Маршрут роли или слота пула",
     "`roles_check`",
     "`dsh-ontoship`",
     "Роль пака — из манифеста установленного пака",
@@ -219,7 +218,7 @@ ROLE_PHRASES = (
     "`send_message`",
     "Воркер запускается новой сессией на каждый раунд",
     "`cwd`",
-    "внутри пачки",
+    "новая сессия ребёнка через новый вызов `spawn_role`",
 )
 ISOLATION_PHRASES = (
     "Имя ветки и каталога выводится из юнита и номера тикета",
@@ -310,7 +309,7 @@ def _acceptance_edge_to_worker(diagram: str) -> bool:
 
 def test_roles_and_delegation_contract() -> None:
     """spec: docs/plans/orchestrator-role.md#Г3 — К2.1: роли, вход воркера и
-    механика, пачка spawn_role, роли паков и одна повторная попытка."""
+    механика, вызов spawn_role, роли паков и одна повторная попытка."""
     text = SKILL.read_text("utf-8")
     roles = _section(text, "Роли")
     assert _missing(roles, ROLE_PHRASES) == []
@@ -319,6 +318,47 @@ def test_roles_and_delegation_contract() -> None:
     assert _missing(text, ROLE_GLOBAL_PHRASES) == []
     dropped = text.replace("`maxDepth: 1`", "", 1)
     assert _missing(_section(dropped, "Роли"), ROLE_PHRASES) != []
+
+
+SPAWN_BATCH_RETIRED = (
+    "spawn_batch_begin",
+    "spawn_batch_end",
+    "внутри пачки",
+    "открытой пачке",
+    "Откройте пачку",
+    "открыть пачку",
+    "пачки спавна",
+    "пачку спавна",
+    "пачка спавна",
+    "пакетом пачки",
+    "новой пачке",
+    "роль, пачку",
+)
+
+
+def _spawn_batch_errors(text: str) -> list[str]:
+    flat = _flat(text)
+    errors = [f"retired spawn batch phrase {phrase!r} is back"
+              for phrase in SPAWN_BATCH_RETIRED if phrase in flat]
+    for anchor in (
+        "новая сессия ребёнка через новый вызов `spawn_role`",
+        "Имя воркера новое",
+        "Старой сессии не уходит `send_message`",
+    ):
+        if anchor not in flat:
+            errors.append(f"spawn rule lost {anchor!r}")
+    return errors
+
+
+def test_orchestrator_spawns_roles_without_batches() -> None:
+    """spec: docs/plans/spawn-fresh-layout.md#Г5 — оркестратор запускает
+    роли через `spawn_role` без пачек спавна и сохраняет норму новой сессии
+    ребёнка на каждый раунд через новый вызов `spawn_role` с новым именем
+    и без `send_message` прежней сессии."""
+    text = SKILL.read_text("utf-8")
+    assert _spawn_batch_errors(text) == []
+    injected = text + "\nspawn_batch_begin\n"
+    assert _spawn_batch_errors(injected) != []
 
 
 def test_worktree_isolation_and_merge_contract() -> None:
@@ -434,7 +474,7 @@ RESTART_PHRASES = (
     "если чистого выше базового нет — базовый",
     "Удалить только принадлежащие тикету неотслеживаемые артефакты, сохранив `.agents/skills`",
     "чужие неотслеживаемые файлы — стоп и вопрос оператору",
-    "Новый воркер заводится в новой пачке `spawn_batch_begin … spawn_batch_end` с новым именем",
+    "Новый воркер заводится новым вызовом `spawn_role` с новым именем",
     "прежнее не переиспользуется",
     "Вход нового воркера — общий «Стартовый пакет воркера»",
     "пойманные отклонения и их исход",
@@ -476,8 +516,7 @@ TOOL_PHRASES = (
 OLD_SPEC = REPO / "docs/plans/orchestrator-role.md"
 OLD_SPEC_SUPERVISION = REPO / "docs/plans/orchestrator-supervision.md"
 OLD_SPEC_SESSION_NORM = (
-    "Воркер запускается новой сессией через `spawn_role` в новой пачке "
-    "на каждый раунд"
+    "Воркер запускается новой сессией через `spawn_role` на каждый раунд"
 )
 OLD_SPEC_REVISION = "Явная ревизия нормы сессии"
 OLD_SPEC_REVISION_WHO = (
@@ -655,7 +694,7 @@ def test_deviation_and_correction_contract() -> None:
 def test_worker_restart_contract() -> None:
     """spec: docs/plans/orchestrator-supervision.md#Г3 — К1.3: остановка и
     ожидание статуса, снимок в evidence, сброс к чистому коммиту,
-    сохранение скиллов, новое имя и пачка, перечень проваленного, предел
+    сохранение скиллов, новое имя и новая сессия, перечень проваленного, предел
     перезапуска и отчёт как не доказательство."""
     text = SKILL.read_text("utf-8")
     section = _section(text, "Наблюдение за воркером")
@@ -1044,8 +1083,7 @@ SESSION_ROLE_PHRASES = (
     "отдельный P3-раунд",
     "раунд после отказа ревью",
     "повтор после падения роли",
-    "через `spawn_role` в новой пачке",
-    "`spawn_batch_begin` … `spawn_batch_end`",
+    "новая сессия ребёнка через новый вызов `spawn_role`",
     "Имя воркера новое",
     "`cwd` равен worktree тикета",
     "не `running` по `list_agents`",
@@ -1121,7 +1159,7 @@ def _session_round_diagram_errors(text: str) -> list[str]:
 
 def test_session_per_round_contract() -> None:
     """spec: docs/plans/orchestrator-rework-sessions.md#Г1 — К1.2: новая
-    сессия spawn_role на каждый раунд в новой пачке спавна, новое имя,
+    сессия spawn_role на каждый раунд, новое имя,
     cwd worktree, статус прежнего не running и отсутствие send_message
     старой сессии, окно ожидания и стоп при running, стоп без сброса при
     незакоммиченных правках после обычного финиша, сохранение коммитов
@@ -1134,7 +1172,9 @@ def test_session_per_round_contract() -> None:
     assert _session_round_diagram_errors(text) == []
 
     dropped = _mutate_text(
-        text, "через `spawn_role` в новой пачке", "через старую пачку")
+        text,
+        "новая сессия ребёнка через новый вызов `spawn_role`",
+        "старая сессия через прежний вызов `spawn_role`")
     assert _missing(_section(dropped, "Роли"), SESSION_ROLE_PHRASES) != []
     no_correction = text.replace("    F -- не помогла --> RS\n", "", 1)
     assert no_correction != text
@@ -1145,7 +1185,7 @@ def test_session_per_round_contract() -> None:
     assert bypass != text
     assert _session_round_diagram_errors(bypass) != []
     no_new_session = text.replace(
-        "C -- да --> B[Воркер: новая сессия с пакетом пачки]",
+        "C -- да --> B[Воркер: новая сессия со стартовым пакетом]",
         "C -- да --> W", 1)
     assert no_new_session != text
     assert _session_round_diagram_errors(no_new_session) != []
@@ -1427,8 +1467,7 @@ PANEL_P3_ROUND_PHRASES = (
     "Панель без P1 и P2, но с P3",
     "пока отдельного P3-раунда в этом запуске не было",
     "запускает отдельный P3-раунд",
-    "Новая сессия идёт через `spawn_role` в новой пачке "
-    "`spawn_batch_begin` … `spawn_batch_end`",
+    "Новая сессия идёт через новый вызов `spawn_role`",
     "с новым именем",
     "Её стартовый пакет несёт только пачку находок P3",
     "Отдельный P3-раунд идёт не больше одного на тикет за запуск "
@@ -1564,7 +1603,7 @@ def _p3_round_diagram_errors(text: str) -> list[str]:
 def test_p3_only_round_once_outside_counter() -> None:
     """spec: docs/plans/orchestrator-rework-sessions.md#Г3 — К2.4: панель с
     P1/P2 несёт P3 в общей доработке в счётчике трёх; панель только с P3
-    запускает отдельный P3-раунд новой сессией в новой пачке спавна, не
+    запускает отдельный P3-раунд новой сессией ребёнка через `spawn_role`, не
     больше одного на тикет за запуск, вне счётчика трёх; после него идут
     проверки и автоприёмка без повторной панели и второго P3-раунда.
     spec: docs/plans/orchestrator-rework-sessions.md#Г4 — К2.4: признак
@@ -1625,8 +1664,7 @@ REVIEW_REFUSAL_PHRASES = (
     "и не входит в счётчик доработок",
     "В режиме оркестратора с воркером ответ «нет» запускает новую сессию "
     "воркера",
-    "Сессия идёт через `spawn_role` в новой пачке `spawn_batch_begin` … "
-    "`spawn_batch_end` с новым именем",
+    "Сессия идёт через новый вызов `spawn_role` с новым именем",
     "общий «Стартовый пакет воркера»",
     "Замечания оператора при отказе ревью входят частью 3",
     "пункты той же строковой формы",
@@ -1760,8 +1798,8 @@ def _review_refusal_errors(text: str) -> list[str]:
 
 def test_review_refusal_new_session_loop() -> None:
     """spec: docs/plans/orchestrator-rework-sessions.md#Г4 — К3.2: ответ
-    «нет» на «вливать?» запускает новую сессию воркера через `spawn_role`
-    в новой пачке спавна с общим стартовым пакетом и замечаниями
+    «нет» на «вливать?» запускает новую сессию воркера через новый вызов
+    `spawn_role` с общим стартовым пакетом и замечаниями
     оператора частью 3; ветка, worktree и ссылки обзора сохраняются;
     раунд вне счётчика трёх и число раундов задают ответы оператора;
     путь `RN` через нового воркера, проверки и автоприёмку без повторной

@@ -153,8 +153,7 @@ ZCODE_RETIRE_FORBIDDEN = ("gen_agents", "subagent_model`", "[current]",
 # panel way instead of a gap; Qoder keeps its named gap.
 DSH_WAY = (
     "`spawn_role`",
-    "`spawn_batch_begin`",
-    "`spawn_batch_end`",
+    "на маршруте активной раскладки из живого файла",
     "`roles_check`",
     "активный профиль",
 )
