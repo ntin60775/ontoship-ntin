@@ -462,13 +462,7 @@ links:
   не ревизуется: её строки про «worktree тикета закрытия» описывают
   историческое устройство тикета закрытия той спеки, а не действующую
   норму потока — эта причина фиксируется в записи нарезки. Исторические
-  тикеты и evidence прошлых юнитов в `tickets/` не переписываются. При
-  записи строки статуса готовности внутри раздела «Критерии готовности»
-  закрытых спек литерал пишется в «ёлочках» (формат с кавычками — внешние
-  скобки для ясности: «Статус: принят <дата>»): сторож жанра закрытых спек
-  в `tests/test_assertion_diff.py` удаляет текст в «ёлочках» перед сканом
-  процессных слов (`QUOTED_RE`), поэтому этот тест включается в прогон и
-  атомарный набор правок. —
+  тикеты и evidence прошлых юнитов в `tickets/` не переписываются. —
   Доказательство: для каждой из семи спек проверка тестом отсутствия
   прежних формулировок нормы (по списку литеральных старых фраз из
   настоящего пакета триажа и фразе «один проход от worktree до merge» в
@@ -479,8 +473,7 @@ links:
   закрытые спеки (`tests/test_skill_orchestrator.py` включая тест
   двух схем и тест ревизии старой спеки, `tests/test_canon_sync.py`,
   `tests/test_no_session_state.py`, `tests/test_traceability.py`,
-  `tests/test_skill_ship.py`, `tests/test_install.py`,
-  `tests/test_assertion_diff.py`), а также тесты
+  `tests/test_skill_ship.py`, `tests/test_install.py`), а также тесты
   текстов `tickets/README.md` и `docs/ops/README.md` с мутациями возврата
   прежнего правила блокеров.
 
@@ -537,7 +530,7 @@ links:
 `skills/pack/references/pack-contract.md` и `skills/pack/SKILL.md`
 (в соответствующем срезе тикета по Г3) и ВСЕ тесты, читающие эти тексты и
 закрытые спеки (`tests/test_skill_ship.py`, `tests/test_skill_orchestrator.py`,
-`tests/test_canon_sync.py`, `tests/test_no_session_state.py`, `tests/test_assertion_diff.py`,
+`tests/test_canon_sync.py`, `tests/test_no_session_state.py`,
 `tests/test_pack_gates.py`, `tests/test_pack_validator.py` и схемные
 тесты закрытых спек). Ни один коммит на ветке юнита не оставляет набор
 тестов красным от рассинхронизации текста и якоря.
