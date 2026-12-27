@@ -735,6 +735,20 @@ def test_init_requires_exact_plugin_tools_and_reload():
     assert "До вызова `roles_check`" in flat
     assert flat.index("До вызова `roles_check`") < flat.index("вызовите `roles_check`")
     assert flat.index("перезагрузите плагин") < flat.index("вызовите `roles_check`")
+    for condition in ("Если CLI `dsh` есть в `PATH`",
+                      "Если CLI `dsh` нет в `PATH`"):
+        assert condition in flat, f"install condition lost {condition!r}"
+    assert flat.index("Если CLI `dsh` есть в `PATH`") < flat.index(
+        "`dsh plugin --profile <профиль> add <каталог бандла>`")
+    assert flat.index("Если CLI `dsh` нет в `PATH`") < flat.index(
+        "`node --import tsx/esm <чекаут DSH>/apps/cli/src/bin.ts plugin --profile <профиль> add <каталог бандла>`")
+    assert flat.index("он ровно из двух") < flat.index("вызовите `roles_check`")
+    for command in (
+        "`dsh plugin --profile <профиль> add <каталог бандла>`",
+        "`node --import tsx/esm <чекаут DSH>/apps/cli/src/bin.ts plugin --profile <профиль> add <каталог бандла>`",
+    ):
+        assert flat.index(command) < flat.index("перезагрузите плагин"), command
+    assert "Других способов поставки и молчаливого пропуска нет" in flat
 
 
 def test_init_checks_the_active_layout_coverage():

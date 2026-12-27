@@ -347,9 +347,27 @@ def test_deliver_requires_two_tools_and_plugin_reload():
         "`upgrade apply --consumer <путь> --resume`",
     ):
         assert needle in step6, f"step 6 lost {needle!r}"
+    assert ("При выполнении брифа `init` движка проверка набора инструментов "
+            "плагина идёт до вызова `roles_check`") in step6
+    for condition in ("Если CLI `dsh` есть в `PATH`",
+                      "Если CLI `dsh` нет в `PATH`"):
+        assert condition in step8, f"step 8 install condition lost {condition!r}"
+    assert step8.index("Если CLI `dsh` есть в `PATH`") < step8.index(
+        "`dsh plugin --profile <профиль> add <каталог бандла>`")
+    assert step8.index("Если CLI `dsh` нет в `PATH`") < step8.index(
+        "`node --import tsx/esm <чекаут DSH>/apps/cli/src/bin.ts plugin --profile <профиль> add <каталог бандла>`")
+    assert step8.index("`spawn_role` и `roles_check`") < step8.index(
+        "обязательна перезагрузка")
+    assert step8.index("обязательна перезагрузка") < step8.index(
+        "вызовите `roles_check`")
+    assert step8.index("Перезагрузите плагин") < step8.index(
+        "вызовите `roles_check`")
     assert "Нет хотя бы одного — громкий отказ" not in text
     assert step6.index("перезапустите процесс DSH") < step6.index(
         "`upgrade apply --consumer <путь> --resume`")
+    assert step6.index("Других инструментов плагина нет") < step6.index(
+        "Старый набор")
+    assert "только после перезагрузки" in step6
 
 
 def test_description_carries_intent_without_paraphrase_literals():
