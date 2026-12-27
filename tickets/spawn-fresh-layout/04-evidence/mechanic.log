@@ -1,0 +1,149 @@
+=== BLOCK 1: pytest test_spawn_fresh_package_check ===
+CMD: python3 -m pytest -v tests/test_upgrade_spawn_fresh_layout.py::test_spawn_fresh_package_check
+--- STDOUT ---
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/prog7/home/dev/contrib/forks/ontoship-ntin/.agents/worktrees/spawn-fresh-layout-04
+configfile: pytest.ini
+plugins: typeguard-4.4.2, anyio-4.8.0
+collecting ... collected 1 item
+
+tests/test_upgrade_spawn_fresh_layout.py::test_spawn_fresh_package_check PASSED [100%]
+
+============================== 1 passed in 0.08s ===============================
+--- STDERR ---
+EXIT_CODE: 0
+
+=== BLOCK 2: go run verify --package spawn-fresh-layout ===
+CMD: go run ./upgrade/engine verify --package spawn-fresh-layout --consumer .
+--- STDOUT ---
+verify: ok
+--- STDERR ---
+EXIT_CODE: 0
+
+=== BLOCK 3: engine tests + verify ===
+CMD: bash -c '(cd upgrade/engine && go test -count=1 ./...) && go run ./upgrade/engine verify --package spawn-fresh-layout --consumer .'
+--- STDOUT ---
+ok  	ontoship/upgrade/engine	5.231s
+verify: ok
+--- STDERR ---
+EXIT_CODE: 0
+
+=== BLOCK 4: K4.4 green part ===
+CMD: bash -c 'go run ./tools/planformat check . && python3 skills/kb-search/gitmark.py lint --strict'
+--- STDOUT ---
+проверено 48, исключено 5
+
+scope: 921 файлов исключено по 4 префиксам
+[32m✓ чисто[0m  (110 файлов · —)
+--- STDERR ---
+EXIT_CODE: 0
+
+=== BLOCK 5: pre-tag gate ===
+--- clean tree precondition ---
+CMD: test -z "$(git status --porcelain)"
+PRECONDITION_EXIT_CODE (test -z): 0
+
+CMD: go run ./upgrade/engine verify --release --consumer .
+--- STDOUT ---
+--- STDERR ---
+upgrade: verify: запись v6.0.0: тега v6.0.0 нет в git
+exit status 2
+EXIT_CODE (go run shell): 1
+
+CMD: go build -o /tmp/upgrade-engine-mech-04r1 ./upgrade/engine
+BUILD_EXIT_CODE: 0
+
+CMD: /tmp/upgrade-engine-mech-04r1 verify --release --consumer .
+--- STDOUT ---
+--- STDERR ---
+upgrade: verify: запись v6.0.0: тега v6.0.0 нет в git
+BINARY_EXIT_CODE: 2
+
+CMD: rm -f /tmp/upgrade-engine-mech-04r1
+RM_EXIT_CODE: 0
+CMD: test ! -e /tmp/upgrade-engine-mech-04r1
+TEST_NOT_EXIST_EXIT_CODE: 0
+
+=== BLOCK 6: commit order ===
+CMD: git log --oneline 092274b02e17ef63c7a66bc518a003735fa5aad8..HEAD
+4378ebc test(spawn-fresh-layout): предтеговый лог verify --release
+8d467fb test(spawn-fresh-layout): доказательства пакета, реестра и формата
+740b913 release: MAJOR v6.0.0 с пакетом spawn-fresh-layout
+a7d84db test(upgrade): цепочка проб учитывает пакет spawn-fresh-layout
+fe1e7b3 feat(spawn-fresh-layout): пакет перехода и тест проверки активных тикетов
+EXIT_CODE: 0
+
+--- ledger commit ---
+CMD: git log --format=%H -1 -- upgrade/ledger.yaml
+740b913f7260d8bf9a179d8fccf0372f7675aa65
+EXIT_CODE: 0
+
+--- last shipped-surface commit (excluding *_test.go) in range 092274b..HEAD ---
+CMD: git log -1 --format=%H 092274b02e17ef63c7a66bc518a003735fa5aad8..HEAD -- skills/ plugins/dsh-ontoship/ scripts/install.sh upgrade/engine/ upgrade/packages/ upgrade/stamp.schema.json tools/planformat/ ':!*_test.go'
+fe1e7b30036d9d4a16643cd924c307170d5b7dce
+EXIT_CODE: 0
+
+--- full log of shipped surface with names, excluding tests ---
+CMD: git log --name-only --format=COMMIT:%H 092274b02e17ef63c7a66bc518a003735fa5aad8..HEAD -- skills/ plugins/dsh-ontoship/ scripts/install.sh upgrade/engine/ upgrade/packages/ upgrade/stamp.schema.json tools/planformat/ ':!*_test.go'
+COMMIT:fe1e7b30036d9d4a16643cd924c307170d5b7dce
+
+upgrade/packages/spawn-fresh-layout/apply.sh
+upgrade/packages/spawn-fresh-layout/manifest.yaml
+EXIT_CODE: 0
+
+--- merge-base --is-ancestor ---
+CMD: git merge-base --is-ancestor fe1e7b30036d9d4a16643cd924c307170d5b7dce 740b913f7260d8bf9a179d8fccf0372f7675aa65
+EXIT_CODE: 0
+
+--- diff name-only since ledger commit ---
+CMD: git diff --name-only 740b913f7260d8bf9a179d8fccf0372f7675aa65..HEAD
+tickets/spawn-fresh-layout/04-evidence/base-red.log
+tickets/spawn-fresh-layout/04-evidence/g6-format-kb.log
+tickets/spawn-fresh-layout/04-evidence/g6-ledger.log
+tickets/spawn-fresh-layout/04-evidence/g6-package-tests.log
+tickets/spawn-fresh-layout/04-evidence/pytest-full.log
+tickets/spawn-fresh-layout/04-evidence/release-gate.log
+tickets/spawn-fresh-layout/04-evidence/self-check-on-producer.log
+tickets/spawn-fresh-layout/04-migration-package-ledger.md
+tickets/spawn-fresh-layout/release-gate.log
+EXIT_CODE: 0
+
+=== BLOCK 7: full pytest ===
+CMD: python3 -m pytest -q
+--- STDOUT ---
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 16%]
+........................................................................ [ 21%]
+........................................................................ [ 27%]
+........................................................................ [ 32%]
+........................................................................ [ 38%]
+........................................................................ [ 43%]
+........................................................................ [ 49%]
+........................................................................ [ 54%]
+........................................................................ [ 60%]
+........................................................................ [ 65%]
+........................................................................ [ 71%]
+........................................................................ [ 76%]
+........................................................................ [ 81%]
+........................................................................ [ 87%]
+........................................................................ [ 92%]
+........................................................................ [ 98%]
+......................                                                   [100%]
+1318 passed in 33.33s
+--- STDERR ---
+EXIT_CODE: 0
+
+=== BLOCK 8: tag and tree state ===
+CMD: git tag -l v6.0.0
+EXIT_CODE: 0
+--- expected: empty output ---
+CMD: git status --porcelain
+EXIT_CODE: 0
+--- expected: empty output ---
+
+--- copying log to tickets/spawn-fresh-layout/04-evidence/mechanic.log ---
+
+CMD: cp /tmp/mechanic-04-r1.txt tickets/spawn-fresh-layout/04-evidence/mechanic.log
