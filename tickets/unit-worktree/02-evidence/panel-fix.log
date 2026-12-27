@@ -1,0 +1,30 @@
+=== unit-worktree 02 panel fix targeted runs ===
+
+=== focused finding regressions ===
+$ python3 -m pytest tests/test_skill_orchestrator.py::test_unit_modes_postmerge_limit_and_no_branch tests/test_skill_orchestrator.py::test_review_stop_and_modes_contract tests/test_skill_ship.py::test_unit_closed_specs_pack_and_digest tests/test_skill_ship.py::test_unit_merge_once_and_review_ask tests/test_skill_ship.py::test_post_merge_step_and_rollback_contract -q
+.....                                                                    [100%]
+5 passed in 0.25s
+exit code: 0
+
+=== edited carriers and tests ===
+$ python3 -m pytest tests/test_skill_ship.py tests/test_skill_orchestrator.py tests/test_canon_sync.py tests/test_pack_gates.py tests/test_unit_worktree_cycle.py tests/test_unit_worktree_paths.py -q
+........................................................................ [ 21%]
+........................................................................ [ 42%]
+........................................................................ [ 64%]
+........................................................................ [ 85%]
+...............................................                          [100%]
+335 passed in 8.97s
+exit code: 0
+
+=== guard tests ===
+$ python3 -m pytest tests/test_assertion_diff.py tests/test_no_session_state.py tests/test_traceability.py tests/test_install.py -q
+........................................................................ [ 91%]
+.......                                                                  [100%]
+79 passed in 5.45s
+exit code: 0
+
+=== live UTR carriers after skill edits ===
+$ python3 -m pytest tests/test_utr_carriers.py -q
+...                                                                      [100%]
+3 passed in 2.28s
+exit code: 0

@@ -6,7 +6,7 @@ $ python3 -m pytest tests/test_skill_ship.py tests/test_skill_orchestrator.py te
 ........................................................................ [ 75%]
 ........................................................................ [ 94%]
 ...................                                                      [100%]
-379 passed in 10.32s
+379 passed in 10.41s
 exit code: 0
 
 === ticket question removed from four carriers ===
@@ -18,3 +18,4 @@ $ grep -c 'ONTOSHIP_TICKET` = пустую строку' skills/pack/references/
 skills/pack/references/pack-contract.md:1
 docs/reference/pack-contract.md:1
 skills/pack/SKILL.md:1
+grep exit code: 0
