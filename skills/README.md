@@ -3,7 +3,7 @@ node_type: index
 title: Скиллы — бандлы метода
 service: _platform
 status: active
-updated: 2026-12-21
+updated: 2026-12-27
 tags: [index, skills, bundles]
 links:
   part_of: [../README.md]
@@ -30,8 +30,9 @@ links:
   на план-гейт.
 - [to-tickets/](to-tickets/SKILL.md) — нарезка спеки на tracer-bullet
   тикеты.
-- [ship/](ship/SKILL.md) — один проход: worktree, тесты, ревью-панель,
-  merge.
+- [ship/](ship/SKILL.md) — один проход тикета в общем worktree и ветке
+  юнита. Проверки, панель и строка статуса готовности. Единое слияние
+  юнита, шаг post-merge и синхронизация на рубеже юнита.
 - [orchestrator/](orchestrator/SKILL.md) — оркестратор юнита: сводка,
   следующий шаг и ведение тикета ролями раскладки.
 - [testing/](testing/SKILL.md) — классы тестов и планка качества.

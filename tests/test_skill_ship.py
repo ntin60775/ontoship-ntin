@@ -82,7 +82,8 @@ DESCRIPTION_MAX = 500
 ANCHOR_RE = re.compile(r"\b[\w-]+(?:\.[\w-]+)+:\d+")
 PASS_STEPS = ("**worktree", "**реализация", "**доказательные тесты",
               "**один прогон ревью", "**проверки dev и prod",
-              "**механические гейты пака", "**merge")
+              "**механические гейты пака",
+              "**статус готовности и рубеж юнита")
 REQUIRED_PHRASES = (
     "один проход",
     "worktree",
@@ -390,7 +391,7 @@ def _pass_gate_step(lowered: str) -> str:
     start = lowered.find("**механические гейты пака")
     if start == -1:
         return ""
-    end = lowered.find("**merge", start + 1)
+    end = lowered.find("**статус готовности и рубеж юнита", start + 1)
     return lowered[start:end] if end != -1 else lowered[start:]
 
 
@@ -742,7 +743,8 @@ def test_no_remote_invariant_guard():
                for error in _no_remote_errors(branch))
 
 
-STATUS_TICKET_CLAUSE = "запишите слияние в файл тикета строкой `статус: влит <дата>`"
+STATUS_TICKET_CLAUSE = ("запишите общее слияние юнита в файлы тикетов "
+                        "строкой `статус: влит <дата>`")
 HASH_RULE = "hash не пишется — он в `git log`"
 
 
@@ -783,7 +785,8 @@ def test_ticket_status_line_written():
     в `git log`; потеря клаузы краснит."""
     text = SKILL.read_text("utf-8")
     assert _status_line_errors(text) == []
-    dropped = _body_mutated(text, "Запишите слияние в файл тикета строкой",
+    dropped = _body_mutated(
+        text, "Запишите общее слияние юнита в файлы тикетов строкой",
                             "Запишите в файл")
     assert any("no `Статус: влит" in error
                for error in _status_line_errors(dropped))
@@ -1770,8 +1773,8 @@ REPORT_CARRIERS = (SKILL, CANON, METHOD_MIRROR, ORCHESTRATOR_SKILL)
 REPORT_ANCHORS = (
     "отчёт и файл тикета называют имена шагов, код выхода, причину "
     "красного шага",
-    "цикл тикета закрыт только после зелёного шага, записи статуса и "
-    "синхронизации или названного sync-пробела",
+    "цикл юнита закрыт только после общего слияния, зелёного шага, "
+    "записи статусов и синхронизации или названного sync-пробела",
 )
 CORE_BUNDLES = (
     REPO / "skills" / "ship",
@@ -1793,8 +1796,9 @@ def _post_merge_pass_order_errors(text: str) -> list[str]:
     """The pass must merge, run the post-merge step, then write status."""
     lowered = _normalized_lower(_parse(text)[1])
     section = _section(lowered, "один проход")
-    markers = ("**merge", "**шаг после слияния",
-               "**статус и синхронизация")
+    markers = ("**статус готовности и рубеж юнита",
+               "**шаг после слияния",
+               "**статус влития и синхронизация")
     positions = [section.find(marker) for marker in markers]
     if any(position < 0 for position in positions):
         return ["the pass lost merge → post-merge step → status order"]
@@ -1826,9 +1830,11 @@ def test_post_merge_step_and_rollback_contract():
     text = SKILL.read_text("utf-8")
     assert _post_merge_pass_order_errors(text) == []
 
-    swapped = text.replace("**Merge.", "**TMP_MERGE.", 1)
-    swapped = swapped.replace("**Шаг после слияния.", "**Merge.", 1)
-    swapped = swapped.replace("**TMP_MERGE.", "**Шаг после слияния.", 1)
+    swapped = text.replace("**Статус готовности и рубеж юнита.",
+                           "**TMP_STEP.", 1)
+    swapped = swapped.replace("**Шаг после слияния.",
+                              "**Статус готовности и рубеж юнита.", 1)
+    swapped = swapped.replace("**TMP_STEP.", "**Шаг после слияния.", 1)
     assert swapped != text
     assert _post_merge_pass_order_errors(swapped) != [], \
         "a reversed pass order must redden the contract"
@@ -1837,18 +1843,24 @@ def test_post_merge_step_and_rollback_contract():
         ("Автоприёмка идёт до слияния", "Автоприёмка идёт после слияния", -1),
         ("Зелёный шаг разрешает статус и синхронизацию",
          "Зелёный шаг разрешает выход и снос, затем статус и синхронизацию", -1),
-        ("Красный шаг возвращает целевую ветку к `base` сбросом",
+        ("Красный шаг возвращает `main` сбросом к значению `merge-base` "
+         "текущей попытки",
          "Красный шаг возвращает целевую ветку обратным коммитом", -1),
-        ("Перед сбросом проход сверяет последний коммит целевой ветки "
-         "с зафиксированным результатом слияния",
+        ("Коммит должен совпадать с зафиксированным результатом слияния "
+         "этой попытки",
          "Перед сбросом проход не сверяет последний коммит", -1),
-        ("Проход проверяет `base` предком и пустой вывод `git status --porcelain`",
-         "Проход не проверяет `base` предком и грязь", -1),
+        ("Проход проверяет `merge-base` предком и пустой вывод "
+         "`git status --porcelain`",
+         "Проход не проверяет `merge-base` предком и грязь", -1),
         ("чужие коммиты не удаляются", "чужие коммиты удаляются", -1),
         ("Проход останавливается с вопросом, без повторного слияния",
          "Проход повторяет слияние без вопроса", -1),
         ("Без объявления шага после слияния фаза не исполняется",
          "Без объявления шаг после слияния исполняется", -1),
+        ("Нет чистого основного checkout — остановка и вопрос оператору",
+         "Нет чистого основного checkout — продолжение без вопроса", -1),
+        ("Worktree и ветка юнита остаются: сброс не сносит их",
+         "Worktree и ветка юнита удаляются", -1),
     ):
         mutated = _body_mutated(text, old, new, count)
         assert _post_merge_rule_errors(mutated) != [], (old, new)
@@ -1857,8 +1869,9 @@ def test_post_merge_step_and_rollback_contract():
 def test_post_merge_report_and_cycle_contract():
     """spec: docs/plans/post-merge-review.md#Г6 — критерий К2.4: отчёт и
     файл тикета называют имена шагов, код выхода и причину красного
-    шага; цикл тикета закрыт только после зелёного шага, записи статуса
-    и синхронизации или названного sync-пробела. Диапазон обзора и путь
+    шага; цикл юнита закрыт только после общего слияния, зелёного шага,
+    записи статусов и синхронизации или названного sync-пробела. Диапазон
+    обзора и путь
     проектного артефакта — критерий тикета 03, здесь его не требуем."""
     for carrier in REPORT_CARRIERS:
         text = carrier.read_text("utf-8")
@@ -1869,9 +1882,9 @@ def test_post_merge_report_and_cycle_contract():
         ("Отчёт и файл тикета называют имена шагов, код выхода, причину "
          "красного шага",
          "Отчёт называет только тесты", -1),
-        ("Цикл тикета закрыт только после зелёного шага, записи статуса и "
-         "синхронизации или названного sync-пробела",
-         "Цикл тикета закрыт после записи статуса", -1),
+        ("Цикл юнита закрыт только после общего слияния, зелёного шага, "
+         "записи статусов и синхронизации или названного sync-пробела",
+         "Цикл юнита закрыт после записи статусов", -1),
     ):
         mutated = _body_mutated(text, old, new, count)
         assert _report_rule_errors(mutated) != [], (old, new)
@@ -1930,48 +1943,52 @@ def test_review_refs_and_report_contract():
     """spec: docs/plans/post-merge-review.md#Г4 — ссылки обзора создаются
     для каждого тикета, именуются `refs/ontoship/review/<unit>/<ticket>/base`
     и `.../tip`, локальные; отчёт и файл тикета называют диапазон и путь
-    артефакта из вывода шага или пробел; ревью до слияния включается только
-    флагом проекта и только в режиме одного тикета, спрашивает «вливать?»
-    после автоприёмки, ответ «нет» не входит в счётчик, прерывание оставляет
-    следы, «весь юнит» вопрос не задаёт."""
+    артефакта из вывода шага или пробел; вопрос «вливать юнит?» задаётся
+    один раз перед общим слиянием юнита при флаге пакета в любом режиме,
+    ответ «нет» не входит в счётчик, прерывание оставляет следы, режим
+    после отказа ревью не возвращает мерж тикета."""
     for carrier in REVIEW_CARRIERS:
         text = carrier.read_text("utf-8")
         assert _review_errors(text, test_canon_sync.REVIEW_REF_ANCHORS) == [], carrier
 
     text = SKILL.read_text("utf-8")
     body = _normalized_lower(_parse(text)[1])
-    merge_start = body.find("**merge.")
-    merge_end = body.find("**шаг после слияния.", merge_start + 1)
-    assert merge_start != -1 and merge_end != -1
-    merge_step = body[merge_start:merge_end]
-    for needle in ("ревью до слияния", "вливать?", "весь юнит"):
-        assert needle in merge_step, (
-            f"the Merge step must carry the review stop: missing {needle!r}")
+    status_start = body.find("**статус готовности и рубеж юнита.")
+    status_end = body.find("**шаг после слияния.", status_start + 1)
+    assert status_start != -1 and status_end != -1
+    status_step = body[status_start:status_end]
+    for needle in ("вопрос «вливать юнит?»",
+                   "слияние отдельного тикета в `main` снято",
+                   "ручной `/ship`"):
+        assert needle in status_step, (
+            f"the status step must carry the unit frontier: missing {needle!r}")
     for old, new in (
         ("Ссылки обзора создаются для каждого тикета независимо от объявления проекта",
          "Ссылки обзора создаются только при объявлении проекта"),
         ("`refs/ontoship/review/<unit>/<ticket>/base`",
          "`refs/heads/review/<unit>/<ticket>/base`"),
+        ("`base` — коммит ветки юнита на старте этого тикета",
+         "`base` — последний коммит целевой ветки до слияния"),
+        ("`tip` — коммит приёмки этого тикета",
+         "`tip` — последний коммит ветки юнита"),
+        ("Слияние отдельного тикета в `main` снято",
+         "Слияние отдельного тикета в `main` идёт после каждого тикета"),
         ("Ссылки локальные и в удалённый репозиторий не отправляются",
          "Ссылки отправляются в удалённый репозиторий"),
         ("Отчёт и файл тикета называют диапазон `git diff <base>..<tip>`",
          "Отчёт и файл тикета не называют диапазон"),
         ("Отсутствие проектного артефакта обзора — пробел отчёта",
          "Отсутствие артефакта обзора — не пробел отчёта"),
-        ("Ревью до слияния включается только значением `review_before_merge: true`",
-         "Ревью до слияния включается всегда"),
-        ("только в режиме одного тикета", "в любом режиме"),
-        ("показывает «готово к ревью» и задаёт вопрос «вливать?» в том же проходе",
-         "задаёт вопрос ревью после прохода"),
+        ("Вопрос «вливать юнит?» задаётся один раз перед общим слиянием юнита",
+         "Вопрос «вливать юнит?» задаётся на каждый тикет"),
         ("Слияние идёт только после ответа «да»", "Слияние идёт без ответа"),
-        ("Ответ «нет» возвращает работу воркеру или останавливает ручной проход "
-         "и не входит в счётчик доработок",
+        ("Ответ «нет» останавливает проход без счётчика и сохраняет коммиты и "
+         "строки статуса готовности",
          "Ответ «нет» входит в счётчик доработок"),
+        ("Мерж тикета он не возвращает", "Мерж тикета он возвращает"),
         ("Ожидание ответа не ограничено", "Ожидание ответа ограничено"),
         ("прерывание оставляет worktree, ветку юнита и ссылки",
          "прерывание сносит worktree и ветки"),
-        ("Режим «весь юнит» вопрос не задаёт", "Режим «весь юнит» задаёт вопрос"),
-        ("обзор идёт после по ссылкам", "обзор не идёт"),
     ):
         mutated = _body_mutated(text, old, new, count=-1)
         assert _review_errors(mutated, test_canon_sync.REVIEW_REF_ANCHORS) != [], \
@@ -2150,7 +2167,8 @@ UNIT_WORKTREE_ANCHORS = (
 )
 UNIT_WORKTREE_RETIRED = (
     "новый worktree",
-    "снос worktree",
+    "снос worktree после каждого тикета",
+    "снос worktree после тикета",
 )
 
 
@@ -2288,3 +2306,175 @@ def test_unit_worktree_session_and_gate_paths() -> None:
         "юнита.",
         "Подняли worktree — уберите.")
     assert _text_style_errors(reverted) != []
+
+
+# --- unit-worktree 02: unit merge, review ask, closed specs, digest ---
+
+UNIT_MERGE_CARRIERS = (SKILL, ORCHESTRATOR_SKILL, CANON, METHOD_MIRROR)
+UNIT_MERGE_ANCHORS = (
+    "вопрос «вливать юнит?» задаётся один раз перед общим слиянием юнита",
+    "флаг `review_before_merge: true` действует в любом установленном паке",
+    "флаг действует в любом режиме ведения тикетов",
+    "порядок завершения юнита: общее слияние юнита → шаг `post-merge` → "
+    "статусы влития → синхронизация",
+    "статусы влития — ровно одна строка `статус: влит <дата>` без хэша",
+    "затем идёт синхронизация с `origin` или запись sync-пробела",
+    "ответ «нет» останавливает проход без счётчика и сохраняет коммиты "
+    "и строки статуса готовности",
+)
+RETIRED_TICKET_QUESTION = "«вливать?»"
+UNIT_CLOSED_SPECS = (
+    REPO / "docs/plans/orchestrator-rework-sessions.md",
+    REPO / "docs/plans/post-merge-review.md",
+    REPO / "docs/plans/workflow-skills.md",
+)
+SHIP_DIGEST_ANCHORS = (
+    "ship/SKILL.md",
+    "общем worktree",
+    "строка статуса готовности",
+    "единое слияние юнита",
+)
+
+
+def _unit_merge_errors(text: str) -> list[str]:
+    flat = _normalized_lower(_document_body(text))
+    return [anchor for anchor in UNIT_MERGE_ANCHORS
+            if _normalized_lower(anchor) not in flat]
+
+
+def _ticket_question_errors(text: str) -> list[str]:
+    return ([RETIRED_TICKET_QUESTION]
+            if RETIRED_TICKET_QUESTION in _normalized_lower(text) else [])
+
+
+def test_unit_merge_once_and_review_ask() -> None:
+    """spec: docs/plans/unit-worktree.md#Г3 — общее слияние юнита один
+    раз, вопрос «вливать юнит?» один раз при `review_before_merge: true`
+    в любом паке и любом режиме, порядок «слияние → post-merge →
+    статусы влития → синхронизация» одинаков в четырёх носителях.
+    spec: docs/plans/unit-worktree.md#Г6 — вопрос «вливать?» на тикет снят
+    из всех четырёх носителей, REVIEW_REF_ANCHORS синхронны."""
+    for carrier in UNIT_MERGE_CARRIERS:
+        text = carrier.read_text("utf-8")
+        assert _unit_merge_errors(text) == [], (carrier,
+                                               _unit_merge_errors(text))
+        assert _review_errors(
+            text, test_canon_sync.REVIEW_REF_ANCHORS) == [], carrier
+        assert _ticket_question_errors(text) == [], carrier
+
+    ship = SKILL.read_text("utf-8")
+    swapped = _body_mutated(
+        ship,
+        "статусы влития → синхронизация",
+        "синхронизация → статусы влития")
+    assert swapped != ship
+    assert _unit_merge_errors(swapped) != [], \
+        "the synchronisation-before-status mutation must redden the order"
+
+    returned = (ship + "\n\nПоказывает «готово к ревью» и задаёт вопрос "
+                       "«вливать?» в том же проходе.\n")
+    assert returned != ship
+    assert _ticket_question_errors(returned) != [], \
+        "the returned per-ticket question must redden the review rule"
+
+
+def _decisions_section(text: str) -> str:
+    match = re.search(r"^## Решения.*?(?=^## |\Z)", text,
+                      re.MULTILINE | re.DOTALL)
+    return match.group(0) if match else ""
+
+
+def _closed_spec_errors(path: Path) -> list[str]:
+    text = path.read_text("utf-8")
+    flat = _normalized_lower(text)
+    errors: list[str] = []
+    if "updated: 2026-12-27" not in text.split("---", 2)[1]:
+        errors.append(f"{path.name}: updated date is not 2026-12-27")
+    if "unit-worktree.md" not in _decisions_section(text):
+        errors.append(f"{path.name}: Решения misses unit-worktree.md")
+    if path.name == "workflow-skills.md":
+        if "**г3.**" not in flat:
+            errors.append("workflow-skills: Г3 heading is missing")
+        if "один проход от worktree до merge" in flat:
+            errors.append("workflow-skills: the retired Г3 phrase is back")
+        for anchor in (
+                "точки остановки из «ограничений» спеки",
+                "готовность — коммит в целевой ветке",
+                "`origin` — канал синхронизации",
+                "проверка `git remote -v` идёт в каждом проходе",
+                "sync-пробел"):
+            if _normalized_lower(anchor) not in flat:
+                errors.append(f"workflow-skills: lost {anchor!r}")
+    elif path.name == "orchestrator-rework-sessions.md":
+        for retired in ("worktree тикета", "новый worktree",
+                        "коммит старта ветки тикета"):
+            if retired in flat:
+                errors.append(f"rework-sessions: retired {retired!r} is back")
+        for anchor in ("общем worktree юнита",
+                       "коммит начала этого тикета на общей ветке юнита"):
+            if anchor not in flat:
+                errors.append(f"rework-sessions: lost {anchor!r}")
+    elif path.name == "post-merge-review.md":
+        for retired in ("выход и снос", "до сноса worktree",
+                        "режим «весь юнит» идёт без остановки",
+                        "в режиме одного тикета"):
+            if retired in flat:
+                errors.append(f"post-merge-review: retired {retired!r} is back")
+        for anchor in ("шаг после слияния уровня юнита",
+                       "пустую строку", "merge-base", "merge-tip",
+                       "закрытии юнита", "вопрос «вливать юнит?»"):
+            if anchor not in flat:
+                errors.append(f"post-merge-review: lost {anchor!r}")
+    return errors
+
+
+def test_unit_closed_specs_pack_and_digest(tmp_path: Path) -> None:
+    """spec: docs/plans/unit-worktree.md#Г9 — три закрытые спеки
+    переписаны с строками ревизии на unit-worktree.md, Г3 workflow-skills
+    сохраняет номер и нормы remote и остановок; три носителя контракта
+    пака несут пустой `ONTOSHIP_TICKET` и проходят паритет
+    PACK_PHASE_ANCHORS; дайджест ship обновлён с именем бандла."""
+    for path in UNIT_CLOSED_SPECS:
+        assert _closed_spec_errors(path) == [], (
+            path.name, _closed_spec_errors(path))
+
+    for anchor in test_canon_sync.PACK_PHASE_ANCHORS:
+        missing = test_canon_sync._missing_carriers(
+            anchor, test_canon_sync.PACK_PHASE_CARRIERS)
+        assert not missing, (anchor, missing)
+
+    empty_ticket = next(
+        anchor for anchor in test_canon_sync.PACK_PHASE_ANCHORS
+        if "ONTOSHIP_TICKET" in anchor and "пустую строку" in anchor)
+    for index, carrier in enumerate(test_canon_sync.PACK_PHASE_CARRIERS):
+        text = carrier.read_text("utf-8")
+        mutated = text.replace(
+            "`ONTOSHIP_TICKET` = пустую строку `\"\"`", "")
+        assert mutated != text, carrier
+        seed = tmp_path / f"pack-contract-seed-{index}.md"
+        seed.write_text(mutated, "utf-8")
+        assert test_canon_sync._missing_carriers(
+            empty_ticket, (seed,)) == [seed.as_posix()], carrier
+
+    readme = (REPO / "skills/README.md").read_text("utf-8")
+    lines = readme.splitlines()
+    start = next((index for index, line in enumerate(lines)
+                  if line.startswith("- [ship/]")), None)
+    assert start is not None, "skills/README.md lost the ship bundle row"
+    row: list[str] = []
+    for line in lines[start:]:
+        if row and (line.startswith("- ") or line.startswith("#")):
+            break
+        row.append(line)
+    ship_line = " ".join(row)
+    flat_ship = _normalized_lower(ship_line)
+    for anchor in SHIP_DIGEST_ANCHORS:
+        assert anchor.lower() in flat_ship, (
+            "ship digest lost", anchor)
+    assert ("один проход: worktree, тесты, ревью-панель, merge"
+            not in _normalized_lower(readme))
+
+    tests_text = (REPO / "tests/test_skill_ship.py").read_text("utf-8")
+    assert "spec: docs/plans/workflow-skills.md#Г3" in tests_text
+    workflow = (REPO / "docs/plans/workflow-skills.md").read_text("utf-8")
+    assert "**Г3.**" in workflow

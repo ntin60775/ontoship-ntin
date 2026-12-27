@@ -684,3 +684,121 @@ def test_extreme_timeout_does_not_overflow(tmp_path: Path):
     assert result.returncode == 0, result.stderr
     assert "✓ гейт extreme-pack/extreme: exit 0" in result.stdout
     assert "extreme timeout ok" in result.stdout
+
+
+UNIT_ENV_CARRIERS = (
+    REPO / "skills/ship/SKILL.md",
+    REPO / "skills/orchestrator/SKILL.md",
+    REPO / "docs/decisions/ontoship-core.md",
+    REPO / "skills/ship/references/method-phases.md",
+    REPO / "skills/pack/references/pack-contract.md",
+    REPO / "docs/reference/pack-contract.md",
+    REPO / "skills/pack/SKILL.md",
+)
+PRE_MERGE_ENV_ANCHOR = (
+    "На `pre-merge` гейт получает `ONTOSHIP_UNIT` = `slug` юнита и "
+    "`ONTOSHIP_TICKET` = номер `NN` текущего тикета.")
+POST_MERGE_ENV_ANCHOR = (
+    "На шаге `post-merge` юнита `ONTOSHIP_UNIT` = `slug` юнита.",
+    "`ONTOSHIP_TICKET` = пустую строку `\"\"` как признак шага уровня "
+    "юнита.",
+    "`ONTOSHIP_REVIEW_BASE` берётся из ссылки `merge-base` текущей "
+    "попытки.",
+    "`ONTOSHIP_REVIEW_TIP` берётся из ссылки `merge-tip` текущей попытки.",
+)
+
+
+def _flat_ws(text: str) -> str:
+    return " ".join(text.split()).lower()
+
+
+def _git_ok(cwd: Path, *args: str) -> str:
+    result = subprocess.run(["git", *args], cwd=cwd, capture_output=True,
+                            text=True, encoding="utf-8")
+    assert result.returncode == 0, (
+        f"git {' '.join(args)} failed: {result.stderr.strip()}")
+    return result.stdout.strip()
+
+
+def test_unit_postmerge_env_and_project_root(tmp_path: Path) -> None:
+    """spec: docs/plans/unit-worktree.md#Г3 — окружение и каталог гейтов
+    проверены реальным вызовом `run_gates.py`: `pre-merge` получает номер
+    тикета `NN` и каталог worktree юнита, `post-merge` юнита получает
+    пустую строку в `ONTOSHIP_TICKET`, `ONTOSHIP_UNIT` = `slug` и ссылки
+    `merge-base`/`merge-tip` попытки, а гейт исполняется с рабочим
+    каталогом основного checkout. Код `run_gates.py` не меняется."""
+    for carrier in UNIT_ENV_CARRIERS:
+        flat = _flat_ws(carrier.read_text("utf-8"))
+        assert _flat_ws(PRE_MERGE_ENV_ANCHOR) in flat, carrier
+        for anchor in POST_MERGE_ENV_ANCHOR:
+            assert _flat_ws(anchor) in flat, (carrier, anchor)
+
+    runner = RUNNER.read_text("utf-8")
+    assert "cwd=root" in runner
+    assert "env=env" in runner
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git_ok(repo, "init", "-q", "-b", "main")
+    (repo / ".gitignore").write_text(
+        ".agents/worktrees/\n", "utf-8")
+    (repo / "README.md").write_text("base\n", "utf-8")
+    _git_ok(repo, "add", ".gitignore", "README.md")
+    _git_ok(repo, "-c", "commit.gpgsign=false", "-c", "user.name=t",
+            "-c", "user.email=t@e", "commit", "-qm", "base")
+    worktree = repo / ".agents" / "worktrees" / "demo"
+    worktree.parent.mkdir(parents=True)
+    _git_ok(repo, "worktree", "add", "-q", "-b", "demo",
+            str(worktree), "HEAD")
+
+    (worktree / "ticket.txt").write_text("ticket\n", "utf-8")
+    _git_ok(worktree, "add", "ticket.txt")
+    _git_ok(worktree, "-c", "commit.gpgsign=false", "-c", "user.name=t",
+            "-c", "user.email=t@e", "commit", "-qm", "ticket")
+    merge_base = _git_ok(repo, "rev-parse", "main")
+    merge_tip = _git_ok(repo, "rev-parse", "demo")
+    _git_ok(repo, "update-ref", "refs/ontoship/review/demo/merge-base",
+            merge_base)
+    _git_ok(repo, "update-ref", "refs/ontoship/review/demo/merge-tip",
+            merge_tip)
+
+    env_code = (
+        "import os, pathlib; "
+        "print('CWD=' + str(pathlib.Path.cwd().resolve())); "
+        "print('UNIT=' + str(os.environ.get('ONTOSHIP_UNIT'))); "
+        "print('TICKET=' + repr(os.environ.get('ONTOSHIP_TICKET'))); "
+        "print('BASE=' + str(os.environ.get('ONTOSHIP_REVIEW_BASE'))); "
+        "print('TIP=' + str(os.environ.get('ONTOSHIP_REVIEW_TIP')))")
+    _pack(worktree, "unit-env", [
+        {"name": "where", "command": ["python3", "-c", env_code]},
+    ])
+    _pack(repo, "unit-env", [
+        {"name": "where", "stage": "post-merge",
+         "command": ["python3", "-c", env_code]},
+    ])
+
+    pre = _run([str(worktree)], env={
+        "ONTOSHIP_UNIT": "demo",
+        "ONTOSHIP_TICKET": "02",
+    })
+    assert pre.returncode == 0, pre.stdout + pre.stderr
+    assert f"CWD={worktree.resolve()}" in pre.stdout
+    assert "UNIT=demo" in pre.stdout
+    assert "TICKET='02'" in pre.stdout
+    assert "BASE=None" in pre.stdout
+    assert "TIP=None" in pre.stdout
+
+    post = _run([str(repo), "--stage", "post-merge"], env={
+        "ONTOSHIP_UNIT": "demo",
+        "ONTOSHIP_TICKET": "",
+        "ONTOSHIP_REVIEW_BASE": _git_ok(
+            repo, "rev-parse", "refs/ontoship/review/demo/merge-base"),
+        "ONTOSHIP_REVIEW_TIP": _git_ok(
+            repo, "rev-parse", "refs/ontoship/review/demo/merge-tip"),
+    })
+    assert post.returncode == 0, post.stdout + post.stderr
+    assert f"CWD={repo.resolve()}" in post.stdout
+    assert "UNIT=demo" in post.stdout
+    assert "TICKET=''" in post.stdout
+    assert f"BASE={merge_base}" in post.stdout
+    assert f"TIP={merge_tip}" in post.stdout

@@ -3,7 +3,7 @@ node_type: reference
 title: Контракт паков стандартов — API v1, проектный носитель
 service: _platform
 status: active
-updated: 2026-12-22
+updated: 2026-12-27
 tags: [packs, standards, contract, gates, roles, manifest]
 links:
   part_of: [README.md]
@@ -174,10 +174,13 @@ python3 <бандл pack>/run_gates.py <корень проекта> [--stage pr
 не подтверждено, к причине добавляется хвост `; завершение группы процессов
 не подтверждено`.
 
-Команда гейта наследует окружение исполнителя. `ONTOSHIP_UNIT` и
-`ONTOSHIP_TICKET` приходят из этого окружения; гейт фазы `post-merge`
-дополнительно получает `ONTOSHIP_REVIEW_BASE` и `ONTOSHIP_REVIEW_TIP`.
-Фаза `pre-merge` переменные ссылок обзора не передаёт.
+Команда гейта наследует окружение исполнителя. На `pre-merge` гейт
+получает `ONTOSHIP_UNIT` = `slug` юнита и `ONTOSHIP_TICKET` = номер `NN`
+текущего тикета. На шаге `post-merge` юнита `ONTOSHIP_UNIT` = `slug`
+юнита. `ONTOSHIP_TICKET` = пустую строку `""` как признак шага уровня
+юнита. `ONTOSHIP_REVIEW_BASE` берётся из ссылки `merge-base` текущей
+попытки. `ONTOSHIP_REVIEW_TIP` берётся из ссылки `merge-tip` текущей
+попытки. Фаза `pre-merge` переменные ссылок обзора не передаёт.
 
 Вывод и коды фазы `pre-merge` не меняются. Вывод исполнителя читает
 исполнитель шага «Механические гейты пака» скилла ship: зелёная сводка
