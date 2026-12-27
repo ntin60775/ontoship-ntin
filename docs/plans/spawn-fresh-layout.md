@@ -3,7 +3,7 @@ node_type: plan
 title: spawn-fresh-layout — свежее чтение живого файла раскладок и снятие пачек спавна
 service: _platform
 status: active
-unit: open
+unit: done
 updated: 2026-12-26
 upgrade: package
 tags: [plan, spawn, layouts, roles, plugin, pool]
