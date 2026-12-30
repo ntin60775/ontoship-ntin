@@ -29,7 +29,8 @@
 
 set -euo pipefail
 
-readonly SKILLS=(kb-search kb-curate init grilling to-tickets ship orchestrator testing critic onto-doc pack deliver simplified-technical-russian)
+readonly SKILLS=(kb-search kb-curate init grilling to-tickets ship orchestrator testing critic onto-doc pack deliver)
+readonly GLOBAL_SKILLS=(simplified-technical-russian)
 readonly LEGACY_ROOTS=(.dsh)
 # Bundles the core no longer ships. An old install may still carry one;
 # a retired entry is reported by --check and never touched.
@@ -51,8 +52,11 @@ skill root.
 
   (default)  symlink the skill bundles to this repository:
              kb-search, kb-curate, init, grilling, to-tickets, ship,
-             orchestrator, testing, critic, onto-doc, pack, deliver,
-             simplified-technical-russian
+             orchestrator, testing, critic, onto-doc, pack, deliver
+  Global skills (the single copy lives in this repository, linked into
+  ~/.agents/skills on the machine, and is not copied into the project):
+  simplified-technical-russian. An old project copy is removed on install
+  (a real directory is archived first).
   --dry-run  print the planned links (or copies with --copy), the planned legacy
              removals, and run the same preflight checks without writing;
              warn about a consumer pytest config whose norecursedirs drops
@@ -338,6 +342,55 @@ legacy_cleanup() {
   done
 }
 
+# Global skills live once per machine in ~/.agents/skills, not in projects.
+# An old project copy shadows the global one in DSH, so install modes remove
+# it: a symlink into this repository is unlinked (the target stays), a real
+# copy is archived first, and a symlink pointing elsewhere is named, not
+# followed. --check reports a leftover without failing: the next install
+# removes it.
+global_skill_cleanup() {
+  local name path target archive_dir
+  [[ -n ${HOME:-} ]] || die "HOME is not set"
+  archive_dir=$HOME/.dsh/state/ontoship/legacy-archive/$(basename -- "$project")-$(date +%s)-$$/global-skills
+  for name in "${GLOBAL_SKILLS[@]}"; do
+    path=$dest/$name
+    if is_link_to "$path" "$REPO/skills/$name"; then
+      target=$(readlink -- "$path")
+      if ((dry_run)); then
+        printf 'would remove project copy of global skill %s -> %s\n' "$name" "$target"
+      else
+        rm -f -- "$path"
+        printf 'removed project copy of global skill %s -> %s\n' "$name" "$target"
+      fi
+    elif [[ -d $path && ! -L $path ]]; then
+      if ((dry_run)); then
+        printf 'would remove project copy of global skill %s (archive: %s/%s)\n' \
+          "$name" "$archive_dir" "$name"
+      else
+        mkdir -p -- "$archive_dir" || die "global skill archive mkdir failed: $archive_dir"
+        cp -a -- "$path" "$archive_dir/" || die "global skill archive failed: $path"
+        rm -rf -- "$path"
+        printf 'removed project copy of global skill %s (archived: %s/%s)\n' \
+          "$name" "$archive_dir" "$name"
+      fi
+    elif [[ -L $path ]]; then
+      printf 'warning: global skill %s points outside this repository: %s — удали вручную\n' \
+        "$name" "$path" >&2
+    fi
+  done
+}
+
+global_skill_warnings() {
+  local name path
+  for name in "${GLOBAL_SKILLS[@]}"; do
+    path=$dest/$name
+    if [[ -e $path || -L $path ]]; then
+      printf 'warning: global skill %s is present in the project: %s — the next install removes it\n' \
+        "$name" "$path" >&2
+    fi
+  done
+}
+
 # Retired bundles: the core stopped shipping them, but an old install may
 # still carry one (a link now dangling, or a detached copy with local edits).
 # The finding follows legacy_warnings: report, never delete — removal is the
@@ -518,6 +571,7 @@ check() {
   legacy_warnings
   legacy_config_warning
   retired_warnings
+  global_skill_warnings
   pytest_config_warnings
   for name in "${SKILLS[@]}"; do
     path=$dest/$name
@@ -792,6 +846,7 @@ case $mode in
       preflight_install
       legacy_cleanup
       legacy_config_cleanup
+      global_skill_cleanup
       if ((dry_run)); then
         if [[ $mode == copy ]]; then
           plan_copies

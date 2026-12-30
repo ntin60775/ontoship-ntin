@@ -145,7 +145,7 @@ func driftNames(root, consumer string, includeMissing bool) ([]string, error) {
 	}
 	canonSkills := map[string]bool{}
 	for _, entry := range canon {
-		if entry.IsDir() {
+		if entry.IsDir() && !globalSkillNames[entry.Name()] {
 			canonSkills[entry.Name()] = true
 		}
 	}
@@ -209,7 +209,7 @@ func ownedSkillNames(root string) (map[string]bool, error) {
 	}
 	owned := make(map[string]bool, len(canon)+len(retiredSkillNames))
 	for _, entry := range canon {
-		if entry.IsDir() {
+		if entry.IsDir() && !globalSkillNames[entry.Name()] {
 			owned[entry.Name()] = true
 		}
 	}
@@ -217,6 +217,14 @@ func ownedSkillNames(root string) (map[string]bool, error) {
 		owned[name] = true
 	}
 	return owned, nil
+}
+
+// globalSkillNames are skills shipped in this repository as one machine-wide
+// install (~/.agents/skills), not as a project skill. install.sh removes old
+// project copies; the upgrade engine ignores them in drift and channel
+// detection, because the project tree is not their carrier.
+var globalSkillNames = map[string]bool{
+	"simplified-technical-russian": true,
 }
 
 // resolvePath follows a symlinked install entry to the bytes it carries. A

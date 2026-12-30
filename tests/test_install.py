@@ -41,7 +41,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parent.parent
 INSTALL = REPO / "scripts" / "install.sh"
-SKILLS = ("kb-search", "kb-curate", "init", "grilling", "to-tickets", "ship", "orchestrator", "testing", "critic", "onto-doc", "pack", "deliver", "simplified-technical-russian")
+SKILLS = ("kb-search", "kb-curate", "init", "grilling", "to-tickets", "ship", "orchestrator", "testing", "critic", "onto-doc", "pack", "deliver")
 RETIRED = ("chain", "migrate")
 
 # Method-section files shipped inside the bundles (bundle-references 01);
@@ -49,6 +49,7 @@ RETIRED = ("chain", "migrate")
 REFERENCES = sorted(
     (path.parent.parent.name, f"references/{path.name}")
     for path in REPO.glob("skills/*/references/*.md")
+    if path.parent.parent.name in SKILLS
 )
 
 

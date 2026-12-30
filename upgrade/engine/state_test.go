@@ -65,6 +65,60 @@ func TestStatusReportsDriftAgainstProducerCanon(t *testing.T) {
 	}
 }
 
+func TestGlobalSkillIsNotProjectCanon(t *testing.T) {
+	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
+	producer := buildProducer(t, ledger, map[string]string{
+		"alpha": manifest("alpha", "skip", nil, step("run", "true")),
+	})
+	global := filepath.Join(producer, "skills", "simplified-technical-russian")
+	if err := os.MkdirAll(global, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(global, "SKILL.md"), []byte("# utr\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	consumer := buildConsumer(t)
+	// The consumer carries the regular project skill, so only the global
+	// skill is under test here.
+	consumerDemo := filepath.Join(consumer, ".agents", "skills", "demo")
+	if err := os.MkdirAll(consumerDemo, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(consumerDemo, "SKILL.md"), []byte("# demo\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeStamp(consumer, validStamp("v1.0.0")); err != nil {
+		t.Fatal(err)
+	}
+
+	// A consumer without the global skill is not missing a project skill.
+	code, stdout, stderr := runEngine(t, producer,
+		"status", "--consumer", consumer, "--json")
+	if code != exitOK {
+		t.Fatalf("exit = %d, stderr = %s", code, stderr)
+	}
+	if !strings.Contains(stdout, `"drift": "нет"`) {
+		t.Fatalf("status json = %s, want no drift for a global skill", stdout)
+	}
+
+	// An old project copy is not a project skill either: install.sh removes it.
+	old := filepath.Join(consumer, ".agents", "skills", "simplified-technical-russian")
+	if err := os.MkdirAll(old, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(old, "SKILL.md"), []byte("# old\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr = runEngine(t, producer,
+		"status", "--consumer", consumer, "--json")
+	if code != exitOK {
+		t.Fatalf("exit = %d, stderr = %s", code, stderr)
+	}
+	if !strings.Contains(stdout, `"drift": "нет"`) {
+		t.Fatalf("status json = %s, want no drift for an old global skill copy", stdout)
+	}
+}
+
 func TestStatusNamesUnfinishedRun(t *testing.T) {
 	ledger := ledgerOf("v1.0.0", record("v1.0.0", []string{"alpha"}, ""))
 	producer := buildProducer(t, ledger, map[string]string{

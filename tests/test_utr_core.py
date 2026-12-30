@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -106,15 +107,21 @@ def test_vendored_skill_and_install_composition(tmp_path: Path) -> None:
     install = (REPO / "scripts" / "install.sh").read_text("utf-8")
     match = re.search(r"^readonly SKILLS=\(([^)]*)\)", install, re.MULTILINE)
     assert match, "install.sh carries no SKILLS array"
-    assert "simplified-technical-russian" in match.group(1).split()
-    assert "simplified-technical-russian" in install
-    assert re.search(r"^- \[simplified-technical-russian/\]\(",
-                     (REPO / "skills" / "README.md").read_text("utf-8"),
-                     re.MULTILINE)
+    assert "simplified-technical-russian" not in match.group(1).split()
+    global_match = re.search(
+        r"^readonly GLOBAL_SKILLS=\(([^)]*)\)", install, re.MULTILINE)
+    assert global_match, "install.sh carries no GLOBAL_SKILLS array"
+    assert "simplified-technical-russian" in global_match.group(1).split()
+    assert not re.search(r"^- \[simplified-technical-russian/\]\(",
+                         (REPO / "skills" / "README.md").read_text("utf-8"),
+                         re.MULTILINE)
+    assert "~/.agents/skills/simplified-technical-russian" in (
+        REPO / "skills" / "README.md").read_text("utf-8")
     test_install = (REPO / "tests" / "test_install.py").read_text("utf-8")
-    assert re.search(r"^SKILLS = \(.*simplified-technical-russian.*\)",
+    assert re.search(r"^SKILLS = \(.*\)",
                      test_install, re.MULTILINE)
-    assert "simplified-technical-russian" in (
+    assert "simplified-technical-russian" not in test_install
+    assert "simplified-technical-russian" not in (
         REPO / "tests" / "test_pack_channel.py").read_text("utf-8")
 
     project = tmp_path / "project"
@@ -125,16 +132,47 @@ def test_vendored_skill_and_install_composition(tmp_path: Path) -> None:
         cwd=REPO, check=False)
     assert result.returncode == 0, result.stderr
     target = project / ".agents" / "skills" / "simplified-technical-russian"
-    assert target.is_symlink()
-    assert (target / "SKILL.md").is_file()
-    assert (target / "glossary.json").is_file()
+    assert not target.exists() and not target.is_symlink()
     check = subprocess.run(
         ["bash", str(REPO / "scripts" / "install.sh"), "--check",
          str(project)],
         capture_output=True, text=True, encoding="utf-8",
         cwd=REPO, check=False)
     assert check.returncode == 0, check.stderr
-    assert "ok simplified-technical-russian (link)" in check.stdout
+    assert "ok simplified-technical-russian (link)" not in check.stdout
+
+    # A pre-existing project copy (the old delivery) is cleaned on install:
+    # a symlink into the repository is unlinked, a real copy is archived.
+    link_project = tmp_path / "link-project"
+    link_project.mkdir()
+    (link_project / ".agents" / "skills").mkdir(parents=True)
+    old_link = link_project / ".agents" / "skills" / "simplified-technical-russian"
+    old_link.symlink_to(REPO / "skills" / "simplified-technical-russian")
+    home = tmp_path / "home-link"
+    home.mkdir()
+    result = subprocess.run(
+        ["bash", str(REPO / "scripts" / "install.sh"), str(link_project)],
+        capture_output=True, text=True, encoding="utf-8", cwd=REPO,
+        env={**os.environ, "HOME": str(home)}, check=False)
+    assert result.returncode == 0, result.stderr
+    assert not old_link.exists() and not old_link.is_symlink()
+    assert "removed project copy of global skill simplified-technical-russian" in result.stdout
+
+    copy_project = tmp_path / "copy-project"
+    copy_project.mkdir()
+    old_copy = copy_project / ".agents" / "skills" / "simplified-technical-russian"
+    old_copy.mkdir(parents=True)
+    (old_copy / "SKILL.md").write_text("old project copy\n", "utf-8")
+    home = tmp_path / "home-copy"
+    home.mkdir()
+    result = subprocess.run(
+        ["bash", str(REPO / "scripts" / "install.sh"), str(copy_project)],
+        capture_output=True, text=True, encoding="utf-8", cwd=REPO,
+        env={**os.environ, "HOME": str(home)}, check=False)
+    assert result.returncode == 0, result.stderr
+    assert not old_copy.exists()
+    archived = list(home.glob(".dsh/state/ontoship/legacy-archive/*/global-skills/simplified-technical-russian/SKILL.md"))
+    assert archived, "old project copy was not archived"
 
 
 def test_glossary_and_lint_in_bundle(tmp_path: Path) -> None:
@@ -195,6 +233,8 @@ def test_global_rule_and_init_core() -> None:
         flat = _flat(text)
         for anchor in UTR_ANCHORS:
             assert anchor in flat, f"{carrier}: нет якоря {anchor!r}"
+        assert "основной текстовый скилл" in flat, \
+            f"{carrier}: нет правила приоритета текстовых скиллов"
 
     backup = EVIDENCE / "global-AGENTS.before.md"
     assert backup.is_file(), "копия глобального AGENTS.md до правки не снята"
