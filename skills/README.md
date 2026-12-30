@@ -11,9 +11,8 @@ links:
 
 # Скиллы
 
-Состав проектных скиллов ведёт один машинный носитель — массив `SKILLS`
-установщика `scripts/install.sh`. Канал — `<project>/.agents/skills`.
-Глобальный скилл УТР лежит отдельно (см. ниже).
+Состав скиллов ведёт один машинный носитель — массив `SKILLS`
+установщика `scripts/install.sh`. Канал один — `<project>/.agents/skills`.
 Ядро KB — `kb-search`, `kb-curate`, `init`. Фазы метода — `grilling`,
 `to-tickets`, `ship`. Ведение юнита — `orchestrator`. Правило качества —
 `testing`. Проекционная валидация спеки — `critic`. Док-часть —
@@ -47,14 +46,6 @@ links:
   пак.
 - [deliver/](deliver/SKILL.md) — поставка и обновление ядра в проекте:
   протокол, коннектор к реестру потребителей, контракт акта rollout.
-Глобальный скилл `simplified-technical-russian` (УТР) лежит в
-`skills/simplified-technical-russian/`: вендоренная копия с глоссарием метода
-и линтером ([описание](simplified-technical-russian/README.md),
-[источник](simplified-technical-russian/VENDOR.md)). На машине его подключает
-ссылка `~/.agents/skills/simplified-technical-russian`. Установщик
-`install.sh` не копирует этот скилл в проект. Старую проектную копию
-установщик убирает при следующей установке; настоящий каталог уходит в архив.
-
 Новый скилл добавляют одним коммитом. Он получает бандл в
 `scripts/install.sh`, строку здесь, кортеж в `tests/test_install.py` и пин
 состава в `tests/test_pack_channel.py`. Паритет держит тот же тест. Вывод
